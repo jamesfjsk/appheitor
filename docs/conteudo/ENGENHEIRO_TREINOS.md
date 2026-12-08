@@ -265,3 +265,47 @@ Conteúdo da carreira (`docs/CONTRATOS_E_CARREIRAS.md` §11). O Cursor copia par
 - Tudo aqui é 3 V, por USB ou pelas 2 pilhas AAA do kit.
 - Os treinos 1 a 14 **não** pedem a faixa FAÇA COM UM ADULTO.
 - O projeto 14 pede um adulto só se precisar prender o micro:bit na gaveta com fita ou cola quente.
+
+## CreateAI (trilha ao lado, 08/12)
+
+Não são os treinos 15 em diante. O marco 15 continua sendo a primeira encomenda. Esta trilha abre quando o pai aprova o treino 5, o dado, porque ali a placa já sentiu o movimento. A ferramenta é o site oficial, [createai.microbit.org](https://createai.microbit.org/), no Chrome ou no Edge. Na lição, o botão verde abre esse site. A tela mostra uma palavra por vez, em inglês, que é o botão do site: New project, Connect, Record, Add action, Train model. Os vídeos são da fundação: "O que acontece" (1:44) e "Conectar, gravar e treinar" (6:24). A voz é em inglês; a legenda pode ir para português. A placa V2 roda o modelo. A V1 só serve para gravar. Sem Bluetooth, a própria tela pede um segundo micro:bit no cabo.
+
+Recompensa de cada lição: XP da lição e 1 redstone. Nunca gold. Entrega: "Mostrar ao pai". Não conta para o título.
+
+### 1. Dois gestos bem diferentes
+- **O que ele aprende:** a máquina não entende o gesto; ela compara o balanço de agora com os exemplos gravados.
+- **Como:** grava Aceno e Palma (ondas bem diferentes), treina e testa no gráfico ao vivo.
+- **Está claro:** uma frase, dois gestos do corpo dele.
+- **A questão:** uma demonstração só. Funciona quando cada gesto acende a ação certa.
+- **O erro ensina:** se os gráficos ficam iguais, o exemplo foi gravado parado ou os gestos saíram parecidos. Ele apaga e grava de novo, já em movimento.
+- **Progressão:** primeiro dois gestos fáceis de separar. Ainda não pede código.
+- **Tempo:** 25 min · **XP:** 20 · **Libera:** a lição 2
+
+### 2. Quando ela confunde
+- **O que ele aprende:** gestos parecidos geram dados parecidos, e a certeza baixa quer dizer "não sei", não "a placa quebrou".
+- **Como:** grava de propósito Aceno curto e Aceno longo parecidos, vê a barra errar, apaga o exemplo reto e grava os dois bem diferentes.
+- **Está claro:** a barra alta é a aposta da máquina.
+- **A questão:** uma resposta na entrega: quais gestos ela confundiu e o que mudou nos exemplos. O erro típico é gravar os dois iguais e achar que treinar de novo, sem dado novo, conserta.
+- **O erro ensina:** a explicação da tela diz que número baixo nos dois é falta de exemplo claro, não defeito.
+- **Progressão:** um degrau depois dos gestos diferentes. O mesmo ponto volta na lição 3, com o quieto.
+- **Tempo:** 30 min · **XP:** 25 · **Libera:** a lição 3
+
+### 3. O gesto parado
+- **O que ele aprende:** sem uma ação "não é nenhum desses", qualquer mexidinha vira o gesto mais parecido.
+- **Como:** fica quieto e vê o alarme falso; cria Parado em mais de uma posição; treina de novo.
+- **Está claro:** Parado é um gesto, igual ao aceno.
+- **A questão:** na entrega ele diz o que a tela marcava quando estava quieto, antes do Parado.
+- **O erro ensina:** se ainda dispara, faltam exemplos de parado em outra posição, não um gesto mais forte.
+- **Progressão:** segura o que as lições 1 e 2 já separam.
+- **Tempo:** 20 min · **XP:** 25 · **Libera:** a lição 4
+
+### 4. Levar o que ela aprendeu
+- **O que ele aprende:** o modelo vira o bloco "quando o aceno começa", e a placa V2 faz isso longe do computador.
+- **Como:** no MakeCode, coração no aceno, nota na palma, limpar a tela no Parado. Baixa, tira o cabo, testa com pilhas.
+- **Está claro:** o nome da gaveta fica em inglês (Machine Learning). O nome da ação é o que ele escreveu.
+- **A questão:** na entrega ele diz o que a placa faz sozinha. O erro típico é testar só no simulador, que não sente o gesto.
+- **O erro ensina:** o menu ML event só testa o bloco. O gesto de verdade é na placa, com pilhas. Baixar na mesma placa desconecta o CreateAI.
+- **Progressão:** usa o modelo que as três lições consertaram. Não pede circuito novo.
+- **Tempo:** 30 min · **XP:** 30
+
+**Amostra do pai:** lições 2 e 4. A 2 é o erro que ensina. A 4 é a placa sozinha.

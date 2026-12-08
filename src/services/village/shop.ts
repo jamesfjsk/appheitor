@@ -1,34 +1,61 @@
 import type { Material } from '../../types/english';
-import type { CosmeticItem, VillageDoc, VillageRare, VillageSettings } from '../../types/village';
-import { COSMETIC_BY_ID, DEFAULT_VILLAGE_SETTINGS, GEAR_BY_ID } from '../../config/village';
+import type { CosmeticItem, VillageDoc, VillageRare } from '../../types/village';
+import { COSMETIC_BY_ID, GEAR_BY_ID } from '../../config/village';
 
 const MATERIALS: Material[] = ['madeira', 'pedra', 'ferro', 'redstone'];
 
-export function priceOf(
-  item: CosmeticItem | string,
-  settings: Pick<VillageSettings, 'goldPriceMultiplier'> = DEFAULT_VILLAGE_SETTINGS
-): number {
+/** Preço de um cosmético em materiais e raros (08/12/2026: o Mercado não cobra mais gold). */
+export function costOf(item: CosmeticItem | string): { cost: Record<Material, number>; rare: VillageRare } {
   const def = typeof item === 'string' ? COSMETIC_BY_ID[item] : item;
-  if (!def) return 0;
-  if (def.free) return 0;
-  return Math.round(def.basePrice * settings.goldPriceMultiplier);
+  const cost = { madeira: 0, pedra: 0, ferro: 0, redstone: 0 } as Record<Material, number>;
+  const rare: VillageRare = { diamante: 0, esmeralda: 0 };
+  if (!def || def.free) return { cost, rare };
+  for (const m of MATERIALS) cost[m] = Math.max(0, Math.floor(def.cost?.[m] ?? 0));
+  rare.diamante = Math.max(0, Math.floor(def.rare?.diamante ?? 0));
+  rare.esmeralda = Math.max(0, Math.floor(def.rare?.esmeralda ?? 0));
+  return { cost, rare };
+}
+
+/** Vende no Mercado: tem preço em materiais (peça de marco e inicial não vendem). */
+export function isForSale(item: CosmeticItem | string): boolean {
+  const def = typeof item === 'string' ? COSMETIC_BY_ID[item] : item;
+  if (!def || def.free) return false;
+  const { cost, rare } = costOf(def);
+  return MATERIALS.some((m) => cost[m] > 0) || rare.diamante > 0 || rare.esmeralda > 0;
+}
+
+/** O que ainda falta para comprar, por material e raro (só os que faltam, com a quantidade). */
+export function missingFor(
+  have: { materials: Partial<Record<Material, number>>; rare: Partial<VillageRare> },
+  item: CosmeticItem | string
+): Array<{ key: Material | keyof VillageRare; need: number }> {
+  const { cost, rare } = costOf(item);
+  const out: Array<{ key: Material | keyof VillageRare; need: number }> = [];
+  for (const m of MATERIALS) {
+    const gap = cost[m] - (Number(have.materials[m]) || 0);
+    if (gap > 0) out.push({ key: m, need: gap });
+  }
+  for (const r of ['esmeralda', 'diamante'] as const) {
+    const gap = rare[r] - (Number(have.rare[r]) || 0);
+    if (gap > 0) out.push({ key: r, need: gap });
+  }
+  return out;
 }
 
 export function canBuy(
   village: Pick<VillageDoc, 'owned'>,
-  gold: number,
+  have: { materials: Partial<Record<Material, number>>; rare: Partial<VillageRare> },
   item: CosmeticItem | string,
-  settings: Pick<VillageSettings, 'goldPriceMultiplier'> = DEFAULT_VILLAGE_SETTINGS,
   level?: number
-): { ok: boolean; reason: 'ok' | 'owned' | 'gold' | 'unknown' | 'free' | 'level'; minLevel?: number } {
+): { ok: boolean; reason: 'ok' | 'owned' | 'materials' | 'unknown' | 'free' | 'level' | 'not_for_sale'; minLevel?: number } {
   const def = typeof item === 'string' ? COSMETIC_BY_ID[item] : item;
   if (!def) return { ok: false, reason: 'unknown' };
   if (def.free) return { ok: false, reason: 'free' };
+  if (village.owned.includes(def.id)) return { ok: false, reason: 'owned' };
+  if (!isForSale(def)) return { ok: false, reason: 'not_for_sale' };
   const need = def.minLevel ?? 0;
   if (typeof level === 'number' && level < need) return { ok: false, reason: 'level', minLevel: need };
-  if (village.owned.includes(def.id)) return { ok: false, reason: 'owned' };
-  const price = priceOf(def, settings);
-  if (gold < price) return { ok: false, reason: 'gold' };
+  if (missingFor(have, def).length) return { ok: false, reason: 'materials' };
   return { ok: true, reason: 'ok' };
 }
 

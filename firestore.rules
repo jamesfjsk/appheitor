@@ -20,9 +20,18 @@ service cloud.firestore {
       // Admin pode ler todo mundo; usuário lê o próprio doc
       allow read: if signedIn() && (isAdmin() || uid == request.auth.uid);
 
-      // Admin pode criar/atualizar qq usuário;
-      // usuário pode atualizar o próprio perfil básico
-      allow write: if signedIn() && (isAdmin() || uid == request.auth.uid);
+      // Papel e vínculo são do pai (ou do console). Conta nova nasce criança e sem vínculo:
+      // antes (até 12/2026) qualquer conta podia gravar role 'admin' no próprio doc.
+      allow create: if isAdmin() || (
+        signedIn() && uid == request.auth.uid
+        && request.resource.data.role == 'child'
+        && !('managedChildId' in request.resource.data)
+      );
+      allow update: if isAdmin() || (
+        signedIn() && uid == request.auth.uid
+        && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['role', 'managedChildId'])
+      );
+      allow delete: if isAdmin();
     }
 
     // ---------- PROGRESS ----------

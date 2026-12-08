@@ -14,6 +14,8 @@ import {
   selectValidQuestions,
   dilemaDeConta,
   stripCertaPrefix,
+  trapMathMismatch,
+  trapNamesOption,
   validateQuestion,
   type RawQuestion,
 } from '../validateQuestion';
@@ -31,8 +33,9 @@ interface FixtureRow extends RawQuestion {
 const rows = fixture as FixtureRow[];
 const byId = new Map(rows.map((r) => [r.id, r]));
 
-test('P0.2: 34 códigos nomeados', () => {
-  expect(REJECT_CODES).toHaveLength(34);
+test('P0.2: 35 códigos nomeados', () => {
+  expect(REJECT_CODES).toHaveLength(35);
+  expect(REJECT_CODES).toContain('trap_conta_errada');
   expect(REJECT_CODES).toContain('explicacao_em_ingles');
   expect(REJECT_CODES).toContain('ingles_sem_marcador');
   expect(REJECT_CODES).toContain('futebol_solto');
@@ -659,6 +662,37 @@ test('10b-2: palavra da certa no enunciado', () => {
   ];
   expect(published).toHaveLength(20);
   for (const q of published) expect(validateQuestion(q).includes('enunciado_vazou')).toBe(false);
+});
+
+test('trap: a unidade não nomeia opção e a conta do trap bate com a opção que ele cita (08/12/2026)', () => {
+  const options = ['1 real', '2 reais', '3 reais', '4 reais'];
+  const bad = 'Quem marca 2 reais comparou os preços totais, 24 menos 20, e esqueceu que as ofertas têm quantidades diferentes.';
+  // "reais" está em todas: só o "2 reais" é nomeado; antes a dica aparecia para quem marcou "4 reais"
+  expect(trapNamesOption(bad, '2 reais', options)).toBe(true);
+  expect(trapNamesOption(bad, '4 reais', options)).toBe(false);
+  expect(trapNamesOption(bad, '3 reais', options)).toBe(false);
+  // borda de palavra: "4 reais" não casa dentro de "24 reais"
+  expect(trapNamesOption('Quem marca 24 reais somou tudo.', '4 reais', ['4 reais', '24 reais'])).toBe(false);
+  // número da conta não conta como opção citada
+  expect(trapNamesOption('Quem marca 12 contou só as vitórias, 3 vezes 4, e esqueceu os empates.', '4', ['14', '12', '7', '4'])).toBe(false);
+  // a conta do trap (24 - 20 = 4) é outra opção: recusa
+  expect(trapMathMismatch(bad, options, '1 real')).toBe(true);
+  const q = {
+    question: 'Na feira, 4 abacaxis custam 20 reais e 6 abacaxis custam 24 reais. Quanto se economiza em cada abacaxi na oferta mais barata?',
+    options,
+    answer: '1 real',
+    why: 'Economiza 1 real porque 20 dividido por 4 dá 5 reais cada, 24 dividido por 6 dá 4, e 5 menos 4 fecha 1.',
+    trap: bad,
+    kind: 'knowledge' as const,
+    subject: 'matematica',
+    skill: 'MAT.OP2',
+    bloom: 'aplicar',
+  };
+  expect(validateQuestion(q).includes('trap_conta_errada')).toBe(true);
+  // o molde do prompt (15 - 12 = 3, cita 3 reais) continua valendo
+  const good = 'Quem marca 3 reais comparou os preços totais, 15 menos 12, e esqueceu que as ofertas têm quantidades diferentes.';
+  expect(trapMathMismatch(good, ['1 real', '2 reais', '3 reais', '5 reais'], '1 real')).toBe(false);
+  expect(validateQuestion({ ...q, trap: 'Quem marca 4 reais comparou os preços totais, 24 menos 20, e esqueceu que as ofertas têm quantidades diferentes.' }).includes('trap_conta_errada')).toBe(false);
 });
 
 void run();

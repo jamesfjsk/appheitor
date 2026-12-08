@@ -101,7 +101,9 @@ export function countersOf(activities: CareerActivity[]): CareerCounters {
   return {
     projects: paid.length,
     projectsFixed: paid.filter((a) => a.fixedAfterFailure).length,
-    ownProblemProjects: paid.filter((a) => a.templateId === 'problema').length,
+    // A solução construída é a encomenda 'problema-execucao' (specialty engenheiro); a 'problema' é só achar o problema
+    // (specialty inventor) e nem entra em activitiesOf. Contar só 'problema' deixava o Inventor inalcançável.
+    ownProblemProjects: paid.filter((a) => a.templateId === 'problema-execucao' || a.templateId === 'problema').length,
   };
 }
 

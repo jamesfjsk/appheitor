@@ -10,7 +10,7 @@ import { QuizThemeSeed } from '../config/quizCurriculum';
 import { weekdayOf } from '../utils/clock';
 import { DAILY_QUIZ_MODEL, normalizeQuizText, reflectionLocalSay, touchesIdea, REFLECT_OFFTOPIC } from './quiz/provaRules';
 import { buildPrompt, DILEMMA_RULE, replacementBrief } from './quiz/dailyPrompt';
-import { parseSageSay, SAGE_LOCAL_OK } from './quiz/sageSay';
+import { parseSageSay, SAGE_LOCAL_OK, clipSage } from './quiz/sageSay';
 import { QUIZ_SPARE, QUIZ_VALIDATOR_ENFORCE, quizMaxTokens } from './quiz/quizTokens';
 import { applyReview, parseReview, rescueDilemma, REVIEWER_MODEL, reviewBatch, reviewSystem, type QuizDuvida, type ReviewItem } from './quiz/reviewer';
 import { dropRepeated, type DedupeNeedle } from './quiz/dedupe';
@@ -539,13 +539,6 @@ export interface ReflectionJudge {
 const JUDGE_TIMEOUT_MS = 18_000;
 const REFLECT_WAIT = 'O Sábio não leu desta vez. Entrega de novo daqui a um instante.';
 
-function clipSage(say: string): string {
-  const clean = say.replace(/\s+/g, ' ').trim();
-  if (clean.length <= 160) return clean;
-  const slice = clean.slice(0, 160);
-  const sp = slice.lastIndexOf(' ');
-  return (sp > 40 ? slice.slice(0, sp) : slice).trim();
-}
 
 /**
  * A prova só conta depois desta leitura: lixo cai na hora; a IA diz se a frase
@@ -557,24 +550,32 @@ export async function judgeReflection(input: {
   title: string;
   lesson: string;
   forceOffline?: boolean;
+  /** O Sábio já pediu uma vez para ligar com o tema. Só vale quando a IA não responde. */
+  offtopicAsked?: boolean;
 }): Promise<ReflectionJudge> {
   const about = { prompt: input.prompt, title: input.title, lesson: input.lesson };
   const localSay = reflectionLocalSay(input.text, about);
   if (localSay) return { ok: false, say: localSay, source: 'local' };
   const localOk = (): ReflectionJudge => {
-    if (!touchesIdea(input.text, about)) return { ok: false, say: REFLECT_OFFTOPIC, source: 'local' };
+    if (!touchesIdea(input.text, about) && !input.offtopicAsked) return { ok: false, say: REFLECT_OFFTOPIC, source: 'local' };
     return { ok: true, say: SAGE_LOCAL_OK, source: 'local' };
   };
   if (input.forceOffline || !isAIConfigured()) return localOk();
 
   const lesson = input.lesson.replace(/\s+/g, ' ').trim().slice(0, 400);
-  const system = `Você é o Sábio da Vila. Lê a reflexão de um menino de 10 anos (5º ano) sobre a ideia do dia.
+  const system = `Você é o Sábio da Vila. Lê a reflexão de um menino de 10 anos (5º ano) sobre a ideia do dia. Ele escreve com erros de ortografia e sem pontuação: isso NÃO é motivo de recusa. Leia pelo som ("ajente" = a gente, "comsigo" = consigo).
 
-Aceita (ok=true) se ele responde a pergunta com as próprias palavras e fala da ideia ou de como usar isso hoje (escola, casa, futebol, amigos). Tem que ter um pensamento dele.
+Aceita (ok=true) só se as duas coisas valem:
+1. Ele RESPONDE A PERGUNTA feita (não outra pergunta parecida, não só o tema em geral).
+2. Tem um pensamento dele: um exemplo, um motivo, um "porque", algo da vida dele (escola, casa, futebol, amigos, jogos).
 
-Recusa (ok=false) se for teclado, palavras soltas, recado vazio ("foi legal", "não sei"), cópia da pergunta ou da ideia, ou se não tem a ver com o tema.
+Recusa (ok=false) se: tem palavra inventada ou letras soltas sem sentido ("dasdsad", "asadd"), mesmo que parte da frase faça sentido; for "não sei", "foi legal", "ela era legal" ou outro recado vazio; for cópia da pergunta ou da ideia; não tiver a ver com o tema; ou falar de outra coisa e não responder o que foi perguntado.
 
-Voz: uma frase de jogo, sem ouro, sem pontos, sem o nome dele, sem "Salvar". Se recusou, diz o que falta. Se aceitou, uma frase sobre algo específico que ele escreveu: retome a ideia dele com as palavras dele e, se couber, termine com uma pergunta curta que leve a ideia adiante. Sem elogiar a pessoa, sem nota, sem "muito bem". Exemplo: ele escreveu que ia pensar duas vezes e economizar mais — "Esperar para juntar mais: foi isso mesmo. Que brinquedo você esperaria uma semana?"
+Voz: no máximo 150 caracteres, uma frase de jogo, sem ouro, sem pontos, sem o nome dele, sem "Salvar".
+- Se recusou: diz com calma o que falta, apontando a pergunta. Ex.: "A pergunta é como os fósseis mudam o que sabemos do passado. Conta uma coisa que um fóssil mostrou."
+- Se aceitou: retome algo específico que ele escreveu, com as palavras dele. Se ele disse algo errado sobre a ideia (um fato ou uma conta errada), aceite se ele pensou, mas corrija com gentileza na mesma frase. Se couber, termine com uma pergunta curta que volte à ideia do dia (não puxe para outro assunto, como brinquedo ou comida, se a ideia não é essa).
+- Proibido: "boa ideia", "muito bem", "incrível", "importante", elogio à pessoa ou nota.
+Exemplo: ele escreveu que ia pensar duas vezes e economizar mais. Fala: "Esperar para juntar mais: foi isso mesmo. Que brinquedo você esperaria uma semana?"
 
 Responda SOMENTE JSON: {"ok": true ou false, "say": "frase curta"}`;
   const user = `Ideia: ${input.title}\n${lesson}\n\nPergunta: ${input.prompt}\n\nEle escreveu: ${input.text.trim()}`;

@@ -370,6 +370,7 @@ Não fazer nesta etapa: restilizar o painel; mexer na Vagoneta fora de bug do E2
 | `src/services/village/bank.ts` (`vaultInterestPct`) | Cofre | decisão 27 | Cofrinho, `goalsService.applyWeeklyInterest` | educação financeira (paciência) |
 | `src/services/goalsService.ts` (`redeemGoal`, `unlockOn`) | Cofre | decisão 28 | Cofrinho, `firestore.rules` | educação financeira (resgatar) |
 | `src/components/hero/village/drawAmbient.ts` (`skipLotSprite`, `coverPaintedLookout`); `village.ts` (`previewBuildingLevel`) | hotfix | Heitor 21/09 | `VillageScene` desenha `torre-1..3` no morro | não ensina |
+| `src/config/createAi.ts`, `CreateAiTrail.tsx`, aba CreateAI do Laboratório, `careerService` (`ensureCreateAi`) | CreateAI, 08/12 | treino 5 aprovado; site `createai.microbit.org` | lições `cai-1`…`cai-4`; XP e 1 redstone; competência `ia`; não muda título | ensinar a máquina: o modelo só sabe o gesto gravado (`docs/conteudo/ENGENHEIRO_TREINOS.md`) |
 
 ### Vagoneta da Mina: o que é e ficha pedagógica
 

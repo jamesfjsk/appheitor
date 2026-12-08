@@ -6,6 +6,7 @@ import {
   careerSnapshot,
   careerTowerStats,
   competencyLevels,
+  countersOf,
   labLevelOf,
   rankFor,
   unlockedTrainings,
@@ -90,6 +91,12 @@ test('Torre: treino 7 acende o Primeiro circuito e o Técnico é o degrau 1', ()
   expect(stats.careerRank).toBe(1);
   expect(stats.assignmentsApproved).toBe(1);
   expect(stats.bugsFixed).toBe(0);
+});
+
+test('Inventor alcançável: a execução do problema da casa conta como projeto próprio', () => {
+  const exec: CareerActivity = { id: 'p1', kind: 'paid', templateId: 'problema-execucao', competencies: ['projeto'] };
+  const other: CareerActivity = { id: 'p2', kind: 'paid', templateId: 'alarme', competencies: ['projeto'] };
+  expect(countersOf([exec, other])).toEqual({ projects: 2, projectsFixed: 0, ownProblemProjects: 1 });
 });
 
 void run();

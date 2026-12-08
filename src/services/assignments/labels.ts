@@ -39,6 +39,7 @@ export const COMPETENCY_LABEL: Record<string, string> = {
   debug: 'Encontrar o erro',
   bancada: 'Bancada organizada',
   projeto: 'Projeto do começo ao fim',
+  ia: 'Ensinar a máquina',
 };
 
 export function competencyName(id: string): string {

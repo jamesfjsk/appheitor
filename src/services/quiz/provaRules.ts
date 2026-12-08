@@ -102,6 +102,43 @@ export function hasKeyMash(text: string): boolean {
   return /(.)\1{3,}/.test(compact);
 }
 
+/** Palavras reais feitas só com a fileira do meio do teclado. */
+const HOME_ROW_WORDS = new Set([
+  'sala', 'salas', 'fala', 'falas', 'falha', 'falhas', 'salada', 'saladas', 'gala', 'alga', 'algas',
+  'dada', 'dado', 'dados', 'jaja', 'haha', 'hahaha', 'sal', 'gas', 'asa', 'asas', 'lha', 'lhas',
+  'galhada', 'dash', 'flash', 'hash',
+]);
+const JUNK_SINGLE_OK = new Set(['a', 'e', 'o', 'y', 'i', 'x']);
+
+/**
+ * Palavras inventadas no teclado: "dasdsadas", "asadd", "sda".
+ * Conta tokens feitos só de asdfghjkl, sem vogal com 3+ letras, ou letra solta.
+ */
+export function gibberishWords(text: string): number {
+  const words = normalizeQuizText(text).split(' ').filter(Boolean);
+  let junk = 0;
+  for (const w of words) {
+    if (/\d/.test(w)) continue;
+    if (w.length === 1) {
+      if (!JUNK_SINGLE_OK.has(w)) junk += 1;
+      continue;
+    }
+    if (w.length >= 3 && /^[asdfghjkl]+$/.test(w) && !HOME_ROW_WORDS.has(w)) {
+      junk += 1;
+      continue;
+    }
+    if (w.length >= 3 && !/[aeiouy]/.test(w) && !/^k+$/.test(w)) junk += 1;
+  }
+  return junk;
+}
+
+export function hasGibberish(text: string): boolean {
+  const total = normalizeQuizText(text).split(' ').filter(Boolean).length;
+  if (total === 0) return false;
+  const junk = gibberishWords(text);
+  return junk >= 3 || junk / total >= 0.25;
+}
+
 const FILLER = new Set([
   'que', 'para', 'porque', 'isso', 'essa', 'esse', 'uma', 'uns', 'com', 'por', 'nao', 'sim',
   'ele', 'ela', 'voce', 'como', 'mais', 'menos', 'muito', 'ainda', 'hoje', 'amanha', 'quando',
@@ -229,6 +266,7 @@ export const REFLECT_MASH = 'Isso não é frase. Escreve de verdade, sem apertar
 export const REFLECT_COPY = 'Isso é a pergunta, não a sua resposta. Escreve com a sua boca.';
 export const REFLECT_THIN = 'Tá repetindo a mesma palavra. Diz o que ficou, com palavras diferentes.';
 export const REFLECT_OFFTOPIC = 'Isso não fala da ideia de hoje. Lê a pergunta de novo e responde com a sua boca.';
+export const REFLECT_GIBBERISH = 'Tem palavra inventada aí. Escreve frases de verdade, com as suas palavras.';
 
 export function reflectOfftopicSay(title: string): string {
   const theme = title.replace(/\s+/g, ' ').trim();
@@ -241,6 +279,7 @@ export function reflectionLocalSay(text: string, about: { prompt: string; title:
   // Piso da primeira semana. O de 12 palavras fica em reflectionGate.
   if (reflectionWordCount(trimmed) < 8) return REFLECT_SHORT;
   if (hasKeyMash(trimmed)) return REFLECT_MASH;
+  if (hasGibberish(trimmed)) return REFLECT_GIBBERISH;
   if (hasRepeatedWord(trimmed, 4) || uniqueWordCount(trimmed) < 6) return REFLECT_THIN;
   if (contentWords(trimmed).length < 3) return REFLECT_SHORT;
   if (copiesSource(trimmed, about.prompt) || copiesSource(trimmed, about.title) || copiesSource(trimmed, about.lesson)) {
@@ -255,6 +294,7 @@ export function reflectionOk(text: string, about?: { prompt: string; title: stri
   if (reflectionWordCount(trimmed) < REFLECTION_MIN_WORDS) return false;
   if (hasRepeatedWord(trimmed, 4)) return false;
   if (hasKeyMash(trimmed)) return false;
+  if (hasGibberish(trimmed)) return false;
   if (uniqueWordCount(trimmed) < 6) return false;
   if (contentWords(trimmed).length < 3) return false;
   return true;
@@ -337,6 +377,7 @@ export function reflectionGate(
   const trimmed = text.trim();
   if (reflectionWordCount(trimmed) < reflectionMinWords(launchedOn, today)) return { ok: false, code: 'short', say: REFLECT_SHORT };
   if (hasKeyMash(trimmed)) return { ok: false, code: 'mash', say: REFLECT_MASH };
+  if (hasGibberish(trimmed)) return { ok: false, code: 'mash', say: REFLECT_GIBBERISH };
   if (hasRepeatedWord(trimmed, 4) || uniqueWordCount(trimmed) < 6) return { ok: false, code: 'thin', say: REFLECT_THIN };
   if (contentWords(trimmed).length < 3) return { ok: false, code: 'short', say: REFLECT_SHORT };
   if (copiesSource(trimmed, about.prompt) || copiesSource(trimmed, about.title) || copiesSource(trimmed, about.lesson)) {

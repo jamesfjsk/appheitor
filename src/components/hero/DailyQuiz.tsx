@@ -18,7 +18,6 @@ import { setAppBusy } from '../../services/appUpdate';
 import { VERSION_PANEL, VERSION_TABLE } from '../../services/generationGuard';
 import { EXPLAIN_READ_MS, LESSON_READ_MS, quizScoreOf, readingMs, readRingDash, reflectionGate, reflectionMinWords, reflectionThemeHits, reflectionWordCount, SAGE_DOT_MS, SAGE_LINE_MS, sageReadFrame, sageReadSpeech, retryable } from '../../services/quiz/provaRules';
 import { nudgeFor, nudgeIdsInWindow, rememberNudge, resultLine } from '../../services/quiz/nudge';
-import { SAGE_LOCAL_OK } from '../../services/quiz/sageSay';
 import type { BankAttempt } from '../../services/quiz/bankWrite';
 import { prefetchLesson, prefetchVerdicts, speakProvaLesson, speakProvaVerdict, stopProvaVoice } from '../../services/quiz/provaSpeak';
 import { playText, TTS_SPEED_SLOW } from '../../services/englishTts';
@@ -655,15 +654,16 @@ const DailyQuiz: React.FC<DailyQuizProps> = ({ onComplete, onPending, openReques
     setSaving(true);
     playQuill();
     try {
-      const verdict = waiveTheme
-        ? { ok: true, say: SAGE_LOCAL_OK, source: 'local' as const }
-        : await judgeReflection({
-          text: reflection,
-          prompt: quiz.reflectionPrompt,
-          title: quiz.theme.title,
-          lesson: quiz.theme.lesson,
-          forceOffline: modules.aiGeneration === false,
-        });
+      // Sem palavra do tema, a IA lê do mesmo jeito: antes, a segunda entrega
+      // passava sem ninguém ler, e texto sem sentido entrava (pai, 08/12).
+      const verdict = await judgeReflection({
+        text: reflection,
+        prompt: quiz.reflectionPrompt,
+        title: quiz.theme.title,
+        lesson: quiz.theme.lesson,
+        forceOffline: modules.aiGeneration === false,
+        offtopicAsked: waiveTheme,
+      });
       if (gen !== readGen.current) return;
       pendingRef.current = verdict;
       verdictAt.current = performance.now() - readStarted.current;

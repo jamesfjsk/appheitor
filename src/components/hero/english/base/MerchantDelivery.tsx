@@ -10,7 +10,7 @@ import { useSound } from '../../../../contexts/SoundContext';
 import { FirestoreService } from '../../../../services/firestoreService';
 import { completeContract } from '../../../../services/englishBaseService';
 import { playText, prefetchAudio, stopAudio, TTS_SPEED_SLOW } from '../../../../services/englishTts';
-import { PT_TALK } from '../../../../services/quiz/provaSpeak';
+import { PT_COMERCIANTE } from '../../../../services/quiz/provaSpeak';
 import { evaluateRoom } from '../../../../services/english/merchantRoom';
 import {
   DEFAULT_MERCHANT_SCENE,
@@ -301,7 +301,7 @@ const MerchantDelivery: React.FC<Props> = ({ uid, date, contract, sfx, onDone, o
     setBalloon(floorShot ? floorAsk : (content.translation[index] || 'Coloca o que pedi no lugar.'));
     const fix = correctionFix(steps[index], null);
     prefetchAudio([fix.en], { lang: 'en' });
-    prefetchAudio([fix.pt, praiseLine(steps[index], index), content.translation[index] || ''], PT_TALK);
+    prefetchAudio([fix.pt, praiseLine(steps[index], index), content.translation[index] || ''], PT_COMERCIANTE);
   };
 
   const listen = async (slow = false) => {
@@ -473,7 +473,7 @@ const MerchantDelivery: React.FC<Props> = ({ uid, date, contract, sfx, onDone, o
       });
       void (async () => {
         setSpeaking('play');
-        await playText(praise, PT_TALK);
+        await playText(praise, PT_COMERCIANTE);
         setSpeaking(null);
         setPlacements([]);
         advance(stepIndex, shown, nextFirst, nextLast, nextKept, listens, nextAttempts, n, glossary, nextMisses);
@@ -525,10 +525,10 @@ const MerchantDelivery: React.FC<Props> = ({ uid, date, contract, sfx, onDone, o
         const heard = floorShot ? `Put the ${floorItem} under the window.` : content.sentences[stepIndex];
         await playText(heard, { lang: 'en' });
       } else if (help.supportLevel === 2 && help.hint) {
-        await playText(help.hint, PT_TALK);
+        await playText(help.hint, PT_COMERCIANTE);
       } else {
         await playText(fix.en, { lang: 'en' });
-        await playText(fix.pt, PT_TALK);
+        await playText(fix.pt, PT_COMERCIANTE);
       }
       setSpeaking(null);
       doneResolve();

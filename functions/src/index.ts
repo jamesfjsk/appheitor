@@ -7,6 +7,7 @@ import { defineSecret } from 'firebase-functions/params';
 import { createHash } from 'crypto';
 import { AI_MONTHLY_USD_CAP, estimateMonthUsd } from './aiPrices';
 import { nowBrazil } from './clock';
+import { blockEleven, blockMsFor, elevenBlocked, elevenCacheKey, ElevenError, elevenSynth, ELEVEN_MODEL, roleOf, speedTagOf } from './eleven';
 import { sendPush, tokensOf } from './push';
 
 export { chatReaction, chatRelay, chatSeen, telegramSetup, telegramWebhook } from './telegram';
@@ -16,6 +17,7 @@ export { dailyReport, quizNudge } from './report';
 initializeApp();
 const db = getFirestore();
 const OPENAI_API_KEY = defineSecret('OPENAI_API_KEY');
+const ELEVENLABS_API_KEY = defineSecret('ELEVENLABS_API_KEY');
 const REGION = 'southamerica-east1';
 const CHAT_MODELS = new Set(['gpt-4o-mini', 'gpt-4o', 'gpt-4.1-mini']);
 const TTS_MODELS = new Set(['gpt-4o-mini-tts']);
@@ -31,6 +33,8 @@ type Payload = {
   voice?: string;
   speed?: number;
   lang?: string;
+  /** Papel da voz na dublagem: sabio, comerciante, narradora (o inglês é sempre en). */
+  role?: string;
 };
 
 const TTS_INSTRUCTIONS =
@@ -89,12 +93,23 @@ function reminderDue(item: {
   return now.hour > targetH || (now.hour === targetH && now.minute >= targetM);
 }
 
-async function modulesOf(): Promise<{ aiGeneration: boolean; tts: boolean }> {
+/** Só a família usa a IA paga: o pai (role admin) ou uma criança ligada a um pai (managedChildId). */
+async function isFamilyMember(uid: string): Promise<boolean> {
+  const me = (await db.doc(`users/${uid}`).get()).data();
+  if (me?.role === 'admin') return true;
+  const linked = await db.collection('users').where('managedChildId', '==', uid).limit(1).get();
+  if (!linked.empty) return true;
+  // A conta de teste não tem pai ligado, mas é da família
+  return uid === 'DydxTQ0cGEbX46LLlQxxD123pQD3';
+}
+
+async function modulesOf(): Promise<{ aiGeneration: boolean; tts: boolean; ttsPremium: boolean }> {
   const snap = await db.doc('settings/modules').get();
   const data = snap.data() || {};
   return {
     aiGeneration: data.aiGeneration !== false,
     tts: data.tts !== false,
+    ttsPremium: data.ttsPremium !== false,
   };
 }
 
@@ -123,8 +138,27 @@ async function bumpUsage(model: string, calls: number, inputTokens = 0, outputTo
 }
 
 
-export const openai = onCall({ region: REGION, secrets: [OPENAI_API_KEY] }, async (request) => {
+/** Créditos da ElevenLabs à parte: o plano é pago adiantado e não entra no teto em dólar da OpenAI. */
+async function bumpEleven(chars: number, credits: number): Promise<void> {
+  const month = nowBrazil().date.slice(0, 7);
+  await db.doc(`aiUsage/${month}`).set({
+    elevenCalls: FieldValue.increment(1),
+    elevenChars: FieldValue.increment(chars),
+    elevenCredits: FieldValue.increment(credits),
+  }, { merge: true });
+}
+
+async function saveTts(hash: string, text: string, buf: Buffer, provider: 'eleven' | 'openai'): Promise<string> {
+  const file = getStorage().bucket().file(`english/tts/${hash}.mp3`);
+  await file.save(buf, { contentType: 'audio/mpeg', metadata: { cacheControl: 'public, max-age=31536000, immutable' } });
+  const url = await getDownloadURL(file);
+  await db.doc(`englishAudio/${hash}`).set({ text, url, provider, createdAt: new Date() }, { merge: true });
+  return url;
+}
+
+export const openai = onCall({ region: REGION, secrets: [OPENAI_API_KEY, ELEVENLABS_API_KEY] }, async (request) => {
   if (!request.auth) throw new HttpsError('unauthenticated', 'Entre na conta para usar a IA.');
+  if (!(await isFamilyMember(request.auth.uid))) throw new HttpsError('permission-denied', 'A IA é só da família.');
   const body = (request.data || {}) as Payload;
   const kind = body.kind === 'tts' ? 'tts' : 'chat';
   const mods = await modulesOf();
@@ -137,12 +171,11 @@ export const openai = onCall({ region: REGION, secrets: [OPENAI_API_KEY] }, asyn
   const key = OPENAI_API_KEY.value();
   if (!key) throw new HttpsError('failed-precondition', 'A chave da OpenAI ainda não foi configurada no servidor.');
 
-  // Custo, não chamadas: vale para chat e voz. Só recusa no caso alarmante.
-  if (estimateMonthUsd(await monthUsage()) >= AI_MONTHLY_USD_CAP) {
-    throw new HttpsError('resource-exhausted', 'Teto mensal de IA: US$ 50');
-  }
-
   if (kind === 'chat') {
+    // Custo, não chamadas. Só recusa no caso alarmante. A voz confere o teto só quando gera na OpenAI.
+    if (estimateMonthUsd(await monthUsage()) >= AI_MONTHLY_USD_CAP) {
+      throw new HttpsError('resource-exhausted', 'Teto mensal de IA: US$ 50');
+    }
     const model = CHAT_MODELS.has(body.model || '') ? (body.model as string) : 'gpt-4o-mini';
     await bumpUsage(model, 1);
     const input = typeof body.input === 'string' ? { system: '', user: body.input, maxTokens: 800 } : (body.input || {});
@@ -186,7 +219,38 @@ export const openai = onCall({ region: REGION, secrets: [OPENAI_API_KEY] }, asyn
   const ttsModel = TTS_MODELS.has(body.model || '') ? (body.model as string) : 'gpt-4o-mini-tts';
   const ttsSpeed = ttsSpeedOf(body.speed);
   const ttsVoice = ttsVoiceOf(body.voice);
-  const ttsInstructions = ttsInstructionsOf(ttsLangOf(body.lang));
+  const ttsLang = ttsLangOf(body.lang);
+  const ttsInstructions = ttsInstructionsOf(ttsLang);
+
+  // 1. Dublagem (ElevenLabs). Qualquer falha cai na voz da OpenAI, sem erro para a criança.
+  const elevenKey = ELEVENLABS_API_KEY.value();
+  if (mods.ttsPremium && elevenKey && !elevenBlocked()) {
+    const role = roleOf(body.role, ttsLang);
+    const tag = speedTagOf(ttsSpeed);
+    const hash = createHash('sha256').update(elevenCacheKey(role, tag, text)).digest('hex');
+    const cached = (await db.doc(`englishAudio/${hash}`).get()).data();
+    if (typeof cached?.url === 'string' && cached.url) return { url: cached.url, provider: 'eleven' };
+    try {
+      const { buf, credits } = await elevenSynth(elevenKey, role, tag, text);
+      await bumpEleven(text.length, credits);
+      const url = await saveTts(hash, text, buf, 'eleven');
+      return { url, provider: 'eleven' };
+    } catch (e) {
+      if (e instanceof ElevenError) {
+        const ms = blockMsFor(e.status, e.detail);
+        if (ms > 0) blockEleven(ms);
+      }
+      console.warn(`${ELEVEN_MODEL}: caiu na OpenAI`, e instanceof Error ? e.message : e);
+    }
+  }
+
+  // 2. Voz da OpenAI: primeiro o que já está gravado, depois gera (com o teto em dólar).
+  const hash = createHash('sha256').update(`${ttsModel}|${ttsVoice}|${ttsSpeed}|${ttsInstructions}|${text}`).digest('hex');
+  const old = (await db.doc(`englishAudio/${hash}`).get()).data();
+  if (typeof old?.url === 'string' && old.url) return { url: old.url, provider: 'openai' };
+  if (estimateMonthUsd(await monthUsage()) >= AI_MONTHLY_USD_CAP) {
+    throw new HttpsError('resource-exhausted', 'Teto mensal de IA: US$ 50');
+  }
   await bumpUsage(ttsModel, 1, 0, 0, text.length);
   const speech = await fetch('https://api.openai.com/v1/audio/speech', {
     method: 'POST',
@@ -204,14 +268,8 @@ export const openai = onCall({ region: REGION, secrets: [OPENAI_API_KEY] }, asyn
     const detail = await speech.text().catch(() => '');
     throw new HttpsError('internal', `OpenAI TTS ${speech.status}: ${detail.slice(0, 180)}`);
   }
-  const buf = Buffer.from(await speech.arrayBuffer());
-  const hash = createHash('sha256').update(`${ttsModel}|${ttsVoice}|${ttsSpeed}|${ttsInstructions}|${text}`).digest('hex');
-  const path = `english/tts/${hash}.mp3`;
-  const file = getStorage().bucket().file(path);
-  await file.save(buf, { contentType: 'audio/mpeg', metadata: { cacheControl: 'public, max-age=31536000, immutable' } });
-  const url = await getDownloadURL(file);
-  await db.doc(`englishAudio/${hash}`).set({ text, url, createdAt: new Date().toISOString() }, { merge: true });
-  return { url };
+  const url = await saveTts(hash, text, Buffer.from(await speech.arrayBuffer()), 'openai');
+  return { url, provider: 'openai' };
 });
 
 export const agendaReminders = onSchedule({ region: REGION, schedule: 'every 5 minutes', timeZone: 'America/Sao_Paulo' }, async () => {

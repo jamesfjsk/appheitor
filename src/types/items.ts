@@ -2,7 +2,8 @@ import type { Material } from './english';
 import type { GearSlot } from './village';
 
 export type ItemKind = 'cosmetic' | 'gear' | 'material' | 'rare' | 'reward_icon' | 'milestone';
-export type ItemRarity = 'comum' | 'raro' | 'epico' | 'exclusivo';
+/** Cinco níveis, na convenção que criança conhece de jogo: cinza, verde, azul, roxo, laranja (08/12/2026). */
+export type ItemRarity = 'comum' | 'incomum' | 'raro' | 'epico' | 'lendario';
 export type ItemSource = 'loja' | 'oficina' | 'patente' | 'marco' | 'npc' | 'evento' | 'gratis';
 export type ItemSlot =
   | 'skin'
@@ -31,6 +32,10 @@ export interface Item {
   minLevel?: number;
   stage?: number;
   source: ItemSource;
+  /** O que o item faz no jogo, uma linha por efeito (vazio = só visual). */
+  stats?: string[];
+  /** Como se consegue, em uma frase curta (ex.: "Prêmio do nível 30"). */
+  howToGet?: string;
   qty?: number;
 }
 

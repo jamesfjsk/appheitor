@@ -43,22 +43,17 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
   const [childUid, setChildUid] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
 
-  const determineRole = (email: string): 'admin' | 'child' => {
-    return email.includes('pai') || email.includes('admin') ? 'admin' : 'child';
-  };
-
   const ensureUserSetup = async (firebaseUser: FirebaseUser): Promise<{ user: User; childUid: string }> => {
     try {
-      const role = determineRole(firebaseUser.email || '');
-      
-      // Ensure user document exists
+      // O papel vem do doc em users/{uid}; conta nova nasce criança. Antes vinha do e-mail
+      // ("pai"/"admin" no endereço virava admin), o que abria o painel para qualquer cadastro.
       const user = await FirestoreService.ensureUserDocument(
         firebaseUser.uid,
         firebaseUser.email || '',
-        role
+        'child'
       );
 
-      if (role === 'admin') {
+      if (user.role === 'admin') {
         const managedChildId = await FirestoreService.ensureAdminChildLink(firebaseUser.uid);
         await FirestoreService.ensureUserProgress(managedChildId);
         console.log('✅ AUTH - Admin setup complete:', {
@@ -109,7 +104,6 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     });
 
     return () => unsubscribe();
-  // eslint-disable-next-line react-hooks/exhaustive-deps -- ensureUserSetup is stable for the lifetime of the provider; the listener must be registered once
   }, []);
 
   const login = async (email: string, password: string) => {

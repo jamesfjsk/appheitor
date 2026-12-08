@@ -70,10 +70,10 @@ const PIXEL: Record<string, string> = {
 };
 
 const TIER_FRAME: Record<GameAchievement['tier'], ItemRarity> = {
-  bronze: 'comum',
+  bronze: 'incomum',
   prata: 'raro',
   ouro: 'epico',
-  exclusiva: 'exclusivo',
+  exclusiva: 'lendario',
 };
 
 function achIcon(icon: string): string {

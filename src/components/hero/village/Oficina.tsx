@@ -12,6 +12,7 @@ import type { PickaxeLevel } from '../../../types/village';
 import { VILLAGE_LINES } from '../../../data/villageLines';
 import { calculateLevelSystem } from '../../../utils/levelSystem';
 import ItemSlot from './ItemSlot';
+import CostLine from './CostLine';
 import CharacterPreview from './CharacterPreview';
 import ChildSheet from './ChildSheet';
 import Fornalha from './Fornalha';
@@ -133,25 +134,8 @@ const Oficina: React.FC<{
                     state={state}
                     selected={picked === g.id}
                     onClick={() => { playClick(); setPicked(g.id); }}
-                    costChip={(
-                      <span className="text-[9px]">
-                        {MATERIALS.filter((m) => (g.cost[m] || 0) > 0).map((m) => (
-                          <span key={m} className={(materials[m] || 0) >= (g.cost[m] || 0) ? 'text-green-300' : 'text-red-300'}>
-                            {materials[m] || 0}/{g.cost[m]} {MATERIAL_LABELS[m]}{' '}
-                          </span>
-                        ))}
-                        {(g.rare.esmeralda || 0) > 0 && (
-                          <span className={(village.rare.esmeralda || 0) >= (g.rare.esmeralda || 0) ? 'text-green-300' : 'text-red-300'}>
-                            {village.rare.esmeralda || 0}/{g.rare.esmeralda} esmeralda{' '}
-                          </span>
-                        )}
-                        {(g.rare.diamante || 0) > 0 && (
-                          <span className={(village.rare.diamante || 0) >= (g.rare.diamante || 0) ? 'text-green-300' : 'text-red-300'}>
-                            {village.rare.diamante || 0}/{g.rare.diamante} diamante
-                          </span>
-                        )}
-                      </span>
-                    )}
+                    tip={{ level, have: { materials, rare: village.rare } }}
+                    costChip={state === 'seu' ? undefined : <CostLine cost={g.cost} rare={g.rare} have={{ materials, rare: village.rare }} compact />}
                   />
                 );
               })}

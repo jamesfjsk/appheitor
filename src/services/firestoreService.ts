@@ -103,9 +103,9 @@ export class FirestoreService {
           displayName: userData.displayName || (role === 'admin' ? 'Pai' : 'Heitor'),
           role: userData.role || role,
           managedChildId: userData.managedChildId,
-          createdAt: userData.createdAt?.toDate() || new Date(),
-          updatedAt: userData.updatedAt?.toDate() || new Date(),
-          lastLoginTimestamp: userData.lastLoginTimestamp?.toDate() || new Date()
+          createdAt: (userData.createdAt ? asDate(userData.createdAt) : new Date()),
+          updatedAt: (userData.updatedAt ? asDate(userData.updatedAt) : new Date()),
+          lastLoginTimestamp: (userData.lastLoginTimestamp ? asDate(userData.lastLoginTimestamp) : new Date())
         };
       }
 
@@ -213,9 +213,11 @@ export class FirestoreService {
           longestStreak: data.longestStreak || 0,
           rewardsRedeemed: data.rewardsRedeemed || 0,
           totalTasksCompleted: data.totalTasksCompleted || 0,
-          lastActivityDate: data.lastActivityDate?.toDate() || new Date(),
-          updatedAt: data.updatedAt?.toDate() || new Date(),
-          lastDailySummaryProcessedDate: data.lastDailySummaryProcessedDate?.toDate()
+          // asDate aceita Timestamp, Date ou texto ISO: um campo gravado como texto por script
+          // derrubava o login inteiro com "toDate is not a function" (08/12/2026).
+          lastActivityDate: data.lastActivityDate ? asDate(data.lastActivityDate) : new Date(),
+          updatedAt: data.updatedAt ? asDate(data.updatedAt) : new Date(),
+          lastDailySummaryProcessedDate: data.lastDailySummaryProcessedDate ? asDate(data.lastDailySummaryProcessedDate) : undefined
         };
       }
 
@@ -1083,8 +1085,8 @@ export class FirestoreService {
           goldReward: data.goldReward || 25,
           questionsCount: data.questionsCount || 30,
           lastUpdatedBy: data.lastUpdatedBy || '',
-          createdAt: data.createdAt?.toDate() || new Date(),
-          updatedAt: data.updatedAt?.toDate() || new Date()
+          createdAt: (data.createdAt ? asDate(data.createdAt) : new Date()),
+          updatedAt: (data.updatedAt ? asDate(data.updatedAt) : new Date())
         };
       }
       
@@ -1181,9 +1183,9 @@ export class FirestoreService {
           totalQuestions: data.totalQuestions,
           xpEarned: data.xpEarned,
           goldEarned: data.goldEarned,
-          completedAt: data.completedAt?.toDate() || new Date(),
-          createdAt: data.createdAt?.toDate() || new Date(),
-          updatedAt: data.updatedAt?.toDate() || new Date()
+          completedAt: (data.completedAt ? asDate(data.completedAt) : new Date()),
+          createdAt: (data.createdAt ? asDate(data.createdAt) : new Date()),
+          updatedAt: (data.updatedAt ? asDate(data.updatedAt) : new Date())
         };
       });
     } catch (error) {
@@ -1251,8 +1253,8 @@ export class FirestoreService {
           celebrationCompleted: data.celebrationCompleted,
           celebrationCompletedAt: data.celebrationCompletedAt?.toDate(),
           specialMessage: data.specialMessage,
-          createdAt: data.createdAt?.toDate() || new Date(),
-          updatedAt: data.updatedAt?.toDate() || new Date()
+          createdAt: (data.createdAt ? asDate(data.createdAt) : new Date()),
+          updatedAt: (data.updatedAt ? asDate(data.updatedAt) : new Date())
         };
       });
     } catch (error) {
@@ -1336,8 +1338,8 @@ export class FirestoreService {
           } : null,
           repaired: data.repaired === true,
           helmetUsed: data.helmetUsed === true,
-          createdAt: data.createdAt?.toDate() || new Date(),
-          updatedAt: data.updatedAt?.toDate() || new Date()
+          createdAt: (data.createdAt ? asDate(data.createdAt) : new Date()),
+          updatedAt: (data.updatedAt ? asDate(data.updatedAt) : new Date())
         };
       }
       
@@ -1416,7 +1418,7 @@ export class FirestoreService {
           date: data.date,
           xpEarned: data.xpEarned || 0,
           goldEarned: data.goldEarned || 0,
-          completedAt: data.completedAt?.toDate() || new Date()
+          completedAt: (data.completedAt ? asDate(data.completedAt) : new Date())
         };
       });
     } catch (error) {
@@ -1519,8 +1521,8 @@ export class FirestoreService {
               active: data.active !== false,
               status: data.status || 'pending',
               lastCompletedDate: data.lastCompletedDate,
-              createdAt: data.createdAt?.toDate() || new Date(),
-              updatedAt: data.updatedAt?.toDate() || new Date(),
+              createdAt: (data.createdAt ? asDate(data.createdAt) : new Date()),
+              updatedAt: (data.updatedAt ? asDate(data.updatedAt) : new Date()),
               createdBy: data.createdBy || '',
               optional: data.optional === true,
               origin: data.origin === 'child' || data.origin === 'agenda' ? data.origin : 'admin',
@@ -1562,8 +1564,8 @@ export class FirestoreService {
               emoji: data.emoji || '🎁',
               active: data.active !== false,
               requiredLevel: data.requiredLevel || 1,
-              createdAt: data.createdAt?.toDate() || new Date(),
-              updatedAt: data.updatedAt?.toDate() || new Date(),
+              createdAt: (data.createdAt ? asDate(data.createdAt) : new Date()),
+              updatedAt: (data.updatedAt ? asDate(data.updatedAt) : new Date()),
               goalOnly: data.goalOnly === true,
             };
           });
@@ -1600,8 +1602,8 @@ export class FirestoreService {
               longestStreak: data.longestStreak || 0,
               rewardsRedeemed: data.rewardsRedeemed || 0,
               totalTasksCompleted: data.totalTasksCompleted || 0,
-              lastActivityDate: data.lastActivityDate?.toDate() || new Date(),
-              updatedAt: data.updatedAt?.toDate() || new Date(),
+              lastActivityDate: (data.lastActivityDate ? asDate(data.lastActivityDate) : new Date()),
+              updatedAt: (data.updatedAt ? asDate(data.updatedAt) : new Date()),
               lastDailySummaryProcessedDate: data.lastDailySummaryProcessedDate?.toDate(),
               quizEnabled: data.quizEnabled,
               quizRequired: data.quizRequired === true,
@@ -1643,8 +1645,8 @@ export class FirestoreService {
               rewardTitle: typeof data.rewardTitle === 'string' ? data.rewardTitle : undefined,
               costGold: data.costGold || 0,
               status: data.status || 'pending',
-              createdAt: data.createdAt?.toDate() || new Date(),
-              updatedAt: data.updatedAt?.toDate() || new Date(),
+              createdAt: (data.createdAt ? asDate(data.createdAt) : new Date()),
+              updatedAt: (data.updatedAt ? asDate(data.updatedAt) : new Date()),
               approvedBy: data.approvedBy
             };
           });
@@ -1681,7 +1683,7 @@ export class FirestoreService {
               title: data.title,
               message: data.message,
               type: data.type || 'general',
-              sentAt: data.sentAt?.toDate() || new Date(),
+              sentAt: (data.sentAt ? asDate(data.sentAt) : new Date()),
               read: data.read || false,
               readAt: data.readAt?.toDate()
             };
@@ -1722,8 +1724,8 @@ export class FirestoreService {
               priority: data.priority || 'medium',
               active: data.active !== false,
               showOnDashboard: data.showOnDashboard !== false,
-              createdAt: data.createdAt?.toDate() || new Date(),
-              updatedAt: data.updatedAt?.toDate() || new Date(),
+              createdAt: (data.createdAt ? asDate(data.createdAt) : new Date()),
+              updatedAt: (data.updatedAt ? asDate(data.updatedAt) : new Date()),
               createdBy: data.createdBy || ''
             };
           });
@@ -1765,8 +1767,8 @@ export class FirestoreService {
               goldReward: data.goldReward,
               isActive: data.isActive !== false,
               createdBy: data.createdBy || '',
-              createdAt: data.createdAt?.toDate() || new Date(),
-              updatedAt: data.updatedAt?.toDate() || new Date()
+              createdAt: (data.createdAt ? asDate(data.createdAt) : new Date()),
+              updatedAt: (data.updatedAt ? asDate(data.updatedAt) : new Date())
             };
           });
           onUpdate(achievements);
@@ -1804,8 +1806,8 @@ export class FirestoreService {
               rewardClaimed: data.rewardClaimed || false,
               claimedAt: data.claimedAt?.toDate(),
               unlockedAt: data.unlockedAt?.toDate(),
-              createdAt: data.createdAt?.toDate() || new Date(),
-              updatedAt: data.updatedAt?.toDate() || new Date()
+              createdAt: (data.createdAt ? asDate(data.createdAt) : new Date()),
+              updatedAt: (data.updatedAt ? asDate(data.updatedAt) : new Date())
             };
           });
           onUpdate(userAchievements);
@@ -1913,8 +1915,8 @@ export class FirestoreService {
         const notes = snapshot.docs.map(doc => ({
           id: doc.id,
           ...doc.data(),
-          createdAt: doc.data().createdAt?.toDate() || new Date(),
-          updatedAt: doc.data().updatedAt?.toDate() || new Date()
+          createdAt: (doc.data().createdAt ? asDate(doc.data().createdAt) : new Date()),
+          updatedAt: (doc.data().updatedAt ? asDate(doc.data().updatedAt) : new Date())
         } as import('../types').Note));
 
         callback(notes);
@@ -2286,7 +2288,7 @@ export class FirestoreService {
       const punishments = snapshot.docs.map(doc => ({
         id: doc.id,
         ...doc.data(),
-        createdAt: doc.data().createdAt?.toDate() || new Date()
+        createdAt: (doc.data().createdAt ? asDate(doc.data().createdAt) : new Date())
       }));
 
       punishments.sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
@@ -2300,8 +2302,8 @@ export class FirestoreService {
         id: mostRecent.id,
         userId: data.userId,
         isActive: data.isActive,
-        startDate: data.startDate?.toDate() || new Date(),
-        endDate: data.endDate?.toDate() || new Date(),
+        startDate: (data.startDate ? asDate(data.startDate) : new Date()),
+        endDate: (data.endDate ? asDate(data.endDate) : new Date()),
         tasksCompleted: data.tasksCompleted || 0,
         tasksRequired: data.tasksRequired || 30,
         activatedBy: data.activatedBy,
@@ -2309,8 +2311,8 @@ export class FirestoreService {
         lastTaskCompletedAt: data.lastTaskCompletedAt?.toDate(),
         deactivatedAt: data.deactivatedAt?.toDate(),
         deactivatedReason: data.deactivatedReason,
-        createdAt: data.createdAt?.toDate() || new Date(),
-        updatedAt: data.updatedAt?.toDate() || new Date()
+        createdAt: (data.createdAt ? asDate(data.createdAt) : new Date()),
+        updatedAt: (data.updatedAt ? asDate(data.updatedAt) : new Date())
       };
     } catch (error) {
       console.error('❌ FirestoreService: Error getting active punishment:', error);
@@ -2344,8 +2346,8 @@ export class FirestoreService {
               id: doc.id,
               userId: data.userId,
               isActive: data.isActive,
-              startDate: data.startDate?.toDate() || new Date(),
-              endDate: data.endDate?.toDate() || new Date(),
+              startDate: (data.startDate ? asDate(data.startDate) : new Date()),
+              endDate: (data.endDate ? asDate(data.endDate) : new Date()),
               tasksCompleted: data.tasksCompleted || 0,
               tasksRequired: data.tasksRequired || 30,
               activatedBy: data.activatedBy,
@@ -2353,8 +2355,8 @@ export class FirestoreService {
               lastTaskCompletedAt: data.lastTaskCompletedAt?.toDate(),
               deactivatedAt: data.deactivatedAt?.toDate(),
               deactivatedReason: data.deactivatedReason,
-              createdAt: data.createdAt?.toDate() || new Date(),
-              updatedAt: data.updatedAt?.toDate() || new Date()
+              createdAt: (data.createdAt ? asDate(data.createdAt) : new Date()),
+              updatedAt: (data.updatedAt ? asDate(data.updatedAt) : new Date())
             };
           });
 
@@ -2485,7 +2487,7 @@ export class FirestoreService {
           id: doc.id,
           punishmentId: data.punishmentId,
           userId: data.userId,
-          completedAt: data.completedAt?.toDate() || new Date(),
+          completedAt: (data.completedAt ? asDate(data.completedAt) : new Date()),
           taskNumber: data.taskNumber,
           taskId: data.taskId,
           taskTitle: data.taskTitle
@@ -2527,7 +2529,7 @@ export class FirestoreService {
               id: doc.id,
               punishmentId: data.punishmentId,
               userId: data.userId,
-              completedAt: data.completedAt?.toDate() || new Date(),
+              completedAt: (data.completedAt ? asDate(data.completedAt) : new Date()),
               taskNumber: data.taskNumber,
               taskId: data.taskId,
               taskTitle: data.taskTitle

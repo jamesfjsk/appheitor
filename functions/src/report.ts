@@ -79,6 +79,14 @@ export async function dailyReportText(uid: string, date: string): Promise<{ text
     const reward = (await db.doc(`rewards/${r.get('rewardId')}`).get()).get('title');
     waiting.push(`aprovar o prêmio "${reward ?? r.get('rewardId')}" (${num(r.get('costGold'))} gold)`);
   }
+  // Xadrez com o pai: a partida de 17/11/2026 ficou 3 semanas na vez do pai sem ninguém lembrar
+  const match = (await db.doc(`arenaMatches/${uid}`).get()).data();
+  if (match?.status === 'playing' && match.turn && match.turn !== match.childColor) {
+    const raw = match.lastMoveAt ?? match.updatedAt;
+    const at = raw && typeof raw.toDate === 'function' ? raw.toDate() : raw ? new Date(raw) : null;
+    const since = at && !Number.isNaN(at.getTime()) ? nowBrazil(at.getTime()).date : '';
+    waiting.push(`seu lance no xadrez${since ? ` (esperando desde ${since.slice(8, 10)}/${since.slice(5, 7)})` : ''}`);
+  }
   if (waiting.length) lines.push(`Esperando você: ${waiting.join('; ')}.`);
 
   return { text: lines.join('\n'), quizDone, quizOpened };

@@ -40,6 +40,7 @@ export const REJECT_CODES = [
   'why_circular',
   'dilema_com_certa',
   'fato_solto',
+  'trap_conta_errada',
 ] as const;
 
 export type RejectCode = (typeof REJECT_CODES)[number];
@@ -220,20 +221,59 @@ function stemLeak(question: string, answer: string): boolean {
   return q.split(' ').some((word) => word.startsWith(stem));
 }
 
-/** O trap nomeia esta opção: uma palavra de 5+ letras dela, ou o texto inteiro se for curto. */
-export function trapNamesOption(trap: string, option: string): boolean {
+const hasPhrase = (hay: string, needle: string): boolean => ` ${hay} `.includes(` ${needle} `);
+
+/**
+ * O trap nomeia esta opção: o texto inteiro dela (com borda de palavra: "4 reais" não casa com "24 reais")
+ * ou uma palavra de 5+ letras que só ela tem. Palavra que todas as opções repetem (a unidade: "reais",
+ * "metros") não identifica nada: antes, "Quem marca 2 reais" virava dica para quem marcou "4 reais" (08/12/2026).
+ * Opção que começa com número só casa pelo número inteiro.
+ */
+export function trapNamesOption(trap: string, option: string, options: readonly string[] = []): boolean {
   const nt = normalizeQuizText(trap);
   const n = normalizeQuizText(option);
   if (!n || !nt) return false;
-  const words = n.split(' ').filter((w) => w.length >= 5);
-  if (words.some((w) => nt.includes(w))) return true;
-  return n.length <= 12 && nt.includes(n);
+  const tokens = n.split(' ');
+  if (!/^\d/.test(tokens[0]) && hasPhrase(nt, n)) return true;
+  if (/^\d/.test(tokens[0])) {
+    // o prompt manda o trap começar com "Quem marca X": com essa frase, só vale o X dela (número da conta não conta)
+    if (nt.includes('quem marca ')) return hasPhrase(nt, `quem marca ${n}`) || (tokens.length > 1 && hasPhrase(nt, `quem marca ${tokens[0]}`));
+    return hasPhrase(nt, tokens[0]) && tokens.slice(1).every((w) => nt.includes(w));
+  }
+  const others = options.map((o) => normalizeQuizText(o)).filter((o) => o && o !== n).map((o) => o.split(' '));
+  const shared = (w: string) => others.length > 0 && others.every((o) => o.includes(w));
+  return tokens.filter((w) => w.length >= 5 && !shared(w)).some((w) => nt.includes(w));
 }
 
 function trapHitsDistractor(trap: string, options: string[], answer: string): boolean {
   return options
     .filter((o) => normalizeQuizText(o) !== normalizeQuizText(answer))
-    .some((o) => trapNamesOption(trap, o));
+    .some((o) => trapNamesOption(trap, o, options));
+}
+
+const TRAP_OPS = /(\d+(?:[.,]\d+)?)\s+(mais|menos|vezes|dividido por)\s+(\d+(?:[.,]\d+)?)/g;
+
+/**
+ * A conta escrita no trap dá o número de OUTRA opção, não o da que ele nomeia. Ex. real (08/12/2026):
+ * "Quem marca 2 reais comparou os preços totais, 24 menos 20" com a opção "4 reais" na lista.
+ */
+export function trapMathMismatch(trap: string, options: readonly string[], answer: string): boolean {
+  const nt = normalizeQuizText(trap);
+  const wrong = options.filter((o) => normalizeQuizText(o) !== normalizeQuizText(answer));
+  const named = wrong.filter((o) => trapNamesOption(trap, o, options));
+  if (named.length !== 1) return false;
+  const value = numbersOf(named[0])[0];
+  if (value == null) return false;
+  const optionValues = options.filter((o) => o !== named[0]).map((o) => numbersOf(o)[0]).filter((v): v is number => v != null);
+  let m: RegExpExecArray | null;
+  TRAP_OPS.lastIndex = 0;
+  while ((m = TRAP_OPS.exec(nt))) {
+    const a = Number(m[1].replace(',', '.'));
+    const b = Number(m[3].replace(',', '.'));
+    const r = m[2] === 'mais' ? a + b : m[2] === 'menos' ? a - b : m[2] === 'vezes' ? a * b : b ? a / b : NaN;
+    if (Number.isFinite(r) && Math.abs(r - value) > 1e-9 && optionValues.some((v) => Math.abs(v - r) < 1e-9)) return true;
+  }
+  return false;
 }
 
 function overlapRatio(a: string, b: string): number {
@@ -469,6 +509,7 @@ export function validateQuestion(raw: RawQuestion, ctx: ValidateCtx = {}): Rejec
   if (why && explicacaoEmIngles(why)) r.push('explicacao_em_ingles');
   if (why && answer && !whyCitesAnswer(why, answer)) r.push('why_sem_resposta');
   if (trap && options.length === 4 && !trapHitsDistractor(trap, options, answer)) r.push('trap_sem_distrator');
+  else if (trap && options.length === 4 && trapMathMismatch(trap, options, answer)) r.push('trap_conta_errada');
 
   if (options.length === 4) {
     const counts = options.map((o) => wordCount(o));

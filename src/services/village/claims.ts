@@ -32,9 +32,11 @@ export function pendingLevelGiftLevels(claimed: Record<string, string> | undefin
 }
 
 /** Raro extra nos múltiplos de 5 (esmeralda) e de 10 (diamante, inclusive 40). */
+/** Diamante a cada 10 níveis, esmeralda a cada 5 (vale até o teto 100 desde 08/12/2026). */
 export function rareGiftForLevel(level: number): keyof VillageRare | null {
-  if (level === 10 || level === 20 || level === 30 || level === 40) return 'diamante';
-  if (level === 5 || level === 15 || level === 25 || level === 35) return 'esmeralda';
+  if (!Number.isInteger(level) || level < 5) return null;
+  if (level % 10 === 0) return 'diamante';
+  if (level % 5 === 0) return 'esmeralda';
   return null;
 }
 

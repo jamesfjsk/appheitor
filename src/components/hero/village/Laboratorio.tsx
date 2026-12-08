@@ -3,6 +3,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import toast from 'react-hot-toast';
 import ChildSheet from './ChildSheet';
+import CreateAiTrail from './CreateAiTrail';
 import { useAuth } from '../../../contexts/AuthContext';
 import { useSound } from '../../../contexts/SoundContext';
 import { ENGENHEIRO, MAKECODE_URL, METODO_PASSOS, TRAINING_KIT_PAGES, TRAINING_TUTORIALS, TRAINING_VIDEOS, VIDEO_LANG_LINE, tutorialUrl, videoEmbedUrl, type CompetencyLevel, type VideoLang } from '../../../config/careers';
@@ -14,7 +15,13 @@ import { activitiesOf, subscribeCareer, type CareerState } from '../../../servic
 import { countersOf, meets, nextRank, requirementLine } from '../../../services/village/career';
 import type { Proof } from '../../../types/proof';
 
-type Tab = 'treinos' | 'competencias' | 'ferramentas';
+type Tab = 'treinos' | 'createai' | 'competencias' | 'ferramentas';
+
+const TRAIN_GROUPS: Array<{ title: string; from: number; to: number }> = [
+  { title: 'Primeiro dia', from: 1, to: 3 },
+  { title: 'Na bancada', from: 4, to: 11 },
+  { title: 'Um problema de verdade', from: 12, to: 14 },
+];
 
 const RANK_NAME: Record<string, string> = { aprendiz: 'Aprendiz', tecnico: 'Técnico', engenheiro: 'Engenheiro', inventor: 'Inventor' };
 const LEVEL_NAME: Record<string, string> = { domina: 'Já domina', praticando: 'Praticando' };
@@ -137,7 +144,7 @@ const Laboratorio: React.FC<{ onClose: () => void }> = ({ onClose }) => {
 
   const tabs = (
     <div className="mc-hotbar px-3 py-2">
-      {([['treinos', 'Treinos'], ['competencias', 'Competências'], ['ferramentas', 'Ferramentas']] as Array<[Tab, string]>).map(([id, label]) => (
+      {([['treinos', 'Treinos'], ['createai', 'CreateAI'], ['competencias', 'Competências'], ['ferramentas', 'Ferramentas']] as Array<[Tab, string]>).map(([id, label]) => (
         <button
           key={id}
           type="button"
@@ -181,31 +188,38 @@ const Laboratorio: React.FC<{ onClose: () => void }> = ({ onClose }) => {
                 <li>Travou? Veja uma pista de cada vez.</li>
                 <li>Funcionou? Aperte "Mostrar ao pai" e mostre a ele. Quando ele aprovar, o próximo treino abre.</li>
               </ol>
+              <p className="mt-1">A aba CreateAI ensina a placa a reconhecer o seu gesto. Ela abre depois do dado.</p>
             </div>
-            {ENGENHEIRO.trainings.map((t) => {
-              const row = byN[t.n];
-              const st = row?.status;
-              const label = st === 'approved' ? 'Feito'
-                : st === 'submitted' ? 'Esperando o pai'
-                  : st === 'needs_changes' ? 'Ajustar'
-                    : row ? 'Abrir'
-                      : `Abre depois do treino ${unlockedBy(t.n) ?? t.n - 1}`;
-              const can = Boolean(row);
-              return (
-                <button
-                  key={t.n}
-                  type="button"
-                  disabled={!can}
-                  onClick={() => openTraining(t.n)}
-                  className={`mc-row rounded px-2 py-2 w-full flex items-center gap-2 text-left ${can ? '' : 'opacity-50'}`}
-                  data-testid={`lab-treino-${t.n}`}
-                >
-                  <span className="mc-num shrink-0 w-7 text-center">{t.n}</span>
-                  <span className="text-sm font-bold flex-1 min-w-0 truncate">{t.title}</span>
-                  <span className={`text-xs shrink-0 ${st === 'approved' ? 'mc-good' : st === 'needs_changes' ? 'mc-warn' : 'mc-muted'}`}>{label}</span>
-                </button>
-              );
-            })}
+            {TRAIN_GROUPS.map((group) => (
+              <div key={group.title} className="space-y-1 pt-1">
+                <p className="mc-lbl px-1">{group.title}</p>
+                {ENGENHEIRO.trainings.filter((t) => t.n >= group.from && t.n <= group.to).map((t) => {
+                  const row = byN[t.n];
+                  const st = row?.status;
+                  const by = unlockedBy(t.n);
+                  const label = st === 'approved' ? 'Feito'
+                    : st === 'submitted' ? 'Esperando o pai'
+                      : st === 'needs_changes' ? 'Ajustar'
+                        : row ? 'Abrir'
+                          : by ? `O pai ainda não viu o treino ${by}` : 'Ainda fechado';
+                  const can = Boolean(row);
+                  return (
+                    <button
+                      key={t.n}
+                      type="button"
+                      disabled={!can}
+                      onClick={() => openTraining(t.n)}
+                      className={`mc-row rounded px-2 py-2 w-full flex items-center gap-2 text-left min-h-[44px] ${can ? '' : 'opacity-50'}`}
+                      data-testid={`lab-treino-${t.n}`}
+                    >
+                      <span className="mc-num shrink-0 w-7 text-center">{t.n}</span>
+                      <span className="text-sm font-bold flex-1 min-w-0">{t.title}</span>
+                      <span className={`text-xs shrink-0 text-right max-w-[11rem] ${st === 'approved' ? 'mc-good' : st === 'needs_changes' ? 'mc-warn' : 'mc-muted'}`}>{label}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            ))}
           </div>
         )}
 
@@ -214,7 +228,14 @@ const Laboratorio: React.FC<{ onClose: () => void }> = ({ onClose }) => {
             <button type="button" className="mc-btn mc-btn-dark min-h-[40px] px-3" onClick={() => { playClick(); setOpenN(null); setVideo(null); }}>Voltar aos treinos</button>
             <div>
               <p className="mc-title text-sm">Treino {openT.n}: {openT.title}</p>
-              <p className="text-xs mc-muted">{openT.time} · vale {openT.xp} XP e 1 redstone</p>
+              <p className="text-sm mt-1 flex flex-wrap items-center gap-2">
+                <span>{openT.time}</span>
+                <span className="mc-num">{openT.xp} XP</span>
+                <span className="inline-flex items-center gap-1">
+                  <img src="/assets/english/ui/base/mat_redstone.webp" alt="" width={24} height={24} className="mc-pixel" draggable={false} />
+                  <span className="mc-num">1</span>
+                </span>
+              </p>
             </div>
             {openT.objective && <p className="text-sm"><strong>Objetivo:</strong> {openT.objective}</p>}
             {openT.uses && <p className="text-sm"><strong>Vai usar:</strong> {openT.uses}</p>}
@@ -345,6 +366,10 @@ const Laboratorio: React.FC<{ onClose: () => void }> = ({ onClose }) => {
             {openRow?.status === 'submitted' && <p className="text-sm">Entregue. Agora mostre ao seu pai funcionando: ele aprova no painel.</p>}
             {openRow?.status === 'approved' && <p className="text-sm mc-good">Feito. O pai viu funcionar.</p>}
           </div>
+        )}
+
+        {tab === 'createai' && (
+          <CreateAiTrail rows={rows} movementReady={career.trainingsDone.includes(5)} />
         )}
 
         {tab === 'competencias' && (

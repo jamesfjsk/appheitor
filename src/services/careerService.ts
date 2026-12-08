@@ -6,6 +6,7 @@
 import { doc, getDoc, onSnapshot, serverTimestamp, setDoc, Timestamp, updateDoc } from 'firebase/firestore';
 import { db } from '../config/firebase';
 import { ENGENHEIRO, trainingTemplateId, type CompetencyLevel, type RankId } from '../config/careers';
+import { CREATE_AI, createAiTemplateId, createAiToOpen, parseCreateAiTemplate, type CreateAiLesson } from '../config/createAi';
 import type { TrainingDef } from '../config/engenheiroTreinos';
 import type { Assignment } from '../types/assignment';
 import { approveAssignment } from './assignmentsService';
@@ -59,6 +60,7 @@ export function subscribeCareer(uid: string, onChange: (state: CareerState | nul
 }
 
 export const trainingAssignmentId = (uid: string, n: number): string => `eng_${uid}_${n}`;
+export const createAiAssignmentId = (uid: string, n: number): string => `cai_${uid}_${n}`;
 
 function trainingBody(uid: string, t: TrainingDef, today: string) {
   const asks = t.deliveryQuestion ? [t.deliveryQuestion] : undefined;
@@ -83,6 +85,40 @@ function trainingBody(uid: string, t: TrainingDef, today: string) {
     createdAt: serverTimestamp(),
     updatedAt: serverTimestamp(),
   });
+}
+
+function createAiBody(uid: string, lesson: CreateAiLesson, today: string) {
+  const asks = lesson.deliveryQuestion ? [lesson.deliveryQuestion] : undefined;
+  return defined({
+    userId: uid,
+    kind: 'training' as const,
+    templateId: createAiTemplateId(lesson.n),
+    specialty: 'engenheiro' as const,
+    careerId: 'engenheiro' as const,
+    title: `CreateAI ${lesson.n}: ${lesson.title}`,
+    deliverable: 'Mostrar ao pai a máquina reconhecendo o gesto.',
+    criteria: lesson.worksWhen,
+    proof: defined({ kinds: asks ? ['inPerson', 'questions'] : ['inPerson'], questions: asks }),
+    reward: { gold: 0, xp: lesson.xp, materials: { redstone: 1 } },
+    competencies: lesson.competencies,
+    status: 'available' as const,
+    availableOn: today,
+    createdBy: 'system' as const,
+    submissions: [],
+    reviews: [],
+    drops: 0,
+    createdAt: serverTimestamp(),
+    updatedAt: serverTimestamp(),
+  });
+}
+
+async function ensureCreateAi(uid: string, n: number, today: string): Promise<void> {
+  const lesson = CREATE_AI.find((item) => item.n === n);
+  if (!lesson) return;
+  const ref = doc(db, 'assignments', createAiAssignmentId(uid, n));
+  const snap = await getDoc(ref);
+  if (snap.exists()) return;
+  await setDoc(ref, createAiBody(uid, lesson, today));
 }
 
 /** O pai começa a carreira: nasce o Laboratório e o treino 1. */
@@ -143,6 +179,13 @@ export async function syncCareer(uid: string, rows: Assignment[], state: CareerS
   const existing = new Set(rows.map((r) => r.id));
   for (const n of snap.unlocked) {
     if (!existing.has(trainingAssignmentId(uid, n))) await ensureTraining(uid, n, today);
+  }
+  const approvedAi = rows
+    .filter((r) => r.status === 'approved')
+    .map((r) => parseCreateAiTemplate(r.templateId))
+    .filter((n): n is number => n !== null);
+  for (const n of createAiToOpen(snap.trainingsDone, approvedAi)) {
+    if (!existing.has(createAiAssignmentId(uid, n))) await ensureCreateAi(uid, n, today);
   }
   const rose = rankIndex(snap.rank) > rankIndex(state.rank) ? snap.rank : null;
   const changed = rose
@@ -215,4 +258,30 @@ export async function markTrainingDoneOffApp(uid: string, n: number, today: stri
     await updateDoc(ref, { status: 'submitted', submissions: [...prev, submission], updatedAt: serverTimestamp() });
   }
   await approveAssignment(uid, id, { competencies: t.competencies, note: 'Feito fora do app.', sawItWorking: true });
+}
+
+/** Lição do CreateAI feita com o pai antes de aparecer no Laboratório. */
+export async function markCreateAiDoneOffApp(uid: string, n: number, today: string): Promise<void> {
+  const lesson = CREATE_AI.find((item) => item.n === n);
+  if (!lesson) throw new Error('Lição não encontrada.');
+  const id = createAiAssignmentId(uid, n);
+  const ref = doc(db, 'assignments', id);
+  const snap = await getDoc(ref);
+  const status = snap.exists() ? String(snap.data().status) : '';
+  if (status === 'approved') return;
+  const submission = {
+    at: Timestamp.now(),
+    proof: defined({
+      kinds: lesson.deliveryQuestion ? ['inPerson', 'questions'] : ['inPerson'],
+      answers: lesson.deliveryQuestion ? [{ q: lesson.deliveryQuestion, a: 'Mostrou ao pai fora do app.' }] : undefined,
+      note: 'Feito fora do app, com o pai.',
+    }),
+  };
+  if (!snap.exists()) {
+    await setDoc(ref, { ...createAiBody(uid, lesson, today), status: 'submitted', submissions: [submission] });
+  } else if (status !== 'submitted') {
+    const prev = Array.isArray(snap.data().submissions) ? snap.data().submissions : [];
+    await updateDoc(ref, { status: 'submitted', submissions: [...prev, submission], updatedAt: serverTimestamp() });
+  }
+  await approveAssignment(uid, id, { competencies: lesson.competencies, note: 'Feito fora do app.', sawItWorking: true });
 }

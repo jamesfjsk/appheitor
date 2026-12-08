@@ -2,9 +2,9 @@ import React, { useEffect, useState } from 'react';
 import { X } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { COSMETICS, ISO_NPC, cosmeticHasSprite } from '../../../config/village';
-import { ITEMS, itemState } from '../../../config/items';
-import { canBuy, priceOf } from '../../../services/village/shop';
-import { daysToAfford, referenceIncome } from '../../../services/village/income';
+import { ITEMS, RARITY, itemState } from '../../../config/items';
+import { canBuy, costOf, isForSale, missingFor } from '../../../services/village/shop';
+import { referenceIncome } from '../../../services/village/income';
 import { listGoldTransactions } from '../../../services/goldTx';
 import { useVillage } from '../../../contexts/VillageContext';
 import { useData } from '../../../contexts/DataContext';
@@ -19,6 +19,7 @@ import type { Material } from '../../../types/english';
 import { calculateLevelSystem } from '../../../utils/levelSystem';
 import ItemSlot from './ItemSlot';
 import ItemCard from './ItemCard';
+import CostLine from './CostLine';
 import RewardsPanel from '../RewardsPanel';
 
 const COMERCIANTE = ISO_NPC.comerciante;
@@ -59,18 +60,29 @@ const Mercado: React.FC<{
       setR7(referenceIncome(week, economy.incomeDayGold, { launchedOn: village.launchedOn }));
     });
   }, [childUid, economy.incomeDayGold, village.launchedOn]);
-  const shopItems = COSMETICS.filter((c) => !c.free && cosmeticHasSprite(c.id) && (c.basePrice || 0) > 0 && c.slot !== 'skin' && c.slot !== 'hair').filter((c) => {
+  // Loja da Vila cobra materiais da Mina e raros (08/12/2026); o gold fica para os Prêmios de verdade.
+  const have = { materials, rare: village.rare };
+  const totalCost = (id: string) => {
+    const { cost, rare } = costOf(id);
+    return Object.values(cost).reduce((a, n) => a + n, 0) + rare.esmeralda * 10 + rare.diamante * 25;
+  };
+  const rarityOrder = (id: string) => RARITY[ITEMS.find((i) => i.id === id)?.rarity || 'comum'].order;
+  const shopItems = COSMETICS.filter((c) => cosmeticHasSprite(c.id) && isForSale(c) && c.slot !== 'skin' && c.slot !== 'hair').filter((c) => {
     if (filter === 'all') return true;
     if (filter === 'premium') return c.premium;
     if (filter === 'clothes') return c.slot === 'shirt' || c.slot === 'pants';
     return c.slot === filter;
   }).sort((a, b) => {
-    const ga = canBuy(village, gold, a, settings, level);
-    const gb = canBuy(village, gold, b, settings, level);
+    const oa = village.owned.includes(a.id);
+    const ob = village.owned.includes(b.id);
+    if (oa !== ob) return oa ? 1 : -1;
+    const ga = canBuy(village, have, a, level);
+    const gb = canBuy(village, have, b, level);
     if (ga.ok !== gb.ok) return ga.ok ? -1 : 1;
-    return priceOf(a, settings) - priceOf(b, settings);
+    return rarityOrder(a.id) - rarityOrder(b.id) || totalCost(a.id) - totalCost(b.id);
   });
-  const exclusive = ITEMS.filter((i) => i.source === 'marco' || i.source === 'patente' || i.source === 'npc');
+  // "Só se ganha": peças de marco e conquista (o raro de verdade). Antes apareciam como "Em breve", o que enganava.
+  const exclusive = ITEMS.filter((i) => i.kind === 'cosmetic' && i.source === 'marco');
   const selected = shopItems.find((c) => c.id === cardId);
 
   // decisão 42: 2 gold viram 10 de um material; até N compras por dia; nada de vender material por gold
@@ -121,7 +133,17 @@ const Mercado: React.FC<{
         )}
         {tab === 'shop' && shopOpen && (
           <div className="p-4 space-y-3">
-            <p className="mc-num text-white" style={{ fontSize: 16 }}>{gold} gold</p>
+            <div className="mn-wallet" aria-label="Seus materiais">
+              {(['madeira', 'pedra', 'ferro', 'redstone'] as Material[]).map((m) => (
+                <span key={m} className="mn-wallet-part" title={MATERIAL_LABELS[m]}>
+                  <img src={MATERIAL_ICONS[m]} alt="" className="mc-pixel" draggable={false} />
+                  <span className="mc-num">{materials[m] || 0}</span>
+                </span>
+              ))}
+              <span className="mn-wallet-part" title="Esmeralda"><img src="/assets/english/ui/emerald.webp" alt="" className="mc-pixel" draggable={false} /><span className="mc-num">{village.rare.esmeralda || 0}</span></span>
+              <span className="mn-wallet-part" title="Diamante"><img src="/assets/english/ui/diamond.webp" alt="" className="mc-pixel" draggable={false} /><span className="mc-num">{village.rare.diamante || 0}</span></span>
+            </div>
+            <p className="text-sm mc-muted">Roupas e pets se pagam com materiais da Mina. Passe o mouse (ou segure o dedo) para ver os detalhes.</p>
             <div className="flex flex-wrap gap-1">
               {FILTERS.map((f) => (
                 <button key={f.id} type="button" className={`mc-slot px-2 py-1 ${filter === f.id ? 'mc-slot-selected' : ''}`} onClick={() => setFilter(f.id)}>{f.label}</button>
@@ -133,14 +155,18 @@ const Mercado: React.FC<{
                 if (!item) return null;
                 const owned = village.owned.includes(c.id);
                 const equipped = village.character.hat === c.id || village.character.cape === c.id || village.character.pet === c.id;
-                const gate = canBuy(village, gold, c, settings, level);
+                const gate = canBuy(village, have, c, level);
                 return (
                   <ItemSlot
                     key={c.id}
                     item={item}
+                    selected={cardId === c.id}
                     state={itemState({ owned, equipped, isNew: (village.newItems || []).includes(c.id), minLevel: c.minLevel, level, forSale: true })}
-                    onClick={() => { playClick(); setCardId(c.id); }}
-                    costChip={gate.reason === 'level' ? <span className="text-sm">Nível {gate.minLevel}</span> : owned ? undefined : <span className="text-sm">{priceOf(c, settings)}g</span>}
+                    onClick={() => { playClick(); setCardId(c.id); setConfirmBuy(false); }}
+                    tip={{ level, have }}
+                    costChip={gate.reason === 'level'
+                      ? <span className="text-sm mn-tip-bad">Nível {gate.minLevel}</span>
+                      : owned ? undefined : <CostLine cost={c.cost} rare={c.rare} have={have} compact />}
                   />
                 );
               })}
@@ -149,17 +175,13 @@ const Mercado: React.FC<{
               <div>
                 <p className="mc-lbl mb-1">Só se ganha</p>
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                  {exclusive.slice(0, 8).map((item) => (
-                      <ItemSlot
+                  {exclusive.map((item) => (
+                    <ItemSlot
                       key={item.id}
                       item={item}
-                      state={
-                        (item.id === 'esmeralda' && village.rare.esmeralda > 0)
-                        || (item.id === 'diamante' && village.rare.diamante > 0)
-                        || village.owned.includes(item.id)
-                          ? 'seu'
-                          : 'em_breve'
-                      }
+                      state={village.owned.includes(item.id) ? 'seu' : 'em_breve'}
+                      tip={{ level }}
+                      costChip={village.owned.includes(item.id) ? undefined : <span className="text-sm mc-muted">{item.minLevel ? `Nível ${item.minLevel}` : 'Conquista'}</span>}
                     />
                   ))}
                 </div>
@@ -167,30 +189,28 @@ const Mercado: React.FC<{
             )}
             {selected && (
               <ItemCard item={ITEMS.find((i) => i.id === selected.id)!} character={village.character} gear={village.gear}>
-                <p className="text-sm mt-1">{priceOf(selected, settings)} gold · cerca de {daysToAfford(priceOf(selected, settings), gold, r7)} dias no seu ritmo</p>
-                <div className="flex gap-2 mt-2">
-                  <button
-                    type="button"
-                    disabled={village.owned.includes(selected.id) || canBuy(village, gold, selected, settings, level).reason === 'level'}
-                    className="mc-btn mc-btn-gold min-h-[44px] px-3"
-                    onClick={() => {
-                      playClick();
-                      const gate = canBuy(village, gold, selected, settings, level);
-                      const price = priceOf(selected, settings);
-                      if (gate.reason === 'gold') {
-                        toast.error(`Faltam ${Math.max(0, price - gold)} gold`);
-                        return;
-                      }
-                      setConfirmBuy(true);
-                    }}
-                  >
-                    {village.owned.includes(selected.id) ? 'Seu' : canBuy(village, gold, selected, settings, level).reason === 'level' ? `Nível ${selected.minLevel}` : 'Comprar'}
-                  </button>
-                  <button type="button" className="mc-btn mc-btn-stone min-h-[44px] px-3" onClick={() => { setCardId(null); setConfirmBuy(false); }}>Só olhar</button>
-                </div>
+                <div className="mt-1"><CostLine cost={selected.cost} rare={selected.rare} have={have} /></div>
+                {(() => {
+                  const gate = canBuy(village, have, selected, level);
+                  const miss = missingFor(have, selected);
+                  return (
+                    <div className="flex flex-wrap gap-2 mt-2 items-center">
+                      <button
+                        type="button"
+                        disabled={!gate.ok}
+                        className={`mc-btn min-h-[44px] px-3 ${gate.ok ? 'mc-btn-gold' : 'mc-btn-stone'}`}
+                        onClick={() => { playClick(); setConfirmBuy(true); }}
+                      >
+                        {gate.reason === 'owned' ? 'É seu' : gate.reason === 'level' ? `Libera no nível ${gate.minLevel}` : gate.reason === 'materials' ? `Faltam ${miss.length === 1 ? `${miss[0].need} ${miss[0].key}` : 'materiais'}` : 'Comprar'}
+                      </button>
+                      <button type="button" className="mc-btn mc-btn-stone min-h-[44px] px-3" onClick={() => { setCardId(null); setConfirmBuy(false); }}>Só olhar</button>
+                    </div>
+                  );
+                })()}
                 {confirmBuy && !village.owned.includes(selected.id) && (
                   <div className="mc-paper text-gray-900 rounded p-3 mt-2 space-y-2">
-                    <p className="text-sm">Com {priceOf(selected, settings)} gold você leva {selected.label}. Sobram {gold - priceOf(selected, settings)}.</p>
+                    <p className="text-sm">Levar {selected.label}? Saem da sua mochila:</p>
+                    <CostLine cost={selected.cost} rare={selected.rare} />
                     <div className="flex gap-2">
                       <button type="button" className="mc-btn mc-btn-gold min-h-[44px] px-3" onClick={() => {
                         void buyCosmetic(selected.id).then(() => {

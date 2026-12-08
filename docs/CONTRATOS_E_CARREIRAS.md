@@ -454,6 +454,9 @@ type RankRequirement =
 | `debug` | Encontrar o erro | o Método do Engenheiro: descobrir por que não funciona |
 | `bancada` | Bancada organizada | peças guardadas, bancada limpa no fim |
 | `projeto` | Projeto do começo ao fim | entender o problema, montar, testar, corrigir, mostrar |
+| `ia` | Ensinar a máquina | o modelo só reconhece os gestos gravados; gesto parecido confunde; a ação Parado segura o alarme falso |
+
+`ia` não entra nos requisitos de título. Duas lições aprovadas viram Já domina, no mesmo critério das outras competências.
 
 **Títulos e requisitos:**
 
@@ -470,6 +473,8 @@ type RankRequirement =
 ### 11.5 Treinos, Método do Engenheiro e metacognição
 
 **Treinos.** São 14, mais um marco, liberados aos poucos. O conteúdo está em `docs/conteudo/ENGENHEIRO_TREINOS.md` e passa pela amostra do pai.
+
+**CreateAI.** Trilha ao lado, quatro lições, no mesmo arquivo. Abre quando o treino 5 (dado) está aprovado. A ferramenta é o site oficial (`createai.microbit.org`, Chrome ou Edge, micro:bit V2 para rodar o modelo). Cada lição paga XP e 1 redstone, nunca gold, e se entrega com "Mostrar ao pai". Não conta nos 14, não abre o marco 15 e não muda título. A competência é `ia`.
 - Primeiro dia: 1 a 3.
 - Cada aprovação libera os próximos, pelo campo `unlocks` do treino.
 - A instância do treino seguinte é criada pela transação de aprovação do pai, porque a criança nunca cria documento.

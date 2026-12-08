@@ -18,6 +18,7 @@ import type {
   VillageCharacter,
   VillageDoc,
   VillageGear,
+  VillageRare,
   VillageSettings,
 } from '../types/village';
 import { buildingSprite as baseBuildingSprite } from './englishBase';
@@ -55,7 +56,7 @@ export const DEFAULT_ECONOMY: EconomySettings = {
   quizXpPerHit: 6,
   challengeGoldWeeklyCap: 30,
   achievementGoldCap: 20,
-  buildCostMultiplier: 2,
+  buildCostMultiplier: 3, // 2 -> 3 em 08/12/2026: proteção contra o excesso de materiais (não é a solução; ver AUDITORIA_2026-12)
   merchantBuy: { materials: 10, gold: 2, dailyCap: 2 }, // decisão 42 (22/09): a criança paga 2 gold por 10 de um material, 2x por dia; não vende material
   savingsTargetPct: 20,
   interestRatePct: 10, // legado no painel; a criança usa vaultInterestPct (10/20/30)
@@ -65,7 +66,7 @@ export const DEFAULT_ECONOMY: EconomySettings = {
   lateMissionGoldPct: 50,
   repairRefundPct: 50,
   seasonWeeks: 13,
-  levelCap: 40,
+  levelCap: 100,
   assignmentBands: {
     pequena: { minDays: 0.1, maxDays: 0.2, xp: 10 },
     normal: { minDays: 0.2, maxDays: 0.3, xp: 15 },
@@ -123,6 +124,7 @@ export const DEFAULT_MODULES: ModuleSettings = {
   football: false,
   chat: false,
   tts: true,
+  ttsPremium: true,
   aiGeneration: true,
   music: true,
   contractsV2: true,
@@ -179,6 +181,7 @@ export function initialVillageDoc(userId: string, nowIso: string): VillageDoc {
   };
 }
 
+// Custos x2 em 08/12/2026 (proteção contra o excesso de materiais; a saída de verdade são drenos recorrentes)
 export const GEAR: GearDef[] = [
   {
     id: 'pickaxe_stone',
@@ -186,7 +189,7 @@ export const GEAR: GearDef[] = [
     level: 1,
     label: 'Picareta de pedra',
     effect: '+1 na primeira missão do dia · na Mina começa na Pedra',
-    cost: { pedra: 6, madeira: 2 },
+    cost: { pedra: 12, madeira: 4 },
     rare: {},
     minLevel: 5,
   },
@@ -196,7 +199,7 @@ export const GEAR: GearDef[] = [
     level: 2,
     label: 'Picareta de ferro',
     effect: '+1 na primeira de cada turno · na Mina começa no Ferro',
-    cost: { ferro: 10, pedra: 6 },
+    cost: { ferro: 20, pedra: 12 },
     rare: {},
     minLevel: 12,
   },
@@ -206,7 +209,7 @@ export const GEAR: GearDef[] = [
     level: 3,
     label: 'Picareta de ouro',
     effect: '+1 em toda missão · Baú do Dia farto · na Mina começa no Ouro',
-    cost: { ferro: 14, redstone: 10 },
+    cost: { ferro: 28, redstone: 20 },
     rare: { esmeralda: 2 },
     minLevel: 22,
   },
@@ -216,7 +219,7 @@ export const GEAR: GearDef[] = [
     level: 4,
     label: 'Picareta de diamante',
     effect: '+2 em toda missão · Baú ainda mais farto · na Mina começa no Diamante',
-    cost: { ferro: 18, redstone: 14 },
+    cost: { ferro: 36, redstone: 28 },
     rare: { diamante: 3 },
     minLevel: 32,
   },
@@ -226,7 +229,7 @@ export const GEAR: GearDef[] = [
     level: 1,
     label: 'Botas',
     effect: '+20% XP nas missões (arredondado)',
-    cost: { madeira: 5, ferro: 3 },
+    cost: { madeira: 10, ferro: 6 },
     rare: {},
     minLevel: 10,
   },
@@ -236,7 +239,7 @@ export const GEAR: GearDef[] = [
     level: 1,
     label: 'Capacete',
     effect: 'Absorve 1 missão perdida por semana',
-    cost: { ferro: 6, pedra: 3 },
+    cost: { ferro: 12, pedra: 6 },
     rare: {},
     minLevel: 15,
   },
@@ -246,7 +249,7 @@ export const GEAR: GearDef[] = [
     level: 1,
     label: 'Lanterna',
     effect: 'Mostra contratos e prova de amanhã; 1 dica grátis por dia',
-    cost: { redstone: 4, ferro: 2 },
+    cost: { redstone: 8, ferro: 4 },
     rare: {},
     minLevel: 15,
   },
@@ -256,13 +259,33 @@ export const GEAR: GearDef[] = [
     level: 1,
     label: 'Capa',
     effect: 'Visual (estilo conta)',
-    cost: { madeira: 6, redstone: 4 },
+    cost: { madeira: 12, redstone: 8 },
     rare: { esmeralda: 1 },
     minLevel: 25,
   },
 ];
 
 export const GEAR_BY_ID: Record<string, GearDef> = Object.fromEntries(GEAR.map((g) => [g.id, g]));
+
+/**
+ * Preço dos cosméticos em materiais (08/12/2026, pedido do pai): o Heitor tinha 571 materiais parados e
+ * pouco onde gastar, enquanto o gold é o dinheiro dos prêmios da vida real. Madeira e pedra pesam mais,
+ * redstone pouco (é a mais escassa); raros só nas peças especiais.
+ */
+export const COSMETIC_PRICE: Record<string, { cost: Partial<Record<Material, number>>; rare?: Partial<VillageRare> }> = {
+  shirt_team: { cost: { madeira: 20, pedra: 10 } },
+  hat_cap: { cost: { madeira: 20, pedra: 10 } },
+  hat_deco: { cost: { ferro: 30, pedra: 20 }, rare: { esmeralda: 2 } },
+  hat_crown: { cost: { ferro: 50, redstone: 10 }, rare: { diamante: 2 } },
+  cape_red: { cost: { madeira: 40, redstone: 6 } },
+  cape_blue: { cost: { madeira: 50, redstone: 8 }, rare: { esmeralda: 3 } },
+  pet_wolf: { cost: { madeira: 60, pedra: 40 }, rare: { esmeralda: 3 } },
+  pet_cat: { cost: { madeira: 60, pedra: 40 }, rare: { esmeralda: 3 } },
+  pet_parrot: { cost: { madeira: 50, ferro: 40 }, rare: { esmeralda: 4 } },
+  hair_2: { cost: { madeira: 10, pedra: 6 } },
+  hair_3: { cost: { madeira: 10, pedra: 6 } },
+  hair_4: { cost: { madeira: 10, pedra: 6 } },
+};
 
 const cosmetic = (
   id: string,
@@ -280,6 +303,7 @@ const cosmetic = (
   free,
   premium,
   minLevel: free ? 0 : minLevel,
+  ...(COSMETIC_PRICE[id] ? { cost: COSMETIC_PRICE[id].cost, rare: COSMETIC_PRICE[id].rare } : {}),
 });
 
 export const COSMETICS: CosmeticItem[] = [
@@ -452,13 +476,13 @@ export const NPC_PORTRAIT: Record<string, string> = {
   olheiro: ISO_NPC.olheiro,
 };
 
-export const WOOD_PICKAXE_SPRITE = '/assets/village/items/pickaxe-madeira.png?v=2';
+export const WOOD_PICKAXE_SPRITE = '/assets/village/items/pickaxe-madeira.png?v=3';
 
 export const GEAR_SPRITE: Record<string, string> = {
   pickaxe_wood: WOOD_PICKAXE_SPRITE,
-  pickaxe_stone: '/assets/village/items/pickaxe-pedra.png',
-  pickaxe_iron: '/assets/village/items/pickaxe-ferro.png',
-  pickaxe_gold: '/assets/village/items/pickaxe-ouro.png',
+  pickaxe_stone: '/assets/village/items/pickaxe-pedra.png?v=3',
+  pickaxe_iron: '/assets/village/items/pickaxe-ferro.png?v=3',
+  pickaxe_gold: '/assets/village/items/pickaxe-ouro.png?v=3',
   pickaxe_diamond: '/assets/village/items/diamond-pickaxe.png',
   boots: '/assets/village/items/boots.png',
   helmet: '/assets/village/items/iron-helmet.png',
@@ -487,17 +511,18 @@ export function pickaxeInfo(level: number): { level: PickaxeLevel; label: string
 
 export const COSMETIC_ICON: Record<string, string> = {
   hat_cap: '/assets/village/items/cap.png',
-  hat_deco: '/assets/village/items/iron-helmet.png',
+  hat_deco: '/assets/village/items/helmet-deco.png',
   hat_crown: '/assets/village/items/crown.png',
   cape_red: '/assets/village/items/cape.png',
   cape_blue: '/assets/village/items/cape.png',
   pet_wolf: '/assets/village/pets/lobo.png',
   pet_cat: '/assets/village/pets/gato.png',
   pet_parrot: '/assets/village/pets/papagaio.png',
-  milestone_10: '/assets/village/items/iron-helmet.png',
-  milestone_20: '/assets/village/items/cape.png',
-  milestone_30: '/assets/village/items/crown.png',
-  milestone_40: '/assets/village/items/crown.png',
+  // Prêmios de marco com ícone próprio (antes repetiam o capacete, a capa e a coroa comuns).
+  milestone_10: '/assets/village/items/milestone_10.png',
+  milestone_20: '/assets/village/items/milestone_20.png',
+  milestone_30: '/assets/village/items/milestone_30.png',
+  milestone_40: '/assets/village/items/milestone_40.png',
   hat_mestre_obras: '/assets/village/items/iron-helmet.png',
   cape_vila: '/assets/village/items/cape.png',
 };

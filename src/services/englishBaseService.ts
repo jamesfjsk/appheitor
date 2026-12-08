@@ -19,7 +19,7 @@ import { VERB_LEMMAS } from '../config/englishLevels';
 import { nextScaffoldStage } from './english/scoring';
 import { letterLevelOf, nextLetterLevel } from './english/letterLevel';
 import { currentUnit, unitAfterForge } from './english/units';
-import { nextMerchantLevel } from './english/merchantRoom';
+import { nextMerchantLevel, repairMerchantContent } from './english/merchantRoom';
 import { normalizedTokens } from './english/notePrecheck';
 import { assertAiBudget, buildDailyContracts, regenerateSingle } from './englishAi';
 import { prefetchAudio } from './englishTts';
@@ -108,7 +108,11 @@ export function fromPlanDoc(id: string, data: Record<string, unknown>): DailyPla
   const rawContracts = isRecord(data.contracts) ? data.contracts : {};
   const contracts: Record<string, Contract> = {};
   for (const [key, value] of Object.entries(rawContracts)) {
-    if (isRecord(value) && typeof value.type === 'string' && isRecord(value.content)) contracts[key] = value as unknown as Contract;
+    if (!(isRecord(value) && typeof value.type === 'string' && isRecord(value.content))) continue;
+    const contract = value as unknown as Contract;
+    contracts[key] = contract.type === 'merchant'
+      ? { ...contract, content: repairMerchantContent(contract.content) }
+      : contract;
   }
   const order = strArray(data.order).filter((k) => k in contracts);
   for (const key of Object.keys(contracts)) if (!order.includes(key)) order.push(key);

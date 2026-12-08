@@ -3,6 +3,7 @@
 
 import type { RewardConfig } from '../services/assignments/rewards';
 import { COMPETENCY_LABEL } from '../services/assignments/labels';
+import { CREATE_AI, createAiTemplateId } from './createAi';
 import { ENGENHEIRO_TREINOS, type TrainingDef } from './engenheiroTreinos';
 
 export type CompetencyLevel = 'praticando' | 'domina';
@@ -77,9 +78,10 @@ export function trainingByTemplate(templateId: string | undefined): TrainingDef 
 
 /** Treino paga XP e 1 redstone, nunca gold. O valor sai daqui, não do documento. */
 export const CAREER_REWARDS: RewardConfig = {
-  trainings: Object.fromEntries(
-    ENGENHEIRO.trainings.map((t) => [trainingTemplateId(t.n), { xp: t.xp, materials: { redstone: 1 } }]),
-  ),
+  trainings: Object.fromEntries([
+    ...ENGENHEIRO.trainings.map((t) => [trainingTemplateId(t.n), { xp: t.xp, materials: { redstone: 1 } }] as const),
+    ...CREATE_AI.map((t) => [createAiTemplateId(t.n), { xp: t.xp, materials: { redstone: 1 } }] as const),
+  ]),
 };
 
 /** Método do Engenheiro (§11.5): o cartão do "Não funcionou?". */

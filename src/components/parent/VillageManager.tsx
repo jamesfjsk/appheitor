@@ -46,6 +46,7 @@ const MODULE_HELP: Record<keyof ModuleSettings, string> = {
   football: 'Reservado para a próxima etapa.',
   chat: 'Reservado para a próxima etapa.',
   tts: 'Desligado: a Mina não fala as palavras.',
+  ttsPremium: 'Dublagem (ElevenLabs, plano Starter). Desligado: a voz antiga da OpenAI. Sem crédito no mês, volta sozinha para a antiga.',
   aiGeneration: 'Desligado: a prova e o plano do dia não usam IA.',
   music: 'Trilha da Vila. Desligado: a Vila fica em silêncio (os cliques continuam).',
   contractsV2: 'Entrega do Comerciante no armazém (tela cheia). Desligado: o contrato antigo no quadro.',

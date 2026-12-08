@@ -7,6 +7,7 @@ export interface NudgeQuestion {
   skill?: string;
   trap?: string;
   answer?: string;
+  options?: string[];
 }
 
 export interface Nudge {
@@ -19,7 +20,7 @@ export interface Nudge {
 export function nudgeFor(question: NudgeQuestion, chosen: string, seed: number, recentIds: string[] = []): Nudge {
   const trap = question.trap || '';
   const answer = question.answer || '';
-  if (trap && trapNamesOption(trap, chosen) && !answerLeaksInPrompt(trap, answer)) {
+  if (trap && trapNamesOption(trap, chosen, question.options ?? []) && !answerLeaksInPrompt(trap, answer)) {
     return { text: trap, nudge: 'trap' };
   }
   const pool = areaNudgesFor(question.skill);

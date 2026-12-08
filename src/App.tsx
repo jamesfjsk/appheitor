@@ -15,8 +15,6 @@ import HeroPanel from './components/hero/HeroPanel';
 import ParentPanel from './components/parent/ParentPanel';
 import OfflineBanner from './components/common/OfflineBanner';
 import LoadingSpinner from './components/common/LoadingSpinner';
-import ChatFlashGPT from './components/common/ChatFlashGPT';
-import { AI_CHAT_ENABLED } from './config/rules';
 import { installErrorLog } from './services/observability';
 import { useAppUpdate } from './hooks/useAppUpdate';
 import './index.css';
@@ -97,7 +95,6 @@ function App() {
                       },
                     }}
                   />
-                  {AI_CHAT_ENABLED && <ChatFlashGPT />}
                   </Router>
                 </PunishmentProvider>
               </DataProvider>

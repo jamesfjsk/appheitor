@@ -3,13 +3,13 @@ import { crackedLabel, crackedListSentence, crackedSentence, DEFAULT_ECONOMY, DI
 import { bgmDuckFor } from '../bgm';
 import { ITEMS } from '../../../config/items';
 import { isoWeekOf } from '../../../utils/isoWeek';
-import { getLevelFromXP, getLevelTitle, getXPForLevel } from '../../../utils/levelSystem';
+import { getLevelFromXP, getLevelTitle, getSeason1LevelFromXP, getSeason1XPForLevel, getXPForLevel } from '../../../utils/levelSystem';
 import { claimKey, hasClaim, levelGiftClaimKey, rareGiftForLevel } from '../claims';
 import { chestAllowed, chestMapLook, chestNeedDone, chestNeedLine, chestWaitCopy, dailyChestContents, warehouseHoldsChest } from '../chest';
 import { computeTaskLoot, xpWithBoots } from '../loot';
 import { defaultHabitsForNow, noticesForNow, pickLine } from '../notices';
 import { dueTasksOn, isChestTime, nextFullDays, periodAllowedAt, rangeCoversDate, weekdayFromDate } from '../schedule';
-import { canBuy, canCraft, priceOf, tradePreview } from '../shop';
+import { canBuy, canCraft, costOf, isForSale, missingFor, tradePreview } from '../shop';
 import { burnedToday, furnaceOpensForge, forgeStartTab } from '../furnace';
 import type { NoticeContext, ScheduleTask, VillageGear } from '../../../types/village';
 
@@ -281,25 +281,35 @@ test('claimKey estável', () => {
 });
 
 test('curva nova e chave de presente por temporada', () => {
+  // curva de 08/12/2026: 10 * (L - 1) * (L + 2), teto 100
   expect(getXPForLevel(1)).toBe(0);
-  expect(getXPForLevel(2)).toBe(60);
-  expect(getXPForLevel(3)).toBe(130);
-  expect(getXPForLevel(5)).toBe(300);
-  expect(getXPForLevel(10)).toBe(900);
-  expect(getXPForLevel(20)).toBe(2850);
-  expect(getXPForLevel(30)).toBe(5800);
-  expect(getXPForLevel(40)).toBe(9750);
+  expect(getXPForLevel(2)).toBe(40);
+  expect(getXPForLevel(3)).toBe(100);
+  expect(getXPForLevel(5)).toBe(280);
+  expect(getXPForLevel(10)).toBe(1080);
+  expect(getXPForLevel(20)).toBe(4180);
+  expect(getXPForLevel(40)).toBe(16380);
+  expect(getXPForLevel(100)).toBe(100980);
+  expect(getXPForLevel(150)).toBe(100980);
   expect(getLevelFromXP(0)).toBe(1);
-  expect(getLevelFromXP(59)).toBe(1);
-  expect(getLevelFromXP(60)).toBe(2);
-  expect(getLevelFromXP(129)).toBe(2);
-  expect(getLevelFromXP(130)).toBe(3);
-  expect(getLevelFromXP(9750)).toBe(40);
-  expect(getLevelFromXP(20000)).toBe(40);
+  expect(getLevelFromXP(39)).toBe(1);
+  expect(getLevelFromXP(40)).toBe(2);
+  expect(getLevelFromXP(16379)).toBe(39);
+  expect(getLevelFromXP(16380)).toBe(40);
+  expect(getLevelFromXP(500000)).toBe(100);
+  // cada nível pede 20 XP a mais que o anterior
+  for (let L = 2; L < 100; L++) expect(getXPForLevel(L + 1) - getXPForLevel(L) - (getXPForLevel(L) - getXPForLevel(L - 1))).toBe(20);
+  // curva da temporada 1, para migrar sem tirar nível de ninguém
+  expect(getSeason1XPForLevel(40)).toBe(9750);
+  expect(getSeason1LevelFromXP(11468)).toBe(40);
+  expect(getSeason1LevelFromXP(5800)).toBe(30);
   expect(getLevelTitle(1)).toBe('Novato da Mina');
   expect(getLevelTitle(5)).toBe('Aprendiz da Mina');
   expect(getLevelTitle(10)).toBe('Minerador de Madeira');
   expect(getLevelTitle(40)).toBe('Lenda da Mina');
+  expect(getLevelTitle(49)).toBe('Lenda da Mina');
+  expect(getLevelTitle(50)).toBe('Mestre das Profundezas');
+  expect(getLevelTitle(100)).toBe('Lenda Eterna');
   expect(levelGiftClaimKey(0, 2)).toBe('level:0:2');
   expect(levelGiftClaimKey(1, 2)).toBe('level:1:2');
   expect(levelGiftClaimKey(2, 10)).toBe('level:2:10');
@@ -307,29 +317,42 @@ test('curva nova e chave de presente por temporada', () => {
   expect(rareGiftForLevel(5)).toBe('esmeralda');
   expect(rareGiftForLevel(10)).toBe('diamante');
   expect(rareGiftForLevel(40)).toBe('diamante');
+  expect(rareGiftForLevel(45)).toBe('esmeralda');
+  expect(rareGiftForLevel(100)).toBe('diamante');
+  expect(rareGiftForLevel(41)).toBe(null);
 });
 
-test('priceOf com multiplicador e canCraft recusa sem ferro', () => {
-  expect(priceOf('hat_cap')).toBe(30);
-  expect(priceOf('hat_cap', { goldPriceMultiplier: 2 })).toBe(60);
-  expect(priceOf('skin_1')).toBe(0);
+test('Mercado cobra materiais (08/12/2026) e canCraft recusa sem ferro', () => {
+  expect(costOf('hat_cap').cost).toEqual({ madeira: 20, pedra: 10, ferro: 0, redstone: 0 });
+  expect(costOf('hat_crown').rare).toEqual({ diamante: 2, esmeralda: 0 });
+  expect(costOf('skin_1').cost).toEqual({ madeira: 0, pedra: 0, ferro: 0, redstone: 0 });
+  expect(isForSale('hat_cap')).toBe(true);
+  expect(isForSale('milestone_30')).toBe(false); // peça de marco não se compra
+  expect(isForSale('shirt_1')).toBe(false);
+  const poor = { materials: { madeira: 5, pedra: 10 }, rare: {} };
+  expect(missingFor(poor, 'hat_cap')).toEqual([{ key: 'madeira', need: 15 }]);
+  expect(missingFor({ materials: { madeira: 60, pedra: 40 }, rare: { esmeralda: 1 } }, 'pet_wolf')).toEqual([{ key: 'esmeralda', need: 2 }]);
   const mats = { madeira: 10, pedra: 10, ferro: 0, redstone: 10 };
   const rare = { diamante: 0, esmeralda: 0 };
   expect(canCraft(mats, rare, 'pickaxe_iron', 1).ok).toBe(false);
   expect(canCraft(mats, rare, 'pickaxe_iron', 1).reason).toBe('materials');
-  expect(canCraft({ ...mats, ferro: 10, pedra: 6 }, rare, 'pickaxe_iron', 1).ok).toBe(true);
-  expect(canBuy({ owned: [] }, 10, 'hat_cap').reason).toBe('gold');
-  expect(canBuy({ owned: [] }, 30, 'hat_cap').ok).toBe(true);
+  expect(canCraft({ ...mats, ferro: 20, pedra: 12 }, rare, 'pickaxe_iron', 1).ok).toBe(true);
+  expect(canCraft({ ...mats, ferro: 19, pedra: 12 }, rare, 'pickaxe_iron', 1).ok).toBe(false); // custo x2 em 08/12/2026
+  const rich = { materials: { madeira: 20, pedra: 10 }, rare: {} };
+  expect(canBuy({ owned: [] }, poor, 'hat_cap').reason).toBe('materials');
+  expect(canBuy({ owned: [] }, rich, 'hat_cap').ok).toBe(true);
+  expect(canBuy({ owned: ['hat_cap'] }, rich, 'hat_cap').reason).toBe('owned');
+  expect(canBuy({ owned: [] }, rich, 'milestone_30').reason).toBe('not_for_sale');
   expect(tradePreview('madeira', 'pedra')).toEqual({ ok: true, fromQty: 3, toQty: 1, from: 'madeira', to: 'pedra' });
   expect(tradePreview('ferro', 'ferro').ok).toBe(false);
   expect(tradePreview('madeira', 'redstone').ok).toBe(false);
   expect(tradePreview('redstone', 'pedra').ok).toBe(false);
-  expect(canBuy({ owned: [] }, 30, 'hat_cap', undefined, 1).reason).toBe('level');
+  expect(canBuy({ owned: [] }, rich, 'hat_cap', 1).reason).toBe('level');
   expect(canCraft({ madeira: 10, pedra: 10, ferro: 10, redstone: 10 }, rare, 'pickaxe_iron', 1, 5).reason).toBe('level');
-  expect(canCraft({ madeira: 0, pedra: 0, ferro: 14, redstone: 10 }, rare, 'pickaxe_gold', 2, 22).reason).toBe('rare');
-  expect(canCraft({ madeira: 0, pedra: 0, ferro: 14, redstone: 10 }, { diamante: 0, esmeralda: 2 }, 'pickaxe_gold', 2, 22).ok).toBe(true);
-  expect(canCraft({ madeira: 0, pedra: 0, ferro: 18, redstone: 14 }, { diamante: 3, esmeralda: 0 }, 'pickaxe_diamond', 3, 30).reason).toBe('level');
-  expect(canCraft({ madeira: 0, pedra: 0, ferro: 18, redstone: 14 }, { diamante: 3, esmeralda: 0 }, 'pickaxe_diamond', 3, 32).ok).toBe(true);
+  expect(canCraft({ madeira: 0, pedra: 0, ferro: 28, redstone: 20 }, rare, 'pickaxe_gold', 2, 22).reason).toBe('rare');
+  expect(canCraft({ madeira: 0, pedra: 0, ferro: 28, redstone: 20 }, { diamante: 0, esmeralda: 2 }, 'pickaxe_gold', 2, 22).ok).toBe(true);
+  expect(canCraft({ madeira: 0, pedra: 0, ferro: 36, redstone: 28 }, { diamante: 3, esmeralda: 0 }, 'pickaxe_diamond', 3, 30).reason).toBe('level');
+  expect(canCraft({ madeira: 0, pedra: 0, ferro: 36, redstone: 28 }, { diamante: 3, esmeralda: 0 }, 'pickaxe_diamond', 3, 32).ok).toBe(true);
 });
 
 test('isoWeekOf em viradas de ano', () => {

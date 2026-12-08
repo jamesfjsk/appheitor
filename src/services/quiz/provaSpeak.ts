@@ -3,9 +3,12 @@ import { lessonSpeakText, speakChunks, speakVerdict } from './provaRules';
 
 /** Português falado: voz da Mina, ritmo de conversa. Prova, Recado e Comerciante. */
 export const PT_TALK = { lang: 'pt' as const, speed: TTS_SPEED_TALK, voice: 'nova' as const };
+/** Dublagem: cada personagem com a sua voz (functions/src/eleven.ts). */
+export const PT_SABIO = { ...PT_TALK, role: 'sabio' as const };
+export const PT_COMERCIANTE = { ...PT_TALK, role: 'comerciante' as const };
 
 /** Mesma voz da Mina (mp3 da IA), em português, ritmo de conversa. Sem voz do navegador. */
-const PROVA_VOICE = PT_TALK;
+const PROVA_VOICE = PT_SABIO;
 
 export { stopAudio as stopProvaVoice };
 

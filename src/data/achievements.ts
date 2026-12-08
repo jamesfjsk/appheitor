@@ -12,7 +12,10 @@ export function isRealLifeCategory(category: string): boolean {
   return (REAL_LIFE_CATEGORIES as readonly string[]).includes(category);
 }
 
-export const ACH_XP: Record<AchievementTier, number> = { bronze: 30, prata: 75, ouro: 150, exclusiva: 300 };
+// XP dividido por 3 em 08/12/2026: as conquistas eram 29% de todo o XP do Heitor (3.315 de 11.468)
+export const ACH_XP: Record<AchievementTier, number> = { bronze: 10, prata: 25, ouro: 50, exclusiva: 100 };
+/** Conquista de nível não paga XP: pagava e empurrava para o próximo nível (bola de neve). */
+const LEVEL_ACH: AchExtra = { resetOnSeason: true, reward: { xp: 0 } };
 export const ACH_GOLD_REAL: Record<AchievementTier, number> = { bronze: 3, prata: 6, ouro: 12, exclusiva: 12 };
 
 /** Extras de uma conquista: `reward` parcial completa o padrão do tier (XP e gold de vida real ficam). */
@@ -150,11 +153,15 @@ export const GAME_ACHIEVEMENTS: GameAchievement[] = [
   a('primeira_esmeralda', 'bau', 'bronze', 'Esmeralda', 'A primeira esmeralda.', 'emerald', 'emeraldsEver', 1),
   a('primeiro_diamante', 'bau', 'prata', 'Diamante', 'O primeiro diamante.', 'diamond', 'diamondsEver', 1),
 
-  a('nivel_5', 'temporada', 'bronze', 'Aprendiz da Mina', 'Chegue ao nível 5.', 'star', 'level', 5, { resetOnSeason: true }),
-  a('nivel_10', 'temporada', 'prata', 'Minerador de Madeira', 'Chegue ao nível 10.', 'star', 'level', 10, { resetOnSeason: true }),
-  a('nivel_20', 'temporada', 'prata', 'Minerador de Ferro', 'Chegue ao nível 20.', 'star', 'level', 20, { resetOnSeason: true }),
-  a('nivel_30', 'temporada', 'ouro', 'Minerador de Diamante', 'Chegue ao nível 30.', 'star', 'level', 30, { resetOnSeason: true }),
-  a('nivel_40', 'temporada', 'exclusiva', 'Lenda da Mina', 'Chegue ao nível 40.', 'trophy', 'level', 40, { resetOnSeason: true }),
+  a('nivel_5', 'temporada', 'bronze', 'Aprendiz da Mina', 'Chegue ao nível 5.', 'star', 'level', 5, LEVEL_ACH),
+  a('nivel_10', 'temporada', 'prata', 'Minerador de Madeira', 'Chegue ao nível 10.', 'star', 'level', 10, LEVEL_ACH),
+  a('nivel_20', 'temporada', 'prata', 'Minerador de Ferro', 'Chegue ao nível 20.', 'star', 'level', 20, LEVEL_ACH),
+  a('nivel_30', 'temporada', 'ouro', 'Minerador de Diamante', 'Chegue ao nível 30.', 'star', 'level', 30, LEVEL_ACH),
+  a('nivel_40', 'temporada', 'exclusiva', 'Lenda da Mina', 'Chegue ao nível 40.', 'trophy', 'level', 40, LEVEL_ACH),
+  a('nivel_50', 'temporada', 'ouro', 'Mestre das Profundezas', 'Chegue ao nível 50.', 'trophy', 'level', 50, LEVEL_ACH),
+  a('nivel_60', 'temporada', 'ouro', 'Guardião do Núcleo', 'Chegue ao nível 60.', 'trophy', 'level', 60, LEVEL_ACH),
+  a('nivel_75', 'temporada', 'exclusiva', 'Herói do Reino', 'Chegue ao nível 75.', 'trophy', 'level', 75, LEVEL_ACH),
+  a('nivel_100', 'temporada', 'exclusiva', 'Lenda Eterna', 'Chegue ao nível 100.', 'trophy', 'level', 100, LEVEL_ACH),
   ...trio('estrela', 'temporada', 'Estrela', 'Temporadas fechadas', 'star', 'seasonsDone', [1, 3, 6]),
 
   a('curioso', 'segredos', 'bronze', 'Curioso', 'Falou com os quatro NPCs no mesmo dia.', 'heart', 'talksSameDay', 1, { hidden: true }),

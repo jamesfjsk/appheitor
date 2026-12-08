@@ -3,7 +3,10 @@
 // Chave = sha256("gpt-4o-mini-tts|nova|velocidade|instructions|texto normalizado");
 // índice em englishAudio/{hash} com a URL do mp3 em english/tts/{hash}.mp3 (Storage).
 // Sem cache: gera na OpenAI, sobe o mp3 e grava o índice. Sem fala do
-// navegador: a voz é sempre nova (gpt-4o-mini-tts). Sem URL, silêncio.
+// navegador. Sem URL, silêncio.
+// Dublagem (08/12/2026): primeiro a voz da ElevenLabs, chave "el1|papel|ritmo|texto"
+// (a mesma de functions/src/eleven.ts). Se ainda não existe, toca o mp3 antigo na hora e
+// pede a versão nova em segundo plano: o áudio antigo vira dublagem quando volta a tocar.
 // ========================================
 
 import { doc, getDoc } from 'firebase/firestore';
@@ -13,6 +16,7 @@ import { DEFAULT_MODULES } from '../config/village';
 import { getSettings } from './settingsService';
 import type { ModuleSettings } from '../types/village';
 import { playbackCounts, type PlaybackReason } from './english/playback';
+import { ELEVEN_PROFILE, elevenKey, roleOf, speedTagOf, type VoiceRole } from './english/ttsKey';
 
 const TTS_MODEL = 'gpt-4o-mini-tts';
 const TTS_VOICE = 'nova';
@@ -27,7 +31,8 @@ export const TTS_SPEED = 0.9;
 export const TTS_SPEED_SLOW = 0.75;
 export const TTS_SPEED_TALK = 1.05;
 
-export type PlayTextOpts = { speed?: number; voice?: 'nova' | 'sage'; lang?: 'en' | 'pt' };
+export type PlayTextOpts = { speed?: number; voice?: 'nova' | 'sage'; lang?: 'en' | 'pt'; role?: VoiceRole };
+export { ELEVEN_PROFILE, elevenKey, roleOf, speedTagOf, type VoiceRole };
 /** Nenhuma reprodução segura a tela por mais que isso */
 const PLAY_GUARD_MS = 60_000;
 /** Pré-busca: quantas gerações ao mesmo tempo */
@@ -43,8 +48,8 @@ let current: HTMLAudioElement | null = null;
 let currentSettle: (() => void) | null = null;
 
 /** Espaços únicos e aspas retas: o mesmo texto com formatação diferente vira o mesmo áudio */
-function normalizeText(text: string): string {
-  return text.replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/\s+/g, ' ').trim();
+function normalizeText(text: string | null | undefined): string {
+  return String(text ?? '').replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/\s+/g, ' ').trim();
 }
 
 async function sha256Hex(s: string): Promise<string> {
@@ -66,28 +71,38 @@ const instructionsOf = (lang: 'en' | 'pt'): string => (lang === 'pt' ? TTS_INSTR
 const cacheKey = (normalized: string, speed: number, voice: 'nova' | 'sage', lang: 'en' | 'pt'): string =>
   `${TTS_MODEL}|${voice}|${speed}|${instructionsOf(lang)}|${normalized}`;
 
-const memKey = (normalized: string, speed: number, voice: 'nova' | 'sage', lang: 'en' | 'pt'): string =>
-  `${lang}|${voice}|${speed}|${normalized}`;
+const memKey = (normalized: string, speed: number, voice: 'nova' | 'sage', lang: 'en' | 'pt', role: VoiceRole = roleOf(undefined, lang)): string =>
+  `${lang}|${voice}|${speed}|${role}|${normalized}`;
+
+/** Pedidos de troca para a dublagem já feitos nesta sessão (um por texto). */
+const upgraded = new Set<string>();
+
+async function urlAt(hash: string): Promise<string | null> {
+  const snap = await getDoc(doc(db, 'englishAudio', hash));
+  const url = snap.exists() ? snap.data().url : null;
+  return typeof url === 'string' && url ? url : null;
+}
 
 /** Lê o índice; sem entrada, gera, sobe e grava. Devolve null quando não dá para ter o mp3. */
-async function resolveUrl(hash: string, normalized: string, speed: number, voice: 'nova' | 'sage', lang: 'en' | 'pt'): Promise<string | null> {
-  const indexRef = doc(db, 'englishAudio', hash);
-  const indexed = await getDoc(indexRef);
-  if (indexed.exists()) {
-    const url = indexed.data().url;
-    if (typeof url === 'string' && url) return url;
-  }
+async function resolveUrl(hash: string, normalized: string, speed: number, voice: 'nova' | 'sage', lang: 'en' | 'pt', role: VoiceRole): Promise<string | null> {
   const modules = await getSettings('modules', DEFAULT_MODULES as unknown as Record<string, unknown>) as unknown as ModuleSettings;
+  const premium = modules.ttsPremium !== false;
+  const call = () => httpsCallable(functions, 'openai')({ kind: 'tts', voice, lang, role, input: normalized, model: TTS_MODEL, speed });
+  if (premium) {
+    const dubbed = await urlAt(await sha256Hex(elevenKey(role, speed, normalized)));
+    if (dubbed) return dubbed;
+  }
+  const old = await urlAt(hash);
+  if (old) {
+    const up = memKey(normalized, speed, voice, lang, role);
+    if (premium && modules.tts !== false && !upgraded.has(up)) {
+      upgraded.add(up);
+      void call().catch(() => undefined);
+    }
+    return old;
+  }
   if (modules.tts === false) return null;
-  const openai = httpsCallable(functions, 'openai');
-  const result = await openai({
-    kind: 'tts',
-    voice,
-    lang,
-    input: normalized,
-    model: TTS_MODEL,
-    speed,
-  });
+  const result = await call();
   const data = result.data as { url?: string };
   return typeof data.url === 'string' && data.url ? data.url : null;
 }
@@ -97,13 +112,14 @@ export function audioUrlFor(text: string, opts?: PlayTextOpts): Promise<string |
   const speed = clampSpeed(opts?.speed);
   const voice = clampVoice(opts?.voice);
   const lang = clampLang(opts?.lang);
+  const role = roleOf(opts?.role, lang);
   if (!normalized || !hasSubtle()) return Promise.resolve(null);
-  const key = memKey(normalized, speed, voice, lang);
+  const key = memKey(normalized, speed, voice, lang, role);
   const existing = urlCache.get(key);
   if (existing) return existing;
   const task = (async () => {
     const hash = await sha256Hex(cacheKey(normalized, speed, voice, lang));
-    return resolveUrl(hash, normalized, speed, voice, lang);
+    return resolveUrl(hash, normalized, speed, voice, lang, role);
   })();
   const guarded = task.catch((error: unknown) => {
     console.warn('englishTts: sem áudio para o texto', error);
@@ -177,9 +193,10 @@ export async function playText(text: string, opts?: PlayTextOpts): Promise<boole
   const speed = clampSpeed(opts?.speed);
   const voice = clampVoice(opts?.voice);
   const lang = clampLang(opts?.lang);
+  const role = roleOf(opts?.role, lang);
   let url = await audioUrlFor(normalized, opts);
   if (!url) {
-    urlCache.delete(memKey(normalized, speed, voice, lang));
+    urlCache.delete(memKey(normalized, speed, voice, lang, role));
     url = await audioUrlFor(normalized, opts);
   }
   if (!url) return false;
@@ -188,7 +205,7 @@ export async function playText(text: string, opts?: PlayTextOpts): Promise<boole
 
 // ---------- Pré-busca ----------
 
-const prefetchQueue: { text: string; speed: number; voice: 'nova' | 'sage'; lang: 'en' | 'pt' }[] = [];
+const prefetchQueue: { text: string; speed: number; voice: 'nova' | 'sage'; lang: 'en' | 'pt'; role: VoiceRole }[] = [];
 const queued = new Set<string>();
 let prefetchRunning = 0;
 
@@ -197,9 +214,9 @@ function pumpPrefetch(): void {
     const job = prefetchQueue.shift();
     if (!job) break;
     prefetchRunning++;
-    void audioUrlFor(job.text, { speed: job.speed, voice: job.voice, lang: job.lang }).finally(() => {
+    void audioUrlFor(job.text, { speed: job.speed, voice: job.voice, lang: job.lang, role: job.role }).finally(() => {
       prefetchRunning--;
-      queued.delete(memKey(job.text, job.speed, job.voice, job.lang));
+      queued.delete(memKey(job.text, job.speed, job.voice, job.lang, job.role));
       pumpPrefetch();
     });
   }
@@ -209,12 +226,13 @@ export function prefetchAudio(texts: string[], opts?: PlayTextOpts): void {
   const speed = clampSpeed(opts?.speed);
   const voice = clampVoice(opts?.voice);
   const lang = clampLang(opts?.lang);
+  const role = roleOf(opts?.role, lang);
   for (const raw of texts) {
     const text = normalizeText(raw);
-    const key = memKey(text, speed, voice, lang);
+    const key = memKey(text, speed, voice, lang, role);
     if (!text || queued.has(key) || urlCache.has(key)) continue;
     queued.add(key);
-    prefetchQueue.push({ text, speed, voice, lang });
+    prefetchQueue.push({ text, speed, voice, lang, role });
   }
   pumpPrefetch();
 }

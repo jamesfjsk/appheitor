@@ -28,14 +28,14 @@ export function childAgeToday(today: Date = new Date()): number {
   return childAgeInYear(today.getFullYear()) - (hadBirthday ? 0 : 1);
 }
 
-/** Chat com IA (ChatFlashGPT): desligado até os ajustes de IA terminarem */
-export const AI_CHAT_ENABLED = false;
-
 /** Quiz do dia: quantidade de perguntas */
 export const DAILY_QUIZ_QUESTIONS = 8;
 
-/** Teto de nível da temporada (curva em `levelSystem.ts`) */
-export const LEVEL_CAP = 40;
+/**
+ * Teto de nível (curva em `levelSystem.ts`). Era 40 por temporada; o Heitor chegou ao 40 no dia 73
+ * (29/11/2026), quase 2x mais rápido que o desenho de 15/09. Desde 08/12/2026: 100, com curva mais longa.
+ */
+export const LEVEL_CAP = 100;
 /** Semanas de uma temporada Miner Missions */
 export const SEASON_WEEKS = 13;
 

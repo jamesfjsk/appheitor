@@ -1,6 +1,7 @@
 import { expect, run, test } from './harness';
 import { C1_LETTERS, pickC1Letter } from '../../../data/englishC1Letters';
 import {
+  arrangeLetterQuestions,
   c1QuestionOk,
   c2OptionsOk,
   letterAfterReviews,
@@ -127,6 +128,26 @@ test('C2: pergunta em português e opções copiadas do texto', () => {
     translation: 'x',
   });
   expect(english.ok).toBeFalsy();
+});
+
+test('carta: a certa sai da primeira opção e as duas perguntas caem em letras diferentes', () => {
+  const qs = [
+    { question: 'Onde?', options: ['near my bed', 'on my desk', 'in my bag'], answer: 0 },
+    { question: 'O quê?', options: ['the pen', 'the book', 'the cake'], answer: 0 },
+  ];
+  const pos = [0, 0, 0];
+  for (let seed = 1; seed <= 300; seed++) {
+    const out = arrangeLetterQuestions(qs, seed);
+    out.forEach((q, i) => {
+      expect(q.options[q.answer]).toBe(qs[i].options[0]);
+      expect([...q.options].sort()).toEqual([...qs[i].options].sort());
+    });
+    expect(out[0].answer === out[1].answer).toBeFalsy();
+    out.forEach((q) => pos[q.answer]++);
+  }
+  // 600 perguntas: cada letra perto de 1/3
+  pos.forEach((n) => expect(n > 150 && n < 250).toBeTruthy());
+  expect(JSON.stringify(arrangeLetterQuestions(qs, 7))).toBe(JSON.stringify(arrangeLetterQuestions(qs, 7)));
 });
 
 void run();

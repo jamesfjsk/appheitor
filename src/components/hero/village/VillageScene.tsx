@@ -50,6 +50,8 @@ const NPC_EYES: Record<string, { y: number; left: number; right: number }> = {
 };
 
 const BACKDROP = '/assets/village/scene/backdrop-day.png?v=arena13';
+/** O mesmo fundo sem a torre de madeira (scripts/build-backdrop-torre.cjs). */
+const BACKDROP_TORRE = '/assets/village/scene/backdrop-day-torre.png?v=1';
 const MOON = '/assets/english/ui/moon.webp';
 const ANCHORS_URL = '/assets/village/scene/anchors.json?v=chest3';
 const SKY_H = 86;
@@ -955,7 +957,11 @@ const VillageScene: React.FC<Props> = ({
       ctx.clearRect(0, 0, W, H);
 
       const moon = img(MOON, bump);
-      const ground = img(BACKDROP, bump);
+      const cracks = visibleCracks(village.cracks);
+      // O Olheiro mora na torre de madeira pintada no fundo. Com a Torre de pedra, o fundo
+      // vem sem ela (as duas apareciam juntas) e ele desce para a porta (prints do pai, 08/12/2026).
+      const torreUp = previewBuildingLevel('torre', buildings.torre || 0) >= 1 || cracks.includes('torre');
+      const ground = img(torreUp ? BACKDROP_TORRE : BACKDROP, bump);
       const nightGround = night && ground ? bakeNight(ground) : null;
 
       if (!ground) {
@@ -987,7 +993,6 @@ const VillageScene: React.FC<Props> = ({
         if (layer) ctx.drawImage(layer, 0, 0, W, H);
       });
       const layers: Layer[] = [];
-      const cracks = visibleCracks(village.cracks);
 
       anchors.lots.forEach((lot) => {
         const bid = lot.id as BuildingId;
@@ -1020,7 +1025,8 @@ const VillageScene: React.FC<Props> = ({
           };
         layers.push({
           id: hit.id,
-          y: lot.id === 'torre' && !empty ? lot.y : lot.y + lot.h + (empty && lot.id !== 'cerca' && lot.id !== 'torre' ? 12 : 0),
+          // Torre pronta ordena pela base do sprite (antes pelo topo do lote, e o Olheiro aparecia "em cima" dela).
+          y: lot.id === 'torre' && !empty ? dy + destH : lot.y + lot.h + (empty && lot.id !== 'cerca' && lot.id !== 'torre' ? 12 : 0),
           hit: fenceBuilt ? undefined : hit,
           draw: (c) => {
             let dw = destW;
@@ -1336,7 +1342,7 @@ const VillageScene: React.FC<Props> = ({
       const walkingNow: string[] = [];
       Object.entries(anchors.npcs).forEach(([npc, a], i) => {
         if (!a) return;
-        const home = { x: a.x, y: a.y };
+        const home = npc === 'olheiro' && torreUp && a.door ? { x: a.door.x, y: a.door.y } : { x: a.x, y: a.y };
         const target = npcTarget(npc as NpcId, hour, anchors.npcSpots, home);
         const prev = npcLast.current[npc] || { x: target.x, y: target.y, t: now };
         const dt = Math.min(0.08, Math.max(0, (now - prev.t) / 1000));
@@ -1346,14 +1352,14 @@ const VillageScene: React.FC<Props> = ({
         npcLive[npc] = { x: pos.x, y: pos.y, h: a.h };
         if (pos.hidden) {
           if (pos.sign) {
-            const board = { x: a.x - 40, y: a.y - 52, w: 80, h: 36 };
+            const board = { x: home.x - 40, y: home.y - 52, w: 80, h: 36 };
             const hit: Hotspot = { id: `npc:${npc}`, x: board.x, y: board.y, w: board.w, h: board.h, label: pos.sign, hover: 'spot' };
             layers.push({
               id: hit.id,
-              y: a.y,
+              y: home.y,
               hit,
               draw: (c) => {
-                const box = paintClosedSign(c, a.x, a.y - 18, pos.sign || '');
+                const box = paintClosedSign(c, home.x, home.y - 18, pos.sign || '');
                 hit.x = box.x;
                 hit.y = box.y;
                 hit.w = box.w;

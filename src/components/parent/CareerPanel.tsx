@@ -4,11 +4,14 @@ import React, { useEffect, useRef, useState } from 'react';
 import toast from 'react-hot-toast';
 import { useAuth } from '../../contexts/AuthContext';
 import { ENGENHEIRO, type CompetencyLevel } from '../../config/careers';
+import { CREATE_AI, CREATE_AI_GATE } from '../../config/createAi';
 import { ENGENHEIRO_MARCO } from '../../config/engenheiroTreinos';
 import type { Assignment } from '../../types/assignment';
 import { subscribeAssignments } from '../../services/assignmentsService';
 import {
   activitiesOf,
+  createAiAssignmentId,
+  markCreateAiDoneOffApp,
   markTrainingDoneOffApp,
   setKitPdfUrl,
   setManualLevel,
@@ -170,6 +173,37 @@ const CareerPanel: React.FC = () => {
                     type="button"
                     disabled={busy !== null}
                     onClick={() => run(`off-${t.n}`, () => markTrainingDoneOffApp(childUid, t.n, getTodayBrazil()), `Treino ${t.n} marcado como feito.`)}
+                    className="rounded-lg border border-gray-200 px-2 py-1 text-xs text-gray-700 hover:bg-gray-50 disabled:opacity-50"
+                  >
+                    Já fez fora do app
+                  </button>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      </div>
+
+      <div className="bg-white rounded-2xl border border-gray-200 p-6">
+        <h3 className="mb-1 text-lg font-bold text-gray-900">CreateAI</h3>
+        <p className="mb-3 text-sm text-gray-500">
+          Lições de movimento no site oficial. Abrem depois do treino {CREATE_AI_GATE}. Pagam XP e 1 redstone, nunca gold. Não contam para o título. A competência nova é Ensinar a máquina.
+        </p>
+        <div className="divide-y divide-gray-100">
+          {CREATE_AI.map((t) => {
+            const row = byId.get(createAiAssignmentId(childUid, t.n));
+            const status = row ? STATUS_NAME[row.status] || row.status : 'ainda fechada';
+            const done = row?.status === 'approved';
+            return (
+              <div key={t.n} className="flex items-center gap-3 py-2">
+                <span className="w-6 text-right text-sm font-semibold text-gray-500">{t.n}</span>
+                <span className="flex-1 text-sm text-gray-900">{t.title}</span>
+                <span className={`text-xs ${done ? 'text-green-700' : 'text-gray-500'}`}>{status}</span>
+                {!done && (
+                  <button
+                    type="button"
+                    disabled={busy !== null}
+                    onClick={() => run(`cai-${t.n}`, () => markCreateAiDoneOffApp(childUid, t.n, getTodayBrazil()), `Lição ${t.n} marcada como feita.`)}
                     className="rounded-lg border border-gray-200 px-2 py-1 text-xs text-gray-700 hover:bg-gray-50 disabled:opacity-50"
                   >
                     Já fez fora do app

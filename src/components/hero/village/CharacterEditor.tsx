@@ -1,6 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { X } from 'lucide-react';
-import toast from 'react-hot-toast';
 import {
   COSMETICS,
   COSMETIC_ICON,
@@ -18,6 +17,9 @@ import { useData } from '../../../contexts/DataContext';
 import { calculateLevelSystem } from '../../../utils/levelSystem';
 import type { PickaxeLevel, VillageCharacter, VillageGear } from '../../../types/village';
 import CharacterPreview from './CharacterPreview';
+import { ITEM_BY_ID } from '../../../config/items';
+import type { Item } from '../../../types/items';
+import TipButton from './TipButton';
 import GarmentIcon from './GarmentIcon';
 import { lookKey } from './drawCharacter';
 
@@ -36,10 +38,12 @@ const COSMETIC_SLOTS: Array<keyof VillageCharacter> = ['shirt', 'pants', 'hat', 
 const OPTIONAL: Array<keyof VillageCharacter> = ['hat', 'cape', 'pet'];
 const PICK_WOOD = '/assets/village/items/pickaxe-madeira.png';
 const BOOTS = '/assets/village/items/boots.png';
-const INV_CELLS = 12;
+/** Capacete da mina (o amarelo do sprite base) e o de ferro da Ferraria: o slot da cabeça nunca fica vazio. */
+const MINE_HELMET = '/assets/village/merchant/item-helmet.png';
+const IRON_HELMET = '/assets/village/items/iron-helmet.png';
 
 const SHORT: Record<DollSlot, string> = {
-  hat: 'Capacete',
+  hat: 'Cabeça',
   cape: 'Capa',
   shirt: 'Camisa',
   pants: 'Calça',
@@ -61,12 +65,19 @@ const GHOST: Partial<Record<DollSlot, string>> = {
 const HINT: Record<DollSlot, string> = {
   shirt: 'A camisa do minerador.',
   pants: 'A calça.',
-  hat: 'O que vai na cabeça. Sem nada, fica o capacete da mina.',
+  hat: 'O que vai na cabeça. Sem chapéu, fica o capacete.',
   cape: 'O pano das costas. O cachecol fica no pescoço.',
   pet: 'O bicho que anda com você.',
   pickaxe: 'A picareta da mão. Quanto melhor, mais material e mais força na Mina.',
   boots: 'As botas. A Ferraria faz as novas.',
   lamp: 'A lanterna ainda não abriu.',
+};
+
+/** Peças iniciais que não estão no catálogo (sem preço nem forja), para o tooltip. */
+const BASE_ITEMS: Record<string, Item> = {
+  pickaxe_wood: { id: 'pickaxe_wood', name: 'Picareta de madeira', kind: 'gear', slot: 'pickaxe', icon: PICK_WOOD, rarity: 'comum', description: 'A picareta inicial.', stats: ['Picareta inicial: sem bônus'], source: 'gratis', howToGet: 'Peça inicial.' },
+  boots_leather: { id: 'boots_leather', name: 'Botas de couro', kind: 'gear', slot: 'boots', icon: BOOTS, rarity: 'comum', description: 'As botas iniciais.', stats: ['Botas iniciais: sem bônus'], source: 'gratis', howToGet: 'Peça inicial.' },
+  mine_helmet: { id: 'mine_helmet', name: 'Capacete da mina', kind: 'gear', slot: 'helmet', icon: MINE_HELMET, rarity: 'comum', description: 'O capacete amarelo.', stats: ['Capacete inicial: sem bônus'], source: 'gratis', howToGet: 'Peça inicial.' },
 };
 
 function ownedOf(id: string, free: boolean | undefined, owned: string[]): boolean {
@@ -105,25 +116,27 @@ function EqSlot({
   selected,
   onClick,
   children,
+  item,
 }: {
   label: string;
   area: DollSlot;
   selected: boolean;
   onClick: () => void;
   children?: React.ReactNode;
+  item?: Item | null;
 }) {
   const empty = !children;
   return (
     <div className={`mn-eq-cell mn-eq-${area}`}>
-      <button
-        type="button"
+      <TipButton
+        item={empty ? null : item}
+        ctx={{ state: 'equipado', note: 'Toque para trocar' }}
         className={`mn-eq mc-slot ${selected ? 'is-on' : ''} ${empty ? 'is-empty' : ''}`}
-        aria-label={label}
-        title={label}
+        ariaLabel={item && !empty ? `${label}: ${item.name}` : `${label}: vazio`}
         onClick={onClick}
       >
         {children || slotGhost(area)}
-      </button>
+      </TipButton>
       <span className="mn-eq-lab">{SHORT[area]}</span>
     </div>
   );
@@ -144,7 +157,8 @@ const CharacterEditor: React.FC<{
   const [tab, setTab] = useState<DollSlot>(DOLL_SLOTS.includes(startSlot) ? startSlot : 'shirt');
   const [draft, setDraft] = useState<VillageCharacter>(village.character);
   const [lookGear, setLookGear] = useState<VillageGear>(village.gear);
-  const dirty = lookKey(draft) !== lookKey(village.character);
+  /** Aviso da tela: aparece na linha de dica, no lugar dos toasts que empilhavam a cada toque. */
+  const [notice, setNotice] = useState<string | null>(null);
 
   useEffect(() => {
     setLookGear((prev) => ({
@@ -153,84 +167,50 @@ const CharacterEditor: React.FC<{
     }));
   }, [village.gear.pickaxe, village.gear.boots, village.gear.helmet, village.gear.lamp, village.gear.cape]);
 
-  const cosmetics = useMemo(
+  // Inventário mostra só o que ele TEM (pedido do pai, 08/12/2026). O que falta mora no Mercado
+  // (cosméticos) e na Ferraria (picaretas, botas, lanterna), com prévia lá.
+  const tabCosmetics = useMemo(
     () => COSMETICS.filter((c) => c.slot === tab && cosmeticHasSprite(c.id)),
     [tab]
   );
+  const cosmetics = useMemo(
+    () => tabCosmetics.filter((c) => ownedOf(c.id, c.free, village.owned)),
+    [tabCosmetics, village.owned]
+  );
   const gearItems = useMemo(
-    () => (tab === 'pickaxe' || tab === 'boots' || tab === 'lamp' ? GEAR.filter((g) => g.slot === tab) : []),
-    [tab]
+    () => (tab === 'pickaxe' || tab === 'boots' || tab === 'lamp'
+      ? GEAR.filter((g) => g.slot === tab).filter((g) => (g.slot === 'pickaxe' ? village.gear.pickaxe >= g.level : village.gear[g.slot] >= 1))
+      : []),
+    [tab, village.gear]
   );
 
-  const lockedOnTab = cosmetics.some((c) => !ownedOf(c.id, c.free, village.owned));
+  const lockedOnTab = tabCosmetics.some((c) => !ownedOf(c.id, c.free, village.owned));
+  const emptyOnTab = cosmetics.length === 0 && gearItems.length === 0 && (tab === 'pet' || tab === 'cape' || tab === 'lamp');
   const currentName = (() => {
     if (tab === 'pickaxe') return pickaxeInfo(lookGear.pickaxe).label;
     if (tab === 'boots') return village.gear.boots >= 1 ? 'Botas' : 'Botas de couro';
     if (tab === 'lamp') return village.gear.lamp >= 1 ? 'Lanterna' : 'Vazio';
     const id = draft[tab as keyof VillageCharacter];
-    if (!id) return 'Vazio';
+    if (!id && tab === 'hat') return village.gear.helmet >= 1 ? 'Capacete de ferro' : 'Capacete da mina';
+    if (!id) return 'Nenhum';
     return COSMETICS.find((c) => c.id === id)?.label || String(id);
   })();
-  const previewLocked = (() => {
-    if (tab === 'pickaxe') return lookGear.pickaxe > village.gear.pickaxe;
-    if (tab === 'boots' || tab === 'lamp') return false;
-    const id = draft[tab as keyof VillageCharacter];
-    if (!id) return false;
-    const item = COSMETICS.find((c) => c.id === id);
-    return Boolean(item) && !ownedOf(id, item?.free, village.owned);
-  })();
-
-  const pickCosmetic = (id: string | null, owned: boolean, minLevel?: number, price?: number) => {
+  const pickCosmetic = (id: string | null) => {
     playClick();
     setDraft({ ...draft, [tab]: id });
-    if (!id || owned) return;
-    if (minLevel && level < minLevel) toast(`Libera no nível ${minLevel}`);
-    else toast(price ? `Ainda não é seu · ${price}g na loja` : 'Ainda não é seu');
+    setNotice(null);
   };
 
-  const pickGear = (id: string, owned: boolean, on: boolean, minLevel?: number) => {
+  /** Picareta: a melhor forjada fica na mão; tocar numa anterior é só para ver no boneco. */
+  const pickGear = (id: string) => {
     playClick();
-    if (id === 'pickaxe_wood') {
-      setLookGear({ ...village.gear, pickaxe: 0 });
-      toast(village.gear.pickaxe === 0 ? 'Já está na mão' : 'Prévia da de madeira');
+    if (id === 'pickaxe_wood' || GEAR.find((x) => x.id === id)?.slot === 'pickaxe') {
+      const lv = id === 'pickaxe_wood' ? 0 : (GEAR.find((x) => x.id === id)?.level as PickaxeLevel);
+      setLookGear({ ...village.gear, pickaxe: lv });
+      setNotice(lv === village.gear.pickaxe ? 'Essa é a que está na mão.' : 'Só para ver: a melhor picareta que você forjou fica na mão.');
       return;
     }
-    const gearDef = GEAR.find((x) => x.id === id);
-    if (gearDef?.slot === 'pickaxe') {
-      setLookGear({ ...village.gear, pickaxe: gearDef.level as PickaxeLevel });
-      if (owned && village.gear.pickaxe === gearDef.level) {
-        toast('Já está na mão');
-        return;
-      }
-      if (owned) {
-        toast('Já está com você');
-        return;
-      }
-      toast(minLevel && level < minLevel ? `Prévia · libera no nível ${minLevel}` : 'Prévia · forja na Ferraria');
-      return;
-    }
-    if (id === 'boots_leather') {
-      toast(village.gear.boots === 0 ? 'Já está equipado' : 'As de couro são as iniciais');
-      return;
-    }
-    if (id === 'lamp' && !owned) {
-      toast('A lanterna ainda não abriu');
-      return;
-    }
-    if (on) {
-      toast('Já está equipado');
-      return;
-    }
-    if (owned) {
-      toast('Já está com você');
-      return;
-    }
-    if (minLevel && level < minLevel) {
-      toast(`Libera no nível ${minLevel}`);
-      return;
-    }
-    toast('Isso se forja na Ferraria');
-    onForge?.();
+    setNotice('Já está equipado.');
   };
 
   const ownedDraft = (): VillageCharacter => {
@@ -252,30 +232,39 @@ const CharacterEditor: React.FC<{
 
   const save = () => {
     playClick();
-    if (!dirty) return;
     const next = ownedDraft();
-    if (lookKey(next) === lookKey(village.character)) {
-      if (lookKey(next) !== lookKey(draft)) toast('Só o que você já tem foi salvo');
-      if (!embedded) onClose();
-      return;
-    }
-    if (lookKey(next) !== lookKey(draft)) toast('Só o que você já tem foi salvo');
+    if (lookKey(next) === lookKey(village.character)) return;
     void saveCharacter(next);
+    setDraft(next);
+    setNotice('Visual salvo.');
     if (!embedded) onClose();
   };
+
+  const itemOf = (id: string | null | undefined): Item | null => (id ? ITEM_BY_ID[id] || BASE_ITEMS[id] || null : null);
+  const pickItemOf = (lv: number): Item | null => (lv <= 0 ? BASE_ITEMS.pickaxe_wood : itemOf(GEAR.find((g) => g.slot === 'pickaxe' && g.level === lv)?.id));
+  const dollItem: Record<DollSlot, Item | null> = {
+    hat: draft.hat ? itemOf(draft.hat) : village.gear.helmet >= 1 ? itemOf('helmet') : BASE_ITEMS.mine_helmet,
+    cape: itemOf(draft.cape),
+    shirt: itemOf(draft.shirt),
+    pants: itemOf(draft.pants),
+    pet: itemOf(draft.pet),
+    pickaxe: pickItemOf(lookGear.pickaxe),
+    boots: village.gear.boots >= 1 ? itemOf('boots') : BASE_ITEMS.boots_leather,
+    lamp: village.gear.lamp >= 1 ? itemOf('lamp') : null,
+  };
+  const tipCtx = (owned: boolean, on: boolean) => ({ state: on ? ('equipado' as const) : owned ? ('seu' as const) : undefined, level, note: on ? undefined : 'Toque para vestir' });
 
   const go = (slot: DollSlot) => {
     playClick();
     setTab(slot);
+    setNotice(null);
   };
 
   const pickaxeSprite = pickaxeInfo(lookGear.pickaxe).sprite;
 
-  const invCount = (tab === 'pickaxe' || tab === 'boots' ? 1 : 0)
-    + (OPTIONAL.includes(tab as keyof VillageCharacter) ? 1 : 0)
-    + cosmetics.length
-    + gearItems.length;
-  const pad = Math.max(0, INV_CELLS - invCount);
+  // O que o salvar grava de fato: só peças que já são dele (proteção; o inventário só lista as dele).
+  const savable = lookKey(ownedDraft()) !== lookKey(village.character);
+  const previewAny = lookGear.pickaxe !== village.gear.pickaxe;
 
   const inner = (
     <div className="mn-ficha">
@@ -285,131 +274,124 @@ const CharacterEditor: React.FC<{
           <p className="mn-ficha-item">{kidName(village.characterName)}</p>
         </div>
         <div className="mn-doll">
-          <EqSlot area="cape" label="Capa" selected={tab === 'cape'} onClick={() => go('cape')}>
+          <EqSlot area="cape" item={dollItem.cape} label="Capa" selected={tab === 'cape'} onClick={() => go('cape')}>
             {draft.cape ? slotThumb(draft.cape, 'cape') : null}
           </EqSlot>
-          <EqSlot area="hat" label="Chapéu" selected={tab === 'hat'} onClick={() => go('hat')}>
-            {draft.hat ? slotThumb(draft.hat, 'hat') : null}
+          <EqSlot area="hat" item={dollItem.hat} label="Cabeça" selected={tab === 'hat'} onClick={() => go('hat')}>
+            {draft.hat
+              ? slotThumb(draft.hat, 'hat')
+              : <img src={village.gear.helmet >= 1 ? IRON_HELMET : MINE_HELMET} alt="" className="mn-eq-img mc-pixel" draggable={false} />}
           </EqSlot>
-          <EqSlot area="pickaxe" label="Picareta" selected={tab === 'pickaxe'} onClick={() => go('pickaxe')}>
+          <EqSlot area="pickaxe" item={dollItem.pickaxe} label="Picareta" selected={tab === 'pickaxe'} onClick={() => go('pickaxe')}>
             <img src={pickaxeSprite} alt="" className="mn-eq-img mc-pixel" draggable={false} />
           </EqSlot>
-          <EqSlot area="shirt" label="Camisa" selected={tab === 'shirt'} onClick={() => go('shirt')}>
+          <EqSlot area="shirt" item={dollItem.shirt} label="Camisa" selected={tab === 'shirt'} onClick={() => go('shirt')}>
             {slotThumb(draft.shirt, 'shirt')}
           </EqSlot>
-          <div className={`mn-doll-body mn-look-stage ${previewLocked ? 'is-prev' : ''}`}>
-            <CharacterPreview character={draft} gear={lookGear} size={176} />
-            {previewLocked ? <span className="mn-look-prev">Prévia</span> : null}
+          <div className={`mn-doll-body mn-look-stage ${previewAny ? 'is-prev' : ''}`}>
+            {/* 128 = 64 × 2: escala inteira, o pixel do boneco e o do pet saem iguais */}
+            <CharacterPreview character={draft} gear={lookGear} size={128} petApart />
+            {previewAny ? <span className="mn-look-prev">Prévia</span> : null}
           </div>
-          <EqSlot area="lamp" label="Lanterna" selected={tab === 'lamp'} onClick={() => go('lamp')}>
+          <EqSlot area="lamp" item={dollItem.lamp} label="Lanterna" selected={tab === 'lamp'} onClick={() => go('lamp')}>
             {village.gear.lamp >= 1 ? <img src={GEAR_SPRITE.lamp} alt="" className="mn-eq-img mc-pixel" draggable={false} /> : null}
           </EqSlot>
-          <EqSlot area="pants" label="Calça" selected={tab === 'pants'} onClick={() => go('pants')}>
+          <EqSlot area="pants" item={dollItem.pants} label="Calça" selected={tab === 'pants'} onClick={() => go('pants')}>
             {slotThumb(draft.pants, 'pants')}
           </EqSlot>
-          <EqSlot area="boots" label="Botas" selected={tab === 'boots'} onClick={() => go('boots')}>
+          <EqSlot area="boots" item={dollItem.boots} label="Botas" selected={tab === 'boots'} onClick={() => go('boots')}>
             <img src={BOOTS} alt="" className="mn-eq-img mc-pixel" draggable={false} />
           </EqSlot>
-          <EqSlot area="pet" label="Pet" selected={tab === 'pet'} onClick={() => go('pet')}>
+          <EqSlot area="pet" item={dollItem.pet} label="Pet" selected={tab === 'pet'} onClick={() => go('pet')}>
             {draft.pet ? slotThumb(draft.pet, 'pet') : null}
           </EqSlot>
         </div>
         <div className="mn-doll-plate">
           <p className="mn-doll-rank">Nível {level} · {levelSys.levelTitle}</p>
-          <span className="mn-doll-xp" aria-hidden="true">
-            <span style={{ width: `${Math.round(levelSys.progressPercentage)}%` }} />
-          </span>
+          <div className="mc-bar mn-doll-bar" aria-hidden="true">
+            <div className="mc-bar-fill is-gold" style={{ width: `${Math.round(levelSys.progressPercentage)}%` }} />
+          </div>
+          <p className="mn-doll-xpnum">
+            {levelSys.isMaxLevel
+              ? 'Nível máximo'
+              : `${levelSys.currentXP - levelSys.xpForCurrentLevel} / ${levelSys.xpForNextLevel - levelSys.xpForCurrentLevel} XP · faltam ${levelSys.xpNeededForNext}`}
+          </p>
         </div>
       </div>
 
       <div className="mn-ficha-inv">
         <div className="mn-ficha-head">
           <p className="mn-panel-k">{SHORT[tab]}</p>
-          <p className="mn-ficha-item">{previewLocked ? `Prévia · ${currentName}` : currentName}</p>
+          <p className="mn-ficha-item">{currentName}</p>
         </div>
-        <p className="mn-look-hint">
-          {previewLocked
-            ? (tab === 'pickaxe'
-              ? (GEAR.find((g) => g.slot === 'pickaxe' && g.level === lookGear.pickaxe)?.effect || 'Prévia. Forja na Ferraria.')
-              : 'Ainda não é seu. Pode ver, mas o salvar não grava.')
-            : HINT[tab]}
+        <p className={`mn-look-hint ${notice ? 'is-notice' : ''}`} role="status" aria-live="polite">
+          {notice || (emptyOnTab
+            ? (tab === 'lamp' ? HINT.lamp : `Você ainda não tem ${tab === 'pet' ? 'pet' : 'capa'}. Tem no Mercado.`)
+            : HINT[tab])}
         </p>
         <div className="mn-inv">
           {tab === 'pickaxe' && (
-            <button
-              type="button"
+            <TipButton
+              item={BASE_ITEMS.pickaxe_wood}
+              ctx={tipCtx(true, lookGear.pickaxe === 0)}
               className={`mn-inv-slot mc-slot ${lookGear.pickaxe === 0 ? 'is-on' : ''}`}
-              title="Picareta de madeira"
-              aria-label="Picareta de madeira"
-              onClick={() => pickGear('pickaxe_wood', true, village.gear.pickaxe === 0)}
+              onClick={() => pickGear('pickaxe_wood')}
             >
               <img src={pickaxeInfo(0).sprite} alt="" className="mn-eq-img mc-pixel" draggable={false} />
-            </button>
+            </TipButton>
           )}
           {tab === 'boots' && (
-            <button
-              type="button"
+            <TipButton
+              item={BASE_ITEMS.boots_leather}
+              ctx={tipCtx(true, village.gear.boots === 0)}
               className={`mn-inv-slot mc-slot ${village.gear.boots === 0 ? 'is-on' : ''}`}
-              title="Botas de couro"
-              aria-label="Botas de couro"
-              onClick={() => pickGear('boots_leather', true, village.gear.boots === 0)}
+              onClick={() => pickGear('boots_leather')}
             >
               <img src={BOOTS} alt="" className="mn-eq-img mc-pixel" draggable={false} />
-            </button>
+            </TipButton>
           )}
           {OPTIONAL.includes(tab as keyof VillageCharacter) && (
             <button
               type="button"
-              className={`mn-inv-slot mc-slot ${draft[tab as keyof VillageCharacter] == null ? 'is-on' : 'is-empty'}`}
-              title="Nenhum"
-              aria-label="Nenhum"
-              onClick={() => pickCosmetic(null, true)}
+              className={`mn-inv-slot mc-slot mn-inv-none ${draft[tab as keyof VillageCharacter] == null ? 'is-on' : ''}`}
+              title={tab === 'hat' ? 'Sem chapéu (fica o capacete)' : 'Nenhum'}
+              aria-label={tab === 'hat' ? 'Sem chapéu' : 'Nenhum'}
+              onClick={() => pickCosmetic(null)}
             >
-              {slotGhost(tab)}
+              {tab === 'hat'
+                ? <img src={village.gear.helmet >= 1 ? IRON_HELMET : MINE_HELMET} alt="" className="mn-eq-img mc-pixel" draggable={false} />
+                : <span className="mn-inv-none-x" aria-hidden="true" />}
+              <span className="mn-inv-tag is-plain">{tab === 'hat' ? 'Capacete' : 'Nenhum'}</span>
             </button>
           )}
           {cosmetics.map((c) => {
-            const owned = ownedOf(c.id, c.free, village.owned);
             const selected = draft[tab as keyof VillageCharacter] === c.id;
-            const tooSoon = Boolean(c.minLevel && level < c.minLevel && !owned);
-            const marco = !c.free && !(c.basePrice > 0);
-            const tag = tooSoon ? `Nv.${c.minLevel}` : marco ? 'marco' : `${c.basePrice}g`;
             return (
-              <button
+              <TipButton
                 key={c.id}
-                type="button"
-                className={`mn-inv-slot mc-slot ${selected ? 'is-on' : ''} ${owned ? '' : 'is-lock'}`}
-                title={owned ? c.label : tooSoon ? `Nível ${c.minLevel}` : marco ? 'Peça de marco' : `${c.basePrice}g na loja`}
-                aria-label={c.label}
-                onClick={() => pickCosmetic(c.id, owned, c.minLevel, c.basePrice)}
+                item={itemOf(c.id)}
+                ctx={tipCtx(true, selected)}
+                className={`mn-inv-slot mc-slot ${selected ? 'is-on' : ''}`}
+                onClick={() => pickCosmetic(c.id)}
               >
                 {slotThumb(c.id, tab)}
-                {!owned && <span className="mn-inv-tag">{tag}</span>}
-              </button>
+              </TipButton>
             );
           })}
           {gearItems.map((g) => {
-            const equipped = g.slot === 'pickaxe' ? village.gear.pickaxe : village.gear[g.slot];
-            const owned = g.slot === 'pickaxe' ? equipped >= g.level : equipped >= 1;
-            const on = g.slot === 'pickaxe' ? lookGear.pickaxe === g.level : owned;
-            const tooSoon = Boolean(g.minLevel && level < g.minLevel && !owned);
+            const on = g.slot === 'pickaxe' ? lookGear.pickaxe === g.level : true;
             return (
-              <button
+              <TipButton
                 key={g.id}
-                type="button"
-                className={`mn-inv-slot mc-slot ${on ? 'is-on' : ''} ${owned ? '' : 'is-lock'}`}
-                title={g.effect}
-                aria-label={g.label}
-                onClick={() => pickGear(g.id, owned, on, g.minLevel)}
+                item={itemOf(g.id)}
+                ctx={tipCtx(true, on)}
+                className={`mn-inv-slot mc-slot ${on ? 'is-on' : ''}`}
+                onClick={() => pickGear(g.id)}
               >
                 <img src={GEAR_SPRITE[g.id]} alt="" className="mn-eq-img mc-pixel" draggable={false} />
-                {!owned && <span className="mn-inv-tag">{tooSoon ? `Nv.${g.minLevel}` : g.id === 'lamp' ? '…' : 'forja'}</span>}
-              </button>
+              </TipButton>
             );
           })}
-          {Array.from({ length: pad }, (_, i) => (
-            <div key={`pad-${i}`} className="mn-inv-slot mc-slot is-empty" />
-          ))}
         </div>
         <div className="mn-look-foot">
           {!embedded && (
@@ -420,15 +402,15 @@ const CharacterEditor: React.FC<{
           <button
             type="button"
             data-testid="look-save"
-            disabled={!dirty}
-            className={`mc-btn flex-1 h-12 font-bold ${dirty ? 'mc-btn-gold' : 'mc-btn-stone'}`}
+            disabled={!savable}
+            className={`mc-btn flex-1 h-12 font-bold ${savable ? 'mc-btn-gold' : 'mc-btn-stone'}`}
             onClick={save}
           >
-            {dirty ? 'Salvar visual' : 'Salvo'}
+            {savable ? 'Salvar visual' : 'Salvo'}
           </button>
           {lockedOnTab && (
             <button type="button" className="mc-btn mc-btn-dark h-12 px-3 font-bold" onClick={() => { playClick(); onBuy(); }}>
-              Loja
+              Mercado
             </button>
           )}
           {(tab === 'pickaxe' || tab === 'boots' || tab === 'lamp') && onForge && (

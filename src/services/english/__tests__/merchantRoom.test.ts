@@ -1,7 +1,7 @@
 import { expect, run, test } from './harness';
 import type { MerchantStep } from '../../../types/english';
 import { MERCHANT_CATALOGS, MERCHANT_ITEMS, MERCHANT_SPOTS } from '../../../config/englishBase';
-import { buildMerchantContent, buildMerchantRoom, CONTRAST_OF, evaluateRoom, gapped, KITCHEN_ITEMS, lessonRelations, merchantKey, merchantLevelFromSkill, merchantRetryOn, merchantStepKey, merchantStepsForDay, nextMerchantLevel, offlineSentences, roomSizeFor, stepsFor, warehouseSpots } from '../merchantRoom';
+import { buildMerchantContent, buildMerchantRoom, CONTRAST_OF, evaluateRoom, gapped, KITCHEN_ITEMS, lessonRelations, merchantKey, merchantLevelFromSkill, merchantRetryOn, merchantStepKey, merchantStepsForDay, nextMerchantLevel, offlineSentences, repairMerchantContent, roomSizeFor, stepsFor, warehouseSpots } from '../merchantRoom';
 
 test('nível do Comerciante sobe pelo desempenho, nunca no chute', () => {
   expect(merchantLevelFromSkill(0, 0)).toBe(1);
@@ -212,6 +212,17 @@ test('pedido errado volta em 3 e em 10 dias', () => {
   expect(merchantStepsForDay(rows, '2026-10-11').due).toEqual(['apple in box']);
   const perfect = [{ date: '2026-10-01', keys: ['apple in box'], score: 2, max: 2 }];
   expect(merchantStepsForDay(perfect, '2026-10-04').due).toEqual([]);
+});
+
+test('contrato gravado sem frases (27/10/2026) ganha frase, lacuna e tradução por código', () => {
+  const full = buildMerchantContent(42, 2);
+  const broken = { ...full, sentences: [], gapped: [], translation: [] };
+  const fixed = repairMerchantContent(broken);
+  expect(fixed.sentences.length).toBe(full.steps.length);
+  expect(fixed.sentences.every((s) => s.length > 0)).toBeTruthy();
+  expect(fixed.translation.every((s) => s.length > 0)).toBeTruthy();
+  expect(fixed.gapped.every((s) => s.includes('___'))).toBeTruthy();
+  expect(repairMerchantContent(full)).toBe(full);
 });
 
 void run();

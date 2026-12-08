@@ -29,7 +29,7 @@ import { buildPrompt, type BuiltPrompt } from './english/prompts';
 import { createRng, mixSeed, pickOne, seedFromString } from './english/shuffle';
 import { validateLetter, validateMerchant, validateNote, type MerchantValidation, type ValidationResult } from './english/validators';
 import { callOpenAI, isAIConfigured } from './aiQuiz';
-import { letterAfterReviews, letterLevelOf, parseLetterReview, c1QuestionOk, parseC2Letter, type LetterReview } from './english/letterLevel';
+import { arrangeLetterQuestions, letterAfterReviews, letterLevelOf, parseLetterReview, c1QuestionOk, parseC2Letter, type LetterReview } from './english/letterLevel';
 import { forgeItemsFor } from './english/forgeMolds';
 import { unitById } from '../config/englishUnits';
 import { currentUnit, dayInUnit, knownLemmas, noteFromUnit } from './english/units';
@@ -573,7 +573,13 @@ async function generateC2Letter(input: GenerateInput): Promise<Generated<LetterC
   return { ...bank(), problems: ['revisor reprovou a C2 ou a carta não coube; banco do nível 2'] };
 }
 
+/** Toda carta nova sai com a certa distribuída (antes vinha quase sempre na primeira opção). */
 async function generateLetter(input: GenerateInput): Promise<Generated<LetterContent>> {
+  const g = await generateLetterContent(input);
+  return { ...g, content: { ...g.content, questions: arrangeLetterQuestions(g.content.questions, mixSeed(input.seed, 'letter-options')) } };
+}
+
+async function generateLetterContent(input: GenerateInput): Promise<Generated<LetterContent>> {
   if ((input.letterTier ?? 1) === 1) return generateC1Letter(input);
   if (input.letterTier === 2) return generateC2Letter(input);
   const lv = levelFor(input.level);

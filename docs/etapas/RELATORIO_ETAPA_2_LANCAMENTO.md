@@ -862,5 +862,13 @@ frame lido: nada sobreposto, cortado ou fora do clique. n0 madeira ≠ n1 pedra 
 
 Não apaguei o mirante pintado do arquivo de arte (é do líder). Sem `?torre=` a conta teste (nível 0) continua com o vigia de madeira — é o lote vazio. A tocha do n1 é miúda no recorte de 1280; o salto que o Heitor vê é madeira → pedra → telhado → bandeira.
 
+## CreateAI — 08/12
+
+A trilha nova fica na aba CreateAI do Laboratório. Não mexe nos 14 treinos nem no título. Abre depois do dado (treino 5). Quatro lições no site oficial, XP e 1 redstone, nunca gold. A ficha das seis perguntas de cada lição está em `docs/conteudo/ENGENHEIRO_TREINOS.md`, seção CreateAI.
+
+Conta `teste@flash.com`. O dado ainda não está aprovado nessa conta, então a aba mostra a bancada fechada, com a frase do dado. O treino 1 aberto mostra o chip de XP e redstone, os passos e o MakeCode. Em 1920 o quadro mede 768 px e cabe inteiro (esquerda 576, direita 1344). frame lido: nada sobreposto, cortado ou fora do clique. `npm run test:village` passou, inclusive `createAi.test.ts`.
+
+Fora: não abri o site do CreateAI com a placa de verdade (precisa do micro:bit V2 no Chrome ou no Edge). Não aprovei lição na conta de teste, para não pagar XP.
+
 
 

@@ -2580,8 +2580,15 @@
 }
 .mn-look-foot {
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
   align-items: stretch;
+}
+.mn-look-foot > .mc-btn {
+  min-width: 0;
+}
+.mn-look-foot > .flex-1 {
+  flex-basis: 160px;
 }
 
 .mn-pack-sub {
@@ -2673,7 +2680,8 @@
   background: radial-gradient(ellipse, rgba(0, 0, 0, 0.5), transparent 72%);
   pointer-events: none;
 }
-.mn-doll-body canvas {
+.mn-doll-body canvas,
+.mn-doll-body .mn-preview-pair img {
   position: relative;
   z-index: 1;
   filter: drop-shadow(0 4px 0 rgba(0, 0, 0, 0.35));
@@ -2795,19 +2803,13 @@
   font-size: 11px;
   color: #d4c4a8;
 }
-.mn-doll-xp {
-  display: block;
-  height: 8px;
+.mn-doll-bar {
   margin-top: 7px;
-  overflow: hidden;
-  background: #1a1410;
-  border: 2px solid #0d0b0a;
-  box-shadow: inset 1px 1px 0 #3a2a1c;
 }
-.mn-doll-xp > span {
-  display: block;
-  height: 100%;
-  background: linear-gradient(180deg, #ffe566, #c9a020);
+.mn-doll-xpnum {
+  margin: 5px 0 0;
+  font-size: 12px;
+  color: #e8d9a8;
 }
 
 .mn-ficha-k {
@@ -2825,12 +2827,25 @@
   text-shadow: 2px 2px 0 #3f2d00;
 }
 .mn-ficha-inv .mn-look-hint { margin-bottom: 8px; }
+/* aviso do editor (substitui os toasts que empilhavam a cada toque) */
+.mn-look-hint.is-notice {
+  padding: 6px 8px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--mc-gold-hi);
+  background: #17130f;
+  border-left: 4px solid #e8b923;
+}
 .mn-ficha-inv .mn-look-foot { margin-top: auto; padding-top: 10px; }
 .mn-inv {
   display: grid;
-  grid-template-columns: repeat(5, 52px);
+  grid-template-columns: repeat(auto-fill, 60px);
   gap: 6px;
   margin-bottom: 8px;
+}
+.mn-inv .mn-inv-slot {
+  width: 60px;
+  height: 60px;
 }
 .mn-inv-slot,
 .mn-bag-slot {
@@ -2845,7 +2860,8 @@
   overflow: hidden;
   background-color: #151210;
 }
-.mn-inv-slot.is-lock {
+/* o cinza vai só no desenho; a faixa de preço fica legível */
+.mn-inv-slot.is-lock > :not(.mn-inv-tag) {
   filter: grayscale(0.45) brightness(0.78);
 }
 .mn-inv-slot.is-lock::after {
@@ -2855,15 +2871,43 @@
   background: rgba(12, 10, 8, 0.28);
   pointer-events: none;
 }
+/* faixa de preço/nível embaixo do slot, fora do desenho (antes era um selo de 8 px por cima do sprite) */
+.mn-inv-slot.has-tag,
+.mn-inv-slot.mn-inv-none {
+  padding-bottom: 18px;
+}
+.mn-inv-slot.has-tag .mn-eq-img,
+.mn-inv-slot.mn-inv-none .mn-eq-img,
+.mn-inv-slot.has-tag .mn-garment {
+  width: 30px;
+  height: 30px;
+}
 .mn-inv-tag {
   position: absolute;
-  right: 2px;
-  bottom: 2px;
-  z-index: 1;
-  font-size: 8px;
-  line-height: 1;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 2;
+  height: 16px;
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 16px;
+  text-align: center;
+  white-space: nowrap;
   color: var(--mc-gold-hi);
-  text-shadow: 1px 1px 0 #000;
+  background: #0d0b0a;
+  border-top: 2px solid #2a221c;
+}
+.mn-inv-tag.is-plain {
+  color: #c4b8a8;
+}
+.mn-inv-none-x {
+  display: block;
+  width: 24px;
+  height: 24px;
+  border: 3px solid #8a7f72;
+  border-radius: 50%;
+  background: linear-gradient(45deg, transparent calc(50% - 2px), #8a7f72 calc(50% - 2px) calc(50% + 2px), transparent calc(50% + 2px));
 }
 
 .mn-bag {
@@ -2886,6 +2930,29 @@
 @media (max-width: 700px) {
   .mn-ficha {
     grid-template-columns: 1fr;
+  }
+}
+/* celular: a grade do boneco (68+156+68) cortava Arma, Luz e Botas em 390 px */
+@media (max-width: 420px) {
+  .mn-doll {
+    grid-template-columns: 58px minmax(0, 1fr) 58px;
+  }
+  .mn-eq-cell {
+    width: 58px;
+  }
+  .mn-eq {
+    width: 50px;
+    height: 50px;
+  }
+  .mn-doll-body {
+    min-width: 0;
+  }
+  .mn-inv {
+    grid-template-columns: repeat(auto-fill, 56px);
+  }
+  .mn-inv .mn-inv-slot {
+    width: 56px;
+    height: 56px;
   }
 }
 
@@ -5331,4 +5398,116 @@ div.mn-pack-cell {
 }
 @media (prefers-reduced-motion: reduce) {
   .ch-mark { animation: none; }
+}
+
+/* ===== Itens v2 (08/12/2026): raridade, tooltip de status, preço em materiais ===== */
+.mn-rare-slot {
+  position: relative;
+  box-shadow: inset 0 0 0 2px var(--rare, #a8a29a), inset 0 -10px 14px -8px var(--rare-glow, transparent);
+}
+.mn-rare-slot[data-rarity="lendario"] {
+  box-shadow: inset 0 0 0 2px var(--rare), inset 0 0 16px var(--rare-glow), 0 0 10px var(--rare-glow);
+}
+.mn-rare-slot.mc-slot-selected {
+  box-shadow: inset 0 0 0 2px var(--rare), 0 0 0 3px #e8b923;
+}
+.mn-tip {
+  position: fixed;
+  z-index: 90;
+  width: max-content;
+  max-width: min(280px, calc(100vw - 16px));
+  padding: 10px 12px;
+  pointer-events: none;
+  background: #17130f;
+  border: 2px solid #a8a29a;
+  font-family: var(--mc-body);
+  color: #e8dcc8;
+  text-align: left;
+}
+.mn-tip p { margin: 0; }
+.mn-tip-name {
+  font-size: 16px;
+  font-weight: 800;
+  line-height: 1.15;
+  text-shadow: 2px 2px 0 #000;
+}
+.mn-tip-kind {
+  margin-top: 2px !important;
+  font-size: 12px;
+  font-weight: 700;
+  color: #a89c8a;
+}
+.mn-tip-sec {
+  margin-top: 8px;
+  padding-top: 7px;
+  border-top: 2px solid #2e2620;
+  display: grid;
+  gap: 4px;
+}
+.mn-tip-stat {
+  font-size: 13px;
+  font-weight: 700;
+  color: #7ee06a;
+}
+.mn-tip-stat::before { content: "▸ "; color: #4f9a3f; }
+.mn-tip-muted { font-size: 13px; color: #b5a892; }
+.mn-tip-lbl {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #8f8270;
+}
+.mn-tip-bad { font-size: 13px; font-weight: 700; color: #ff7a6b; }
+.mn-tip-good { font-size: 13px; font-weight: 800; color: #ffd84d; }
+.mn-tip-note { margin-top: 6px !important; font-size: 12px; color: #8f8270; }
+
+.mn-cost {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  align-items: center;
+  font-size: 13px;
+  font-weight: 700;
+  color: #e8dcc8;
+}
+.mn-cost.is-compact { gap: 2px 6px; justify-content: center; font-size: 12px; }
+.mn-cost-part { display: inline-flex; align-items: center; gap: 3px; white-space: nowrap; }
+.mn-cost-part img { width: 16px; height: 16px; }
+.mn-cost.is-compact .mn-cost-part img { width: 14px; height: 14px; }
+.mn-cost-n { font-variant-numeric: tabular-nums; }
+.mn-cost-l { color: #b5a892; font-weight: 600; }
+.mn-cost-part.is-short .mn-cost-n,
+.mn-cost-part.is-short .mn-cost-l { color: #ff7a6b; }
+.mn-cost-have { color: #ff7a6b; font-weight: 600; }
+
+.mn-wallet {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.mn-wallet-part {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 8px;
+  background: #17130f;
+  border: 2px solid #0d0b0a;
+  box-shadow: inset 2px 2px 0 #2e2620;
+}
+.mn-wallet-part img { width: 18px; height: 18px; }
+.mn-wallet-part .mc-num { font-size: 12px; color: #fff; }
+
+/* moldura de raridade nos slots do inventário e do boneco */
+.mn-inv-slot[data-rarity],
+.mn-eq[data-rarity] {
+  box-shadow: inset 3px 3px 0 #0b0908, inset -3px -3px 0 #3a332e, inset 0 0 0 2px var(--rare, transparent);
+}
+.mn-inv-slot[data-rarity].is-on,
+.mn-eq[data-rarity].is-on {
+  box-shadow: inset 3px 3px 0 #0b0908, inset -3px -3px 0 #3a332e, inset 0 0 0 2px var(--rare, transparent), 0 0 0 2px #e8b923;
+}
+.mn-inv-slot[data-rarity="lendario"],
+.mn-eq[data-rarity="lendario"] {
+  box-shadow: inset 3px 3px 0 #0b0908, inset -3px -3px 0 #3a332e, inset 0 0 0 2px var(--rare), inset 0 0 12px var(--rare-glow);
 }

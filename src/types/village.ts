@@ -168,6 +168,8 @@ export interface ModuleSettings {
   football: boolean;
   chat: boolean;
   tts: boolean;
+  /** Dublagem da ElevenLabs. Desligado: só a voz antiga da OpenAI. */
+  ttsPremium: boolean;
   aiGeneration: boolean;
   music: boolean;
   /** Entrega do Comerciante em tela cheia (`MINA_CONTRATOS.md` §3.1). Padrão off até passar no teste. */
@@ -199,10 +201,15 @@ export interface CosmeticItem {
   id: string;
   slot: 'skin' | 'hair' | 'shirt' | 'pants' | 'hat' | 'cape' | 'pet';
   label: string;
+  /** Valor de referência em gold (> 0 = vende no Mercado). Desde 08/12/2026 o preço é pago em materiais (cost). */
   basePrice: number;
   free: boolean;
   premium: boolean;
   minLevel: number;
+  /** Preço no Mercado em materiais da Mina (gold fica para os prêmios da vida real). */
+  cost?: Partial<Record<Material, number>>;
+  /** Raros no preço (esmeralda, diamante). */
+  rare?: Partial<VillageRare>;
 }
 
 export interface GearDef {

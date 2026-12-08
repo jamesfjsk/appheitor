@@ -21,6 +21,7 @@ import { generationBlock, guardHost, refuseMessage } from './generationGuard';
 import { readPublishedVersion, requestVersionReload } from './appUpdate';
 import { getAppVersion } from './observability';
 import { quizBankDocs } from './quiz/bankWrite';
+import { arrangeQuizOptions } from './quiz/optionOrder';
 import { reviewCandidates, type BankRow } from './quiz/reviewFill';
 import { avoidQuestionsFromRecent, type DedupeNeedle } from './quiz/dedupe';
 import { challengeLine, type ChallengeItem } from './quiz/challengeLine';
@@ -150,7 +151,8 @@ async function generationVersion(userId: string): Promise<string> {
 }
 
 function fromDoc(id: string, data: Record<string, unknown>): StoredDailyQuiz | null {
-  const questions = Array.isArray(data.questions) ? (data.questions as DailyQuizQuestion[]) : [];
+  // A certa vinha quase sempre na A (a IA escreve primeiro): a ordem da tela é sorteada e equilibrada pela id
+  const questions = arrangeQuizOptions(Array.isArray(data.questions) ? (data.questions as DailyQuizQuestion[]) : [], id);
   const theme = data.theme as DailyQuizTheme | undefined;
   const attempts = readAttempts(data.attempts);
   // documentos antigos (só resultado, sem prova) também são aceitos
@@ -403,7 +405,8 @@ async function buildAndSave(userId: string, date: string, today: string, count: 
     date,
     status: 'ready',
     theme,
-    questions: generated.questions,
+    // mesma ordem que o fromDoc vai mostrar depois de recarregar (semente = id do doc)
+    questions: arrangeQuizOptions(generated.questions, ref.id),
     reflectionPrompt: generated.reflectionPrompt,
     source: generated.source,
     sanitize: generated.sanitize,

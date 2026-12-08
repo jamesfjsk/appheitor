@@ -1,11 +1,31 @@
 import { LevelSystem } from '../types';
 import { LEVEL_CAP } from '../config/rules';
 
-/** XP acumulado para alcançar o nível L: 5 * (L - 1) * (L + 10). Nível 1 = 0. */
+/**
+ * XP acumulado para alcançar o nível L: 10 * (L - 1) * (L + 2). Nível 1 = 0.
+ * Cada nível pede 20 XP a mais que o anterior (40, 60, 80... o 40→41 pede 820, o 99→100 pede 2.000).
+ * Calibrada com os dados reais do Heitor (08/12/2026, ~114 XP/dia com as conquistas novas):
+ * nível 10 em ~10 dias, 20 em ~5 semanas, 40 em ~5 meses, 100 em ~2,4 anos.
+ * Curva antiga (até 08/12/2026, teto 40): 5 * (L - 1) * (L + 10) — ver `getSeason1XPForLevel`.
+ */
 export function getXPForLevel(level: number): number {
   const L = Math.min(LEVEL_CAP, Math.max(1, Math.floor(level)));
   if (L <= 1) return 0;
+  return 10 * (L - 1) * (L + 2);
+}
+
+/** Curva da temporada 1 (teto 40), só para migrar quem já tinha nível nela. */
+export function getSeason1XPForLevel(level: number): number {
+  const L = Math.min(40, Math.max(1, Math.floor(level)));
+  if (L <= 1) return 0;
   return 5 * (L - 1) * (L + 10);
+}
+
+/** Nível na curva da temporada 1 (teto 40). */
+export function getSeason1LevelFromXP(totalXP: number): number {
+  let level = 1;
+  while (level < 40 && Math.max(0, totalXP) >= getSeason1XPForLevel(level + 1)) level += 1;
+  return level;
 }
 
 /** Nível a partir do XP total (laço até LEVEL_CAP). */
@@ -31,8 +51,14 @@ export function getLegacyLevelFromXP(totalXP: number): number {
   return Math.min(100, 6 + Math.floor((totalXP - 1000) / 350));
 }
 
-/** Título a cada 5 níveis, teto 40. */
+/** Título a cada 5 níveis até o 40; depois, a cada 10 até o teto 100. */
 export function getLevelTitle(level: number): string {
+  if (level >= 100) return 'Lenda Eterna';
+  if (level >= 90) return 'Sábio Ancestral';
+  if (level >= 80) return 'Arquiteto do Mundo';
+  if (level >= 70) return 'Herói do Reino';
+  if (level >= 60) return 'Guardião do Núcleo';
+  if (level >= 50) return 'Mestre das Profundezas';
   if (level >= 40) return 'Lenda da Mina';
   if (level >= 35) return 'Minerador de Esmeralda';
   if (level >= 30) return 'Minerador de Diamante';
@@ -128,7 +154,7 @@ export function getNextMilestone(currentLevel: number): {
   title: string;
   description: string;
 } {
-  const marks = [5, 10, 15, 20, 25, 30, 35, 40];
+  const marks = [5, 10, 15, 20, 25, 30, 35, 40, 50, 60, 70, 80, 90, 100];
   const level = marks.find((m) => currentLevel < m) ?? LEVEL_CAP;
   return {
     level,

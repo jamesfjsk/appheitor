@@ -35,7 +35,6 @@ import type {
   GameAchievement,
 } from '../types/village';
 import {
-  CATALOG_VERSION,
   COSMETIC_BY_ID,
   COSMETICS,
   DEFAULT_ECONOMY,
@@ -54,7 +53,7 @@ import { MINER_MISSIONS_ACHIEVEMENTS } from '../config/villageAchievements';
 import { fromBaseDoc } from './englishBaseService';
 import { claimKey, hasClaim, levelGiftClaimKey, levelGiftPendingKey, rareGiftForLevel } from './village/claims';
 import { chestAllowed, chestNeedLeft, dailyChestContents } from './village/chest';
-import { canBuy, canCraft, priceOf, tradePreview } from './village/shop';
+import { canBuy, canCraft, costOf, tradePreview } from './village/shop';
 import { dueCompletionsCount, dueTasksOn } from './village/schedule';
 import { applyMaterialRepair, canRepair, isBroken, liveBuildingLevel, repairRefund, ruinUseError } from './village/repair';
 import { capGold } from './village/caps';
@@ -368,9 +367,11 @@ export async function buyCosmetic(uid: string, itemId: string): Promise<void> {
   await runTransaction(db, async (tx) => {
     const vSnap = await tx.get(villageRef(uid));
     const pSnap = await tx.get(progressRef(uid));
+    const bSnap = await tx.get(baseRef(uid));
     const sSnap = await tx.get(doc(db, 'settings', 'village'));
     const mSnap = await tx.get(doc(db, 'settings', 'modules'));
     const village = vSnap.exists() ? fromVillageDoc(uid, vSnap.data()) : initialVillageDoc(uid, nowIso());
+    const base = bSnap.exists() ? fromBaseDoc(uid, bSnap.data()) : initialBaseDoc(uid, nowIso());
     const settings = {
       ...DEFAULT_VILLAGE_SETTINGS,
       ...(sSnap.exists() ? (sSnap.data() as Partial<VillageSettings>) : {}),
@@ -381,17 +382,23 @@ export async function buyCosmetic(uid: string, itemId: string): Promise<void> {
     };
     if (!settings.shopEnabled || modules.shop === false) throw new Error('A loja da Vila está desligada');
     if (isBroken(village.cracks, 'mercado')) throw ruinUseError('mercado');
-    const gold = Number(pSnap.data()?.availableGold) || 0;
+    // Desde 08/12/2026 o Mercado cobra materiais e raros; o gold fica para os prêmios da vida real.
     const minerLevel = getLevelFromXP(Number(pSnap.data()?.totalXP) || 0);
-    const check = canBuy(village, gold, item, settings, minerLevel);
+    const check = canBuy(village, { materials: base.materials, rare: village.rare }, item, minerLevel);
     if (!check.ok) {
       if (check.reason === 'owned') throw new Error('Você já tem este item');
-      if (check.reason === 'gold') throw new Error('Gold insuficiente');
+      if (check.reason === 'materials') throw new Error('Faltam materiais');
+      if (check.reason === 'level') throw new Error(`Libera no nível ${check.minLevel}`);
+      if (check.reason === 'not_for_sale') throw new Error('Essa peça não se compra');
       throw new Error('Não foi possível comprar');
     }
-    const price = priceOf(item, settings);
-    const after = gold - price;
-    if (after < 0) throw new Error('Gold insuficiente');
+    const { cost, rare: rareCost } = costOf(item);
+    const materials = { ...base.materials };
+    for (const m of MATERIALS) materials[m] = Math.max(0, materials[m] - cost[m]);
+    const rare: VillageRare = {
+      diamante: Math.max(0, village.rare.diamante - rareCost.diamante),
+      esmeralda: Math.max(0, village.rare.esmeralda - rareCost.esmeralda),
+    };
     const owned = village.owned.includes(itemId) ? village.owned : [...village.owned, itemId];
     const newItems = village.newItems.includes(itemId) ? village.newItems : [...village.newItems, itemId];
     const character = { ...village.character };
@@ -401,26 +408,10 @@ export async function buyCosmetic(uid: string, itemId: string): Promise<void> {
       character[item.slot] = itemId;
     }
     const stats = addVillageStats(village.stats, { shopBuys: 1 });
-    if (!vSnap.exists()) tx.set(villageRef(uid), stripUndefined({ ...village, owned, character, newItems, stats, updatedAt: nowIso() }));
-    else tx.update(villageRef(uid), stripUndefined({ owned, character, newItems, stats, updatedAt: nowIso() }));
-    tx.update(progressRef(uid), {
-      availableGold: after,
-      totalGoldSpent: increment(price),
-      updatedAt: serverTimestamp(),
-    });
-    tx.set(doc(collection(db, 'goldTransactions')), omitUndefined({
-      userId: uid,
-      amount: -price,
-      type: 'spent' as const,
-      source: 'village_shop' as const,
-      description: `Loja da Vila: ${item.label}`,
-      relatedId: itemId,
-      relatedTitle: item.label,
-      metadata: { itemId, price, catalogVersion: CATALOG_VERSION },
-      balanceBefore: gold,
-      balanceAfter: after,
-      createdAt: serverTimestamp(),
-    }));
+    if (!vSnap.exists()) tx.set(villageRef(uid), stripUndefined({ ...village, owned, character, newItems, stats, rare, updatedAt: nowIso() }));
+    else tx.update(villageRef(uid), stripUndefined({ owned, character, newItems, stats, rare, updatedAt: nowIso() }));
+    if (!bSnap.exists()) tx.set(baseRef(uid), stripUndefined({ ...base, materials, updatedAt: nowIso() }));
+    else tx.update(baseRef(uid), stripUndefined({ materials, updatedAt: nowIso() }));
   });
   await settleAfter(uid, 'comerciante');
 }

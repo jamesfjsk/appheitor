@@ -113,12 +113,12 @@ test('conquistas: destrava no alvo e não antes; escondidas; gold só na vida re
   expect(visibleAchievements({ lua_da_vila: '2026-09-15' }).some((x) => x.id === 'lua_da_vila')).toBe(true);
   const REAL = new Set(['rotina', 'agenda', 'bau', 'biblioteca']);
   for (const ach of GAME_ACHIEVEMENTS) expect(rewardHasGold(ach)).toBe(REAL.has(ach.category));
-  expect(first.reward).toEqual({ xp: 30, gold: 3 });
+  expect(first.reward).toEqual({ xp: 10, gold: 3 });
   expect(GAME_ACHIEVEMENTS.some((x) => x.id === 'primeira_vagoneta')).toBe(false);
   expect(GAME_ACHIEVEMENTS.filter((x) => x.id.startsWith('cart_')).length).toBe(7);
   const cartFirst = GAME_ACHIEVEMENTS.find((x) => x.id === 'cart_first')!;
-  expect(cartFirst.reward).toEqual({ xp: 30, material: 1 }); // bronze de jogo: XP do tier + material do nível da Ferraria
-  expect(GAME_ACHIEVEMENTS.find((x) => x.id === 'cart_perfect')!.reward).toEqual({ xp: 30, material: 1 });
+  expect(cartFirst.reward).toEqual({ xp: 10, material: 1 }); // bronze de jogo: XP do tier + material do nível da Ferraria
+  expect(GAME_ACHIEVEMENTS.find((x) => x.id === 'cart_perfect')!.reward).toEqual({ xp: 10, material: 1 });
   expect(evaluateAchievements({ redstoneDone: 1 }, {}).some((x) => x.id === 'cart_first')).toBe(true);
   expect(evaluateAchievements({ redstonePerfect: 1 }, {}).some((x) => x.id === 'cart_perfect')).toBe(true);
   expect(evaluateAchievements({ redstoneDone: 1 }, {}).some((x) => x.id === 'cart_perfect')).toBe(false);

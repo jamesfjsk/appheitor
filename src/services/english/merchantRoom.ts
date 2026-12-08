@@ -384,6 +384,27 @@ export function evaluateRoom(steps: MerchantStep[], placements: MerchantPlacemen
   return { hits: perStep.filter(Boolean).length, perStep };
 }
 
+/**
+ * Contrato gravado sem frase para algum passo (12/10 e 27/10/2026: o "Ouvir" quebrava 34 vezes seguidas).
+ * Completa frase, lacuna e tradução por código; o que já veio certo fica igual.
+ */
+export function repairMerchantContent(content: MerchantContent, catalogs: MerchantCatalogs = MERCHANT_CATALOGS): MerchantContent {
+  const steps = Array.isArray(content.steps) ? content.steps : [];
+  const sentences = Array.isArray(content.sentences) ? content.sentences : [];
+  const translation = Array.isArray(content.translation) ? content.translation : [];
+  const gaps = Array.isArray(content.gapped) ? content.gapped : [];
+  const complete = steps.every((_, i) => Boolean(sentences[i]) && Boolean(translation[i]) && Boolean(gaps[i]));
+  if (complete) return content;
+  const offline = offlineSentences(steps, catalogs, content.items);
+  const fixed = steps.map((_, i) => sentences[i] || offline.sentences[i]);
+  return {
+    ...content,
+    sentences: fixed,
+    translation: steps.map((_, i) => translation[i] || offline.translations[i]),
+    gapped: gapped(fixed, steps, catalogs),
+  };
+}
+
 /** Contrato do Comerciante inteiro por código (reserva infinita) */
 export function buildMerchantContent(seed: number, level: number, catalogs: MerchantCatalogs = MERCHANT_CATALOGS): MerchantContent {
   const room = buildMerchantRoom(seed, level, catalogs.spots, catalogs.items);

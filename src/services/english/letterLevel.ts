@@ -1,4 +1,5 @@
 // Nível próprio da Carta (§9.4). Sem o campo, começa na C1. Nunca passa do teto do painel.
+import { mixSeed, seededShuffle } from './shuffle';
 
 export type LetterTier = 1 | 2 | 3;
 
@@ -198,4 +199,25 @@ export function letterAfterReviews(first: LetterReview | null, second: LetterRev
   if (letterReviewPasses(first)) return 'first';
   if (letterReviewPasses(second)) return 'second';
   return 'offline';
+}
+
+/**
+ * Posição da certa nas perguntas da Carta (08/12/2026): a C1 e a C2 (banco e IA) gravavam a certa
+ * quase sempre na primeira opção (79% das 196 de compreensão). Cada pergunta da carta ganha uma
+ * posição diferente, sorteada pela semente; as erradas são embaralhadas. A resposta é gravada por índice,
+ * por isso isto roda só na geração, nunca na leitura de uma carta já respondida.
+ */
+export function arrangeLetterQuestions<Q extends { options: string[]; answer: number }>(questions: readonly Q[], seed: number): Q[] {
+  const width = Math.max(1, ...questions.map((q) => q.options.length));
+  const pool: number[] = [];
+  while (pool.length < questions.length) for (let p = 0; p < width; p++) pool.push(p);
+  // sorteia o ciclo inteiro e só depois corta: cortar antes deixava a última letra de fora
+  const targets = seededShuffle(pool, mixSeed(seed, 'letter-targets')).slice(0, questions.length);
+  return questions.map((q, i) => {
+    const correct = q.options[q.answer];
+    if (correct === undefined || q.options.length < 2) return q;
+    const wrong = seededShuffle(q.options.filter((_, k) => k !== q.answer), mixSeed(seed, `letter-wrong-${i}`));
+    const target = targets[i] % q.options.length;
+    return { ...q, options: [...wrong.slice(0, target), correct, ...wrong.slice(target)], answer: target };
+  });
 }
