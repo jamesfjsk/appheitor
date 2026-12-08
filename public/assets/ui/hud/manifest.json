@@ -1,0 +1,270 @@
+{
+ "bar": {
+  "w": 200,
+  "h": 48
+ },
+ "plaque": {
+  "w": 48,
+  "h": 18
+ },
+ "medallion": {
+  "w": 52,
+  "h": 45
+ },
+ "shield": {
+  "w": 22,
+  "h": 26
+ },
+ "xpframe": {
+  "w": 112,
+  "h": 17
+ },
+ "tile": {
+  "w": 44,
+  "h": 44
+ },
+ "tileon": {
+  "w": 47,
+  "h": 48
+ },
+ "card": {
+  "w": 64,
+  "h": 59
+ },
+ "window": {
+  "w": 112,
+  "h": 111
+ },
+ "title": {
+  "w": 130,
+  "h": 19
+ },
+ "btn-green": {
+  "w": 84,
+  "h": 21
+ },
+ "btn-wood": {
+  "w": 84,
+  "h": 31
+ },
+ "btn-gold": {
+  "w": 84,
+  "h": 28
+ },
+ "btn-red": {
+  "w": 84,
+  "h": 32
+ },
+ "btn-off": {
+  "w": 84,
+  "h": 33
+ },
+ "inset": {
+  "w": 64,
+  "h": 58
+ },
+ "slot": {
+  "w": 28,
+  "h": 29
+ },
+ "close": {
+  "w": 23,
+  "h": 23
+ },
+ "answer": {
+  "w": 120,
+  "h": 30
+ },
+ "answer-ok": {
+  "w": 120,
+  "h": 33
+ },
+ "answer-bad": {
+  "w": 120,
+  "h": 36
+ },
+ "coin": {
+  "w": 20,
+  "h": 21
+ },
+ "page": {
+  "w": 64,
+  "h": 63
+ },
+ "rod": {
+  "w": 160,
+  "h": 10
+ },
+ "sabio-face": {
+  "w": 64,
+  "h": 70
+ },
+ "dock-casa": {
+  "w": 30,
+  "h": 30
+ },
+ "dock-mina": {
+  "w": 30,
+  "h": 32
+ },
+ "dock-mercado": {
+  "w": 29,
+  "h": 30
+ },
+ "dock-mochila": {
+  "w": 28,
+  "h": 30
+ },
+ "dock-vila": {
+  "w": 30,
+  "h": 28
+ },
+ "seal-lock": {
+  "w": 15,
+  "h": 16
+ },
+ "seal-done": {
+  "w": 15,
+  "h": 16
+ },
+ "seal-wait": {
+  "w": 9,
+  "h": 15
+ },
+ "seal-star": {
+  "w": 13,
+  "h": 14
+ },
+ "seal-must": {
+  "w": 14,
+  "h": 15
+ },
+ "seal-challenge": {
+  "w": 13,
+  "h": 14
+ },
+ "seal-open": {
+  "w": 12,
+  "h": 16
+ },
+ "seal-heart": {
+  "w": 12,
+  "h": 11
+ },
+ "tab-forjar": {
+  "w": 24,
+  "h": 23
+ },
+ "tab-obras": {
+  "w": 21,
+  "h": 21
+ },
+ "tab-semana": {
+  "w": 19,
+  "h": 21
+ },
+ "tab-mes": {
+  "w": 17,
+  "h": 21
+ },
+ "tab-treinos": {
+  "w": 18,
+  "h": 19
+ },
+ "tab-createai": {
+  "w": 20,
+  "h": 22
+ },
+ "tab-recordes": {
+  "w": 15,
+  "h": 21
+ },
+ "tab-ferramentas": {
+  "w": 18,
+  "h": 20
+ },
+ "tab-conquistas": {
+  "w": 16,
+  "h": 21
+ },
+ "tab-trofeus": {
+  "w": 19,
+  "h": 23
+ },
+ "pip-empty": {
+  "w": 12,
+  "h": 12
+ },
+ "pip-now": {
+  "w": 12,
+  "h": 12
+ },
+ "pip-right": {
+  "w": 12,
+  "h": 12
+ },
+ "pip-wrong": {
+  "w": 12,
+  "h": 12
+ },
+ "subj-matematica": {
+  "w": 24,
+  "h": 22
+ },
+ "subj-ciencias": {
+  "w": 17,
+  "h": 23
+ },
+ "subj-ingles": {
+  "w": 20,
+  "h": 19
+ },
+ "subj-historia": {
+  "w": 21,
+  "h": 23
+ },
+ "subj-geografia": {
+  "w": 17,
+  "h": 24
+ },
+ "subj-futebol": {
+  "w": 18,
+  "h": 19
+ },
+ "subj-tema": {
+  "w": 21,
+  "h": 23
+ },
+ "subj-arte": {
+  "w": 19,
+  "h": 20
+ },
+ "btn-som": {
+  "w": 23,
+  "h": 23
+ },
+ "btn-mudo": {
+  "w": 23,
+  "h": 23
+ },
+ "btn-tela": {
+  "w": 22,
+  "h": 22
+ },
+ "btn-sair": {
+  "w": 23,
+  "h": 23
+ },
+ "btn-conversa": {
+  "w": 23,
+  "h": 23
+ },
+ "btn-placa": {
+  "w": 21,
+  "h": 22
+ },
+ "btn-play": {
+  "w": 22,
+  "h": 22
+ }
+}

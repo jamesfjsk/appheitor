@@ -1,7 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { X } from 'lucide-react';
 import { useVillage } from '../../../contexts/VillageContext';
-import { useSound } from '../../../contexts/SoundContext';
 import { useData } from '../../../contexts/DataContext';
 import { ITEM_BY_ID } from '../../../config/items';
 import { MATERIAL_ICONS, MATERIAL_LABELS } from '../../../config/englishBase';
@@ -9,6 +8,7 @@ import type { Material } from '../../../types/english';
 import { calculateLevelSystem } from '../../../utils/levelSystem';
 import { kidName } from '../../../config/village';
 import CharacterEditor, { type DollSlot } from './CharacterEditor';
+import IconTabs from '../../hud/IconTabs';
 
 export type PackTab = 'ficha' | 'sacola';
 
@@ -23,7 +23,6 @@ const Mochila: React.FC<{
 }> = ({ onClose, onOpenWorkshop, onOpenMarket, startTab = 'ficha', startSlot = 'shirt' }) => {
   const { village, materials, seeItems } = useVillage();
   const { progress } = useData();
-  const { playClick } = useSound();
   const level = calculateLevelSystem(progress.totalXP || 0).currentLevel;
   const [tab, setTab] = useState<PackTab>(startTab);
   const close = () => {
@@ -51,17 +50,20 @@ const Mochila: React.FC<{
     <div className="fixed inset-0 z-50 flex items-center justify-center p-2 mn-veil" onClick={close}>
       <div className="mc-modal mc-pop mn-pack-modal mn-child-sheet rounded-lg w-full max-w-4xl text-white" onClick={(e) => e.stopPropagation()}>
         <div className="mn-wood-head flex justify-between items-center shrink-0">
-          <div>
-            <h2 className="mc-title text-sm">Mochila</h2>
-            <p className="mn-pack-sub">{kidName(village.characterName)} · Nível {level}</p>
-          </div>
+          <h2 className="mc-title text-sm hk-title" title={`${kidName(village.characterName)} · Nível ${level}`}>Mochila</h2>
           <button type="button" className="mc-btn mc-btn-dark w-11 h-11 p-0" onClick={close} aria-label="Fechar"><X /></button>
         </div>
         <div className="mn-child-body p-4">
-          <div className="mn-look-tabs" role="tablist">
-            <button type="button" role="tab" aria-selected={tab === 'ficha'} className={`mc-slot px-2.5 py-1.5 ${tab === 'ficha' ? 'mc-slot-selected' : ''}`} onClick={() => { playClick(); setTab('ficha'); }}>Ficha</button>
-            <button type="button" role="tab" aria-selected={tab === 'sacola'} className={`mc-slot px-2.5 py-1.5 ${tab === 'sacola' ? 'mc-slot-selected' : ''}`} onClick={() => { playClick(); setTab('sacola'); }}>Sacola</button>
-          </div>
+          <IconTabs
+            size="sm"
+            className="mb-3"
+            value={tab}
+            onChange={(id) => setTab(id)}
+            tabs={[
+              { id: 'ficha', icon: '/assets/village/char/miner-iso.png', label: 'Ficha do minerador' },
+              { id: 'sacola', icon: '/assets/ui/hud/dock-mochila.png', label: 'Sacola de materiais' },
+            ]}
+          />
 
           {tab === 'ficha' && (
             <CharacterEditor
@@ -75,11 +77,6 @@ const Mochila: React.FC<{
 
           {tab === 'sacola' && (
             <div className="mn-bag-wrap">
-              <div className="mn-ficha-head">
-                <p className="mn-panel-k">Sacola</p>
-                <p className="mn-ficha-item">Materiais</p>
-              </div>
-              <p className="mn-look-hint">O que você juntou. Toque na ficha para vestir o minerador.</p>
               <div className="mn-bag">
                 {bag.map((item, i) => (
                   item ? (

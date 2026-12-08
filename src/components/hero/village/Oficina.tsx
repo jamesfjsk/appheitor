@@ -16,6 +16,7 @@ import CostLine from './CostLine';
 import CharacterPreview from './CharacterPreview';
 import ChildSheet from './ChildSheet';
 import Fornalha from './Fornalha';
+import IconTabs from '../../hud/IconTabs';
 
 const FORGE = ISO_NPC.ferreiro;
 const TABS: Array<{ id: ForgeTab; label: string }> = [
@@ -57,18 +58,12 @@ const Oficina: React.FC<{
         </span>
       )}
       tabs={(
-        <div className="mc-hotbar p-3">
-          {TABS.map((t) => (
-            <button
-              key={t.id}
-              type="button"
-              className={`mc-slot rounded px-3 ${tab === t.id ? 'mc-slot-selected' : ''}`}
-              onClick={() => { playClick(); setTab(t.id); }}
-            >
-              {t.label}
-            </button>
-          ))}
-        </div>
+        <IconTabs
+          className="px-3 pt-1"
+          value={tab}
+          onChange={(id) => setTab(id)}
+          tabs={TABS.map((t) => ({ id: t.id, label: t.label, icon: t.id === 'fire' ? buildingSprite('fornalha', Math.max(1, buildings.fornalha || 1)) : t.id === 'gear' ? '/assets/ui/hud/tab-forjar.png' : '/assets/ui/hud/tab-obras.png' }))}
+        />
       )}
     >
       <div className="p-4 space-y-3">

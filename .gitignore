@@ -32,3 +32,6 @@ backups/
 
 # Quadros brutos do gpt-image (1024 px, regeneráveis por scripts/gpt-frames.cjs); só as folhas de 64 px entram no jogo
 docs/arte/quadros/*.png
+
+# Conceitos de arte (não versionar enquanto o repo for público)
+design/

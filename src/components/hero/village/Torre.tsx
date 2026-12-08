@@ -20,9 +20,18 @@ import type { ItemRarity } from '../../../types/items';
 import { NPC_LABEL } from '../../../config/village';
 import { buildLine, VILLAGE_LINES } from '../../../data/villageLines';
 import ChildSheet from './ChildSheet';
+import IconTabs from '../../hud/IconTabs';
 
 type Tab = 'conquistas' | 'vida' | 'recordes' | 'trofeus' | 'mapa' | 'historias';
 
+const TAB_ICON: Record<Tab, string> = {
+  vida: '/assets/ui/hud/seal-heart.png',
+  conquistas: '/assets/ui/hud/tab-conquistas.png',
+  recordes: '/assets/ui/hud/tab-recordes.png',
+  trofeus: '/assets/ui/hud/tab-trofeus.png',
+  mapa: '/assets/english/ui/map.webp',
+  historias: '/assets/english/ui/book.webp',
+};
 const TABS: Array<[Tab, string, number]> = [
   ['vida', 'Vida real', 0],
   ['conquistas', 'Conquistas', 0],
@@ -39,6 +48,19 @@ const CATS_VIDA: Array<[string, string]> = [
   ['agenda', 'Agenda'],
   ['bau', 'Baú'],
 ];
+const CAT_ICON: Record<string, string> = {
+  rotina: '/assets/english/ui/sun.webp',
+  biblioteca: '/assets/english/ui/book.webp',
+  agenda: '/assets/english/ui/clock.webp',
+  bau: '/assets/english/ui/chest.webp',
+  mina: '/assets/english/ui/pickaxe.webp',
+  ferraria: '/assets/ui/hud/tab-forjar.png',
+  obras: '/assets/ui/hud/tab-obras.png',
+  banco: '/assets/english/ui/gold.webp',
+  amizade: '/assets/ui/hud/seal-heart.png',
+  temporada: '/assets/english/ui/trophy.webp',
+  segredos: '/assets/english/ui/creeper.webp',
+};
 const CATS_JOGO: Array<[string, string]> = [
   ['mina', 'Mina'],
   ['ferraria', 'Ferraria'],
@@ -176,30 +198,20 @@ const Torre: React.FC<{ onClose: () => void }> = ({ onClose }) => {
         </span>
       )}
       tabs={(
-        <div className="mc-hotbar px-3 py-2">
-          {TABS.map(([id, label, need]) => {
-            const locked = torreLevel < need;
-            return (
-              <button
-                key={id}
-                type="button"
-                className={`mc-slot rounded px-3 min-h-[44px] ${shownTab === id ? 'mc-slot-selected' : ''} ${locked ? 'is-lock' : ''}`}
-                title={locked ? lockLine(need) : undefined}
-                onClick={() => {
-                  if (locked) {
-                    playError();
-                    toast(lockLine(need), { id: 'tower-lock' });
-                    return;
-                  }
-                  playClick();
-                  setTab(id);
-                }}
-              >
-                {label}
-              </button>
-            );
-          })}
-        </div>
+        <IconTabs
+          className="px-3 pt-1"
+          value={shownTab}
+          onChange={(id) => {
+            const need = TABS.find(([t]) => t === id)?.[2] ?? 0;
+            if (torreLevel < need) {
+              playError();
+              toast(lockLine(need), { id: 'tower-lock' });
+              return;
+            }
+            setTab(id);
+          }}
+          tabs={TABS.map(([id, label, need]) => ({ id, label, icon: TAB_ICON[id], locked: torreLevel < need, hint: torreLevel < need ? lockLine(need) : undefined }))}
+        />
       )}
     >
       <div className="p-3 space-y-2">
@@ -223,22 +235,18 @@ const Torre: React.FC<{ onClose: () => void }> = ({ onClose }) => {
                 })}
               </div>
             )}
-            <div className="mc-hotbar" data-testid="torre-categorias">
-              {cats.map(([id, label]) => {
-                const all = GAME_ACHIEVEMENTS.filter((a) => a.category === id && (!a.hidden || village.achievementsUnlocked[a.id]));
-                const n = all.filter((a) => village.achievementsUnlocked[a.id]).length;
-                return (
-                  <button
-                    key={id}
-                    type="button"
-                    className={`mc-slot rounded px-2 text-[13px] min-h-[44px] flex-col gap-0 ${cat === id ? 'mc-slot-selected' : ''}`}
-                    onClick={() => { playClick(); setCat(id); }}
-                  >
-                    <span>{label}</span>
-                    {id !== 'segredos' && <span className="mc-num" style={{ fontSize: 10, opacity: 0.85 }}>{n}/{all.length}</span>}
-                  </button>
-                );
-              })}
+            <div data-testid="torre-categorias">
+              <IconTabs
+                size="sm"
+                value={cat}
+                onChange={(id) => setCat(id)}
+                tabs={cats.map(([id, label]) => {
+                  const all = GAME_ACHIEVEMENTS.filter((a) => a.category === id && (!a.hidden || village.achievementsUnlocked[a.id]));
+                  const n = all.filter((a) => village.achievementsUnlocked[a.id]).length;
+                  const secret = id === 'segredos';
+                  return { id, icon: CAT_ICON[id] || PIXEL.map, label: secret ? label : `${label} ${n}/${all.length}`, meter: secret || !all.length ? undefined : n / all.length };
+                })}
+              />
             </div>
             <div className="mc-inv space-y-1" data-testid="torre-lista">
               {inCat.map((a) => {

@@ -1,0 +1,167 @@
+/* ==========================================================================
+   Pele estilo A nas peças comuns das telas da criança (dentro de .mn-page).
+   Troca na raiz: mc-btn (606 usos), mc-slot, mc-card, mc-row, mc-modal, mc-panel,
+   mc-inv, mc-paper e as abas mc-hotbar. Mesma regra do HUD: 1 pixel de arte = 2 px,
+   9-slice em pixels de arte. O painel do pai fica para o fim (decisão de 08/12/2026).
+   A mesa da prova (.mn-prova-sheet) tem a seção própria em hud.css.
+   ========================================================================== */
+
+/* ---------- botões ---------- */
+.mn-page .mc-btn {
+  border-style: solid;
+  border-color: transparent;
+  border-width: 12px;
+  border-image: url('/assets/ui/hud/btn-wood.png') 6 fill / 12px / 0 stretch;
+  background-color: transparent;
+  box-shadow: none;
+  padding-top: 0;
+  padding-bottom: 0;
+  color: #ffffff;
+  font-weight: 700;
+  text-shadow: 2px 2px 0 rgba(42, 22, 8, 0.85);
+  image-rendering: pixelated;
+  transition: transform 80ms steps(2), filter 80ms;
+}
+.mn-page .mc-btn:hover { filter: brightness(1.1); }
+.mn-page .mc-btn:active { transform: translateY(2px); filter: brightness(0.92); box-shadow: none; }
+.mn-page .mc-btn-green { border-image-source: url('/assets/ui/hud/btn-green.png'); background-color: transparent; }
+.mn-page .mc-btn-gold {
+  border-image-source: url('/assets/ui/hud/btn-gold.png');
+  background-color: transparent;
+  color: #3a2200;
+  text-shadow: 1px 1px 0 rgba(255, 240, 180, 0.7);
+}
+.mn-page .mc-btn-red { border-image-source: url('/assets/ui/hud/btn-red.png'); background-color: transparent; }
+.mn-page .mc-btn-stone,
+.mn-page .mc-btn-dark,
+.mn-page .mc-btn-wood { border-image-source: url('/assets/ui/hud/btn-wood.png'); background-color: transparent; }
+.mn-page .mc-btn:disabled,
+.mn-page .mc-btn:disabled:hover,
+.mn-page .mc-btn:disabled:active {
+  border-image-source: url('/assets/ui/hud/btn-off.png');
+  background-color: transparent;
+  color: #d8cfc4;
+  text-shadow: 1px 1px 0 rgba(0, 0, 0, 0.6);
+  box-shadow: none;
+  transform: none;
+  filter: none;
+}
+/* botão só com ícone (quadrado pequeno): borda mais fina para o ícone caber */
+.mn-page .mc-btn.p-0 { padding: 0; }
+
+/* fechar: o botão redondo do kit, em qualquer janela */
+.mn-page .mc-btn[aria-label='Fechar'] {
+  width: 46px !important;
+  height: 46px !important;
+  min-width: 46px;
+  min-height: 46px;
+  border: 0;
+  border-image: none;
+  background: url('/assets/ui/hud/close.png') center / 46px 46px no-repeat;
+  padding: 0;
+}
+.mn-page .mc-btn[aria-label='Fechar'] > svg { opacity: 0; }
+
+/* ---------- janelas ---------- */
+.mn-page .mc-modal,
+.mn-page .mc-panel {
+  background-color: transparent;
+  background-image: none;
+  border-style: solid;
+  border-color: transparent;
+  border-width: 28px;
+  border-image: url('/assets/ui/hud/window.png') 14 fill / 28px / 0 stretch;
+  box-shadow: 0 10px 0 rgba(0, 0, 0, 0.5);
+  image-rendering: pixelated;
+  color: var(--mc-white);
+}
+/* a mesa da prova usa a janela do kit (hud.css, seção Prova do dia) */
+
+
+/* cabeçalho de janela: sem a faixa marrom lisa; separador de latão */
+.mn-page .mn-wood-head,
+.mn-page .mn-obra-hero {
+  background: none;
+  box-shadow: 0 3px 0 #c9922e;
+  border-bottom: 3px solid #2a1608;
+}
+
+/* ---------- cartões, linhas e casas de item ---------- */
+.mn-page .mc-card,
+.mn-page .mc-row {
+  background-color: transparent;
+  border-style: solid;
+  border-color: transparent;
+  border-width: 14px;
+  border-image: url('/assets/ui/hud/inset.png') 7 fill / 14px / 0 stretch;
+  box-shadow: none;
+  image-rendering: pixelated;
+}
+.mn-page .mc-card.p-3,
+.mn-page .mc-row.p-3 { padding: 2px; }
+.mn-page .mc-row.is-done { border-image-source: url('/assets/ui/hud/inset.png'); filter: saturate(0.6) brightness(0.9); }
+.mn-page .mc-row.is-locked { filter: grayscale(0.7) brightness(0.8); color: var(--mc-muted); }
+.mn-page .mc-card.is-focus,
+.mn-page .mc-row.is-focus { box-shadow: 0 0 0 3px #ffd83d; }
+
+.mn-page .mc-slot {
+  background-color: transparent;
+  border-style: solid;
+  border-color: transparent;
+  border-width: 10px;
+  border-image: url('/assets/ui/hud/slot.png') 5 fill / 10px / 0 stretch;
+  box-shadow: none;
+  image-rendering: pixelated;
+}
+.mn-page .mc-slot-selected { box-shadow: 0 0 0 3px #ffd83d, 0 0 10px rgba(255, 216, 61, 0.6); }
+.mn-page .mc-slot-good { box-shadow: 0 0 0 3px #6fbf3c; }
+.mn-page .mc-slot-bad { box-shadow: 0 0 0 3px #d4432f; }
+
+/* ---------- papel (inventário claro, bilhetes) ---------- */
+.mn-page .mc-inv,
+.mn-page .mc-paper {
+  background-color: transparent;
+  border-style: solid;
+  border-color: transparent;
+  border-width: 20px 24px 12px 12px;
+  border-image: url('/assets/ui/hud/card.png') 10 12 6 6 fill / 20px 24px 12px 12px / 0 stretch;
+  box-shadow: none;
+  color: #3b2614;
+  image-rendering: pixelated;
+}
+.mn-page .mc-inv .mc-row,
+.mn-page .mc-paper .mc-row {
+  border-image: none;
+  border: 3px solid #8a6a3a;
+  background: #f6e7c6;
+  box-shadow: inset 2px 2px 0 #fff6de, inset -2px -2px 0 #d9bf8c;
+  color: #3b2614;
+}
+.mn-page .mc-inv .mc-slot,
+.mn-page .mc-paper .mc-slot { color: #3b2614; }
+.mn-page .mc-inv .mc-muted,
+.mn-page .mc-paper .mc-muted { color: #6b4a2c; }
+
+/* ---------- barras ---------- */
+.mn-page .mc-bar {
+  background-color: #3b2614;
+  border: 3px solid #2a1608;
+  box-shadow: inset 0 2px 0 #1a0e06, 0 0 0 2px #c9922e;
+}
+
+/* ---------- abas (até cada tela perder as abas, ao menos parecem do jogo) ---------- */
+.mn-page .mc-hotbar > button {
+  border-style: solid;
+  border-color: transparent;
+  border-width: 8px;
+  border-image: url('/assets/ui/hud/plaque.png') 4 fill / 8px / 0 stretch;
+  background-color: transparent;
+  box-shadow: none;
+  color: #ffffff;
+  text-shadow: 2px 2px 0 #1a0e06;
+  image-rendering: pixelated;
+}
+.mn-page .mc-hotbar > button.mc-slot-selected,
+.mn-page .mc-hotbar > button.is-on {
+  box-shadow: 0 0 0 3px #ffd83d, 0 0 10px rgba(255, 216, 61, 0.6);
+}

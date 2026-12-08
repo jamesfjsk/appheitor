@@ -179,7 +179,7 @@ const BuildingCard: React.FC<Props> = ({
                 <RuinThumb src={buildingSprite(id, Math.max(1, level))} seed={id} size={88} className="w-full h-full" />
               </div>
               <div className="min-w-0">
-                <h2 className="text-xl font-bold text-white leading-tight">{def.label}</h2>
+                <h2 className="mc-title text-sm hk-title">{def.label}</h2>
                 <p className="mn-obra-lv mt-1">Em ruínas</p>
               </div>
             </div>
@@ -277,7 +277,7 @@ const BuildingCard: React.FC<Props> = ({
               />
             </div>
             <div className="min-w-0">
-              <h2 className="text-xl font-bold text-white leading-tight">{def.label}</h2>
+              <h2 className="mc-title text-sm hk-title">{def.label}</h2>
               <p className="mn-obra-lv mt-1">
                 {sealed ? 'Ainda em obra' : level <= 0 ? 'Ainda não construída' : atCap && maxLive <= 1 ? 'Pronta' : atCap ? `Nível ${level} · máxima` : `Nível ${level}`}
               </p>
@@ -292,11 +292,12 @@ const BuildingCard: React.FC<Props> = ({
                         <figure
                           key={n}
                           className={`mn-obra-stage ${now ? 'is-now' : next ? 'is-next' : owned ? 'is-on' : 'is-later'}`}
+                          title={now ? 'Agora' : next ? 'Próximo' : cap ? 'Depois' : `Nível ${n}`}
                         >
                           <div className={`mc-slot w-12 h-12 p-0.5 ${now ? 'mc-slot-selected' : owned ? 'mc-slot-good' : ''}`}>
                             <img src={buildingSprite(id, n)} alt="" className="w-full h-full object-contain mc-pixel" draggable={false} />
                           </div>
-                          <figcaption>
+                          <figcaption className="sr-only">
                             {now ? 'agora' : next ? 'próximo' : cap ? 'depois' : '\u00a0'}
                           </figcaption>
                         </figure>
@@ -312,6 +313,7 @@ const BuildingCard: React.FC<Props> = ({
         </div>
 
         <div className="mn-child-body p-4 space-y-4">
+          {(level > 0 || id === 'arena') && (
           <section>
             <p className="mc-lbl mb-1">O que dá agora</p>
             <p className="text-sm">
@@ -320,6 +322,7 @@ const BuildingCard: React.FC<Props> = ({
                 : buildingEffectNow(id, level)}
             </p>
           </section>
+          )}
 
           <section>
             <p className="mc-lbl mb-1">{sealed || stageHold ? 'Quando abre' : level <= 0 ? 'Quando construir' : 'Próximo nível'}</p>
@@ -347,10 +350,9 @@ const BuildingCard: React.FC<Props> = ({
                   {cost && (
                     <div className="flex flex-wrap gap-2 mt-2">
                       {MATERIALS.filter((m) => (cost[m] || 0) > 0).map((m) => (
-                        <span key={m} className="mc-chip mc-slot px-2 py-1 flex items-center gap-1">
-                          <img src={MATERIAL_ICONS[m]} alt="" className="w-5 h-5 mc-pixel" />
+                        <span key={m} className="mc-chip mc-slot px-2 py-1 flex items-center gap-1" title={MATERIAL_LABELS[m]} aria-label={`${cost[m]} ${MATERIAL_LABELS[m]}`}>
+                          <img src={MATERIAL_ICONS[m]} alt="" className="w-6 h-6 mc-pixel" />
                           <span className="mc-num text-white">{cost[m]}</span>
-                          <span className="mc-chip-l">{MATERIAL_LABELS[m]}</span>
                         </span>
                       ))}
                     </div>

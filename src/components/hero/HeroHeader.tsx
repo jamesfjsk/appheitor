@@ -1,23 +1,32 @@
-import React, { useState } from 'react';
+// ========================================
+// HUD do topo da Vila, estilo A (madeira aconchegante), escolhido pelo pai em 08/12/2026.
+// Peças do kit em public/assets/ui/hud (scripts/hud-kit). Jogo de criança: número e ícone,
+// quase nenhum texto; o nome de cada coisa aparece ao passar o mouse (title/aria-label).
+// ========================================
+
+import React from 'react';
 import { motion } from 'framer-motion';
 import { ISO_MINER } from '../../config/village';
-import { FlashIcon } from '../../icons';
 import { useAuth } from '../../contexts/AuthContext';
 import { UserProgress } from '../../types';
 import { useSound } from '../../contexts/SoundContext';
 import { useClock } from '../../contexts/ClockContext';
 import { calculateLevelSystem } from '../../utils/levelSystem';
 
-const MINER = ISO_MINER;
+const HUD = '/assets/ui/hud';
 const TORCH = '/assets/english/ui/torch.webp';
 const GOLD = '/assets/english/ui/gold.webp';
-const DIAMOND = '/assets/english/ui/diamond.webp';
 const SUN = '/assets/english/ui/sun.webp';
 const SUNSET = '/assets/english/ui/sunset.webp';
 const MOON = '/assets/english/ui/moon.webp';
-const LETTER = '/assets/english/ui/base/c_letter.webp';
-const NOTE = '/assets/english/ui/base/c_note.webp';
 const WEEKDAY_SHORT = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
+
+export interface HudMaterial {
+  id: string;
+  icon: string;
+  label: string;
+  value: number;
+}
 
 interface HeroHeaderProps {
   progress: UserProgress;
@@ -28,6 +37,7 @@ interface HeroHeaderProps {
   avatarSrc?: string;
   avatar?: React.ReactNode;
   subtitle?: string;
+  /** botão extra (tela cheia), já no formato redondo do kit */
   extraButton?: React.ReactNode;
   fullDays?: number;
   hour?: number;
@@ -38,226 +48,119 @@ interface HeroHeaderProps {
   onOpenPlaca?: () => void;
   chatCount?: number;
   onOpenChat?: () => void;
+  materials?: HudMaterial[];
 }
+
+const badge = (n: number) => (n > 9 ? '9+' : String(n));
+
+/** Botão redondo do kit (ícone já vem com o aro de latão). */
+export const HudRoundButton: React.FC<{
+  icon: string;
+  label: string;
+  onClick: () => void;
+  count?: number;
+  on?: boolean;
+  desk?: boolean;
+  testId?: string;
+  expanded?: boolean;
+}> = ({ icon, label, onClick, count, on, desk, testId, expanded }) => (
+  <button
+    type="button"
+    className={`hk-round${on ? ' is-on' : ''}${desk ? ' is-desk' : ''}`}
+    onClick={onClick}
+    title={label}
+    aria-label={count ? `${label}, ${count}` : label}
+    aria-expanded={expanded}
+    data-testid={testId}
+  >
+    <img src={icon} alt="" draggable={false} />
+    {count ? <span className="hk-badge" aria-hidden>{badge(count)}</span> : null}
+  </button>
+);
 
 const HeroHeader: React.FC<HeroHeaderProps> = ({
   progress, onOpenGold, onOpenPack, onOpenTower, nextEventLabel, avatarSrc, avatar, subtitle,
-  extraButton, fullDays, hour, compact = false, crackLine, placaCount, placaOpen, onOpenPlaca,
-  chatCount, onOpenChat,
+  extraButton, fullDays, hour, crackLine, placaCount, placaOpen, onOpenPlaca,
+  chatCount, onOpenChat, materials,
 }) => {
   const { hour: clockHour, minute, today, weekday, period } = useClock();
   const { logout } = useAuth();
   const { playClick, isSoundEnabled, toggleSound } = useSound();
   const levelSystem = calculateLevelSystem(progress.totalXP || 0);
-
-  const getGreeting = () => {
-    const h = typeof hour === 'number' ? hour : clockHour;
-    if (h < 12) return 'Bom dia';
-    if (h < 18) return 'Boa tarde';
-    return 'Boa noite';
-  };
-
-  const [line] = useState(() => {
-    const messages = [
-      'Pronto para mais uma escavação?',
-      'Cada missão rende um bloco a mais na base.',
-      'Picareta na mão: as missões de hoje esperam.',
-      'Quem minera todo dia acha diamante.',
-      'Vamos cavar fundo hoje.',
-    ];
-    return messages[Math.floor(Math.random() * messages.length)];
-  });
-
-  const clockChip = (
-    <div className="mc-slot mc-chip py-1" title="Relógio da Vila, horário de Brasília">
-      <img
-        src={period === 'morning' ? SUN : period === 'afternoon' ? SUNSET : MOON}
-        alt=""
-        className="mc-pixel"
-        draggable={false}
-      />
-      <div>
-        <span className="mc-num text-white" style={{ fontSize: 12 }}>
-          {String(typeof hour === 'number' ? hour : clockHour).padStart(2, '0')}:{String(minute).padStart(2, '0')}
-        </span>
-        <span className="mc-chip-l">
-          {WEEKDAY_SHORT[weekday] || ''} {today.slice(8, 10)}/{today.slice(5, 7)}
-        </span>
-      </div>
-    </div>
-  );
-  const torchChip = (
-    <div className="mc-slot mc-chip py-1" title={`Tochas seguidas: ${fullDays ?? 0}`}>
-      <img src={TORCH} alt="" className="mc-pixel" draggable={false} />
-      <div>
-        <span className="mc-num text-white">{fullDays ?? 0}</span>
-        <span className="mc-chip-l">{(fullDays ?? 0) === 1 ? 'tocha' : 'tochas'}</span>
-      </div>
-    </div>
-  );
-  const goldChip = (
-    <button type="button" className="mc-slot mc-chip py-1" onClick={() => { playClick(); onOpenGold?.(); }} title="Extrato">
-      <img src={GOLD} alt="" className="mc-pixel" draggable={false} />
-      <div>
-        <span className="mc-num mc-warn">{progress.availableGold || 0}</span>
-        <span className="mc-chip-l">GOLD</span>
-      </div>
-    </button>
-  );
-  const levelChip = (
-    <button type="button" className="mc-slot mc-chip py-1" onClick={() => { playClick(); onOpenTower?.(); }} title="Torre">
-      <img src={DIAMOND} alt="" className="mc-pixel" draggable={false} />
-      <div>
-        <span className="mc-num mc-diamond">Nível {levelSystem.currentLevel}</span>
-        <span className="mc-chip-l">{levelSystem.levelTitle}</span>
-      </div>
-    </button>
-  );
-  const mail = (placaCount ?? 0) > 0;
-  const placaChip = onOpenPlaca ? (
-    <button
-      type="button"
-      className={`mc-btn mc-btn-dark w-[44px] h-[44px] p-0 mn-placa-chip${placaOpen ? ' is-on' : ''}${mail && !placaOpen ? ' has-mail' : ''}`}
-      data-testid="placa-chip"
-      onClick={() => { playClick(); onOpenPlaca(); }}
-      title={mail ? `Placa da Vila, ${placaCount} ${placaCount === 1 ? 'aviso' : 'avisos'}` : 'Placa da Vila'}
-      aria-label={mail ? `Placa da Vila, ${placaCount} avisos` : 'Placa da Vila'}
-      aria-expanded={Boolean(placaOpen)}
-    >
-      <img src={LETTER} alt="" className="mc-pixel" draggable={false} />
-      {mail && (
-        <span className="mn-placa-badge" aria-hidden>{placaCount! > 9 ? '9+' : placaCount}</span>
-      )}
-    </button>
-  ) : null;
-  const chatNew = (chatCount ?? 0) > 0;
-  const chatChip = onOpenChat ? (
-    <button
-      type="button"
-      className={`mc-btn mc-btn-dark w-[44px] h-[44px] p-0 mn-placa-chip${chatNew ? ' has-mail' : ''}`}
-      data-testid="chat-chip"
-      onClick={() => { playClick(); onOpenChat(); }}
-      title={chatNew ? `Conversa com o pai, ${chatCount} ${chatCount === 1 ? 'mensagem nova' : 'mensagens novas'}` : 'Conversa com o pai'}
-      aria-label={chatNew ? `Conversa com o pai, ${chatCount} mensagens novas` : 'Conversa com o pai'}
-    >
-      <img src={NOTE} alt="" className="mc-pixel" draggable={false} />
-      {chatNew && (
-        <span className="mn-placa-badge" aria-hidden>{chatCount! > 9 ? '9+' : chatCount}</span>
-      )}
-    </button>
-  ) : null;
-  const actions = (
-    <div className="flex gap-1 shrink-0">
-      {chatChip}
-      {placaChip}
-      <button
-        type="button"
-        onClick={() => { playClick(); toggleSound(); }}
-        className="mc-btn mc-btn-dark w-[44px] h-[44px] p-0"
-        title={isSoundEnabled ? 'Desativar música e sons' : 'Ativar música'}
-      >
-        <FlashIcon name={isSoundEnabled ? 'volume' : 'mute'} className="w-5 h-5" />
-      </button>
-      {extraButton}
-      <button
-        type="button"
-        onClick={() => { playClick(); logout(); }}
-        className="mc-btn mc-btn-dark w-[44px] h-[44px] p-0"
-        title="Sair"
-      >
-        <FlashIcon name="logout" className="w-5 h-5" />
-      </button>
-    </div>
-  );
-
-  if (compact) {
-    return (
-      <motion.header
-        initial={{ opacity: 0, y: -12 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.35 }}
-        className="mn-hud is-compact"
-        data-testid="hud-compact"
-      >
-        <button type="button" className="mc-slot w-10 h-10 p-0.5 shrink-0 overflow-hidden flex items-center justify-center" onClick={() => { playClick(); onOpenPack?.(); }} title="Mochila">
-          {avatar || (
-            <img src={avatarSrc || MINER} alt="" className="w-full h-full object-contain mc-pixel" draggable={false} />
-          )}
-        </button>
-        <p className="font-bold leading-tight text-white text-sm truncate max-w-[9rem] shrink-0">{subtitle || 'Heitor'}</p>
-        <div className="flex items-center gap-1.5 overflow-x-auto min-w-0 flex-1">
-          {levelChip}
-          {goldChip}
-          {torchChip}
-          {clockChip}
-          {crackLine && (
-            <span className="mn-crack-line shrink-0" title={crackLine}>{crackLine}</span>
-          )}
-        </div>
-        {actions}
-      </motion.header>
-    );
-  }
+  const h = typeof hour === 'number' ? hour : clockHour;
+  const clock = `${String(h).padStart(2, '0')}:${String(minute).padStart(2, '0')}`;
+  const day = `${WEEKDAY_SHORT[weekday] || ''} ${today.slice(8, 10)}/${today.slice(5, 7)}`;
+  const xpNow = Math.round(levelSystem.currentXP - levelSystem.xpForCurrentLevel);
+  const xpNeed = Math.round(levelSystem.xpForNextLevel - levelSystem.xpForCurrentLevel);
+  const torches = fullDays ?? 0;
+  const click = (fn?: () => void) => () => { playClick(); fn?.(); };
 
   return (
     <motion.header
       initial={{ opacity: 0, y: -12 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.35 }}
-      className="mn-hud px-3 py-2 flex flex-col gap-2"
+      className="hk-top hk-bar"
+      data-testid="hud"
     >
-      <div className="flex items-center justify-between gap-2 flex-wrap">
-        <div className="flex items-center gap-3 min-w-0 grow">
-          <button type="button" className="mc-slot w-14 h-14 p-1 shrink-0 overflow-hidden flex items-center justify-center" onClick={() => { playClick(); onOpenPack?.(); }} title="Mochila">
-            {avatar || (
-              <img
-                src={avatarSrc || MINER}
-                alt=""
-                className="w-full h-full object-contain mc-pixel"
-                draggable={false}
-              />
-            )}
+      <div className="hk-medal">
+        <button type="button" className="hk-medal-face" onClick={click(onOpenPack)} title={subtitle ? `${subtitle} · Mochila` : 'Mochila'} aria-label="Abrir a Mochila">
+          {avatar || <img src={avatarSrc || ISO_MINER} alt="" className="w-full h-full object-contain mc-pixel" draggable={false} />}
+        </button>
+        <img src={`${HUD}/medallion.png`} alt="" className="hk-medal-ring hk-px" draggable={false} />
+        <button type="button" className="hk-shield hk-px" onClick={click(onOpenTower)} title={`Nível ${levelSystem.currentLevel} · ${levelSystem.levelTitle}`} aria-label={`Nível ${levelSystem.currentLevel}, abrir a Torre`}>
+          <span>{levelSystem.currentLevel}</span>
+        </button>
+      </div>
+
+      <div className="hk-rows">
+        <div className="hk-row">
+          <button type="button" className="hk-plaque is-gold" onClick={click(onOpenGold)} title="Gold · Extrato" aria-label={`${progress.availableGold || 0} gold, abrir o extrato`}>
+            <img src={GOLD} alt="" draggable={false} />
+            <span className="hk-n">{progress.availableGold || 0}</span>
           </button>
-
-          <div className="min-w-0">
-            <p className="mc-title text-[12px]">Miner Missions</p>
-            <h1 className="font-bold leading-tight text-white text-[26px]">
-              {`${getGreeting()}, Heitor!`}
-            </h1>
-            <p className="text-sm mc-muted truncate">
-              {subtitle || line}
-            </p>
-          </div>
+          <button type="button" className="hk-xp" onClick={click(onOpenTower)} title={`Nível ${levelSystem.currentLevel} · ${levelSystem.levelTitle}`} aria-label={`XP ${xpNow} de ${xpNeed}, abrir a Torre`} data-testid="hud-xp">
+            <span className="hk-xp-fill" style={{ width: `${levelSystem.isMaxLevel ? 100 : levelSystem.progressPercentage}%` }} />
+            <span className="hk-xp-text">{levelSystem.isMaxLevel ? 'máx' : `${xpNow}/${xpNeed}`}</span>
+          </button>
         </div>
-        {actions}
+        <div className="hk-row is-second">
+          <span className="hk-plaque" title={`Tochas seguidas: ${torches}`}>
+            <img src={TORCH} alt="" draggable={false} />
+            <span className="hk-n">{torches}</span>
+          </span>
+          <span className="hk-plaque" title={`Relógio da Vila (Brasília) · ${day}${nextEventLabel ? ` · ${nextEventLabel}` : ''}`}>
+            <img src={period === 'morning' ? SUN : period === 'afternoon' ? SUNSET : MOON} alt="" draggable={false} />
+            <span className="hk-n">{clock}</span>
+          </span>
+          {(materials ?? []).map((m) => (
+            <span key={m.id} className="hk-plaque" title={m.label} data-testid={`hud-mat-${m.id}`}>
+              <img src={m.icon} alt="" draggable={false} />
+              <span className="hk-n">{m.value}</span>
+            </span>
+          ))}
+          {crackLine && (
+            <span className="hk-plaque is-warn" title={crackLine}>
+              <span className="hk-n">{crackLine}</span>
+            </span>
+          )}
+        </div>
       </div>
 
-      <div className="flex gap-1.5 overflow-x-auto">
-        {clockChip}
-        {torchChip}
-        {goldChip}
-        {levelChip}
-        {nextEventLabel && (
-          <div className="mc-slot mc-chip py-1" title="Próximo da Agenda">
-            <span className="text-sm text-white">{nextEventLabel}</span>
-          </div>
+      <div className="hk-btns">
+        {onOpenChat && (
+          <HudRoundButton icon={`${HUD}/btn-conversa.png`} label="Conversa com o pai" count={chatCount} onClick={click(onOpenChat)} testId="chat-chip" />
         )}
-        {crackLine && (
-          <div className="mc-slot mc-chip py-1" title={crackLine}>
-            <span className="mn-crack-line">{crackLine}</span>
-          </div>
+        {onOpenPlaca && (
+          <HudRoundButton icon={`${HUD}/btn-placa.png`} label="Placa da Vila" count={placaCount} on={placaOpen} expanded={Boolean(placaOpen)} onClick={click(onOpenPlaca)} testId="placa-chip" />
         )}
-      </div>
-      <div className="flex items-center gap-3 mn-hud-xp">
-        <span className="mc-lbl shrink-0">XP</span>
-        <div className="mc-bar flex-1">
-          <div className="mc-bar-fill" style={{ width: `${levelSystem.progressPercentage}%` }} />
-        </div>
-        <span className="mc-num text-white shrink-0" style={{ fontSize: 12 }}>
-          {levelSystem.isMaxLevel
-            ? 'máx'
-            : `${Math.round(levelSystem.currentXP - levelSystem.xpForCurrentLevel)}/${Math.round(levelSystem.xpForNextLevel - levelSystem.xpForCurrentLevel)}`}
-        </span>
+        <HudRoundButton
+          icon={`${HUD}/${isSoundEnabled ? 'btn-som' : 'btn-mudo'}.png`}
+          label={isSoundEnabled ? 'Desligar música e sons' : 'Ligar música'}
+          onClick={click(toggleSound)}
+        />
+        {extraButton}
+        <HudRoundButton icon={`${HUD}/btn-sair.png`} label="Sair" onClick={click(logout)} />
       </div>
     </motion.header>
   );

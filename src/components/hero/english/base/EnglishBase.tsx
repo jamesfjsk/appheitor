@@ -21,6 +21,7 @@ import {
 } from '../../../../services/englishBaseService';
 import { createMineSfx } from '../mine/sfx';
 import ContractBoard from './ContractBoard';
+import IconTabs from '../../../hud/IconTabs';
 import ContractShell from './ContractShell';
 import MerchantDelivery from './MerchantDelivery';
 import RecadoBoard from './RecadoBoard';
@@ -261,22 +262,22 @@ const EnglishBase: React.FC<Props> = ({ onClose, onOpenLot }) => {
   }
 
   return (
-    <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="fixed inset-0 bg-black/80 flex items-center justify-center z-50 p-2 sm:p-4" onPointerDownCapture={unlockAudio}>
+    <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="fixed inset-0 bg-black/70 flex items-center justify-center z-50 p-2 sm:p-4 mn-veil" onPointerDownCapture={unlockAudio}>
       <motion.div
         initial={{ scale: 0.96, opacity: 0 }}
         animate={{ scale: 1, opacity: 1 }}
         data-testid="english-base"
-        className="mc-modal mn-child-sheet rounded-lg w-full text-white max-w-3xl overflow-hidden"
+        className="mc-modal mn-child-sheet rounded-lg w-full text-white max-w-5xl overflow-hidden"
         style={{ fontFamily: 'var(--font-hero)' }}
       >
-        <div className="relative overflow-hidden border-b-4 border-[#17130f] h-24 sm:h-28 shrink-0">
+        <div className="relative overflow-hidden border-b-4 border-[#17130f] h-16 sm:h-20 shrink-0">
           <img src={BANNER} alt="" className="absolute inset-0 w-full h-full object-cover mc-pixel" draggable={false} />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#2f2a27] via-[#2f2a27]/40 to-transparent" />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#3a2416] via-[#3a2416]/40 to-transparent" />
           <div className="absolute inset-x-0 bottom-0 px-4 pb-2 flex items-end gap-3">
             <img src={pick.sprite} alt="" className="w-10 h-10 sm:w-14 sm:h-14 mc-pixel drop-shadow-[2px_2px_0_rgba(0,0,0,0.6)]" draggable={false} />
             <div className="min-w-0 flex-1">
-              <h2 className="mc-title text-sm sm:text-lg">Mina</h2>
-              <p className="text-xs sm:text-sm text-white/85 mt-1 truncate">{subtitle}</p>
+              <h2 className="mc-title text-sm sm:text-lg" title={subtitle}>Mina</h2>
+              {view !== 'board' && <p className="text-xs sm:text-sm text-white/85 mt-1 truncate">{subtitle}</p>}
             </div>
           </div>
           <button onClick={onClose} aria-label="Fechar" className="mc-btn mc-btn-dark absolute top-2 right-2 w-9 h-9 p-0">
@@ -314,30 +315,24 @@ const EnglishBase: React.FC<Props> = ({ onClose, onOpenLot }) => {
           )}
 
           {childUid && view === 'board' && base && plan && (
-            <nav className="flex gap-2 mb-3" aria-label="Jogos da mina">
-              <button
-                type="button"
-                className="mc-btn px-3 py-1.5 text-sm font-bold mc-btn-green"
-                onClick={() => { playClick(); setView('board'); }}
-                data-testid="tab-contracts"
-              >
-                Contratos
-              </button>
-              {cartOn && (
-                <button
-                  type="button"
-                  className="mc-btn px-3 py-1.5 text-sm font-bold mc-btn-stone"
-                  onClick={() => { playClick(); setView('redstone'); }}
-                  data-testid="tab-redstone"
-                >
-                  Vagoneta
-                </button>
-              )}
-            </nav>
-          )}
-
-          {childUid && view === 'board' && base && plan && (
-            <ContractBoard plan={plan} base={base} onOpen={openContract} onRedo={redo} onGoVillage={onClose} />
+            <ContractBoard
+              plan={plan}
+              base={base}
+              onOpen={openContract}
+              onRedo={redo}
+              onGoVillage={onClose}
+              topLeft={cartOn ? (
+                <IconTabs
+                  size="sm"
+                  value="contracts"
+                  onChange={(id) => { if (id === 'redstone') setView('redstone'); }}
+                  tabs={[
+                    { id: 'contracts', icon: CONTRACT_ICONS.note, label: 'Contratos de inglês' },
+                    { id: 'redstone', icon: '/assets/english/ui/minecart.webp', label: 'Vagoneta (lógica)' },
+                  ]}
+                />
+              ) : undefined}
+            />
           )}
           {childUid && view === 'board' && !plan && (
             <p className="mc-font text-xs text-center mc-muted py-10">Os contratos ainda não chegaram.</p>

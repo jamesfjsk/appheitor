@@ -4,6 +4,7 @@ import { useData } from '../../contexts/DataContext';
 import TaskItem from './TaskItem';
 import { useClock } from '../../contexts/ClockContext';
 import { extraVisibleOn } from '../../services/village/schedule';
+import IconTabs from '../hud/IconTabs';
 
 const MAP = '/assets/english/ui/map.webp';
 const SUN = '/assets/english/ui/sun.webp';
@@ -48,7 +49,7 @@ const DailyChecklist: React.FC<DailyChecklistProps> = ({
   onSetFocus,
 }) => {
   const { completeTask } = useData();
-  const { hour, weekday, today, period: clockPeriod } = useClock();
+  const { weekday, today, period: clockPeriod } = useClock();
 
   const getCurrentPeriod = (): 'morning' | 'afternoon' | 'evening' => clockPeriod;
 
@@ -110,27 +111,19 @@ const DailyChecklist: React.FC<DailyChecklistProps> = ({
     }
   };
   
-  const getTimeBasedMessage = () => {
-    if (hour < 12) return 'Missões da manhã. Começa por essas.';
-    if (hour < 18) return 'Missões da tarde. Hora de continuar.';
-    return 'Missões da noite. Últimas do dia.';
-  };
-
   const periodLabel =
     selectedPeriod === 'morning' ? 'Manhã' :
     selectedPeriod === 'afternoon' ? 'Tarde' : 'Noite';
 
   return (
     <section className="mn-casa-sheet p-4 sm:p-5">
-      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 mb-4">
-        <div className="flex items-center gap-3 flex-wrap">
-          <h2 className="mc-h">
-            <img src={MAP} alt="" className="mc-pixel" draggable={false} />
-            Missões do dia
-          </h2>
-          <span className="mc-lbl">{completedTasks}/{totalTasks} feitas</span>
-        </div>
-
+      <div className="flex items-center justify-between gap-3 flex-wrap mb-3">
+        <IconTabs
+          size="sm"
+          value={selectedPeriod}
+          onChange={(id) => onPeriodChange(id)}
+          tabs={periods.map((period) => ({ id: period.id, icon: period.icon, label: period.id === currentPeriod ? `${period.label} (agora)` : period.label }))}
+        />
         {onToggleGuidedMode && (
           <button
             type="button"
@@ -141,46 +134,15 @@ const DailyChecklist: React.FC<DailyChecklistProps> = ({
           </button>
         )}
       </div>
-
-      <div className="mc-hotbar mb-4">
-        {periods.map((period) => {
-          const isSelected = selectedPeriod === period.id;
-          const isCurrent = period.id === currentPeriod;
-          return (
-            <button
-              key={period.id}
-              type="button"
-              aria-pressed={isSelected}
-              onClick={() => onPeriodChange(period.id)}
-              className={`mc-slot rounded relative min-h-[44px] ${isSelected ? 'mc-slot-selected' : ''}`}
-            >
-              <img src={period.icon} alt="" className="w-[26px] h-[26px] mc-pixel" draggable={false} />
-              {period.label}
-              {isCurrent && !isSelected && (
-                <span className="absolute -top-1 -right-1 w-2 h-2 bg-[#ffd83d] border border-black/60" />
-              )}
-            </button>
-          );
-        })}
-      </div>
       
-      {isCurrentPeriod && (
-        <div className="mc-row rounded px-3 py-2 text-[15px] mb-4">
-          {getTimeBasedMessage()}
-        </div>
-      )}
-
-      <div className="mb-4">
-        <div className="flex justify-between items-center mb-2">
-          <span className="text-xs font-semibold mc-muted">{periodLabel}: {completedTasks}/{totalTasks}</span>
-          <span className="mc-num">{Math.round(completionPercentage)}%</span>
-        </div>
-        <div className="mc-bar">
+      <div className="mb-4 flex items-center gap-3" aria-label={`${periodLabel}: ${completedTasks} de ${totalTasks}`}>
+        <div className="mc-bar flex-1">
           <div
             className={`mc-bar-fill ${completionPercentage === 100 ? 'is-gold' : ''}`}
             style={{ width: `${completionPercentage}%` }}
           />
         </div>
+        <span className="mc-num">{completedTasks}/{totalTasks}</span>
       </div>
       
       {guidedMode && currentTask && (

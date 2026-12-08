@@ -11,6 +11,7 @@ import { addDays } from '../../../utils/clock';
 import FlashTimer from '../FlashTimer';
 import CalendarModal from '../CalendarModal';
 import ChildSheet from './ChildSheet';
+import IconTabs from '../../hud/IconTabs';
 
 const KIND_LABEL: Record<AgendaKind, string> = {
   prova: 'Prova',
@@ -234,13 +235,16 @@ const Agenda: React.FC<{ onClose: () => void }> = ({ onClose }) => {
   };
 
   const tabs = (
-    <div className="mc-hotbar p-3">
-      {(['hoje', 'semana', 'mes'] as const).map((t) => (
-        <button key={t} type="button" className={`mc-slot rounded px-3 ${tab === t ? 'mc-slot-selected' : ''}`} onClick={() => { playClick(); setTab(t); }}>
-          {t === 'hoje' ? 'Hoje' : t === 'semana' ? 'Semana' : 'Mês'}
-        </button>
-      ))}
-    </div>
+    <IconTabs
+      className="px-3 pt-1"
+      value={tab}
+      onChange={(id) => setTab(id)}
+      tabs={[
+        { id: 'hoje', icon: '/assets/english/ui/sun.webp', label: 'Hoje' },
+        { id: 'semana', icon: '/assets/ui/hud/tab-semana.png', label: 'Semana' },
+        { id: 'mes', icon: '/assets/ui/hud/tab-mes.png', label: 'Mês' },
+      ]}
+    />
   );
 
   return (

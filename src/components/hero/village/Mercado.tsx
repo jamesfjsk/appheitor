@@ -21,6 +21,7 @@ import ItemSlot from './ItemSlot';
 import ItemCard from './ItemCard';
 import CostLine from './CostLine';
 import RewardsPanel from '../RewardsPanel';
+import IconTabs from '../../hud/IconTabs';
 
 const COMERCIANTE = ISO_NPC.comerciante;
 const FILTERS = [
@@ -106,18 +107,22 @@ const Mercado: React.FC<{
 
   return (
     <div className="fixed inset-0 z-40 flex items-center justify-center p-2 mn-veil" onClick={onClose}>
-      <div className="mc-modal mc-pop mn-child-sheet rounded-lg w-full max-w-3xl text-white" onClick={(e) => e.stopPropagation()}>
+      <div className="mc-modal mc-pop mn-child-sheet rounded-lg w-full max-w-5xl text-white" onClick={(e) => e.stopPropagation()}>
         <div className="mn-wood-head flex justify-between items-center shrink-0">
-          <div>
-            <h2 className="mc-title text-sm">Mercado</h2>
-            <p className="text-sm mc-muted">Você ganha cerca de {r7} gold por dia</p>
+          <div className="flex items-center gap-4 flex-wrap">
+            <h2 className="mc-title text-sm" title={`Você ganha cerca de ${r7} gold por dia`}>Mercado</h2>
+            <IconTabs
+              size="sm"
+              value={tab}
+              onChange={(id) => setPicked(id)}
+              tabs={[
+                { id: 'real', icon: '/assets/village/rewards/presente.png', label: 'Prêmios de verdade' },
+                { id: 'shop', icon: '/assets/ui/hud/dock-mercado.png', label: 'Loja da Vila' },
+                { id: 'merchant', icon: COMERCIANTE, label: 'Comerciante' },
+              ]}
+            />
           </div>
           <button type="button" className="mc-btn mc-btn-dark w-11 h-11 p-0" onClick={onClose} aria-label="Fechar"><X /></button>
-        </div>
-        <div className="mc-hotbar p-3 shrink-0">
-          <button type="button" className={`mc-slot rounded px-3 ${tab === 'real' ? 'mc-slot-selected' : ''}`} onClick={() => { setPicked('real'); playClick(); }}>Prêmios de verdade</button>
-          <button type="button" className={`mc-slot rounded px-3 ${tab === 'shop' ? 'mc-slot-selected' : ''}`} onClick={() => { playClick(); setPicked('shop'); }}>Loja da Vila</button>
-          <button type="button" className={`mc-slot rounded px-3 ${tab === 'merchant' ? 'mc-slot-selected' : ''}`} onClick={() => { playClick(); setPicked('merchant'); }}>Comerciante</button>
         </div>
         <div className="mn-child-body">
         {tab === 'real' && (

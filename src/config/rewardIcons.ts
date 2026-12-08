@@ -53,3 +53,75 @@ export function rewardIconSrc(emoji: string): string | null {
   const id = ALIAS[raw] || raw;
   return REWARD_ICON_BY_ID[id]?.file ?? null;
 }
+
+// ---------- ícone certo para qualquer prêmio (revisão visual de 08/12/2026) ----------
+// Metade dos prêmios do pai foi cadastrada com emoji ou com o 🎁 genérico, e a loja mostrava
+// estrela ou baú para tudo. Agora: chave reward:* > emoji conhecido > palavra do título > categoria.
+
+const EMOJI_TO_ICON: Record<string, string> = {
+  '🎭': 'filme', '🎬': 'filme', '🍿': 'pipoca', '🍕': 'pizza', '🍔': 'hamburguer', '🥪': 'jantar',
+  '🍦': 'sorvete', '🍫': 'chocolate', '🍬': 'doce', '🥤': 'refrigerante', '✈️': 'passeio', '🎢': 'passeio',
+  '🎮': 'videogame', '🕹️': 'videogame', '🏊': 'piscina', '⚽': 'futebol', '🚲': 'bicicleta', '🛹': 'skate',
+  '📚': 'livro', '📖': 'livro', '🧸': 'pelucia', '🎧': 'tablet', '📱': 'tablet', '📺': 'tela', '💵': 'dinheiro',
+  '🎲': 'tabuleiro', '🧩': 'blocos', '🎉': 'presente', '🎁': 'presente', '🛏️': 'dormir-tarde', '🎒': 'mochila',
+};
+
+/** Palavra no título → ícone. A ordem importa: o mais específico primeiro. */
+const TITLE_WORDS: Array<[RegExp, string]> = [
+  [/pesca/, 'pesca'],
+  [/kart|carrinho/, 'carrinho'],
+  [/bicicleta|bike/, 'bicicleta'],
+  [/skate/, 'skate'],
+  [/piscina|natac|pe de pato/, 'piscina'],
+  [/cinema|filme|document/, 'filme'],
+  [/dormir|acordar tarde/, 'dormir-tarde'],
+  [/jantar|lanche|comida/, 'jantar'],
+  [/pizza/, 'pizza'],
+  [/hamburg/, 'hamburguer'],
+  [/sorvete/, 'sorvete'],
+  [/chocolate/, 'chocolate'],
+  [/pipoca/, 'pipoca'],
+  [/doce|bala/, 'doce'],
+  [/refri/, 'refrigerante'],
+  [/viagem|passeio|parque|praia/, 'passeio'],
+  [/amigo|colega/, 'amigo'],
+  [/futebol|bola|chuteira/, 'futebol'],
+  [/cubo|lego|montar|blocos/, 'blocos'],
+  [/tabuleiro|xadrez/, 'tabuleiro'],
+  [/livro|folhas|gibi|revista/, 'livro'],
+  [/pelucia|urso/, 'pelucia'],
+  [/mochila/, 'mochila'],
+  [/fone|tablet|celular/, 'tablet'],
+  [/dinheiro|real|reais/, 'dinheiro'],
+  [/video|youtube|tela|desenho/, 'tela'],
+  [/jog|game|rocket|spore|simulador|minecraft|computador/, 'videogame'],
+  [/brincar/, 'amigo'],
+  [/brinquedo/, 'brinquedo'],
+  [/bone|camisa|roupa|presente|festa|aniversario/, 'presente'],
+];
+
+const CATEGORY_ICON: Record<string, string> = {
+  treat: 'doce', toy: 'brinquedo', activity: 'passeio', privilege: 'presente', custom: 'presente',
+};
+
+const fold = (s: string): string => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+
+export function rewardIconId(reward: { emoji?: string; title?: string; category?: string }): string {
+  const emoji = reward.emoji || '';
+  if (emoji.startsWith('reward:')) {
+    const raw = emoji.slice('reward:'.length);
+    const id = ALIAS[raw] || raw;
+    if (REWARD_ICON_BY_ID[id]) return id;
+  }
+  const byEmoji = EMOJI_TO_ICON[emoji.replace(/\uFE0F/g, '')] ?? EMOJI_TO_ICON[emoji];
+  // o 🎁 é o padrão do formulário: só vale se o título não disser nada melhor
+  if (byEmoji && byEmoji !== 'presente') return byEmoji;
+  const title = fold(reward.title || '');
+  for (const [re, id] of TITLE_WORDS) if (re.test(title)) return id;
+  if (byEmoji) return byEmoji;
+  return CATEGORY_ICON[reward.category || ''] ?? 'presente';
+}
+
+export function rewardIconFor(reward: { emoji?: string; title?: string; category?: string }): string {
+  return REWARD_ICON_BY_ID[rewardIconId(reward)]?.file ?? file('presente');
+}

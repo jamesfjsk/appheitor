@@ -1,0 +1,881 @@
+/* ==========================================================================
+   HUD estilo A (madeira aconchegante), escolhido pelo pai em 08/12/2026.
+   Peças em public/assets/ui/hud/, geradas por scripts/hud-kit (gen.cjs + build.cjs).
+   Regra única: 1 pixel de arte = 2 px de tela, sem borrar (image-rendering: pixelated).
+   Molduras esticam por 9-slice; o "slice" está em pixels de arte e a borda é o dobro.
+   Jogo de criança: ícone grande, número grande, quase nenhum texto, sem abas.
+   ========================================================================== */
+
+.hk-px,
+.hk-px img,
+.hk-top,
+.hk-dock,
+.hk-plaque,
+.hk-xp,
+.hk-card,
+.hk-tile {
+  image-rendering: pixelated;
+}
+
+/* ---------- barras de madeira (topo e base) ---------- */
+.hk-bar {
+  border-style: solid;
+  border-width: 24px;
+  border-image: url('/assets/ui/hud/bar.png') 12 fill / 24px / 0 stretch;
+}
+
+/* ---------- topo ---------- */
+.hk-top {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 112px;
+  padding: 0 4px 0 116px; /* espaço do medalhão, que sai da barra */
+  color: var(--mc-white);
+}
+
+.hk-medal {
+  position: absolute;
+  left: -14px;
+  top: -16px;
+  width: 104px;
+  height: 90px;
+  z-index: 3;
+}
+.hk-medal-face {
+  position: absolute;
+  left: 18px;
+  top: 10px;
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 35%, #6f8fb3 0%, #3f5874 70%);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+.hk-medal-ring {
+  position: absolute;
+  inset: 0;
+  width: 104px;
+  height: 90px;
+  pointer-events: none;
+}
+.hk-shield {
+  position: absolute;
+  left: 30px;
+  top: 70px;
+  width: 44px;
+  height: 52px;
+  border: 0;
+  padding: 0;
+  background: url('/assets/ui/hud/shield.png') center / 44px 52px no-repeat;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 4;
+}
+.hk-shield span {
+  font-family: var(--mc-pixel);
+  font-size: 15px;
+  color: #ffe9b0;
+  text-shadow: 2px 2px 0 #2a1608;
+  margin-top: 2px;
+}
+
+.hk-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+.hk-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+/* placa de contador (gold, tochas, relógio, materiais) */
+.hk-plaque {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 4px;
+  border-style: solid;
+  border-width: 8px;
+  border-image: url('/assets/ui/hud/plaque.png') 4 fill / 8px / 0 stretch;
+  color: var(--mc-white);
+  white-space: nowrap;
+  flex-shrink: 0;
+  background: none;
+  font: inherit;
+}
+button.hk-plaque { cursor: pointer; }
+button.hk-plaque:hover { filter: brightness(1.12); }
+.hk-plaque img { width: 24px; height: 24px; image-rendering: pixelated; margin-left: -2px; }
+.hk-plaque .hk-n {
+  font-family: var(--mc-pixel);
+  font-size: 13px;
+  line-height: 1;
+  text-shadow: 2px 2px 0 #1a0e06;
+}
+.hk-plaque.is-gold { height: 40px; }
+.hk-plaque.is-gold img { width: 28px; height: 28px; }
+.hk-plaque.is-gold .hk-n { font-size: 17px; color: #ffd83d; }
+.hk-plaque.is-warn .hk-n { color: #ff9a8a; font-family: var(--mc-body); font-size: 13px; font-weight: 700; }
+
+/* barra de XP */
+.hk-xp {
+  position: relative;
+  flex: 1 1 260px;
+  max-width: 420px;
+  min-width: 140px;
+  height: 34px;
+  border-style: solid;
+  border-width: 8px 18px 8px 8px;
+  border-image: url('/assets/ui/hud/xpframe.png') 4 9 4 4 fill / 8px 18px 8px 8px / 0 stretch;
+  cursor: pointer;
+  padding: 0;
+  background: none;
+}
+.hk-xp-fill {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  background:
+    linear-gradient(180deg, #b6f07a 0 3px, #6fbf3c 3px calc(100% - 4px), #3a7a1e calc(100% - 4px));
+  box-shadow: inset -2px 0 0 #2f5a1c;
+}
+.hk-xp-text {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--mc-pixel);
+  font-size: 11px;
+  color: #ffffff;
+  text-shadow: 2px 2px 0 #14200c;
+  pointer-events: none;
+}
+
+/* botões redondos (conversa, placa, som, tela cheia, sair) */
+.hk-btns {
+  display: flex;
+  gap: 6px;
+  flex-shrink: 0;
+  align-items: center;
+}
+.hk-round {
+  position: relative;
+  width: 46px;
+  height: 46px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  transition: transform 80ms steps(2), filter 80ms;
+}
+.hk-round img { width: 46px; height: 46px; image-rendering: pixelated; display: block; }
+.hk-round:hover { filter: brightness(1.15); transform: translateY(-1px); }
+.hk-round:active { transform: translateY(2px); filter: brightness(0.9); }
+.hk-round.is-on img { filter: drop-shadow(0 0 0 #ffd83d) drop-shadow(0 0 4px rgba(255, 216, 61, 0.8)); }
+.hk-round:focus-visible,
+.hk-tile:focus-visible,
+.hk-plaque:focus-visible,
+.hk-xp:focus-visible,
+.hk-shield:focus-visible,
+.hk-medal-face:focus-visible {
+  outline: 3px solid #ffd83d;
+  outline-offset: 2px;
+}
+.hk-badge {
+  position: absolute;
+  right: -2px;
+  top: -2px;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 4px;
+  border-radius: 10px;
+  background: #c62f22;
+  border: 2px solid #2a1608;
+  color: #fff;
+  font-family: var(--mc-pixel);
+  font-size: 9px;
+  line-height: 16px;
+  text-align: center;
+}
+
+/* ---------- base: missão atual · menu · baú ---------- */
+.hk-dock {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 16px;
+  min-height: 112px;
+  padding: 0 4px;
+  color: var(--mc-white);
+}
+.hk-dock-nav {
+  display: flex;
+  gap: 10px;
+  align-items: flex-end;
+}
+
+/* azulejo do menu: pergaminho com moldura de carvalho */
+.hk-tile {
+  position: relative;
+  width: 88px;
+  height: 88px;
+  padding: 0;
+  border: 0;
+  background: url('/assets/ui/hud/tile.png') center / 88px 88px no-repeat;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: transform 90ms steps(2);
+}
+.hk-tile img.hk-ico { width: 60px; height: 60px; image-rendering: pixelated; position: relative; z-index: 1; }
+.hk-tile:hover { transform: translateY(-3px); }
+.hk-tile:active { transform: translateY(1px); }
+.hk-tile.is-on {
+  background: url('/assets/ui/hud/tileon.png') center / 94px 96px no-repeat;
+  transform: translateY(-6px);
+}
+.hk-tile.is-on img.hk-ico { animation: hk-bob 1.6s steps(4) infinite; }
+.hk-tile.is-lock { filter: grayscale(1) brightness(0.7); }
+.hk-tile .hk-tip {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 4px 10px;
+  border-style: solid;
+  border-width: 8px;
+  border-image: url('/assets/ui/hud/plaque.png') 4 fill / 8px / 0 stretch;
+  font-size: 14px;
+  font-weight: 700;
+  color: #fff;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 120ms;
+  z-index: 5;
+}
+.hk-tile:hover .hk-tip,
+.hk-tile:focus-visible .hk-tip { opacity: 1; }
+@keyframes hk-bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-3px); }
+}
+
+/* cartão de pergaminho (missão atual) */
+.hk-card {
+  border-style: solid;
+  border-width: 20px 24px 12px 12px;
+  border-image: url('/assets/ui/hud/card.png') 10 12 6 6 fill / 20px 24px 12px 12px / 0 stretch;
+  color: #3b2614;
+}
+.hk-track {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  max-width: 420px;
+  min-height: 84px;
+  padding: 0 2px;
+  justify-self: start;
+}
+.hk-track-ico { width: 44px; height: 44px; image-rendering: pixelated; flex-shrink: 0; margin-top: -6px; }
+.hk-track-body { min-width: 0; flex: 1 1 auto; margin-top: -6px; }
+.hk-track-title {
+  font-weight: 700;
+  font-size: 15px;
+  line-height: 1.15;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.hk-track-bar {
+  position: relative;
+  height: 12px;
+  margin-top: 6px;
+  background: #5b3a1f;
+  border: 2px solid #2a1608;
+}
+.hk-track-bar > i {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  background: linear-gradient(180deg, #b6f07a 0 2px, #6fbf3c 2px calc(100% - 2px), #3a7a1e calc(100% - 2px));
+}
+.hk-track-n {
+  font-family: var(--mc-pixel);
+  font-size: 12px;
+  color: #3b2614;
+  margin-top: 4px;
+}
+
+.hk-chest {
+  justify-self: end;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.hk-chest .hk-tile img.hk-ico { width: 52px; height: 52px; }
+.hk-chest .hk-tile.is-ready img.hk-ico { animation: hk-bob 1.2s steps(4) infinite; filter: drop-shadow(0 0 6px rgba(255, 216, 61, 0.9)); }
+.hk-chest .hk-tile.is-wait { filter: saturate(0.4) brightness(0.8); }
+
+@media (prefers-reduced-motion: reduce) {
+  .hk-tile.is-on img.hk-ico,
+  .hk-chest .hk-tile.is-ready img.hk-ico { animation: none; }
+  .hk-tile, .hk-round { transition: none; }
+}
+
+/* ---------- telas baixas (notebook) ---------- */
+.is-compact-hud .hk-top { min-height: 100px; }
+.is-compact-hud .hk-dock { min-height: 100px; }
+.is-compact-hud .hk-tile { width: 80px; height: 80px; background-size: 80px 80px; }
+.is-compact-hud .hk-tile.is-on { background-size: 86px 88px; }
+.is-compact-hud .hk-tile img.hk-ico { width: 56px; height: 56px; }
+
+/* ---------- celular ---------- */
+@media (max-width: 900px) {
+  .hk-top { flex-wrap: wrap; padding-left: 100px; gap: 8px; }
+  .hk-row.is-second { overflow-x: auto; scrollbar-width: none; }
+  .hk-dock { grid-template-columns: 1fr; gap: 8px; padding: 4px 0; }
+  .hk-track, .hk-chest { justify-self: stretch; max-width: none; }
+  .hk-dock-nav { justify-content: center; order: 3; }
+  .hk-chest { display: none; }
+}
+@media (max-width: 640px) {
+  .hk-bar { border-width: 16px; border-image-width: 16px; }
+  .hk-top { padding-left: 84px; min-height: 96px; }
+  .hk-medal { transform: scale(0.8); transform-origin: top left; left: -8px; top: -10px; }
+  .hk-xp { flex-basis: 120px; }
+  .hk-btns .hk-round.is-desk { display: none; }
+  .hk-tile { width: 64px; height: 64px; background-size: 64px 64px; }
+  .hk-tile.is-on { background-size: 68px 70px; }
+  .hk-tile img.hk-ico { width: 44px; height: 44px; }
+  .hk-dock-nav { gap: 6px; }
+}
+
+/* ---------- Placa da Vila e aviso solto: madeira por fora, pergaminho por dentro ---------- */
+.hk-bar.mn-placa-inbox {
+  box-shadow: 0 6px 0 rgba(0, 0, 0, 0.45);
+  padding: 0;
+  gap: 4px;
+}
+.hk-bar.mn-placa-inbox .mn-mail-head-title {
+  font-size: 12px;
+  color: #ffe9b0;
+  text-shadow: 2px 2px 0 #2a1608;
+}
+.hk-card.mn-mail-note {
+  padding: 0 2px;
+  margin: 0;
+}
+.hk-card.mn-mail-note .mn-mail-note-kicker,
+.hk-card.mn-mail-toast .mn-mail-toast-kicker { color: #8a4f12; }
+.hk-card.mn-mail-note .mn-mail-note-body,
+.hk-card.mn-mail-toast .mn-mail-toast-body { color: #3b2614; }
+.hk-card.mn-mail-note .mn-mail-note-meta { color: #6b4a2c; }
+.hk-card.mn-mail-toast {
+  padding: 0 2px;
+  margin-top: -6px;
+  background: none;
+}
+
+/* a base fica acima da cena, senão a dica do azulejo some atrás da pintura */
+.hk-dock { position: relative; z-index: 40; }
+
+/* ---------- troca de área por ícone (no lugar das abas de texto) ---------- */
+.hk-tabs {
+  display: flex;
+  gap: 10px;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  padding: 6px 0 2px;
+}
+.hk-tabs .hk-tile { width: 72px; height: 72px; background-size: 72px 72px; }
+.hk-tabs .hk-tile.is-on { background-size: 76px 78px; transform: translateY(-4px); }
+.hk-tabs .hk-tile img.hk-ico { width: 48px; height: 48px; }
+.hk-tabs .hk-tile .hk-tip { bottom: auto; top: calc(100% + 6px); }
+.hk-tabs .hk-tile .hk-badge { right: 2px; top: 2px; }
+.hk-tabs.is-sm .hk-tile { width: 56px; height: 56px; background-size: 56px 56px; }
+.hk-tabs.is-sm .hk-tile.is-on { background-size: 60px 62px; }
+.hk-tabs.is-sm .hk-tile img.hk-ico { width: 36px; height: 36px; }
+
+/* ---------- loja de prêmios ---------- */
+.hk-shop { position: relative; padding: 12px 14px 16px; color: var(--mc-white); }
+.hk-shop-top {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+.hk-tokens {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border-style: solid;
+  border-width: 8px;
+  border-image: url('/assets/ui/hud/plaque.png') 4 fill / 8px / 0 stretch;
+  image-rendering: pixelated;
+}
+.hk-token {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 40%, #2a1a0e 0%, #140b05 75%);
+  box-shadow: inset 0 0 0 3px #6b4a22, inset 0 0 0 5px #1a0e06;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.hk-token.is-lit { box-shadow: inset 0 0 0 3px #e8b923, inset 0 0 0 5px #6b4d00, 0 0 8px rgba(255, 216, 61, 0.6); }
+.hk-token img { width: 26px; height: 26px; image-rendering: pixelated; }
+.hk-tokens-open { width: 30px; height: 30px; image-rendering: pixelated; margin-left: 4px; }
+
+.hk-rewards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(168px, 1fr));
+  gap: 14px;
+  max-height: min(56vh, 620px);
+  overflow-y: auto;
+  padding: 8px 6px 10px;
+}
+.hk-reward {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 2px;
+  min-height: 214px;
+  border-style: solid;
+  border-width: 20px 24px 12px 12px;
+  border-image: url('/assets/ui/hud/card.png') 10 12 6 6 fill / 20px 24px 12px 12px / 0 stretch;
+  image-rendering: pixelated;
+  color: #3b2614;
+  transition: transform 100ms steps(2);
+}
+.hk-reward:hover { transform: translateY(-3px); }
+.hk-reward.is-ready { filter: drop-shadow(0 0 0 #ffd83d) drop-shadow(0 0 8px rgba(255, 216, 61, 0.75)); }
+.hk-reward.is-level { filter: grayscale(0.85) brightness(0.82); }
+.hk-reward.is-level:hover { transform: none; }
+.hk-reward-art { position: relative; width: 88px; height: 76px; display: flex; align-items: center; justify-content: center; margin-top: -8px; }
+.hk-reward-ico { width: 72px; height: 72px; image-rendering: pixelated; object-fit: contain; }
+.hk-reward-lock {
+  position: absolute;
+  left: 50%;
+  bottom: -8px;
+  transform: translateX(-50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px 2px 2px;
+  background: #2a1a0e;
+  border: 2px solid #c9922e;
+  border-radius: 14px;
+  color: #ffe9b0;
+  font-family: var(--mc-pixel);
+  font-size: 10px;
+  white-space: nowrap;
+}
+.hk-reward-lock img { width: 24px; height: 24px; image-rendering: pixelated; }
+.hk-reward-corner { position: absolute; right: -6px; top: -4px; width: 28px; height: 28px; image-rendering: pixelated; }
+.hk-reward-name {
+  font-weight: 700;
+  font-size: 15px;
+  line-height: 1.15;
+  margin-top: 6px;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  min-height: 2.3em;
+}
+.hk-reward-price { display: inline-flex; align-items: center; gap: 6px; font-family: var(--mc-pixel); font-size: 14px; color: #5a3a10; margin-top: 2px; }
+.hk-reward-price img { width: 22px; height: 22px; image-rendering: pixelated; }
+.hk-reward-price.is-big { font-size: 20px; }
+.hk-reward-price.is-big img { width: 30px; height: 30px; }
+.hk-reward-go { margin-top: auto; width: 100%; min-height: 44px; font-size: 16px; }
+.hk-reward-save { margin-top: auto; width: 100%; }
+.hk-reward-bar { position: relative; display: block; height: 14px; background: #4a2f17; border: 2px solid #2a1608; box-shadow: 0 0 0 2px #c9922e; }
+.hk-reward-bar > i { position: absolute; left: 0; top: 0; bottom: 0; background: linear-gradient(180deg, #ffe680 0 3px, #e8b923 3px calc(100% - 3px), #9a6b00 calc(100% - 3px)); }
+.hk-reward-save-n { display: block; margin-top: 4px; font-family: var(--mc-pixel); font-size: 11px; color: #5a3a10; }
+.hk-reward-note { margin-top: auto; display: inline-flex; align-items: center; gap: 4px; font-size: 13px; font-weight: 700; color: #6b4a2c; }
+.hk-reward-note img { width: 20px; height: 20px; image-rendering: pixelated; }
+
+.hk-shop-empty { display: flex; align-items: center; gap: 12px; color: #3b2614; font-weight: 700; }
+.hk-shop-empty img { width: 48px; height: 48px; image-rendering: pixelated; }
+
+.hk-orders { margin-top: 16px; }
+.hk-orders-title { display: flex; align-items: center; gap: 6px; font-family: var(--mc-pixel); font-size: 12px; color: #ffe9b0; text-shadow: 2px 2px 0 #2a1608; margin-bottom: 8px; }
+.hk-orders-title img { width: 22px; height: 22px; image-rendering: pixelated; }
+.hk-orders-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 8px; }
+.hk-order {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 52px;
+  padding: 0 2px;
+  border-style: solid;
+  border-width: 12px;
+  border-image: url('/assets/ui/hud/inset.png') 6 fill / 12px / 0 stretch;
+  image-rendering: pixelated;
+}
+.hk-order-ico { width: 32px; height: 32px; image-rendering: pixelated; flex-shrink: 0; }
+.hk-order-name { flex: 1 1 auto; min-width: 0; font-weight: 700; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hk-order-gold { font-family: var(--mc-pixel); font-size: 11px; color: #ffd83d; }
+.hk-order-seal { width: 26px; height: 26px; image-rendering: pixelated; }
+.hk-order.is-rejected .hk-order-name { color: #ff9a8a; }
+
+.hk-confirm-veil {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(20, 12, 6, 0.7);
+}
+.hk-confirm {
+  width: min(340px, calc(100% - 24px));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 6px;
+  padding: 4px 6px 6px;
+}
+.hk-confirm-ico { width: 96px; height: 96px; image-rendering: pixelated; }
+.hk-confirm-name { font-weight: 800; font-size: 19px; color: #3b2614; }
+.hk-confirm-desc { font-size: 14px; color: #6b4a2c; }
+.hk-confirm-act { display: flex; gap: 10px; margin-top: 8px; }
+
+@media (max-width: 640px) {
+  .hk-rewards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .hk-reward { min-height: 196px; }
+  .hk-token { width: 32px; height: 32px; }
+  .hk-token img { width: 20px; height: 20px; }
+}
+
+/* ---------- janelas abrem no espaço da cena, entre o topo e a base (como no desenho A) ---------- */
+@media (min-width: 901px) {
+  .mn-page .fixed.inset-0.mn-veil,
+  .mn-page .fixed.inset-0.mn-obra-veil {
+    padding-top: 116px;
+    padding-bottom: 116px;
+  }
+  .mn-page .is-compact-hud ~ * .fixed.inset-0.mn-veil,
+  .mn-page .fixed.inset-0.mn-veil.is-compact { padding-top: 104px; padding-bottom: 104px; }
+  .mn-page .mn-veil > .mn-child-sheet,
+  .mn-page .mn-obra-veil > .mn-child-sheet { max-height: 100%; }
+}
+/* a vitrine rola junto com a janela (sem rolagem dentro de rolagem) */
+.hk-rewards { max-height: none; overflow: visible; }
+
+/* ---------- quadro de contratos da Mina ---------- */
+.hk-boardwrap { padding: 4px 4px 10px; }
+.hk-board-top { display: flex; align-items: center; justify-content: center; gap: 14px; flex-wrap: wrap; margin-bottom: 10px; }
+.hk-tokens.is-coins .hk-token img { width: 26px; height: 26px; }
+.hk-tokens.is-coins .hk-token img.is-spent { filter: grayscale(1) brightness(0.45); }
+.hk-board {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(158px, 1fr));
+  gap: 18px 12px;
+  padding: 18px 12px 14px;
+  border-style: solid;
+  border-width: 14px;
+  border-image: url('/assets/ui/hud/inset.png') 7 fill / 14px / 0 stretch;
+  image-rendering: pixelated;
+}
+.hk-note {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 4px;
+  min-height: 236px;
+  border-style: solid;
+  border-width: 20px 24px 12px 12px;
+  border-image: url('/assets/ui/hud/card.png') 10 12 6 6 fill / 20px 24px 12px 12px / 0 stretch;
+  image-rendering: pixelated;
+  color: #3b2614;
+  transform: rotate(var(--tilt, 0deg));
+  transition: transform 120ms steps(3);
+  box-shadow: 0 6px 0 rgba(0, 0, 0, 0.35);
+}
+.hk-note:hover { transform: rotate(0deg) translateY(-4px); z-index: 2; }
+.hk-note.is-need { filter: drop-shadow(0 0 6px rgba(255, 120, 90, 0.7)); }
+.hk-note.is-done { filter: saturate(0.55) brightness(0.88); }
+.hk-note.is-done:hover { transform: rotate(var(--tilt, 0deg)); }
+.hk-nail {
+  position: absolute;
+  top: -16px;
+  left: 50%;
+  width: 12px;
+  height: 12px;
+  margin-left: -6px;
+  background: radial-gradient(circle at 35% 35%, #e6e6e6 0 2px, #9a9a9a 3px, #4a4a4a 5px, #1a1a1a 6px);
+  border-radius: 50%;
+}
+.hk-note-seal { position: absolute; right: -14px; top: -14px; width: 36px; height: 36px; image-rendering: pixelated; z-index: 1; }
+.hk-note-ribbon { position: absolute; right: -10px; top: -18px; width: 30px; height: 40px; object-fit: contain; image-rendering: pixelated; z-index: 1; }
+.hk-note-kind { font-family: var(--mc-pixel); font-size: 10px; color: #7a4a16; letter-spacing: 0.5px; text-transform: uppercase; }
+.hk-note-art { width: 64px; height: 64px; image-rendering: pixelated; object-fit: contain; }
+.hk-note-art.is-npc { width: 76px; height: 76px; margin: -4px 0 -6px; }
+.hk-note-title {
+  font-weight: 700;
+  font-size: 15px;
+  line-height: 1.15;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  min-height: 2.3em;
+}
+.hk-note-loot { display: flex; gap: 8px; align-items: center; justify-content: center; }
+.hk-note-loot img { width: 26px; height: 26px; image-rendering: pixelated; }
+.hk-note-loot.is-earned span { display: inline-flex; align-items: center; gap: 2px; font-family: var(--mc-pixel); font-size: 11px; color: #2f5a1c; }
+.hk-note-loot.is-earned img { width: 22px; height: 22px; }
+.hk-note-stamp {
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  width: 72px;
+  height: 72px;
+  margin: -36px 0 0 -36px;
+  image-rendering: pixelated;
+  transform: rotate(-14deg);
+  opacity: 0.92;
+  pointer-events: none;
+}
+.hk-note-go { margin-top: auto; width: 100%; min-height: 46px; font-size: 15px; }
+.hk-play {
+  display: inline-block;
+  width: 0;
+  height: 0;
+  border-top: 10px solid transparent;
+  border-bottom: 10px solid transparent;
+  border-left: 16px solid #ffffff;
+  filter: drop-shadow(2px 2px 0 rgba(20, 40, 10, 0.8));
+  margin-left: 4px;
+}
+.hk-note.is-coming { align-items: center; justify-content: center; opacity: 0.6; }
+.hk-note-coming { font-family: var(--mc-pixel); font-size: 18px; color: #7a4a16; animation: hk-bob 1.2s steps(3) infinite; }
+.hk-unit-seal { display: flex; align-items: center; gap: 8px; color: #3b2614; font-weight: 700; margin-bottom: 10px; }
+.hk-unit-seal img { width: 28px; height: 36px; object-fit: contain; image-rendering: pixelated; }
+.hk-board-end { display: flex; flex-direction: column; align-items: center; gap: 8px; margin-top: 14px; color: #ffe9b0; font-weight: 700; text-align: center; }
+.hk-board-end img { width: 48px; height: 48px; image-rendering: pixelated; }
+@media (prefers-reduced-motion: reduce) {
+  .hk-note, .hk-note:hover { transform: none; }
+  .hk-note-coming { animation: none; }
+}
+@media (max-width: 640px) {
+  .hk-board { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 10px; padding: 14px 6px 10px; }
+  .hk-note { min-height: 214px; }
+}
+
+/* barrinha de progresso embaixo de um ícone de aba (ex.: categorias da Torre) */
+.hk-meter {
+  position: absolute; left: 10px; right: 10px; bottom: 7px; height: 6px;
+  background: #2a1a10; border: 1px solid #120a05; border-radius: 2px; overflow: hidden;
+}
+.hk-meter > i { display: block; height: 100%; background: linear-gradient(#7fd44a, #3f9a2a); }
+.hk-meter.is-full > i { background: linear-gradient(#ffe27a, #d79a1e); }
+.hk-tabs.is-sm .hk-meter { left: 8px; right: 8px; bottom: 6px; height: 5px; }
+
+/* ================= Prova do dia (kit A, 08/12/2026) =================
+   Mesa = janela do kit; pergaminho com rolos e papel da IA; Sábio no medalhão;
+   matéria em ícone; "3 de 8" virou pedrinhas; respostas são tábuas com moeda. */
+.mn-page .mn-prova-sheet.is-scroll.mc-modal {
+  border: 28px solid transparent;
+  border-image: url('/assets/ui/hud/window.png') 14 fill / 28px / 0 stretch;
+  background: none;
+  box-shadow: 0 10px 0 rgba(0, 0, 0, 0.5);
+  max-width: 720px;
+  image-rendering: pixelated;
+  color: #1a1410;
+}
+.mn-page .mn-prova-sheet.is-scroll.mc-modal::before { content: none; }
+.mn-page .mn-prova-sheet.is-scroll .mn-child-body { padding: 0 4px 2px; }
+.mn-page .mn-prova-sheet.is-scroll .mn-child-foot { padding: 6px 8px 0; }
+
+.pq-top { display: flex; flex-direction: column; align-items: center; gap: 6px; margin: -10px 0 8px; }
+.pq-title {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 260px; height: 38px; padding: 2px 44px 0;
+  background: url('/assets/ui/hud/title.png') center / 100% 100% no-repeat;
+  image-rendering: pixelated;
+  font-family: var(--mc-pixel); font-size: 12px; line-height: 1; color: #4a2c10;
+  text-shadow: 0 1px 0 #fff3cf;
+}
+.pq-pips { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; }
+.pq-pips img { width: 24px; height: 24px; image-rendering: pixelated; }
+.pq-pips img.is-now { animation: hk-bob 1.2s steps(3) infinite; filter: drop-shadow(0 0 4px rgba(255, 216, 61, 0.9)); }
+
+/* pergaminho: rolos e papel (vale também para a Estante do Sábio) */
+.mn-page .mn-papiro { filter: drop-shadow(0 6px 0 rgba(20, 10, 4, 0.55)); }
+.mn-page .mn-papiro-rod {
+  flex: 0 0 20px; height: 20px;
+  border-style: solid; border-color: transparent; border-width: 0 72px;
+  border-image: url('/assets/ui/hud/rod.png') 0 36 fill / 0 72px / 0 stretch;
+}
+/* rolos encostam no papel sem margem negativa (margem negativa roubava 4px e abria rolagem à toa) */
+.mn-page .mn-papiro-rod { transform: translateY(5px); }
+.mn-page .mn-papiro-rod.is-foot { margin-top: 0; transform: translateY(-5px); }
+.mn-page .mn-papiro-well {
+  margin: 0 14px;
+  background: none; box-shadow: none;
+  border: 20px solid transparent;
+  border-image: url('/assets/ui/hud/page.png') 10 fill / 20px / 0 stretch;
+  image-rendering: pixelated;
+}
+.mn-page .mn-papiro-page { padding: 2px 6px 6px; }
+
+/* Sábio no medalhão, com a matéria e o título ao lado */
+.mn-page .mn-papiro-head { align-items: center; gap: 12px; margin-bottom: 12px; }
+.pq-medal {
+  position: relative; flex: 0 0 auto; width: 104px; height: 90px;
+  background: url('/assets/ui/hud/medallion.png') center / 104px 90px no-repeat;
+  image-rendering: pixelated;
+}
+.pq-medal::before {
+  content: ''; position: absolute; left: 18px; top: 10px; width: 68px; height: 68px; border-radius: 50%;
+  background: radial-gradient(circle at 50% 30%, #f3e2b8 0%, #c9a46a 75%); z-index: -1;
+}
+.pq-medal .mn-papiro-face {
+  position: absolute; left: 20px; top: 9px;
+  width: 64px; height: auto; max-width: none; object-fit: initial;
+  clip-path: circle(34px at 32px 35px);
+  transform-origin: 50% 85%;
+}
+.pq-medal { isolation: isolate; overflow: hidden; }
+.pq-kicker {
+  display: inline-flex; align-items: center; gap: 6px; margin: 0 0 6px;
+  padding: 2px 10px 2px 4px;
+  background: #ead7ae; border: 2px solid #8a5a2b; border-radius: 2px; box-shadow: 0 2px 0 #5a3608;
+  font-family: var(--mc-body); font-size: 14px; font-weight: 700; color: #4a2c10; line-height: 1.2;
+}
+.pq-kicker img { width: 24px; height: 24px; image-rendering: pixelated; }
+.mn-page .mn-papiro-head .mn-papiro-title { margin: 0; }
+.pq-score { font-family: var(--mc-pixel) !important; font-size: 22px !important; color: #2f5a1c !important; }
+.pq-listen {
+  width: 48px; height: 48px; display: inline-flex; align-items: center; justify-content: center;
+  background: url('/assets/ui/hud/tileon.png') center / 100% 100% no-repeat; image-rendering: pixelated;
+}
+.pq-listen img { width: 28px; height: 28px; image-rendering: pixelated; }
+.pq-listen:hover { filter: brightness(1.08); }
+
+/* respostas: tábua de pergaminho + moeda com a letra */
+.mn-page .mn-prova-sheet .mn-prova-opts { gap: 8px; margin-top: 10px; }
+.mn-page .mn-prova-opt {
+  align-items: center; gap: 12px; min-height: 60px;
+  padding: 2px 8px 2px 2px;
+  border: 16px solid transparent;
+  border-image: url('/assets/ui/hud/answer.png') 7 fill / 14px / 0 stretch;
+  background: none; box-shadow: none;
+  image-rendering: pixelated;
+  font-size: 17px; color: #2a1a0e;
+  transition: transform 80ms steps(2);
+}
+.mn-page .mn-prova-opt:hover:not(:disabled) { background: none; transform: translateY(-2px); filter: brightness(1.05); }
+.mn-page .mn-prova-opt:disabled { cursor: default; }
+.mn-page .mn-prova-opt.is-right { border-image: url('/assets/ui/hud/answer-ok.png') 9 fill / 18px / 2px stretch; background: none; color: #1a3d0c; }
+.mn-page .mn-prova-opt.is-wrong { border-image: url('/assets/ui/hud/answer-bad.png') 8 fill / 16px / 1px stretch; background: none; color: #4a100c; }
+.mn-page .mn-prova-opt.is-mine { background: none; filter: drop-shadow(0 0 0 #ffd83d) drop-shadow(0 0 5px rgba(255, 216, 61, 0.85)); }
+.mn-page .mn-prova-opt.is-dim { opacity: 0.45; }
+.mn-page .mn-prova-opt-letter {
+  flex: 0 0 40px; width: 40px; height: 42px; margin: 0;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: url('/assets/ui/hud/coin.png') center / 40px 42px no-repeat; image-rendering: pixelated;
+  font-family: var(--mc-pixel); font-size: 14px; line-height: 1; color: #5a3608; text-shadow: 0 1px 0 #ffe9a6;
+}
+.mn-page .mn-prova-opt.is-right .mn-prova-opt-letter,
+.mn-page .mn-prova-opt.is-wrong .mn-prova-opt-letter { color: #5a3608; }
+.pq-opt-text { flex: 1; min-width: 0; }
+.pq-opt-seal { width: 32px; height: 32px; flex: 0 0 auto; image-rendering: pixelated; }
+
+/* explicação e curiosidade: bilhete no canto do papel */
+.mn-page .mn-papiro-explain,
+.mn-page .mn-papiro-page .mn-papiro-canto {
+  margin-top: 14px; padding: 8px 12px;
+  border: 0; border-radius: 3px;
+  background: rgba(138, 90, 43, 0.12);
+  box-shadow: inset 4px 0 0 #c9922e;
+}
+.mn-page .mn-papiro-page .mn-papiro-canto { display: flex; gap: 10px; align-items: flex-start; }
+.pq-canto-ico { width: 34px; height: 34px; flex: 0 0 auto; image-rendering: pixelated; }
+.mn-page .mn-papiro-write { background: #fbf3dc; border: 3px solid #6b4a2a; box-shadow: inset 0 3px 0 rgba(107, 74, 42, 0.25); }
+.pq-loot { display: flex; gap: 10px; margin: 6px 0 12px; }
+.pq-loot .hk-plaque { color: #fff; }
+
+@media (max-width: 600px) {
+  .pq-medal { zoom: 0.5; }
+  .mn-page .mn-papiro-head { gap: 8px; align-items: flex-start; }
+  .mn-page .mn-papiro-head .mn-papiro-title { font-size: 18px; }
+  .mn-page .mn-prova-opt { min-height: 52px; gap: 8px; }
+  .mn-page .mn-prova-opt-letter { zoom: 0.8; }
+  .pq-opt-seal { width: 24px; height: 24px; }
+  .pq-title { min-width: 220px; font-size: 11px; }
+  .mn-page .mn-papiro-well { margin: 0 8px; border-width: 10px; border-image-width: 10px; }
+  .mn-page .mn-prova-opt { font-size: 16px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pq-pips img.is-now { animation: none; }
+}
+
+/* ================= Títulos de janela na placa (kit A, 08/12/2026) =================
+   Vale para os cabeçalhos de madeira (mn-wood-head), a Casa e o cartão de obra. */
+.mn-page .mn-wood-head h2.mc-title,
+.hk-title {
+  display: inline-flex; align-items: center; gap: 8px;
+  max-width: 100%; height: 38px; margin: 0 0 0 -22px; padding: 2px 0 0;
+  border-style: solid; border-color: transparent; border-width: 0 64px;
+  border-image: url('/assets/ui/hud/title.png') 0 32 fill / 0 64px / 0 stretch;
+  image-rendering: pixelated;
+  font-family: var(--mc-pixel); font-size: 12px !important; line-height: 1;
+  color: #4a2c10 !important; text-shadow: 0 1px 0 #fff3cf !important;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.mn-page .mn-wood-head h2.mc-title img,
+.hk-title img { width: 24px; height: 24px; image-rendering: pixelated; }
+
+/* Casa: barrinha do dia no lugar de "0/10 hoje" */
+.mn-casa-day { display: flex; align-items: center; gap: 10px; margin-top: 8px; max-width: 360px; }
+.mn-casa-day .mc-num { font-size: 13px; color: #fff; }
+.mn-casa-hero .hk-title { margin-left: -22px; }
+@media (max-width: 600px) {
+  .mn-page .mn-casa-hero { flex-wrap: nowrap; gap: 10px; padding: 8px 10px; }
+  .mn-page .mn-casa-hero > .mn-casa-sprite { width: 56px; height: 56px; }
+  .mn-page .mn-casa-hero > canvas,
+  .mn-page .mn-casa-hero > .mn-casa-window,
+  .mn-page .mn-casa-welcome { display: none !important; }
+  .mn-page .mn-casa-hero > .min-w-0 { flex: 1 1 auto; }
+  .mn-page .mn-wood-head h2.mc-title, .hk-title { font-size: 9px !important; height: 30px; border-width: 0 32px; border-image-width: 0 32px; margin-left: -8px; }
+}
+
+/* Mochila: o nome da peça aparece no slot escolhido ou ao passar o mouse */
+.mn-page .mn-eq-lab { visibility: hidden; }
+.mn-page .mn-eq-cell:hover .mn-eq-lab,
+.mn-page .mn-eq-cell:focus-within .mn-eq-lab,
+.mn-page .mn-eq.is-on + .mn-eq-lab { visibility: visible; }

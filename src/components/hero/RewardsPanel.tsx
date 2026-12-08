@@ -1,32 +1,25 @@
-import { REDEEM_MIN_TASKS } from '../../config/rules';
-import React, { useState } from 'react';
+// ========================================
+// Loja de prêmios de verdade (trocas por gold), estilo A, refeita em 08/12/2026.
+// O pai pediu: menos texto, nada de abas, visual de jogo. A vitrine se organiza sozinha
+// (src/utils/rewardShop.ts): pode pedir > falta missão > juntando gold > esperando > nível.
+// Cada prêmio é um cartão de pergaminho com o desenho grande; o estado é botão, barra ou cadeado.
+// ========================================
+
+import React, { useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
-import { X } from 'lucide-react';
-import { FlashIcon, isIconKey } from '../../icons';
+import { REDEEM_MIN_TASKS } from '../../config/rules';
 import { useData } from '../../contexts/DataContext';
 import { useSound } from '../../contexts/SoundContext';
 import { Reward } from '../../types';
 import { calculateLevelSystem } from '../../utils/levelSystem';
-import { isRewardUnlocked } from '../../utils/rewardLevels';
-import { rewardIconSrc } from '../../config/rewardIcons';
+import { rewardIconFor } from '../../config/rewardIcons';
 import { dueTasksOn } from '../../services/village/schedule';
 import { useVillage } from '../../contexts/VillageContext';
 import { useClock } from '../../contexts/ClockContext';
-const UI = '/assets/english/ui';
-/** Ícone pixel por categoria do prêmio (o campo emoji legado não tem equivalente pixel; a Etapa 1 traz ícones próprios) */
-const REWARD_CATEGORY_ICON: Record<string, string> = {
-  treat: `${UI}/apple.webp`,
-  toy: `${UI}/chest.webp`,
-  activity: `${UI}/map.webp`,
-  privilege: `${UI}/gold.webp`,
-  custom: `${UI}/star.webp`,
-};
-const rewardIcon = (category: string): string => REWARD_CATEGORY_ICON[category] ?? REWARD_CATEGORY_ICON.custom;
+import { rewardState, sortRewards, type RewardState } from '../../utils/rewardShop';
 
-const CHEST = '/assets/english/ui/chest.webp';
+const HUD = '/assets/ui/hud';
 const GOLD = '/assets/english/ui/gold.webp';
-const MAP = '/assets/english/ui/map.webp';
-const CLOCK = '/assets/english/ui/clock.webp';
 
 interface RewardsPanelProps {
   isOpen: boolean;
@@ -42,91 +35,38 @@ const RewardsPanel: React.FC<RewardsPanelProps> = ({ isOpen, onClose, embedded, 
   const { playClick } = useSound();
   const { economy } = useVillage();
   const { today } = useClock();
-  const [selectedCategory, setSelectedCategory] = useState<string>('all');
-  const [selectedFilter, setSelectedFilter] = useState<'all' | 'available' | 'locked'>('all');
   const [confirming, setConfirming] = useState<Reward | null>(null);
   const [redeeming, setRedeeming] = useState(false);
-  
-  const levelSystem = calculateLevelSystem(progress.totalXP || 0);
-  const currentLevel = levelSystem.currentLevel;
+
+  const level = calculateLevelSystem(progress.totalXP || 0).currentLevel;
+  const gold = progress.availableGold || 0;
   const dueToday = dueTasksOn(tasks, today);
-  const dailyTasksCompleted = dueToday.filter((t) => {
+  const doneToday = dueToday.filter((t) => {
     const full = tasks.find((x) => x.id === t.id);
     return full?.status === 'done' && full.lastCompletedDate === today;
   }).length;
   const minRequired = Math.min(economy.redeemMinTasks ?? REDEEM_MIN_TASKS, dueToday.length);
-  const loadingDailyTasks = false;
+  const gateOpen = doneToday >= minRequired;
 
-  const getRewardById = (rewardId: string) => {
-    return rewards.find(reward => reward.id === rewardId);
-  };
-
-  const getRedemptionStatus = (rewardId: string) => {
-    // Only check for pending redemptions - approved/rejected redemptions don't block new ones
-    const redemption = redemptions
-      .filter(r => r.rewardId === rewardId && r.status === 'pending')
-      .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())[0];
-    
-    return redemption;
-  };
-
-  const canRedeem = (reward: Reward) => {
-    const redemption = getRedemptionStatus(reward.id);
-    const goldCost = reward.costGold || 0;
-    const hasEnoughGold = (progress.availableGold || 0) >= goldCost;
-    const isUnlocked = isRewardUnlocked(reward.requiredLevel || 1, currentLevel);
-    const notPending = !redemption; // Only check if there's no pending redemption
-    const hasCompletedEnoughTasks = dailyTasksCompleted >= minRequired;
-    
-    console.log('🔥 Verificando se pode resgatar:', {
-      reward: reward.title,
-      goldCost,
-      availableGold: progress.availableGold,
-      hasEnoughGold,
-      isUnlocked,
-      requiredLevel: reward.requiredLevel,
-      currentLevel,
-      notPending,
-      dailyTasksCompleted,
-      hasCompletedEnoughTasks,
-      canRedeem: hasEnoughGold && notPending && isUnlocked && hasCompletedEnoughTasks
-    });
-    
-    return hasEnoughGold && notPending && isUnlocked && hasCompletedEnoughTasks;
-  };
-
-  const categories = [
-    { id: 'all', label: 'Todas', icon: 'gift' },
-    { id: 'treat', label: 'Guloseimas', icon: 'candy' },
-    { id: 'toy', label: 'Brinquedos', icon: 'teddy' },
-    { id: 'activity', label: 'Atividades', icon: 'gamepad' },
-    { id: 'privilege', label: 'Privilégios', icon: 'crown' },
-  ];
-
-  const filters = [
-    { id: 'all', label: 'Todas' },
-    { id: 'available', label: 'Disponíveis' },
-    { id: 'locked', label: 'Bloqueadas' },
-  ] as const;
-
-  const filteredRewards = rewards.filter(reward => {
-    // Filter by active status
-    if (reward.active === false) return false;
-    
-    // Filter by category
-    if (selectedCategory !== 'all' && reward.category !== selectedCategory) return false;
-    
-    // Filter by availability
-    const isUnlocked = isRewardUnlocked(reward.requiredLevel || 1, currentLevel);
-    if (selectedFilter === 'available' && !isUnlocked) return false;
-    if (selectedFilter === 'locked' && isUnlocked) return false;
-    
-    return true;
+  const pendingOf = (rewardId: string) => redemptions.some((r) => r.rewardId === rewardId && r.status === 'pending');
+  const view = (r: Reward) => ({
+    costGold: r.costGold || 0,
+    requiredLevel: r.requiredLevel || 1,
+    goalOnly: r.goalOnly,
+    pending: pendingOf(r.id),
+    gold,
+    level,
+    gateOpen,
   });
 
+  const shown = useMemo(
+    () => sortRewards(rewards.filter((r) => r.active !== false), view),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [rewards, redemptions, gold, level, gateOpen],
+  );
+
   const handleRedeem = async (reward: Reward) => {
-    if (!canRedeem(reward)) { setConfirming(null); return; }
-    
+    if (rewardState(view(reward)) !== 'ready') { setConfirming(null); return; }
     try {
       setRedeeming(true);
       await redeemReward(reward.id);
@@ -140,263 +80,141 @@ const RewardsPanel: React.FC<RewardsPanelProps> = ({ isOpen, onClose, embedded, 
 
   if (!isOpen) return null;
 
-  const missingGold = (reward: Reward) => Math.max(0, (reward.costGold || 0) - (progress.availableGold || 0));
-  const gateOpen = dailyTasksCompleted >= minRequired;
+  const footer = (r: Reward, state: RewardState) => {
+    const cost = r.costGold || 0;
+    if (state === 'gold') {
+      const pct = cost > 0 ? Math.min(100, Math.round((gold / cost) * 100)) : 0;
+      return (
+        <div className="hk-reward-save" title={`Faltam ${cost - gold} gold`}>
+          <span className="hk-reward-bar"><i style={{ width: `${pct}%` }} /></span>
+          <span className="hk-reward-save-n">{gold}/{cost}</span>
+        </div>
+      );
+    }
+    if (state === 'pending') return <p className="hk-reward-note"><img src={`${HUD}/seal-wait.png`} alt="" />Esperando o pai</p>;
+    if (state === 'goal') return <p className="hk-reward-note">Só pelo Cofrinho</p>;
+    if (state === 'level' || browseOnly) return null;
+    return (
+      <button
+        type="button"
+        disabled={state !== 'ready'}
+        title={state === 'gate' ? `Faça ${minRequired - doneToday} ${minRequired - doneToday === 1 ? 'missão' : 'missões'} hoje para pedir` : `Pedir ${r.title}`}
+        className="mc-btn mc-btn-green hk-reward-go"
+        onClick={() => { playClick(); setConfirming(r); }}
+      >
+        Pedir
+      </button>
+    );
+  };
 
   const inner = (
-    <>
+    <div className="hk-shop" data-testid="rewards-shop">
+      <div className="hk-shop-top">
+        {minRequired > 0 && (
+          <div className="hk-tokens" title={gateOpen ? 'Trocas abertas hoje' : `As trocas abrem com ${minRequired} missões feitas hoje`} aria-label={`${Math.min(doneToday, minRequired)} de ${minRequired} missões para abrir as trocas`} data-testid="rewards-gate">
+            {Array.from({ length: minRequired }, (_, i) => (
+              <span key={i} className={`hk-token ${i < doneToday ? 'is-lit' : ''}`}>
+                {i < doneToday && <img src={`${HUD}/seal-star.png`} alt="" />}
+              </span>
+            ))}
+            {gateOpen && <img src={`${HUD}/seal-open.png`} alt="" className="hk-tokens-open" />}
+          </div>
+        )}
+        <span className="hk-plaque is-gold" title="Seu gold">
+          <img src={GOLD} alt="" draggable={false} />
+          <span className="hk-n">{gold}</span>
+        </span>
         {!embedded && (
-        <div className="p-4 border-b-4 border-[#17130f] flex items-start gap-3">
-          <div className="flex-1 min-w-0">
-            <h2 className="mc-h">
-              <img src={CHEST} alt="" className="mc-pixel" draggable={false} />
-              Prêmios de verdade
-            </h2>
-            <div className="flex items-center gap-2 mt-2 flex-wrap">
-              <img src={GOLD} alt="" className="w-[22px] h-[22px] mc-pixel" draggable={false} />
-              <span className="mc-num text-[#ffd83d]" style={{ fontSize: 16 }}>{progress.availableGold || 0}</span>
-              <span className="text-xs font-semibold mc-muted">gold disponível</span>
-            </div>
-          </div>
-          <button type="button" onClick={onClose} className="mc-btn mc-btn-dark w-[44px] h-[44px] p-0" aria-label="Fechar">
-            <X className="w-5 h-5" />
+          <button type="button" className="mc-btn mc-btn-dark w-11 h-11 p-0" aria-label="Fechar" onClick={onClose}>
+            <span aria-hidden>×</span>
           </button>
-        </div>
         )}
+      </div>
 
-        <div className="mn-child-body p-4 space-y-3">
-          <div className="mc-hotbar">
-            {categories.map((category) => (
-              <button
-                key={category.id}
-                type="button"
-                onClick={() => setSelectedCategory(category.id)}
-                className={`mc-slot rounded ${selectedCategory === category.id ? 'mc-slot-selected' : ''}`}
+      {shown.length > 0 ? (
+        <div className="hk-rewards">
+          {shown.map((r) => {
+            const state = rewardState(view(r));
+            return (
+              <motion.div
+                key={r.id}
+                layout
+                className={`hk-reward is-${state}`}
+                data-testid={`reward-${state}`}
+                title={r.description || r.title}
               >
-                {category.id === 'all'
-                  ? <img src={CHEST} alt="" className="w-[22px] h-[22px] mc-pixel" draggable={false} />
-                  : <FlashIcon name={category.icon} className="w-[22px] h-[22px]" />}
-                {category.label}
-              </button>
-            ))}
-          </div>
-          <div className="mc-hotbar">
-            {filters.map((filter) => (
-              <button
-                key={filter.id}
-                type="button"
-                onClick={() => setSelectedFilter(filter.id)}
-                className={`mc-slot rounded text-[13px] min-h-[44px] ${selectedFilter === filter.id ? 'mc-slot-selected' : ''}`}
-              >
-                {filter.label}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        <div className="px-4 pb-4">
-          <div className="mc-card rounded p-3 flex items-center gap-3">
-            <img src={MAP} alt="" className="w-10 h-10 mc-pixel shrink-0" draggable={false} />
-            <div className="flex-1 min-w-0">
-              <p className={`font-bold text-[17px] ${loadingDailyTasks ? '' : gateOpen ? 'mc-good' : 'mc-bad'}`}>
-                {loadingDailyTasks
-                  ? 'Conferindo as missões de hoje...'
-                  : gateOpen
-                    ? 'Trocas liberadas'
-                    : 'Trocas bloqueadas'}
-              </p>
-              <p className="text-sm text-white/85">
-                {dailyTasksCompleted}/{minRequired} missões feitas hoje
-              </p>
-              {!loadingDailyTasks && !gateOpen && (
-                <p className="text-sm mc-muted mt-1">
-                  Faça pelo menos {minRequired} missões hoje para liberar as trocas. Faltam {Math.max(0, minRequired - dailyTasksCompleted)}.
-                </p>
-              )}
-            </div>
-            <span className="mc-num" style={{ fontSize: 18 }}>{dailyTasksCompleted}/{minRequired}</span>
-          </div>
-        </div>
-
-        <div className="px-4 pb-4">
-          {filteredRewards.length > 0 ? (
-            <div className="mc-inv rounded p-3 space-y-2 max-h-[50vh] overflow-y-auto">
-              {filteredRewards.map((reward) => {
-                const canRedeemReward = canRedeem(reward);
-                const isUnlocked = isRewardUnlocked(reward.requiredLevel || 1, currentLevel);
-                const requiredLevel = reward.requiredLevel || 1;
-                const pendingRedemption = getRedemptionStatus(reward.id);
-                const locked = !isUnlocked || missingGold(reward) > 0;
-                const justUnlocked = isUnlocked && requiredLevel > 1 && currentLevel === requiredLevel;
-                const isConfirming = confirming?.id === reward.id;
-
-                return (
-                  <div
-                    key={reward.id}
-                    className={`mc-row rounded p-3 flex flex-wrap items-center gap-3 ${locked ? 'is-locked' : ''}`}
-                  >
-                    <div className="mc-slot w-[52px] h-[52px] p-1 shrink-0 flex items-center justify-center">
-                      {rewardIconSrc(reward.emoji) ? (
-                        <img src={rewardIconSrc(reward.emoji)!} alt="" draggable={false} className={`w-9 h-9 mc-pixel ${!isUnlocked ? 'grayscale opacity-60' : ''}`} onError={(e) => { e.currentTarget.src = rewardIcon(reward.category); }} />
-                      ) : isIconKey(reward.emoji) ? (
-                        <FlashIcon name={reward.emoji} className={`w-8 h-8 ${!isUnlocked ? 'opacity-60' : ''}`} />
-                      ) : (
-                        <img src={rewardIcon(reward.category)} alt="" draggable={false} className={`w-9 h-9 mc-pixel ${!isUnlocked ? 'grayscale opacity-60' : ''}`} />
-                      )}
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <h3 className="text-[17px] font-bold leading-tight">{reward.title}</h3>
-                      <p className="text-[13px] mc-muted">{reward.description}</p>
-                      <div className="flex items-center gap-2 mt-1 flex-wrap">
-                        <img src={GOLD} alt="" className="w-4 h-4 mc-pixel" draggable={false} />
-                        <span className="mc-num">{reward.costGold || 0}</span>
-                        <span className="mc-lbl">gold</span>
-                        {!isUnlocked && <span className="text-xs font-semibold mc-muted">Nível {requiredLevel}</span>}
-                        {justUnlocked && <span className="text-sm mc-good">Novo</span>}
-                        {pendingRedemption && <span className="mc-lbl mc-warn">Aguardando o pai</span>}
-                        {reward.goalOnly && <span className="mc-lbl">Só pelo Cofrinho</span>}
-                      </div>
-                      {isConfirming && (
-                        <div className="mc-card rounded p-3 mt-2">
-                          <p className="text-sm text-white mb-2">
-                            Trocar {reward.costGold || 0} gold por {reward.title}?
-                          </p>
-                          <div className="flex gap-2">
-                            <button
-                              type="button"
-                              disabled={redeeming}
-                              onClick={() => void handleRedeem(reward)}
-                              className="mc-btn mc-btn-gold min-h-[44px] px-4 font-bold"
-                            >
-                              Confirmar
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => setConfirming(null)}
-                              className="mc-btn mc-btn-stone min-h-[44px] px-4 font-bold"
-                            >
-                              Cancelar
-                            </button>
-                          </div>
-                        </div>
-                      )}
-                    </div>
-                    {!isConfirming && !browseOnly && (
-                      // "Criar meta no Banco" saiu daqui (pai, 22/09: confuso); a meta continua no Cofrinho
-                      reward.goalOnly || missingGold(reward) > 0 ? (
-                        <button type="button" disabled className="mc-btn mc-btn-stone min-h-[44px] px-4 font-bold shrink-0 w-full sm:w-auto">
-                          {reward.goalOnly ? 'Só pelo Cofrinho' : `Faltam ${missingGold(reward)} gold`}
-                        </button>
-                      ) : !isUnlocked ? (
-                        <button type="button" disabled className="mc-btn mc-btn-stone min-h-[44px] px-4 font-bold shrink-0 w-full sm:w-auto">
-                          Nível {requiredLevel}
-                        </button>
-                      ) : pendingRedemption ? (
-                        <button type="button" disabled className="mc-btn mc-btn-stone min-h-[44px] px-4 font-bold shrink-0 w-full sm:w-auto">
-                          Aguardando o pai
-                        </button>
-                      ) : canRedeemReward ? (
-                        <button
-                          type="button"
-                          onClick={() => { playClick(); setConfirming(reward); }}
-                          className="mc-btn mc-btn-gold min-h-[44px] px-4 font-bold shrink-0 w-full sm:w-auto"
-                        >
-                          Pedir
-                        </button>
-                      ) : dailyTasksCompleted < minRequired ? (
-                        <button type="button" disabled className="mc-btn mc-btn-stone min-h-[44px] px-4 font-bold shrink-0 w-full sm:w-auto">
-                          Faça {minRequired} missões
-                        </button>
-                      ) : (
-                        <button type="button" disabled className="mc-btn mc-btn-stone min-h-[44px] px-4 font-bold shrink-0 w-full sm:w-auto">
-                          Faltam {missingGold(reward)} gold
-                        </button>
-                      )
-                    )}
-                    {!isConfirming && browseOnly && (reward.goalOnly || missingGold(reward) > 0) && (
-                      <button type="button" disabled className="mc-btn mc-btn-stone min-h-[44px] px-4 font-bold shrink-0 w-full sm:w-auto">
-                        {reward.goalOnly ? 'Só pelo Cofrinho' : `Faltam ${missingGold(reward)} gold`}
-                      </button>
-                    )}
-                  </div>
-                );
-              })}
-            </div>
-          ) : (
-            <div className="mc-row rounded p-6 text-center">
-              <img src={CHEST} alt="" className="w-14 h-14 mx-auto mb-3 mc-pixel" draggable={false} />
-              {selectedFilter === 'locked' ? (
-                <>
-                  <p className="font-bold text-[17px]">Nenhuma recompensa bloqueada nesta categoria</p>
-                  <p className="text-[13px] mc-muted mt-2">Você já desbloqueou todas.</p>
-                </>
-              ) : selectedFilter === 'available' ? (
-                <>
-                  <p className="font-bold text-[17px]">Nenhuma recompensa disponível nesta categoria</p>
-                  {dailyTasksCompleted < minRequired ? (
-                    <p className="text-[13px] mc-muted mt-2">
-                      Complete {minRequired - dailyTasksCompleted} missões hoje para liberar as trocas.
-                    </p>
-                  ) : (
-                    <p className="text-[13px] mc-muted mt-2">Complete mais missões para ganhar gold.</p>
+                <div className="hk-reward-art">
+                  <img src={rewardIconFor(r)} alt="" draggable={false} className="hk-reward-ico" />
+                  {state === 'level' && (
+                    <span className="hk-reward-lock" title={`Libera no nível ${r.requiredLevel}`}>
+                      <img src={`${HUD}/seal-lock.png`} alt="" />
+                      <span>Nv {r.requiredLevel}</span>
+                    </span>
                   )}
-                </>
-              ) : (
-                <>
-                  <p className="font-bold text-[17px]">Nenhuma recompensa nesta categoria</p>
-                  <p className="text-[13px] mc-muted mt-2">Peça para o papai adicionar algumas recompensas.</p>
-                </>
-              )}
-            </div>
-          )}
+                  {state === 'pending' && <img src={`${HUD}/seal-wait.png`} alt="" className="hk-reward-corner" />}
+                </div>
+                <p className="hk-reward-name">{r.title}</p>
+                <p className="hk-reward-price"><img src={GOLD} alt="" /><span>{r.costGold || 0}</span></p>
+                {footer(r, state)}
+              </motion.div>
+            );
+          })}
         </div>
-        
-        {redemptions.length > 0 && (
-          <div className="p-4 border-t-4 border-[#17130f]">
-            <h3 className="mc-h mb-3">
-              <img src={CLOCK} alt="" className="mc-pixel" draggable={false} />
-              Meus pedidos ({redemptions.length})
-            </h3>
-            <div className="space-y-2">
-              {redemptions.slice(0, 10).map((redemption) => {
-                const reward = getRewardById(redemption.rewardId);
-                const title = reward?.title || redemption.rewardTitle || 'Pedido do Cofrinho';
-                if (!reward && !redemption.rewardTitle) return null;
-                const statusLabel =
-                  redemption.status === 'pending' ? 'Aguardando' :
-                  redemption.status === 'approved' ? 'Aprovado' :
-                  redemption.status === 'rejected' ? 'Recusado' :
-                  'Entregue';
-                const statusClass =
-                  redemption.status === 'pending' ? 'mc-warn' :
-                  redemption.status === 'rejected' ? 'mc-bad' :
-                  'mc-good';
+      ) : (
+        <div className="hk-card hk-shop-empty">
+          <img src={rewardIconFor({ title: 'presente' })} alt="" />
+          <p>O pai ainda não colocou prêmios aqui.</p>
+        </div>
+      )}
 
-                return (
-                  <div key={redemption.id} className="mc-card rounded p-3 flex items-center gap-3">
-                    <div className="mc-slot w-10 h-10 p-1 flex items-center justify-center shrink-0">
-                      <img src={rewardIcon(reward?.category || 'custom')} alt="" draggable={false} className="w-7 h-7 mc-pixel" />
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <h5 className="font-bold text-[15px]">{title}</h5>
-                      <p className="text-[12px] mc-muted">
-                        {redemption.createdAt.toLocaleDateString('pt-BR')} às {redemption.createdAt.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}
-                      </p>
-                    </div>
-                    <div className="text-right">
-                      <div className={`mc-font text-[8px] ${statusClass}`}>{statusLabel}</div>
-                      <div className="mc-lbl">-{redemption.costGold} gold</div>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
+      {redemptions.length > 0 && (
+        <div className="hk-orders">
+          <p className="hk-orders-title"><img src={`${HUD}/seal-wait.png`} alt="" />Pedidos</p>
+          <div className="hk-orders-list">
+            {redemptions.slice(0, 8).map((o) => {
+              const reward = rewards.find((r) => r.id === o.rewardId);
+              const title = reward?.title || o.rewardTitle || '';
+              if (!title) return null;
+              const seal = o.status === 'pending' ? 'seal-wait' : o.status === 'rejected' ? 'seal-must' : 'seal-done';
+              const label = o.status === 'pending' ? 'Esperando' : o.status === 'approved' ? 'Aprovado' : o.status === 'rejected' ? 'Recusado' : 'Entregue';
+              return (
+                <div key={o.id} className={`hk-order is-${o.status}`} title={`${label} · ${o.createdAt.toLocaleDateString('pt-BR')}`}>
+                  <img src={rewardIconFor(reward ?? { title })} alt="" className="hk-order-ico" />
+                  <span className="hk-order-name">{title}</span>
+                  <span className="hk-order-gold">-{o.costGold}</span>
+                  <img src={`${HUD}/${seal}.png`} alt={label} className="hk-order-seal" />
+                </div>
+              );
+            })}
           </div>
-        )}
-    </>
+        </div>
+      )}
+
+      {confirming && (
+        <div className="hk-confirm-veil" onClick={() => !redeeming && setConfirming(null)}>
+          <motion.div
+            initial={{ scale: 0.85, opacity: 0 }}
+            animate={{ scale: 1, opacity: 1 }}
+            className="hk-confirm hk-card"
+            onClick={(e) => e.stopPropagation()}
+            role="dialog"
+            aria-label={`Trocar ${confirming.costGold || 0} gold por ${confirming.title}`}
+          >
+            <img src={rewardIconFor(confirming)} alt="" className="hk-confirm-ico" />
+            <p className="hk-confirm-name">{confirming.title}</p>
+            {confirming.description && <p className="hk-confirm-desc">{confirming.description}</p>}
+            <p className="hk-reward-price is-big"><img src={GOLD} alt="" /><span>{confirming.costGold || 0}</span></p>
+            <div className="hk-confirm-act">
+              <button type="button" disabled={redeeming} onClick={() => void handleRedeem(confirming)} className="mc-btn mc-btn-gold px-5 min-h-[48px]">Trocar</button>
+              <button type="button" onClick={() => setConfirming(null)} className="mc-btn mc-btn-stone px-5 min-h-[48px]">Voltar</button>
+            </div>
+          </motion.div>
+        </div>
+      )}
+    </div>
   );
 
-  if (embedded) return <div className="text-white">{inner}</div>;
+  if (embedded) return inner;
 
   return (
     <motion.div
@@ -406,14 +224,7 @@ const RewardsPanel: React.FC<RewardsPanelProps> = ({ isOpen, onClose, embedded, 
       className="fixed inset-0 bg-black/80 flex items-center justify-center z-50 p-2 sm:p-4"
       onClick={(e) => e.target === e.currentTarget && onClose()}
     >
-      <motion.div
-        initial={{ scale: 0.9, opacity: 0 }}
-        animate={{ scale: 1, opacity: 1 }}
-        exit={{ scale: 0.9, opacity: 0 }}
-        className="mc-panel mn-child-sheet rounded-lg w-full max-w-3xl text-white overflow-hidden"
-      >
-        {inner}
-      </motion.div>
+      <div className="mc-modal mn-child-sheet rounded-lg w-full max-w-3xl text-white overflow-hidden">{inner}</div>
     </motion.div>
   );
 };

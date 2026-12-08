@@ -7,6 +7,7 @@ import { X, ChevronRight, ChevronLeft } from 'lucide-react';
 import { useData } from '../../contexts/DataContext';
 import { useSound } from '../../contexts/SoundContext';
 import { SurpriseMissionQuestion } from '../../types';
+import IconTabs from '../hud/IconTabs';
 
 const EMERALD = '/assets/english/ui/emerald.webp';
 const STAR = '/assets/english/ui/star.webp';
@@ -438,18 +439,17 @@ const SurpriseMissionQuiz: React.FC<SurpriseMissionQuizProps> = ({ isOpen, onClo
 
               <div className="mc-inv rounded-lg p-3 mb-4">
                 <p className="font-bold mb-3">Revisão das {total} questões</p>
-                <div className="mc-hotbar mb-3">
-                  {(['all', 'correct', 'wrong'] as const).map((f) => (
-                    <button
-                      key={f}
-                      type="button"
-                      onClick={() => setReviewFilter(f)}
-                      className={`mc-slot rounded text-[13px] min-h-[44px] ${reviewFilter === f ? 'mc-slot-selected' : ''}`}
-                    >
-                      {f === 'all' ? `Todas (${questions.length})` : f === 'correct' ? `Acertos (${score})` : `Erros (${total - score})`}
-                    </button>
-                  ))}
-                </div>
+                <IconTabs
+                  size="sm"
+                  className="mb-3"
+                  value={reviewFilter}
+                  onChange={(f) => setReviewFilter(f)}
+                  tabs={[
+                    { id: 'all', icon: '/assets/english/ui/book.webp', label: `Todas (${questions.length})`, count: questions.length },
+                    { id: 'correct', icon: '/assets/ui/hud/seal-done.png', label: `Acertos (${score})`, count: score },
+                    { id: 'wrong', icon: '/assets/ui/hud/seal-must.png', label: `Erros (${total - score})`, count: total - score },
+                  ]}
+                />
                 <div className="space-y-2 max-h-96 overflow-y-auto">
                   {questions.map((question, index) => {
                     const userAnswer = userAnswers[index];

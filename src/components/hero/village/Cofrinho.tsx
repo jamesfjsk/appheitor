@@ -12,6 +12,7 @@ import { isBroken, ruinUseError } from '../../../services/village/repair';
 import { crackedSentence } from '../../../config/village';
 import ChildSheet from './ChildSheet';
 import Extrato from './Extrato';
+import IconTabs from '../../hud/IconTabs';
 
 const GOLD = '/assets/english/ui/gold.webp';
 const CHEST = '/assets/english/ui/chest.webp';
@@ -275,22 +276,16 @@ const Cofrinho: React.FC<{
         </span>
       )}
       tabs={(
-        <div className="mc-hotbar px-3 py-2">
-          {([
-            ['cofrinho', 'Cofrinho'],
-            ['extrato', 'Extrato'],
-            ['paciencia', 'Paciência'],
-          ] as const).map(([id, label]) => (
-            <button
-              key={id}
-              type="button"
-              className={`mc-slot rounded px-3 min-h-[44px] ${tab === id ? 'mc-slot-selected' : ''}`}
-              onClick={() => { playClick(); setTab(id); }}
-            >
-              {label}
-            </button>
-          ))}
-        </div>
+        <IconTabs
+          className="px-3 pt-1"
+          value={tab}
+          onChange={(id) => setTab(id)}
+          tabs={[
+            { id: 'cofrinho', icon: CHEST, label: 'Cofrinho' },
+            { id: 'extrato', icon: '/assets/english/ui/book.webp', label: 'Extrato' },
+            { id: 'paciencia', icon: '/assets/ui/hud/seal-wait.png', label: 'Paciência' },
+          ]}
+        />
       )}
     >
       <div className="p-3 space-y-3">

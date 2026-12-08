@@ -14,6 +14,7 @@ import { subscribeAssignments, submitAssignment } from '../../../services/assign
 import { activitiesOf, subscribeCareer, type CareerState } from '../../../services/careerService';
 import { countersOf, meets, nextRank, requirementLine } from '../../../services/village/career';
 import type { Proof } from '../../../types/proof';
+import IconTabs from '../../hud/IconTabs';
 
 type Tab = 'treinos' | 'createai' | 'competencias' | 'ferramentas';
 
@@ -143,18 +144,17 @@ const Laboratorio: React.FC<{ onClose: () => void }> = ({ onClose }) => {
   };
 
   const tabs = (
-    <div className="mc-hotbar px-3 py-2">
-      {([['treinos', 'Treinos'], ['createai', 'CreateAI'], ['competencias', 'Competências'], ['ferramentas', 'Ferramentas']] as Array<[Tab, string]>).map(([id, label]) => (
-        <button
-          key={id}
-          type="button"
-          className={`mc-slot rounded px-3 min-h-[44px] ${tab === id ? 'mc-slot-selected' : ''}`}
-          onClick={() => { playClick(); setTab(id); setOpenN(null); setVideo(null); }}
-        >
-          {label}
-        </button>
-      ))}
-    </div>
+    <IconTabs
+      className="px-3 pt-1"
+      value={tab}
+      onChange={(id) => { setTab(id); setOpenN(null); setVideo(null); }}
+      tabs={[
+        { id: 'treinos', icon: '/assets/ui/hud/tab-treinos.png', label: 'Treinos' },
+        { id: 'createai', icon: '/assets/ui/hud/tab-createai.png', label: 'CreateAI' },
+        { id: 'competencias', icon: '/assets/ui/hud/tab-recordes.png', label: 'Competências' },
+        { id: 'ferramentas', icon: '/assets/ui/hud/tab-ferramentas.png', label: 'Ferramentas' },
+      ]}
+    />
   );
 
   return (

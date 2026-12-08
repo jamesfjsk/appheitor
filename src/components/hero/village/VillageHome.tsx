@@ -1,12 +1,12 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Maximize2, X } from 'lucide-react';
+import { X } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { useVillage } from '../../../contexts/VillageContext';
 import { useData } from '../../../contexts/DataContext';
 import { useSound } from '../../../contexts/SoundContext';
 import { useAuth } from '../../../contexts/AuthContext';
 import { DAY_CHANGED_EVENT, useClock } from '../../../contexts/ClockContext';
-import { HOTBAR_ICONS, houseSprite, kidName, villageLabel, visibleCracks, crackedListSentence } from '../../../config/village';
+import { houseSprite, kidName, villageLabel, visibleCracks, crackedListSentence } from '../../../config/village';
 import { BUILDING_BY_ID, MATERIAL_ICONS, MATERIAL_LABELS } from '../../../config/englishBase';
 import { dueTasksOn, periodAllowedAt } from '../../../services/village/schedule';
 import { chestAllowed, chestMapLook, chestWaitCopy, warehouseHoldsChest } from '../../../services/village/chest';
@@ -28,7 +28,7 @@ import { pickDialogue, type DialogueCtx } from '../../../services/village/dialog
 import { sageReplyFor } from '../../../services/village/checkin';
 import { FirestoreService } from '../../../services/firestoreService';
 import type { AgendaItem, NpcId, VillageSceneEvent } from '../../../types/village';
-import HeroHeader from '../HeroHeader';
+import HeroHeader, { HudRoundButton } from '../HeroHeader';
 import Casa from './Casa';
 import YesterdaySummary from '../YesterdaySummary';
 import VillageScene from './VillageScene';
@@ -83,7 +83,7 @@ function MailNote({
   action?: React.ReactNode;
 }) {
   return (
-    <article className="mc-paper mn-mail-note">
+    <article className="hk-card mn-mail-note">
       <img src={icon} alt="" className="mn-mail-note-ico mc-pixel" draggable={false} />
       <div className="mn-mail-note-copy">
         {kicker ? <p className="mn-mail-note-kicker">{kicker}</p> : null}
@@ -638,7 +638,8 @@ const VillageHome: React.FC<Props> = ({
         onOpenTower={() => { setLot(null); setDistrict('tower'); }}
         nextEventLabel={nextEventLabel}
         hour={hour}
-        avatar={<CharacterPreview character={village.character} gear={village.gear} size={compactHud ? 40 : 52} />}
+        avatar={<CharacterPreview character={village.character} gear={village.gear} size={64} />}
+        materials={(Object.keys(MATERIAL_LABELS) as Array<keyof typeof MATERIAL_LABELS>).map((m) => ({ id: m, icon: MATERIAL_ICONS[m], label: MATERIAL_LABELS[m], value: materials[m] || 0 }))}
         subtitle={`${kidName(village.characterName)} · ${villageLabel(village.name)}`}
         fullDays={village.fullDays}
         compact={compactHud}
@@ -648,16 +649,10 @@ const VillageHome: React.FC<Props> = ({
         onOpenPlaca={() => setPlacaOpen((v) => !v)}
         chatCount={chatUnread}
         onOpenChat={() => { setLot(null); setPlacaOpen(false); setDistrict('chat'); }}
-        extraButton={
-          <span className="mn-fs-btn">
-            <button type="button" className="mc-btn mc-btn-dark w-11 h-11 p-0" title="Tela cheia" onClick={() => { playClick(); fullscreen(); }}>
-              <Maximize2 className="w-5 h-5" />
-            </button>
-          </span>
-        }
+        extraButton={<HudRoundButton icon="/assets/ui/hud/btn-tela.png" label="Tela cheia" desk onClick={() => { playClick(); fullscreen(); }} />}
       />
       {placaOpen && (
-          <div className="mc-modal mc-pop mn-placa-inbox" data-testid="placa-panel" role="dialog" aria-label="Placa da Vila">
+          <div className="hk-bar mc-pop mn-placa-inbox" data-testid="placa-panel" role="dialog" aria-label="Placa da Vila">
             <div className="mn-mail-head">
               <p className="mc-title mn-mail-head-title">Placa</p>
               <button type="button" className="mc-btn mc-btn-dark w-11 h-11 p-0" onClick={() => { playClick(); setPlacaOpen(false); }} aria-label="Fechar">
@@ -724,10 +719,10 @@ const VillageHome: React.FC<Props> = ({
             ) : null}
           </div>
       )}
-      {!placaOpen && peek && peekLook && (
+      {!placaOpen && !district && !lot && peek && peekLook && (
         <button
           type="button"
-          className="mc-card mc-pop mn-mail-toast"
+          className="hk-card mc-pop mn-mail-toast"
           data-testid="placa-peek"
           onClick={() => { playClick(); setPlacaOpen(true); }}
         >
@@ -765,90 +760,81 @@ const VillageHome: React.FC<Props> = ({
       </div>
       </div>
 
-      <footer className="mn-dock">
-        <div className="mn-dock-inner">
-          <div className="mn-dock-meta">
-            <span className="mc-num text-white">{done}/{due.length}</span>
-            <span className="text-sm">{turnFull ? 'Dia completo, Baú aberto' : due.length > 0 && done >= due.length ? 'Missões feitas' : 'Ainda tem missão'}</span>
-        <span className="text-sm mc-muted">
-          {gate.ok ? `Baú: ${economy.dailyChestGold[0]} + ${village.fullDays} tochas = ${Math.min(economy.dailyChestGold[1], economy.dailyChestGold[0] + village.fullDays)} gold` : gate.reason === 'warehouse' ? 'Baú: construa o Armazém' : gate.reason === 'already' ? 'Baú: aberto' : (chestWaitCopy({
-            due: due.length,
-            done,
-            hourBrazil: hour,
-            chestOpenHour: economy.chestOpenHour,
-          }) || 'O baú ainda está fechado.')}
-        </span>
-            <div className="mn-dock-mats">
-              {(Object.keys(MATERIAL_LABELS) as Array<keyof typeof MATERIAL_LABELS>).map((m) => (
-                <span key={m} className="mc-chip mc-slot px-2 py-1 flex items-center gap-1">
-                  <img src={MATERIAL_ICONS[m]} alt="" className="w-5 h-5 mc-pixel" />
-                  <span className="mc-num text-white">{materials[m] || 0}</span>
-                </span>
-              ))}
-            </div>
-            <div className="mn-dock-extras">
-              {(() => {
-                const next = due.find((t) => {
-                  const full = tasks.find((x) => x.id === t.id);
-                  return !(full?.status === 'done' && full.lastCompletedDate === today);
-                });
-                const full = next ? tasks.find((x) => x.id === next.id) : undefined;
-                if (!full) return null;
-                const open = periodAllowedAt(full.period, hour, economy);
-                const abre = full.period === 'afternoon' ? economy.periodStartHours.afternoon : economy.periodStartHours.evening;
-                return (
-                  <>
-                    <span className="text-sm truncate max-w-[10rem]">{full.title}</span>
-                    {open ? (
-                      <button
-                        type="button"
-                        className="mc-btn mc-btn-wood min-h-[44px] px-3"
-                        onClick={() => { playClick(); setCasaTab('missoes'); setDistrict('house'); setLot(null); setDockTab('missoes'); }}
-                      >
-                        Casa
-                      </button>
-                    ) : (
-                      <span className="text-sm mc-muted">às {abre}h</span>
-                    )}
-                  </>
-                );
-              })()}
-              {gate.ok && (
-                <button type="button" className="mc-btn mc-btn-gold min-h-[44px] px-3" onClick={() => openDistrict('chest')}>Baú</button>
-              )}
-            </div>
-          </div>
-          <nav className="mc-hotbar mn-dock-nav">
-            {([
-              ['Vila', 'vila', () => { setDistrict(null); setLot(null); setDockTab('vila'); }],
-              ['Missões', 'missoes', () => { setCasaTab('missoes'); setDistrict('house'); setLot(null); setDockTab('missoes'); }],
-              ['Mina', 'mine', () => openDistrict('mine')],
-              ['Mercado', 'market', () => openDistrict('market')],
-              ['Mochila', 'pack', () => openDistrict('pack')],
-            ] as Array<[string, string, () => void]>).map(([label, id, fn]) => {
-              const on = id === 'vila'
-                ? !district && !lot && dockTab !== 'missoes'
-                : id === 'missoes'
-                  ? district === 'house'
-                  : district === id;
-              const locked = quizGate && quizBlocksDest(id);
-              return (
-                <button
-                  key={label}
-                  type="button"
-                  data-testid={`hotbar-${id}`}
-                  title={locked ? 'Faça a prova do dia' : undefined}
-                  className={`mc-slot rounded px-3 min-h-[44px] flex items-center gap-1 ${on ? 'mc-slot-selected is-on' : ''} ${locked ? 'is-lock' : ''}`}
-                  onClick={() => { playClick(); fn(); }}
-                >
-                  {(label === 'Missões' ? houseSprite(village.season) : HOTBAR_ICONS[label]) && (
-                    <img src={label === 'Missões' ? houseSprite(village.season) : HOTBAR_ICONS[label]} alt="" className="w-5 h-5 mc-pixel" draggable={false} />
-                  )}
-                  {label}
-                </button>
-              );
-            })}
-          </nav>
+      <footer className="hk-dock hk-bar" data-testid="dock">
+        {(() => {
+          // Missão atual num cartão de pergaminho: ícone, título curto, barra do dia; tocar abre a Casa.
+          const next = due.find((t) => {
+            const full = tasks.find((x) => x.id === t.id);
+            return !(full?.status === 'done' && full.lastCompletedDate === today);
+          });
+          const full = next ? tasks.find((x) => x.id === next.id) : undefined;
+          const open = full ? periodAllowedAt(full.period, hour, economy) : false;
+          const abre = full?.period === 'afternoon' ? economy.periodStartHours.afternoon : economy.periodStartHours.evening;
+          const allDone = due.length > 0 && done >= due.length;
+          const pct = due.length ? Math.round((done / due.length) * 100) : 0;
+          const goHouse = () => { playClick(); setCasaTab('missoes'); setDistrict('house'); setLot(null); setDockTab('missoes'); };
+          return (
+            <button type="button" className="hk-track hk-card text-left" onClick={goHouse} title={full ? `Próxima missão: ${full.title}` : 'Missões do dia'} data-testid="dock-track">
+              <img src={allDone ? TORCH : houseSprite(village.season)} alt="" className="hk-track-ico" draggable={false} />
+              <span className="hk-track-body">
+                <span className="hk-track-title block">{allDone ? (turnFull ? 'Dia completo!' : 'Missões feitas!') : full ? full.title : 'Sem missão agora'}</span>
+                <span className="hk-track-bar block" aria-hidden><i style={{ width: `${pct}%` }} /></span>
+                <span className="hk-track-n block">{done}/{due.length}{full && !open ? ` · às ${abre}h` : ''}</span>
+              </span>
+            </button>
+          );
+        })()}
+        <nav className="hk-dock-nav" aria-label="Lugares da Vila">
+          {([
+            ['Vila', 'vila', '/assets/ui/hud/dock-vila.png', () => { setDistrict(null); setLot(null); setDockTab('vila'); }],
+            ['Missões', 'missoes', '/assets/ui/hud/dock-casa.png', () => { setCasaTab('missoes'); setDistrict('house'); setLot(null); setDockTab('missoes'); }],
+            ['Mina', 'mine', '/assets/ui/hud/dock-mina.png', () => openDistrict('mine')],
+            ['Mercado', 'market', '/assets/ui/hud/dock-mercado.png', () => openDistrict('market')],
+            ['Mochila', 'pack', '/assets/ui/hud/dock-mochila.png', () => openDistrict('pack')],
+          ] as Array<[string, string, string, () => void]>).map(([label, id, icon, fn]) => {
+            const on = id === 'vila'
+              ? !district && !lot && dockTab !== 'missoes'
+              : id === 'missoes'
+                ? district === 'house'
+                : district === id;
+            const locked = quizGate && quizBlocksDest(id);
+            const tip = locked ? `${label}: faça a prova do dia` : label;
+            return (
+              <button
+                key={label}
+                type="button"
+                data-testid={`hotbar-${id}`}
+                aria-label={tip}
+                aria-current={on ? 'page' : undefined}
+                className={`hk-tile ${on ? 'is-on' : ''} ${locked ? 'is-lock' : ''}`}
+                onClick={() => { playClick(); fn(); }}
+              >
+                <img src={icon} alt="" className="hk-ico" draggable={false} />
+                <span className="hk-tip" aria-hidden>{tip}</span>
+              </button>
+            );
+          })}
+        </nav>
+        <div className="hk-chest">
+          {(() => {
+            const chestLine = gate.ok
+              ? `Baú: ${economy.dailyChestGold[0]} + ${village.fullDays} tochas = ${Math.min(economy.dailyChestGold[1], economy.dailyChestGold[0] + village.fullDays)} gold`
+              : gate.reason === 'warehouse' ? 'Baú: construa o Armazém'
+                : gate.reason === 'already' ? 'O Baú de hoje já foi aberto'
+                  : (chestWaitCopy({ due: due.length, done, hourBrazil: hour, chestOpenHour: economy.chestOpenHour }) || 'O Baú ainda está fechado.');
+            return (
+              <button
+                type="button"
+                className={`hk-tile ${gate.ok ? 'is-ready' : 'is-wait'}`}
+                onClick={() => { playClick(); openDistrict('chest'); }}
+                aria-label={chestLine}
+                data-testid="dock-chest"
+              >
+                <img src={CHEST} alt="" className="hk-ico" draggable={false} />
+                <span className="hk-tip" aria-hidden>{chestLine}</span>
+              </button>
+            );
+          })()}
         </div>
       </footer>
 

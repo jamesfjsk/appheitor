@@ -8,6 +8,7 @@ import { useAuth } from '../../../contexts/AuthContext';
 import { houseSprite, houseWelcome } from '../../../config/village';
 import type { AgendaItem, DailyCheckinAnswers, DayMood, Period } from '../../../types/village';
 import DailyChecklist from '../DailyChecklist';
+import IconTabs from '../../hud/IconTabs';
 import CharacterPreview from './CharacterPreview';
 import ChildSheet from './ChildSheet';
 import EncomendasQuadro from './EncomendasQuadro';
@@ -143,14 +144,14 @@ const Casa: React.FC<{
       <img src={src} alt="" className="mn-casa-sprite mc-pixel" draggable={false} />
       <CharacterPreview character={village.character} gear={village.gear} size={72} />
       <div className="min-w-0 flex-1">
-        <h2 className="mc-h">
-          <img src={src} alt="" className="mc-pixel" draggable={false} />
-          Casa do Minerador
-        </h2>
-        <p className="text-sm mt-1">
+        <h2 className="mc-title text-sm hk-title"><span className="hidden sm:inline">Casa do Minerador</span><span className="sm:hidden">Casa</span></h2>
+        <p className="text-sm mt-1 mn-casa-welcome">
           {houseWelcome(village.season, village.characterName, allDone)}
         </p>
-        <p className="mc-num text-white mt-2">{done}/{due} hoje</p>
+        <div className="mn-casa-day" title={`${done} de ${due} missões hoje`} aria-label={`${done} de ${due} missões hoje`}>
+          <div className="mc-bar flex-1"><div className="mc-bar-fill" style={{ width: `${due ? Math.round((done / due) * 100) : 0}%` }} /></div>
+          <span className="mc-num">{done}/{due}</span>
+        </div>
       </div>
       <span className={`mn-casa-window ${night ? '' : 'is-day'}`} aria-hidden />
       <button type="button" className="mc-btn mc-btn-dark w-11 h-11 p-0" onClick={onClose} aria-label="Fechar">
@@ -160,24 +161,16 @@ const Casa: React.FC<{
   );
 
   const tabs = (
-    <div className="mc-hotbar px-4 pt-3">
-      {([
-        ['missoes', 'Missões', src],
-        ['encomendas', 'Encomendas', PAPER],
-        ['fechar', 'Fechar o dia', MOON],
-      ] as const).map(([id, label, icon]) => (
-        <button
-          key={id}
-          type="button"
-          className={`mc-slot rounded px-3 min-h-[44px] ${tab === id ? 'mc-slot-selected' : ''}`}
-          data-testid={`casa-tab-${id}`}
-          onClick={() => { playClick(); setTab(id); }}
-        >
-          <img src={icon} alt="" className="w-6 h-6 mc-pixel" draggable={false} />
-          {label}
-        </button>
-      ))}
-    </div>
+    <IconTabs
+      className="px-4 pt-2"
+      value={tab}
+      onChange={(id) => setTab(id)}
+      tabs={[
+        { id: 'missoes', icon: src, label: 'Missões' },
+        { id: 'encomendas', icon: PAPER, label: 'Encomendas do pai' },
+        { id: 'fechar', icon: MOON, label: 'Fechar o dia' },
+      ]}
+    />
   );
 
   const footer = tab === 'fechar' ? (

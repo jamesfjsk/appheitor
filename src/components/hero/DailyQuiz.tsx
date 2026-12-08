@@ -21,7 +21,6 @@ import { nudgeFor, nudgeIdsInWindow, rememberNudge, resultLine } from '../../ser
 import type { BankAttempt } from '../../services/quiz/bankWrite';
 import { prefetchLesson, prefetchVerdicts, speakProvaLesson, speakProvaVerdict, stopProvaVoice } from '../../services/quiz/provaSpeak';
 import { playText, TTS_SPEED_SLOW } from '../../services/englishTts';
-import { ISO_NPC } from '../../config/village';
 
 const STAR = '/assets/english/ui/star.webp';
 const GOLD = '/assets/english/ui/gold.webp';
@@ -112,18 +111,56 @@ const PapyrusUnroll: React.FC<{ open: number; children: React.ReactNode }> = ({ 
   );
 };
 
-const SageOnPaper: React.FC<{ kicker: string; step?: string; reading?: boolean }> = ({ kicker, step, reading }) => (
+// Kit A (08/12/2026): matéria vira ícone; "3 de 8" vira a fileira de pedrinhas no topo.
+const HUD = '/assets/ui/hud/';
+const SUBJECT: Record<string, [string, string]> = {
+  matematica: ['Matemática', 'subj-matematica'],
+  ciencias: ['Ciências', 'subj-ciencias'],
+  ingles: ['Inglês', 'subj-ingles'],
+  historia: ['História', 'subj-historia'],
+  geografia: ['Geografia', 'subj-geografia'],
+  futebol: ['Futebol', 'subj-futebol'],
+  tema: ['Ideia do dia', 'subj-tema'],
+  arte: ['Arte', 'subj-arte'],
+};
+function subjectOf(s: string): [string, string] {
+  return SUBJECT[s] ?? [s ? s.charAt(0).toUpperCase() + s.slice(1) : 'Prova', 'subj-tema'];
+}
+
+/** O Sábio no medalhão; ao lado, a matéria (ícone + nome curto) e o título da etapa. */
+const SageOnPaper: React.FC<{ kicker?: string; icon?: string; step?: string; reading?: boolean; children?: React.ReactNode }> = ({ kicker, icon, step, reading, children }) => (
   <div className="mn-papiro-head">
-    <img src={ISO_NPC.sabio} alt="" className={`mn-papiro-face mc-pixel${reading ? ' is-reading' : ''}`} draggable={false} />
+    <span className="pq-medal" aria-hidden>
+      <img src={`${HUD}sabio-face.png`} alt="" className={`mn-papiro-face mc-pixel${reading ? ' is-reading' : ''}`} draggable={false} />
+    </span>
     <div className="mn-papiro-head-say">
-      <p className="mn-papiro-who">Sábio</p>
-      <p className="mn-papiro-kicker-line">
-        {kicker}
-        {step ? ` · ${step}` : ''}
-      </p>
+      <span className="sr-only">Sábio{step ? `, pergunta ${step}` : ''}</span>
+      {kicker && (
+        <p className="pq-kicker">
+          {icon && <img src={`${HUD}${icon}.png`} alt="" draggable={false} />}
+          <span>{kicker}</span>
+        </p>
+      )}
+      {children}
     </div>
   </div>
 );
+
+type PipState = 'empty' | 'now' | 'right' | 'wrong';
+/** Topo da mesa: placa "Prova do dia" e uma pedrinha por pergunta (verde acertou, vermelha errou, dourada é a da vez). */
+const ProvaTop: React.FC<{ pips: PipState[] }> = ({ pips }) => {
+  const done = pips.filter((p) => p === 'right' || p === 'wrong').length;
+  return (
+    <div className="pq-top">
+      <span className="pq-title">Prova do dia</span>
+      {pips.length > 0 && (
+        <span className="pq-pips" role="img" aria-label={`${done} de ${pips.length} respondidas`}>
+          {pips.map((p, i) => <img key={i} src={`${HUD}pip-${p}.png`} alt="" className={`is-${p}`} draggable={false} />)}
+        </span>
+      )}
+    </div>
+  );
+};
 
 const ReadWaitButton: React.FC<{
   text?: string;
@@ -797,10 +834,12 @@ const DailyQuiz: React.FC<DailyQuizProps> = ({ onComplete, onPending, openReques
         <div className="fixed inset-0 z-50 flex items-center justify-center p-2 pb-24 sm:p-4 sm:pb-24 mn-veil">
           <div className="mc-modal mn-prova-sheet is-scroll mc-pop mn-child-sheet w-full max-w-3xl" role="dialog" aria-label="Prova do dia">
             <div className="mn-child-body">
+              <ProvaTop pips={[]} />
               <div className="mn-prova-scroll-scene">
                 <PapyrusUnroll open={1}>
-                  <SageOnPaper kicker="Prova do dia" />
-                  <h3 className="mn-papiro-title">A prova de hoje ainda espera</h3>
+                  <SageOnPaper>
+                    <h3 className="mn-papiro-title">A prova de hoje ainda espera</h3>
+                  </SageOnPaper>
                   <p>{VERSION_TABLE}</p>
                 </PapyrusUnroll>
               </div>
@@ -825,6 +864,12 @@ const DailyQuiz: React.FC<DailyQuizProps> = ({ onComplete, onPending, openReques
 
   const explainText = selected && question ? question.explanation : '';
   const counted = quizScoreOf(quiz.questions, quiz.answers?.length ? quiz.answers : answers);
+  const shownAnswers = quiz.answers?.length ? quiz.answers : answers;
+  const pips: PipState[] = quiz.questions.map((q, i) => {
+    const a = i < shownAnswers.length ? shownAnswers[i] : (phase === 'questions' && i === current && tryPhase === 'done' ? selected : null);
+    if (a != null) return q.kind === 'dilemma' || a === q.answer ? 'right' : 'wrong';
+    return phase === 'questions' && i === current ? 'now' : 'empty';
+  });
   const reflectMin = reflectionMinWords(village.launchedOn, today);
   const canDeliver = reflectionWordCount(reflection) >= reflectMin;
 
@@ -833,26 +878,32 @@ const DailyQuiz: React.FC<DailyQuizProps> = ({ onComplete, onPending, openReques
       <div className="fixed inset-0 z-50 flex items-center justify-center p-2 pb-24 sm:p-4 sm:pb-24 mn-veil">
         <div className="mc-modal mn-prova-sheet is-scroll mc-pop mn-child-sheet w-full max-w-3xl" role="dialog" aria-label="Prova do dia">
           <div className="mn-child-body">
+            <ProvaTop pips={pips} />
             <div className="mn-prova-scroll-scene">
               <PapyrusUnroll open={phase === 'lesson' ? lessonWait.p : 1}>
                 {phase === 'prompt' && (
                   <>
-                    <SageOnPaper kicker="Prova do dia" />
                     {quiz.completed ? (
                       <>
-                        <h3 className="mn-papiro-title">A prova de hoje fechou</h3>
-                        <p>{quiz.score ?? score} de {counted.total}. O Sábio já leu.</p>
+                        <SageOnPaper icon="seal-done" kicker={`${quiz.score ?? score} de ${counted.total}`}>
+                          <h3 className="mn-papiro-title">A prova de hoje fechou</h3>
+                        </SageOnPaper>
+                        <p>O Sábio já leu.</p>
                       </>
                     ) : shouldOpenReflection(quiz) ? (
                       <>
-                        <h3 className="mn-papiro-title">As oito respostas estão na mesa</h3>
+                        <SageOnPaper icon="btn-conversa" kicker="Falta a frase">
+                          <h3 className="mn-papiro-title">As oito respostas estão na mesa</h3>
+                        </SageOnPaper>
                         <p>Falta a frase para o Sábio. A Mina ainda espera.</p>
                       </>
                     ) : (
                       <>
-                        <h3 className="mn-papiro-title">
-                          {required ? 'A prova de hoje ainda espera' : 'A prova de hoje está na Biblioteca'}
-                        </h3>
+                        <SageOnPaper>
+                          <h3 className="mn-papiro-title">
+                            {required ? 'A prova de hoje ainda espera' : 'A prova de hoje está na Biblioteca'}
+                          </h3>
+                        </SageOnPaper>
                         <p>
                           {ready
                             ? `Uma ideia na mesa e ${quiz.questions.length} perguntas. A Mina abre depois.`
@@ -867,16 +918,17 @@ const DailyQuiz: React.FC<DailyQuizProps> = ({ onComplete, onPending, openReques
 
                 {phase === 'lesson' && (
                   <>
-                    <SageOnPaper kicker="Ideia do dia" />
-                    <h3 className="mn-papiro-title">{quiz.theme.title}</h3>
+                    <SageOnPaper icon="subj-tema" kicker="Ideia do dia">
+                      <h3 className="mn-papiro-title">{quiz.theme.title}</h3>
+                    </SageOnPaper>
                     <p>{quiz.theme.lesson}</p>
                     {quiz.theme.whyItMatters && (
                       <p className="mn-papiro-why">{quiz.theme.whyItMatters}</p>
                     )}
                     {quiz.theme.curiosity && (
                       <div className="mn-papiro-canto">
-                        <p className="mc-lbl mb-1">No canto da mesa</p>
-                        <p>{quiz.theme.curiosity}</p>
+                        <img src={`${HUD}subj-ciencias.png`} alt="" className="pq-canto-ico" draggable={false} />
+                        <p><span className="sr-only">No canto da mesa: </span>{quiz.theme.curiosity}</p>
                       </div>
                     )}
                   </>
@@ -884,8 +936,9 @@ const DailyQuiz: React.FC<DailyQuizProps> = ({ onComplete, onPending, openReques
 
                 {phase === 'questions' && question && resumeLine && (
                   <div data-testid="quiz-resume">
-                    <SageOnPaper kicker="Você voltou" step={`${current + 1} de ${quiz.questions.length}`} />
-                    <p className="mn-papiro-title">{resumeLine}</p>
+                    <SageOnPaper icon="seal-wait" kicker="Você voltou" step={`${current + 1} de ${quiz.questions.length}`}>
+                      <p className="mn-papiro-title">{resumeLine}</p>
+                    </SageOnPaper>
                     <p className="mn-papiro-why">As respostas que você já deu continuam valendo.</p>
                     <button
                       type="button"
@@ -900,16 +953,18 @@ const DailyQuiz: React.FC<DailyQuizProps> = ({ onComplete, onPending, openReques
                 {phase === 'questions' && question && !resumeLine && (
                   <>
                     <SageOnPaper
-                      kicker={question.kind === 'dilemma' ? 'E você?' : question.kind === 'lesson' ? 'Sobre a ideia' : question.subject}
+                      icon={question.kind === 'dilemma' ? 'seal-heart' : question.kind === 'lesson' ? 'subj-tema' : subjectOf(question.subject)[1]}
+                      kicker={question.kind === 'dilemma' ? 'E você?' : question.kind === 'lesson' ? 'Sobre a ideia' : subjectOf(question.subject)[0]}
                       step={`${current + 1} de ${quiz.questions.length}`}
-                    />
+                    >
                     <div className="flex items-start gap-2">
                       <h3 className="mn-papiro-title flex-1">{question.question}</h3>
                       {question.subject === 'ingles' && question.audioText && tryPhase !== 'nudge' && tryPhase !== 'retry' && (
                         <button
                           type="button"
                           aria-label="Ouvir de novo"
-                          className="mc-slot w-11 h-11 shrink-0"
+                          title="Ouvir de novo"
+                          className="pq-listen shrink-0"
                           onClick={() => {
                             playClick();
                             void playText(question.audioText || '', { lang: 'en', speed: TTS_SPEED_SLOW }).then((played) => {
@@ -919,10 +974,11 @@ const DailyQuiz: React.FC<DailyQuizProps> = ({ onComplete, onPending, openReques
                             });
                           }}
                         >
-                          Ouvir
+                          <img src={`${HUD}btn-som.png`} alt="" draggable={false} />
                         </button>
                       )}
                     </div>
+                    </SageOnPaper>
                     <div className="mn-prova-opts">
                       {question.options.map((option, i) => {
                         const isCorrect = option === question.answer;
@@ -954,7 +1010,9 @@ const DailyQuiz: React.FC<DailyQuizProps> = ({ onComplete, onPending, openReques
                             className={rowClass}
                           >
                             <span className="mn-prova-opt-letter">{String.fromCharCode(65 + i)}</span>
-                            <span>{option}</span>
+                            <span className="pq-opt-text">{option}</span>
+                            {rowClass.includes('is-right') && <img src={`${HUD}seal-done.png`} alt="" className="pq-opt-seal" draggable={false} />}
+                            {rowClass.includes('is-wrong') && <img src={`${HUD}seal-must.png`} alt="" className="pq-opt-seal" draggable={false} />}
                           </button>
                         );
                       })}
@@ -995,23 +1053,24 @@ const DailyQuiz: React.FC<DailyQuizProps> = ({ onComplete, onPending, openReques
                   <>
                     {paid ? (
                       <>
-                        <SageOnPaper kicker="Na mesa" />
-                        <p className="mn-papiro-title">{score} de {counted.total}</p>
-                        <div className="flex gap-3 my-3 mc-pop">
-                          <span className="mc-slot flex items-center gap-1.5 px-3 py-2">
-                            <img src={STAR} alt="" className="w-6 h-6 mc-pixel" draggable={false} />
-                            <span className="text-sm mc-good">+{reward.xp} XP</span>
+                        <SageOnPaper icon="seal-star" kicker="Na mesa">
+                          <p className="mn-papiro-title pq-score">{score} de {counted.total}</p>
+                        </SageOnPaper>
+                        <div className="pq-loot mc-pop">
+                          <span className="hk-plaque" aria-label={`mais ${reward.xp} XP`}>
+                            <img src={STAR} alt="" draggable={false} />
+                            <span className="hk-n">+{reward.xp}</span>
                           </span>
-                          <span className="mc-slot flex items-center gap-1.5 px-3 py-2">
-                            <img src={GOLD} alt="" className="w-6 h-6 mc-pixel" draggable={false} />
-                            <span className="text-sm mc-warn">+{reward.gold} GOLD</span>
+                          <span className="hk-plaque is-gold" aria-label={`mais ${reward.gold} gold`}>
+                            <img src={GOLD} alt="" draggable={false} />
+                            <span className="hk-n">+{reward.gold}</span>
                           </span>
                         </div>
                         <p className="mn-sabio-line">{judgeSay || 'O Sábio leu. A Mina abre.'}</p>
                       </>
                     ) : (
                       <>
-                        <SageOnPaper kicker="O Sábio pergunta" reading={readFrame?.kind === 'line'} />
+                        <SageOnPaper icon="btn-conversa" kicker="O Sábio pergunta" reading={readFrame?.kind === 'line'} />
                         {readFrame?.kind === 'line' && (
                           <p
                             key={readFrame.index}
