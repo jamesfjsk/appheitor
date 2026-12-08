@@ -4,7 +4,7 @@ import { useAuth } from '../../../contexts/AuthContext';
 import { useVillage } from '../../../contexts/VillageContext';
 import { useClock } from '../../../contexts/ClockContext';
 import { useSound } from '../../../contexts/SoundContext';
-import type { Assignment, AssignmentStatus } from '../../../types/assignment';
+import type { Assignment, AssignmentSize, AssignmentStatus } from '../../../types/assignment';
 import { acceptAssignment, dropAssignment, submitAssignment, subscribeAssignments } from '../../../services/assignmentsService';
 import { MATERIAL_LABELS } from '../../../config/englishBase';
 import type { Material } from '../../../types/english';
@@ -17,7 +17,6 @@ import {
   changesLead,
   competencyLine,
   dropLine,
-  dueLine,
   emptyBoardLine,
   expiredLine,
   goldGainLine,
@@ -27,8 +26,7 @@ import {
   offlineLine,
   planAsk,
   projectLimitLine,
-  rewardLine,
-  showHow,
+  showHowLines,
   sinceLine,
   submittedLine,
   adultBand,
@@ -37,6 +35,53 @@ import { addDays, nowBrazil, weekdayOf } from '../../../utils/clock';
 import ProofSheet from '../proof/ProofSheet';
 
 const GOLD = '/assets/english/ui/gold.webp';
+const STAR = '/assets/english/ui/star.webp';
+const CLOCK = '/assets/english/ui/clock.webp';
+
+function lead(line: string): string {
+  const text = line.trim();
+  if (!text) return text;
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}
+
+function sittingOf(size: AssignmentSize | undefined): string {
+  if (size === 'pequena' || size === 'normal' || size === 'sabado') return SIZE_TIME[size];
+  return '';
+}
+
+function PayChips({ gold, xp = 0, dueOn, size }: { gold: number; xp?: number; dueOn?: string; size?: AssignmentSize }) {
+  const day = dueOn ? WEEKDAY_NAME[weekdayOf(dueOn)] : '';
+  const sitting = sittingOf(size);
+  return (
+    <div className="flex flex-wrap gap-2">
+      <div className="mc-chip mc-slot">
+        <img src={GOLD} alt="" className="mc-pixel" draggable={false} />
+        <span>
+          <span className="mc-num">{gold}</span>
+          <span className="mc-chip-l">gold</span>
+        </span>
+      </div>
+      {xp > 0 && (
+        <div className="mc-chip mc-slot">
+          <img src={STAR} alt="" className="mc-pixel" draggable={false} />
+          <span>
+            <span className="mc-num">{xp}</span>
+            <span className="mc-chip-l">XP</span>
+          </span>
+        </div>
+      )}
+      {day && (
+        <div className="mc-chip mc-slot">
+          <img src={CLOCK} alt="" className="mc-pixel" draggable={false} />
+          <span>
+            <span className="text-sm font-bold">{day}</span>
+            <span className="mc-chip-l">{sitting || 'prazo'}</span>
+          </span>
+        </div>
+      )}
+    </div>
+  );
+}
 
 const RANK: Record<AssignmentStatus, number> = {
   needs_changes: 0,
@@ -222,38 +267,41 @@ const EncomendasQuadro: React.FC = () => {
           <div className="mc-card p-3 space-y-2">
             <p className="text-sm font-bold">{changesLead()}</p>
             {lastFix?.note && <p className="text-sm">{lastFix.note}</p>}
-            {selected.criteria.map((line, i) => (
-              <p key={line} className="text-sm">{lastFix?.missing?.includes(i) ? 'Ainda' : 'Feito'} · {line}</p>
-            ))}
+            {selected.criteria.map((line, i) => {
+              const missing = lastFix?.missing?.includes(i);
+              return (
+                <p key={line} className={`mc-row rounded px-3 py-2 text-sm ${missing ? '' : 'is-done'}`}>
+                  {missing ? 'Ainda' : 'Feito'} · {lead(line)}
+                </p>
+              );
+            })}
           </div>
         )}
 
         {eff !== 'approved' && eff !== 'expired' && (
           <>
-            <div>
-              <p className="text-sm font-bold">O que é pedido</p>
-              <p className="text-sm">{selected.deliverable}</p>
-            </div>
-            <div className="space-y-1">
-              <p className="text-sm font-bold">Para ficar pronto</p>
-              {selected.criteria.map((line) => <p key={line} className="text-sm">· {line}</p>)}
-            </div>
-            <div className="space-y-1">
-              <p className="text-sm font-bold">Como mostrar</p>
-              <p className="text-sm">{showHow(selected.proof.kinds)}</p>
-            </div>
+            <PayChips gold={selected.reward.gold} xp={selected.reward.xp} dueOn={selected.dueOn} size={selected.size} />
             {selected.reward.materials && (Object.entries(selected.reward.materials) as Array<[Material, number]>)
               .filter(([, qty]) => qty > 0)
               .map(([name, qty]) => (
                 <p key={name} className="text-sm">{materialLine(MATERIAL_LABELS[name], qty)}</p>
               ))}
-            <p className="text-sm flex items-center gap-2">
-              <img src={GOLD} alt="" className="w-8 h-8 mc-pixel" draggable={false} />
-              <span className="mc-num">{rewardLine(selected.reward.gold)}</span>
-            </p>
-            {selected.size && <p className="text-sm">{SIZE_TIME[selected.size]}</p>}
-            {selected.dueOn && <p className="text-sm">{dueLine(weekdayOf(selected.dueOn))}</p>}
-            {selected.reward.xp > 0 && <p className="text-sm">{selected.reward.xp} XP</p>}
+            <div className="mc-card p-3 space-y-1">
+              <p className="mc-lbl">O que é pedido</p>
+              <p className="text-sm">{selected.deliverable}</p>
+            </div>
+            <div className="space-y-1">
+              <p className="mc-lbl">Para ficar pronto</p>
+              {selected.criteria.map((line) => (
+                <p key={line} className="mc-row rounded px-3 py-2 text-sm">{lead(line)}</p>
+              ))}
+            </div>
+            <div className="mc-card p-3 space-y-1">
+              <p className="mc-lbl">Como mostrar</p>
+              {showHowLines(selected.proof.kinds).map((line) => (
+                <p key={line} className="text-sm">{line}</p>
+              ))}
+            </div>
           </>
         )}
 
@@ -262,9 +310,9 @@ const EncomendasQuadro: React.FC = () => {
         )}
 
         {eff === 'available' && asksMeta(selected) && (
-          <label className="block space-y-1">
+          <label className="mc-card p-3 block space-y-2">
             <span className="text-sm">{planAsk()}</span>
-            <input className="w-full rounded p-2 text-sm text-black min-h-[44px]" value={plan} onChange={(e) => setPlan(e.target.value)} />
+            <input className="w-full rounded bg-white p-2 text-sm text-black min-h-[44px]" value={plan} onChange={(e) => setPlan(e.target.value)} />
           </label>
         )}
 
@@ -331,12 +379,11 @@ const EncomendasQuadro: React.FC = () => {
             <p className="text-sm">{SPECIALTY_LABEL[row.specialty]}</p>
             <h3 className="font-bold">{row.title}</h3>
             {row.story && eff === 'available' && <p className="text-sm">{row.story}</p>}
-            <p className="text-sm flex items-center gap-2">
-              <img src={GOLD} alt="" className="w-6 h-6 mc-pixel" draggable={false} />
-              {rewardLine(row.reward.gold)}
-            </p>
-            {row.size && <p className="text-sm">{SIZE_TIME[row.size]}</p>}
-            {row.dueOn && eff === 'available' && <p className="text-sm">{dueLine(weekdayOf(row.dueOn))}</p>}
+            <PayChips
+              gold={row.reward.gold}
+              dueOn={eff === 'available' ? row.dueOn : undefined}
+              size={row.size}
+            />
             <button type="button" className="mc-btn mc-btn-green min-h-[44px] px-3" onClick={() => open(row.id)}>
               Ver encomenda
             </button>

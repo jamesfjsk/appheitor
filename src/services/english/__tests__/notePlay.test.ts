@@ -38,8 +38,9 @@ test('chalkLine e missingLine falam do quadro', () => {
     score: 2,
   };
   expect(chalkLine(j)).toContain('two');
-  expect(recadoGrade(3)).toContain('Três pregos');
-  expect(secondAttemptLine(3)).toBe('Na segunda: 3 de 3. O quadro está certo.');
+  expect(recadoGrade(3)).toContain('Perfeito');
+  expect(recadoGrade(3)).not.toContain('prego');
+  expect(secondAttemptLine(3)).toBe('Na segunda: 3 de 3. Perfeito!');
   expect(secondAttemptLine(2)).toBe('Na segunda: 2 de 3.');
   expect(secondAttemptLine(0)).toBe('Na segunda: 0 de 3.');
   const byMeaning = pegsFromJudgement(

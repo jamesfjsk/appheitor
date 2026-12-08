@@ -68,15 +68,18 @@ export function emptyBoardLine(): string {
   return 'O quadro está limpo. O pai ainda não pregou encomenda nenhuma.';
 }
 
+export function showHowLines(kinds: readonly ProofKind[]): string[] {
+  const lines: string[] = [];
+  if (kinds.includes('checklist')) lines.push('Marca o que ficou pronto.');
+  if (kinds.includes('questions')) lines.push('Responde as perguntas.');
+  if (kinds.includes('inPerson')) lines.push('Mostra ao pai.');
+  if (kinds.includes('photo')) lines.push('A foto fica com o pai.');
+  if (lines.length === 0) lines.push('Mostra o que ficou pronto.');
+  return lines;
+}
+
 export function showHow(kinds: readonly ProofKind[]): string {
-  const bits: string[] = [];
-  if (kinds.includes('checklist')) bits.push('marca o que ficou pronto');
-  if (kinds.includes('questions')) bits.push('responde as perguntas');
-  if (kinds.includes('inPerson')) bits.push('mostra ao pai quando ele vier conferir');
-  if (kinds.includes('photo')) bits.push('a foto fica com o pai, na hora de conferir');
-  if (bits.length === 0) return 'Mostra o que ficou pronto.';
-  const text = bits.join(', ');
-  return `${text.charAt(0).toUpperCase()}${text.slice(1)}.`;
+  return showHowLines(kinds).join(' ');
 }
 
 export function materialLine(label: string, qty: number): string {

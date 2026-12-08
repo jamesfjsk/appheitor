@@ -69,12 +69,52 @@ export class ElevenError extends Error {
   }
 }
 
-/** Quanto tempo parar depois de um erro: sem crédito, 30 min; limite de ritmo, 1 min; outro, nada. */
+/** "Ocupado" (mais de 3 pedidos ao mesmo tempo no plano): espera e tenta de novo, sem parar a dublagem. */
+export function isBusy(status: number, detail: string): boolean {
+  return status === 429 && /concurrent/i.test(detail);
+}
+
+/** Quanto tempo parar depois de um erro: sem crédito, 30 min; limite de ritmo, 1 min; ocupado ou outro, nada. */
 export function blockMsFor(status: number, detail: string): number {
+  if (isBusy(status, detail)) return 0;
   if (/quota_exceeded|insufficient|credits?/i.test(detail)) return 30 * 60_000;
   if (status === 429) return 60_000;
   if (status === 401 && /invalid_api_key|unauthorized/i.test(detail)) return 30 * 60_000;
   return 0;
+}
+
+// No máximo 2 pedidos à ElevenLabs por vez nesta instância (o plano aceita 3).
+const ELEVEN_SLOTS = 2;
+let elevenActive = 0;
+const elevenWaiting: (() => void)[] = [];
+async function takeSlot(): Promise<void> {
+  if (elevenActive < ELEVEN_SLOTS) { elevenActive++; return; }
+  await new Promise<void>((res) => elevenWaiting.push(res));
+  elevenActive++;
+}
+function freeSlot(): void {
+  elevenActive--;
+  elevenWaiting.shift()?.();
+}
+
+/** Igual a elevenSynth, mas na fila e com até 4 tentativas quando a ElevenLabs diz "ocupado". */
+export async function elevenSynthQueued(
+  apiKey: string,
+  role: VoiceRole,
+  tag: SpeedTag,
+  text: string,
+): Promise<{ buf: Buffer; credits: number }> {
+  for (let attempt = 0; ; attempt++) {
+    await takeSlot();
+    try {
+      return await elevenSynth(apiKey, role, tag, text);
+    } catch (e) {
+      if (!(e instanceof ElevenError) || !isBusy(e.status, e.detail) || attempt >= 3) throw e;
+    } finally {
+      freeSlot();
+    }
+    await new Promise((r) => setTimeout(r, 600 * (attempt + 1) + Math.floor(Math.random() * 400)));
+  }
 }
 
 export async function elevenSynth(

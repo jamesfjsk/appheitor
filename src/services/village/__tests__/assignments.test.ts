@@ -1,4 +1,5 @@
 import { expect, run, test } from '../../english/__tests__/harness';
+import { showHowLines } from '../../assignments/voice';
 import { INCOME_GROUP, gamesOutearnedMissions, incomeBucket, weekIncome } from '../../assignments/buckets';
 import { effectiveStatus, nextStatus, proofReady, statusCtx } from '../../assignments/machine';
 import { instanceDraft, instanceId, weekdayIndex } from '../../assignments/recurrence';
@@ -322,6 +323,15 @@ test('placa cheia de encomendas ainda mostra o recado do pai', () => {
   expect(items.some((item) => item.text.includes('Entrega aprovada'))).toBe(false);
   expect(items.length).toBeLessThanOrEqual(3);
   expect(items.filter((item) => item.text.startsWith('Encomenda nova')).length).toBe(2);
+});
+
+test('como mostrar sai em linhas, sem virar um parágrafo', () => {
+  expect(showHowLines(['checklist', 'questions', 'inPerson', 'photo'])).toEqual([
+    'Marca o que ficou pronto.',
+    'Responde as perguntas.',
+    'Mostra ao pai.',
+    'A foto fica com o pai.',
+  ]);
 });
 
 run();

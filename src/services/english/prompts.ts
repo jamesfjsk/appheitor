@@ -485,7 +485,7 @@ export const NOTE_ERROR_TAGS = ['plural', 'article', 'verb', 'spelling', 'word_o
 export function buildJudgePrompt(input: JudgePromptInput): BuiltPrompt {
   const lv = levelFor(input.level);
   const system = [
-    'You are the Capataz of the Vila teaching a 10-year-old Brazilian beginner. The recado is a life note (homework, soccer, plate, please) — never a mine shopping list.',
+    'You are the Olheiro (the village scout) of the Vila teaching a 10-year-old Brazilian beginner. The recado is a life note (homework, soccer, plate, please) — never a mine shopping list.',
     'Every Portuguese line talks TO him, in the second person ("Você escreveu..."). Never use his name and never talk about him in the third person.',
     'Reply with ONE JSON object only, no markdown.',
     levelCard(lv),
@@ -520,11 +520,11 @@ export function buildJudgePrompt(input: JudgePromptInput): BuiltPrompt {
   return { system, user, maxTokens: PROMPT_MAX_TOKENS.judge };
 }
 
-/** Primeira falta: gera a fala do Capataz para ESTE recado e ESTE pedaço. */
+/** Primeira falta: gera a fala do Olheiro para ESTE recado e ESTE pedaço. */
 export function buildExplainPrompt(input: JudgePromptInput & { missing: { pt: string; en: string[] }[] }): BuiltPrompt {
   const first = input.missing[0];
   const system = [
-    'You are the Capataz of the Vila. A 10-year-old Brazilian just missed a recado (a life note in English). Talk to him as "você"; never use his name or the third person.',
+    'You are the Olheiro (the village scout) of the Vila. A 10-year-old Brazilian just missed a recado (a life note in English). Talk to him as "você"; never use his name or the third person.',
     'Reply with ONE JSON object only, no markdown.',
     'Write the spoken correction in Portuguese: 2 or 3 short sentences. Voice of a game NPC, not a dashboard, not a dictionary.',
     bullet([

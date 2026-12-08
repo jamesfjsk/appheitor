@@ -52,7 +52,7 @@ export function allPegsOn(text: string, infos: NoteInfo[]): boolean {
   return pegLit(text, infos).every(Boolean);
 }
 
-/** Uma frase do Capataz a partir da etiqueta. A regra fica; a boca muda. */
+/** Uma frase do Olheiro a partir da etiqueta. A regra fica; a boca muda. */
 export function chalkLine(j: NoteJudgement): string {
   if (j.note && j.note.trim()) return j.note.trim();
   const tag = j.errors[0]?.tag;
@@ -64,7 +64,7 @@ export function chalkLine(j: NoteJudgement): string {
   if (tag === 'preposition') return 'Lugar e destino: in, on, under, next to, for.';
   if (!j.isEnglish) return 'O quadro pede inglês. Sem palavra de casa.';
   if (j.missing.length) return `O quadro ainda não tem: ${j.missing.join('; ')}.`;
-  return 'O Capataz leu. Pode guardar.';
+  return 'O Olheiro leu. Pode guardar.';
 }
 
 export function missingLine(infos: NoteInfo[]): string {
@@ -339,16 +339,16 @@ export function pegLesson(p: PegReview, j: NoteJudgement, brief: string, written
 }
 
 export function recadoGrade(score: number): string {
-  if (score >= 3) return 'Três pregos acesos. O quadro está certo.';
-  if (score === 2) return 'Dois de três. O giz vermelho marca o que falta.';
-  if (score === 1) return 'Um prego acendeu. Olha o giz vermelho.';
-  return 'O quadro ainda não falou o pedido. Olha o giz.';
+  if (score >= 3) return 'Perfeito! Você escreveu as três partes do recado.';
+  if (score === 2) return 'Quase! Faltou uma parte. Ela está em vermelho.';
+  if (score === 1) return 'Uma parte certa. O que falta está em vermelho.';
+  return 'O recado ainda não está no quadro. Olha o vermelho.';
 }
 
-/** Segunda tentativa: a nota aparece, e no 3 o Capataz fecha o quadro. Não paga. */
+/** Segunda tentativa: a nota aparece, e no 3 o Olheiro fecha o quadro. Não paga. */
 export function secondAttemptLine(score: number): string {
   const n = Math.max(0, Math.min(3, Math.floor(score)));
-  if (n === 3) return 'Na segunda: 3 de 3. O quadro está certo.';
+  if (n === 3) return 'Na segunda: 3 de 3. Perfeito!';
   return `Na segunda: ${n} de 3.`;
 }
 
@@ -368,7 +368,7 @@ export type ChalkTok = { text: string; mark: 'same' | 'bad' | 'good' };
 const wordsOf = (s: string): string[] => s.split(/\s+/).filter(Boolean);
 const wordKey = (w: string): string => w.toLowerCase().replace(/’/g, "'").replace(/[^a-z0-9']/g, '');
 
-/** Diff por palavra no quadro: o que riscar e o que o Capataz escreveu por cima. */
+/** Diff por palavra no quadro: o que riscar e o que o Olheiro escreveu por cima. */
 export function chalkDiff(written: string, corrected: string): { left: ChalkTok[]; right: ChalkTok[] } {
   const x = wordsOf(written);
   const y = wordsOf(corrected);

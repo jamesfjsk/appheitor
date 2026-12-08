@@ -64,7 +64,7 @@ export function noteMaterial(score: number): MaterialCount {
   return 0;
 }
 
-/** Se o Capataz já ajudou na falta, o teto é o mesmo do texto mostrado no Comerciante. */
+/** Se o Olheiro já ajudou na falta, o teto é o mesmo do texto mostrado no Comerciante. */
 export function noteHelpedMaterial(score: number, helped: boolean): MaterialCount {
   const m = noteMaterial(score);
   if (!helped) return m;

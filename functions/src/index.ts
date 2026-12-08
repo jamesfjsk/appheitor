@@ -7,7 +7,7 @@ import { defineSecret } from 'firebase-functions/params';
 import { createHash } from 'crypto';
 import { AI_MONTHLY_USD_CAP, estimateMonthUsd } from './aiPrices';
 import { nowBrazil } from './clock';
-import { blockEleven, blockMsFor, elevenBlocked, elevenCacheKey, ElevenError, elevenSynth, ELEVEN_MODEL, roleOf, speedTagOf } from './eleven';
+import { blockEleven, blockMsFor, elevenBlocked, elevenCacheKey, ElevenError, elevenSynthQueued, ELEVEN_MODEL, roleOf, speedTagOf } from './eleven';
 import { sendPush, tokensOf } from './push';
 
 export { chatReaction, chatRelay, chatSeen, telegramSetup, telegramWebhook } from './telegram';
@@ -231,7 +231,7 @@ export const openai = onCall({ region: REGION, secrets: [OPENAI_API_KEY, ELEVENL
     const cached = (await db.doc(`englishAudio/${hash}`).get()).data();
     if (typeof cached?.url === 'string' && cached.url) return { url: cached.url, provider: 'eleven' };
     try {
-      const { buf, credits } = await elevenSynth(elevenKey, role, tag, text);
+      const { buf, credits } = await elevenSynthQueued(elevenKey, role, tag, text);
       await bumpEleven(text.length, credits);
       const url = await saveTts(hash, text, buf, 'eleven');
       return { url, provider: 'eleven' };

@@ -23,7 +23,7 @@ export interface BotLevel {
 export const BOT_LEVELS: BotLevel[] = [
   { id: 1, name: 'Aprendiz', who: 'Gato da Vila', image: '/assets/village/pets/gato.png', line: 'Mexe sem pensar muito. Bom para treinar.', engine: 1, random: 0.5, xp: 5, material: null },
   { id: 2, name: 'Minerador', who: 'Minerador', image: '/assets/village/char/miner-iso.png', line: 'Pega peça solta. Cuidado com o que deixa sem proteção.', engine: 1, random: 0, xp: 10, material: 'pedra' },
-  { id: 3, name: 'Capataz', who: 'Capataz', image: '/assets/village/npc/olheiro-iso.png', line: 'Pensa antes de mexer. Já é uma partida de verdade.', engine: 2, random: 0, xp: 20, material: 'ferro' },
+  { id: 3, name: 'Olheiro', who: 'Olheiro', image: '/assets/village/npc/olheiro-iso.png', line: 'Pensa antes de mexer. Já é uma partida de verdade.', engine: 2, random: 0, xp: 20, material: 'ferro' },
   { id: 4, name: 'Mestre', who: 'Sábio', image: '/assets/village/npc/sabio-iso.png', line: 'O mais difícil da Vila. Ganhar dele é para poucos.', engine: 4, random: 0, xp: 35, material: 'redstone' },
 ];
 

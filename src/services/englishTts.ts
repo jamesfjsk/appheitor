@@ -36,7 +36,10 @@ export { ELEVEN_PROFILE, elevenKey, roleOf, speedTagOf, type VoiceRole };
 /** Nenhuma reprodução segura a tela por mais que isso */
 const PLAY_GUARD_MS = 60_000;
 /** Pré-busca: quantas gerações ao mesmo tempo */
-const PREFETCH_CONCURRENCY = 4;
+// O plano da ElevenLabs aceita 3 pedidos ao mesmo tempo; 2 deixa folga para a fala que a criança pediu agora.
+const PREFETCH_CONCURRENCY = 2;
+/** Quanto esperar a dublagem nova quando só existe o mp3 antigo da OpenAI (voz de robô). */
+const UPGRADE_WAIT_MS = 7000;
 
 const hasSubtle = (): boolean => typeof crypto !== 'undefined' && typeof crypto.subtle !== 'undefined';
 const hasSpeech = (): boolean => typeof window !== 'undefined' && 'speechSynthesis' in window;
@@ -97,7 +100,17 @@ async function resolveUrl(hash: string, normalized: string, speed: number, voice
     const up = memKey(normalized, speed, voice, lang, role);
     if (premium && modules.tts !== false && !upgraded.has(up)) {
       upgraded.add(up);
-      void call().catch(() => undefined);
+      // Espera a dublagem (até UPGRADE_WAIT_MS) em vez de tocar a voz antiga e só trocar na próxima vez.
+      const fresh = await Promise.race([
+        call()
+          .then((r) => {
+            const d = r.data as { url?: string; provider?: string };
+            return d.provider === 'eleven' && typeof d.url === 'string' && d.url ? d.url : null;
+          })
+          .catch(() => null),
+        new Promise<null>((res) => setTimeout(() => res(null), UPGRADE_WAIT_MS)),
+      ]);
+      if (fresh) return fresh;
     }
     return old;
   }

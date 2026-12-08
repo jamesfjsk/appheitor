@@ -36,6 +36,8 @@ const PIECES = {
   rod: { src: "rod", w: 160 },
   // retrato do Sábio no medalhão (rosto pede mais pixels: 1 pixel de arte = 1 px de tela)
   "sabio-face": { src: "sabioface", w: 64 },
+  // leva 5: quadro do Recado
+  chalkboard: { src: "chalkboard", w: 120 },
 };
 const SHEETS = {
   icons: { each: 32, names: ['dock-casa', 'dock-mina', 'dock-mercado', 'dock-mochila', 'dock-vila'] },

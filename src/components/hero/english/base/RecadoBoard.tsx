@@ -1,6 +1,6 @@
 // ========================================
 // Recado do dia: porta "jogo" (MINA_CONTRATOS.md §3.2).
-// Quadro do Capataz, giz, três pregos. Recompensa só da 1ª leitura.
+// Quadro do Olheiro, giz, três partes do pedido. Recompensa só da 1ª leitura.
 // ========================================
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -59,7 +59,7 @@ const WAGON = '/assets/english/ui/cart/wagon.png';
 const GOLD_ICON = '/assets/english/ui/gold.webp';
 const XP_ICON = '/assets/english/ui/star.webp';
 const BACKDROP = '/assets/village/scenes/comerciante/backdrop.png';
-const CAPATAZ = '/assets/village/npc/olheiro-iso.png';
+const OLHEIRO = '/assets/village/npc/olheiro-iso.png';
 const PCT = (n: number, total: number): string => `${(n / total) * 100}%`;
 const GENERATING_RETRIES = 12;
 const GENERATING_WAIT_MS = 5_000;
@@ -245,7 +245,7 @@ const RecadoBoard: React.FC<Props> = ({ uid, date, contract, level, base, sfx, o
     setAttempts((a) => a + 1);
     try {
     setPhase('judging');
-    setBalloon('O Capataz lê o quadro...');
+    setBalloon('O Olheiro está lendo...');
     const j = await judgeNote({
       text: t,
       content,
@@ -385,7 +385,7 @@ const RecadoBoard: React.FC<Props> = ({ uid, date, contract, level, base, sfx, o
           <button type="button" className="mc-btn mc-btn-stone px-4 py-2 text-sm font-bold" onClick={askQuit} data-testid="recado-quit">
             Voltar à Mina
           </button>
-          <div className="md-dots" aria-label="os três pregos do pedido">
+          <div className="md-dots" aria-label="as três partes do pedido">
             {content.mustInclude.map((_, i) => (
               <i key={i} className={pegs[i] ? 'is-done' : i === pegs.findIndex((p) => !p) ? 'is-now' : ''} />
             ))}
@@ -407,7 +407,7 @@ const RecadoBoard: React.FC<Props> = ({ uid, date, contract, level, base, sfx, o
             style={{ left: PCT(36, DESIGN.w), top: PCT(318, DESIGN.h), width: PCT(210, DESIGN.w), height: PCT(292, DESIGN.h) }}
             data-testid="recado-npc"
           >
-            <img src={CAPATAZ} alt="" className="md-merchant-body mc-pixel" draggable={false} />
+            <img src={OLHEIRO} alt="" className="md-merchant-body mc-pixel" draggable={false} />
           </div>
 
           {phase !== 'finale' && (
@@ -479,16 +479,33 @@ const RecadoBoard: React.FC<Props> = ({ uid, date, contract, level, base, sfx, o
                     written={boardText}
                     corrected={secondLine ? boardText : (judgement.corrected || guide).trim()}
                   />
-                  {secondLine ? null : (
-                    <ul className="nb-pegs" data-testid="recado-pegs">
-                      {pegsFromJudgement(judgement, boardText, content.mustInclude).map((p) => (
-                        <li key={p.pt} className={`nb-peg ${p.ok ? 'is-on' : 'is-off'}`}>
-                          <i />
-                          <span className="nb-peg-pt">{pegLesson(p, judgement, content.brief, boardText)}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  )}
+                  {secondLine ? null : (() => {
+                    // Acertou: só o selo e a palavra. Explicação escrita só onde errou (pedido do pai, 08/12/2026).
+                    const pegList = pegsFromJudgement(judgement, boardText, content.mustInclude);
+                    const misses = pegList.filter((p) => !p.ok);
+                    return (
+                      <>
+                        <ul className="nb-chips" data-testid="recado-pegs">
+                          {pegList.map((p) => (
+                            <li key={p.pt} className={`nb-chip ${p.ok ? 'is-on' : 'is-off'}`} title={p.pt} aria-label={`${p.pt}: ${p.ok ? 'certo' : 'falta'}`}>
+                              <img src={`/assets/ui/hud/${p.ok ? 'seal-done' : 'seal-must'}.png`} alt="" draggable={false} />
+                              <span>{p.en}</span>
+                            </li>
+                          ))}
+                        </ul>
+                        {misses.length > 0 && (
+                          <ul className="nb-pegs">
+                            {misses.map((p) => (
+                              <li key={p.pt} className="nb-peg is-off">
+                                <i />
+                                <span className="nb-peg-pt">{pegLesson(p, judgement, content.brief, boardText)}</span>
+                              </li>
+                            ))}
+                          </ul>
+                        )}
+                      </>
+                    );
+                  })()}
                 </div>
               ) : templateUsed ? (
                 <p className="nb-template" data-testid="recado-template">
@@ -637,7 +654,7 @@ const RecadoBoard: React.FC<Props> = ({ uid, date, contract, level, base, sfx, o
         </div>
       )}
 
-      {phase === 'saving' && <p className="md-saving">O Capataz guarda o quadro...</p>}
+      {phase === 'saving' && <p className="md-saving">O Olheiro guarda o recado...</p>}
 
       {phase === 'failed' && (
         <div className="md-confirm">
@@ -650,7 +667,7 @@ const RecadoBoard: React.FC<Props> = ({ uid, date, contract, level, base, sfx, o
         </div>
       )}
 
-      {phase === 'judging' && <p className="md-saving">O Capataz lê o quadro...</p>}
+      {phase === 'judging' && <p className="md-saving">O Olheiro está lendo...</p>}
     </div>
   );
 };
