@@ -6,9 +6,12 @@ export const PT_TALK = { lang: 'pt' as const, speed: TTS_SPEED_TALK, voice: 'nov
 /** Dublagem: cada personagem com a sua voz (functions/src/eleven.ts). */
 export const PT_SABIO = { ...PT_TALK, role: 'sabio' as const };
 export const PT_COMERCIANTE = { ...PT_TALK, role: 'comerciante' as const };
+/** Voz C do teste cego (Carla). Narra a ideia do dia (pedido do pai, 08/12/2026). */
+export const PT_NARRADORA = { ...PT_TALK, role: 'narradora' as const };
 
-/** Mesma voz da Mina (mp3 da IA), em português, ritmo de conversa. Sem voz do navegador. */
+/** Vereditos e conversa da prova: o Sábio. A ideia do dia é narrada pela narradora. */
 const PROVA_VOICE = PT_SABIO;
+const LESSON_VOICE = PT_NARRADORA;
 
 export { stopAudio as stopProvaVoice };
 
@@ -21,7 +24,7 @@ export function prefetchVerdicts(explanation: string): void {
 export function prefetchLesson(theme: { title?: string; lesson?: string; whyItMatters?: string; curiosity?: string }): void {
   const parts = speakChunks(lessonSpeakText(theme));
   if (parts.length === 0) return;
-  prefetchAudio(parts, PROVA_VOICE);
+  prefetchAudio(parts, LESSON_VOICE);
 }
 
 export async function speakProvaVerdict(explanation: string, soundOn: boolean): Promise<void> {
@@ -40,6 +43,6 @@ export async function speakProvaLesson(
   if (!soundOn) return;
   for (const part of speakChunks(lessonSpeakText(theme))) {
     if (stopped?.()) return;
-    await playText(part, PROVA_VOICE);
+    await playText(part, LESSON_VOICE);
   }
 }

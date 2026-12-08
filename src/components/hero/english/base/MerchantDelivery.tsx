@@ -294,14 +294,13 @@ const MerchantDelivery: React.FC<Props> = ({ uid, date, contract, sfx, onDone, o
       window.clearTimeout(t);
       setSpeaking(null);
     }
-    const floorDef = MERCHANT_ITEMS.find((it) => it.id === floorItem);
-    const floorAsk = floorDef
-      ? `Por favor, coloca ${floorDef.ptGender === 'f' ? 'a' : 'o'} ${floorDef.pt} embaixo da janela.`
-      : 'Por favor, coloca isso embaixo da janela.';
-    setBalloon(floorShot ? floorAsk : (content.translation[index] || 'Coloca o que pedi no lugar.'));
+    // Sem tradução depois de ouvir: o balão em português entregava o pedido inteiro, e ele
+    // acertava sem entender o inglês (1 escuta por pedido em 59 de 59 entregas, revisão de 08/12/2026).
+    // O português só vem como ajuda depois de errar (merchantHelp: dica no 2º erro, correção no 3º).
+    setBalloon('Coloca o que pedi no lugar.');
     const fix = correctionFix(steps[index], null);
     prefetchAudio([fix.en], { lang: 'en' });
-    prefetchAudio([fix.pt, praiseLine(steps[index], index), content.translation[index] || ''], PT_COMERCIANTE);
+    prefetchAudio([fix.pt, praiseLine(steps[index], index)], PT_COMERCIANTE);
   };
 
   const listen = async (slow = false) => {

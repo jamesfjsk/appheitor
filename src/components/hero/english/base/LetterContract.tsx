@@ -8,7 +8,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Square, Volume2 } from 'lucide-react';
 import type { LetterQuestion } from '../../../../types/english';
 import { letterMaterial } from '../../../../config/englishRewards';
-import { letterAskEmpty, letterGateMs, letterQuestionStep, type LetterAsk } from '../../../../services/english/letterGate';
+import { letterAskEmpty, letterGateMs, letterHitCounts, letterOptionOrder, letterQuestionStep, type LetterAsk } from '../../../../services/english/letterGate';
 import { playText, prefetchAudio, stopAudio } from '../../../../services/englishTts';
 import type { ContractScreenProps } from './ContractShell';
 
@@ -163,6 +163,12 @@ const LetterContract: React.FC<ContractScreenProps<'letter'>> = ({ contract, sfx
     return () => stopAudio();
   }, [sentences, questions]);
 
+  const optionOrder = useMemo(
+    () => questions.map((item, i) => letterOptionOrder(item.options.length, `${contract.id}|${contract.version}|${i}|${item.question}`)),
+    [questions, contract.id, contract.version],
+  );
+  const counted = (s: QState, i: number): boolean => letterHitCounts(questions[i]?.kind ?? '', s.correct, s.ask.mark);
+
   const q = questions[qi];
   const st = qs[qi];
   const updateQ = (patch: Partial<QState>) => setQs((prev) => prev.map((s, i) => (i === qi ? { ...s, ...patch } : s)));
@@ -262,7 +268,7 @@ const LetterContract: React.FC<ContractScreenProps<'letter'>> = ({ contract, sfx
   };
 
   const deliver = () => {
-    const hits = qs.filter((s) => s.correct).length;
+    const hits = qs.filter(counted).length;
     const decisionIdx = questions.findIndex((x) => x.kind === 'decision');
     const decision = decisionIdx >= 0 ? qs[decisionIdx] : null;
     // evidenceOk=false só quando a decisão foi acertada sem mostrar a frase certa
@@ -365,7 +371,8 @@ const LetterContract: React.FC<ContractScreenProps<'letter'>> = ({ contract, sfx
               <p className="text-sm mc-bad font-bold mb-2" data-testid="sentence-miss">Não é essa. Leia de novo.</p>
             )}
             {st.optionsOpen && <div className="grid gap-2">
-              {q.options.map((opt, idx) => {
+              {(optionOrder[qi] ?? q.options.map((_, k) => k)).map((idx) => {
+                const opt = q.options[idx];
                 const picked = st.picked === idx;
                 const reveal = st.picked !== null;
                 const tone = reveal && idx === q.answer ? 'mc-slot-good' : picked ? 'mc-slot-bad' : '';
@@ -385,7 +392,9 @@ const LetterContract: React.FC<ContractScreenProps<'letter'>> = ({ contract, sfx
 
             {st.optionsOpen && st.picked !== null && (
               <div className="mt-3 text-sm">
-                {st.correct ? (
+                {st.correct && st.ask.mark === 'shown' && q.kind === 'comprehension' ? (
+                  <p className="mc-warn font-bold" data-testid="hit-shown">Certo, mas a frase foi mostrada: essa não vale ponto. Na próxima, ache a frase sozinho.</p>
+                ) : st.correct ? (
                   <p className="mc-good font-bold">Certo.</p>
                 ) : (
                   <p className="mc-bad font-bold">Não foi essa. A prova está marcada em amarelo no texto.</p>
@@ -414,7 +423,7 @@ const LetterContract: React.FC<ContractScreenProps<'letter'>> = ({ contract, sfx
         {finished && (
           <div className="mc-card p-3" data-testid="letter-finished">
             <p className="mc-font text-[9px] mc-muted uppercase mb-1">Resultado</p>
-            <p className="mc-font text-lg text-white">{qs.filter((s) => s.correct).length}<span className="mc-muted text-sm"> / {questions.length}</span></p>
+            <p className="mc-font text-lg text-white">{qs.filter(counted).length}<span className="mc-muted text-sm"> / {questions.length}</span></p>
             <p className="mc-font text-[9px] mc-muted uppercase mt-3 mb-1">Tradução</p>
             <div className="mc-paper rounded p-3 text-gray-900 text-sm leading-relaxed whitespace-pre-line">{content.translation}</div>
             <button onClick={deliver} className="mc-btn mc-btn-green mt-4 w-full py-3 font-bold uppercase" data-testid="letter-deliver">Entregar contrato</button>

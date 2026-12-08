@@ -13,7 +13,8 @@ import type { BaseDoc, BuildingId, Contract, ContractOutcome, ContractResult, Da
 import { BUILDINGS, MATERIALS, baseLevel, buildingCost, buildingOpensLater, canAfford, initialBaseDoc, isBuildingUnlocked, keepDoneContracts, missingMaterials } from '../config/englishBase';
 import { DEFAULT_ECONOMY } from '../config/village';
 import { getSettings } from './settingsService';
-import { MAX_MATERIAL, REWARDED_OTHER_SLOTS, applyFurnaceBonus, applyPickaxeBonus, buildXp, rewardFor } from '../config/englishRewards';
+import { MAX_MATERIAL, applyFurnaceBonus, applyPickaxeBonus, buildXp, rewardFor } from '../config/englishRewards';
+import { slotFreeFor } from './english/rewardSlots';
 import { cracksOf, isBroken, liveBuildingLevel, ruinUseError } from './village/repair';
 import { VERB_LEMMAS } from '../config/englishLevels';
 import { nextScaffoldStage } from './english/scoring';
@@ -619,8 +620,8 @@ export async function completeContract(
       pickaxe,
       doneToday
     );
-    const othersRewarded = plan.rewardedIds.filter((id) => plan.contracts[id]?.type !== 'note').length;
-    const slotFree = contract.type === 'note' || othersRewarded < REWARDED_OTHER_SLOTS;
+    // Recado e Desafio sempre têm vaga; os outros dividem REWARDED_OTHER_SLOTS.
+    const slotFree = slotFreeFor(plan, contractId);
     const rewarded = material > 0 && !contract.retryUsed && slotFree;
     const { xp, gold } = rewardFor(contract.type, material, rewarded);
     const rewardedIds = rewarded && !plan.rewardedIds.includes(contractId) ? [...plan.rewardedIds, contractId] : plan.rewardedIds;

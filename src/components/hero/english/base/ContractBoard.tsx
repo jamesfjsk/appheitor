@@ -7,6 +7,7 @@ import type { BaseDoc, Contract, DailyPlan } from '../../../../types/english';
 import { CONTRACT_ICONS, CONTRACT_LABELS, MATERIAL_ICONS, MATERIAL_LABELS } from '../../../../config/englishBase';
 import { unitById } from '../../../../config/englishUnits';
 import { REWARDED_OTHER_SLOTS } from '../../../../config/englishRewards';
+import { challengeIdOf, sharedSlotsLeft } from '../../../../services/english/rewardSlots';
 import { visibleCracks } from '../../../../config/village';
 import { useVillage } from '../../../../contexts/VillageContext';
 
@@ -25,18 +26,19 @@ const ContractBoard: React.FC<Props> = ({ plan, base, onOpen, onRedo, onGoVillag
   const [redoing, setRedoing] = useState<string | null>(null);
   const { village } = useVillage();
 
-  const otherRewarded = plan.rewardedIds.filter((id) => plan.contracts[id]?.type !== 'note').length;
-  const slotsLeft = Math.max(0, REWARDED_OTHER_SLOTS - otherRewarded);
+  const challengeId = challengeIdOf(plan);
+  const slotsLeft = sharedSlotsLeft(plan);
   const isDone = (c: Contract | undefined): boolean => Boolean(c && (c.status === 'done' || c.result));
   const doneCount = plan.order.filter((id) => isDone(plan.contracts[id])).length;
   const furnaceBonus = doneCount === 0 && base.buildings.fornalha >= 1 && !visibleCracks(village.cracks).includes('fornalha');
   const openIds = plan.order.filter((id) => !isDone(plan.contracts[id]));
   const doneIds = plan.order.filter((id) => isDone(plan.contracts[id]));
 
-  /** Premiado: Recado sempre; os outros enquanto houver vaga e não for refazimento */
+  /** Premiado: Recado e Desafio sempre; os outros enquanto houver vaga e não for refazimento */
   const willReward = (c: Contract): boolean => {
     if (c.type === 'note') return true;
     if (c.status === 'done') return Boolean(c.result?.rewarded);
+    if (c.id === challengeId) return !c.retryUsed;
     return slotsLeft > 0 && !c.retryUsed;
   };
 
@@ -95,6 +97,9 @@ const ContractBoard: React.FC<Props> = ({ plan, base, onOpen, onRedo, onGoVillag
               </span>
               <span className={`mc-slot px-1.5 py-0.5 text-sm ${rewarded ? 'mc-good' : 'mc-muted'}`}>{rewarded ? '+XP +gold' : 'só material'}</span>
               {isNote && <span className="mc-slot px-1.5 py-0.5 text-sm mc-warn">Obrigatório</span>}
+              {id === challengeId && (
+                <span className="mc-slot px-1.5 py-0.5 text-sm mc-diamond" data-testid="challenge-badge">Desafio: sempre paga</span>
+              )}
             </div>
           )}
 
@@ -135,7 +140,7 @@ const ContractBoard: React.FC<Props> = ({ plan, base, onOpen, onRedo, onGoVillag
       <div className="flex items-center justify-end gap-2 mb-3 flex-wrap">
         <div className="text-right">
           <p className="mc-font text-sm text-white">{doneCount}/{plan.order.length} <span className="mc-muted">feitos hoje</span></p>
-          <p className="text-sm mc-muted">Vagas com XP e gold: Recado + {slotsLeft} de {REWARDED_OTHER_SLOTS}</p>
+          <p className="text-sm mc-muted">Vagas com XP e gold: Recado{challengeId ? ' + Desafio' : ''} + {slotsLeft} de {REWARDED_OTHER_SLOTS}</p>
         </div>
       </div>
 
