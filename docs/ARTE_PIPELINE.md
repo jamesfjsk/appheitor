@@ -61,3 +61,9 @@ Testados no mesmo dia, com o herói do Túnel: (1) PixelLab `animate-with-text`,
 - **Cabelo novo aprovado:** rodar `node scripts/travar-boneco.mjs` para travá-lo.
 - **Trocar uma arte travada:** só com o OK do pai, com `--refazer=<arquivo>`.
 - **Retrato do herói** fora da Vila (login, propaganda): `hero.png`. Dentro do jogo, usar `CharacterPreview portrait`, que é o próprio boneco da criança.
+
+### NPCs da Vila (09/12/2026)
+
+- **Regra:** nunca esticar nem espremer o desenho para fingir movimento. Sentar, andar, acenar e trabalhar são quadros de verdade (`public/assets/char/npc/<npc>.png`, escolhidos por `services/village/npcPose.ts`).
+- **Mesma escala para todos:** altura 74 em `anchors.json`. O herói para ao lado de quem fala, não em cima.
+- **Como foram feitos:** PixelLab `create-character-v3` com o desenho atual como referência (a frente sai idêntica) e animação `pixminimax`. As folhas também estão na trava do `dollLock.json`.

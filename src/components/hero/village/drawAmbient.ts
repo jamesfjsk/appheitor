@@ -50,19 +50,6 @@ export function idleFrameIndex(nowMs: number, cols: number, seed = 0): number {
   return 0;
 }
 
-export function idleBob(nowMs: number, seed: number, moving: boolean, reduced: boolean): number {
-  if (reduced) return 0;
-  const period = moving ? 400 : 1500;
-  const amp = moving ? 2 : 1;
-  return Math.floor((nowMs + seed * 220) / period) % 2 === 0 ? 0 : -amp;
-}
-
-export function idleShift(nowMs: number, seed: number, reduced: boolean): number {
-  if (reduced) return 0;
-  const t = (nowMs + seed * 1301) % 5400;
-  return t > 4300 && t < 4900 ? 1 : 0;
-}
-
 export function paintPixelHeart(
   ctx: CanvasRenderingContext2D,
   x: number,
@@ -235,31 +222,6 @@ export function paintChestGlint(
 export function chestLidBob(elapsed: number, reduced: boolean): number {
   if (reduced) return 0;
   return Math.sin(elapsed * 4.4) > 0.2 ? -2 : 0;
-}
-
-export function paintCharBlink(
-  ctx: CanvasRenderingContext2D,
-  ox: number,
-  oy: number,
-  w: number,
-  h: number,
-  nowMs: number,
-  seed: number,
-  face: number,
-  reduced: boolean,
-  eyes = { y: 20 / 64, left: 25.5 / 64, right: 34 / 64 },
-) {
-  if (reduced) return;
-  const t = (nowMs + 900 + seed * 7919) % 3800;
-  if (!(t < 90 || (t > 170 && t < 240))) return;
-  const eh = Math.max(1, Math.round(h / 64));
-  const ew = Math.max(2, Math.round((3 * w) / 64));
-  const y = Math.round(oy + eyes.y * h);
-  ctx.fillStyle = '#3a2418';
-  for (const r of [eyes.left, eyes.right]) {
-    const rr = face < 0 ? 1 - r : r;
-    ctx.fillRect(Math.round(ox + rr * w - ew / 2), y, ew, eh);
-  }
 }
 
 export function paintCampFlame(
@@ -872,16 +834,3 @@ export function paintEmptyLot(
   });
 }
 
-export function paintSitLog(ctx: CanvasRenderingContext2D, cx: number, cy: number) {
-  const x = Math.round(cx);
-  const y = Math.round(cy);
-  ctx.fillStyle = '#24160c';
-  ctx.fillRect(x - 16, y - 4, 32, 8);
-  ctx.fillStyle = '#6a472c';
-  ctx.fillRect(x - 15, y - 5, 30, 6);
-  ctx.fillStyle = '#c9a06a';
-  ctx.fillRect(x - 14, y - 5, 28, 2);
-  ctx.fillStyle = '#3f2a1a';
-  ctx.fillRect(x - 6, y - 3, 2, 4);
-  ctx.fillRect(x + 4, y - 3, 2, 4);
-}

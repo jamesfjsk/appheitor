@@ -11,6 +11,7 @@ import lock from '../../../config/dollLock.json';
 
 const DIR = join(process.cwd(), 'public/assets/char/doll');
 const files = lock.files as Record<string, string>;
+const pathOf = (f: string) => (f.startsWith('npc/') ? join(DIR, '..', f) : join(DIR, f));
 
 /** Leitor mínimo de PNG (8 bits, RGBA ou paleta), para conferir a arte sem biblioteca. */
 function readPng(name: string): { w: number; h: number; px: (x: number, y: number) => [number, number, number, number] } {
@@ -52,7 +53,7 @@ const allHair = DOLL_SEX.flatMap((s) => HAIR_STYLES[s.id].map((h) => h.id));
 
 test('rosto, corpo e cabelos aprovados continuam iguais', () => {
   const changed = Object.entries(files)
-    .filter(([f, sha]) => !existsSync(join(DIR, f)) || createHash('sha256').update(readFileSync(join(DIR, f))).digest('hex') !== sha)
+    .filter(([f, sha]) => !existsSync(pathOf(f)) || createHash('sha256').update(readFileSync(pathOf(f))).digest('hex') !== sha)
     .map(([f]) => f);
   expect(changed).toEqual([]);
   for (const f of ['body.png', 'head-menino.png', 'head-menina.png', 'head-menino-blink.png', 'head-menina-blink.png']) expect(Boolean(files[f])).toBe(true);

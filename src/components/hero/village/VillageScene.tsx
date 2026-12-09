@@ -1,21 +1,19 @@
 import React, { useEffect, useRef, useState } from 'react';
 import type { BuildingId } from '../../../types/english';
-import { buildingSprite, CHEST_DAILY, CHEST_DAILY_OPEN, crackedLabel, houseSprite, ISO_NPC, ISO_NPC_WALK, LOT_SCENE_LABEL, NPC_LABEL, PET_SPRITE, SCENE_PROPS, kidName, previewBuildingLevel, visibleCracks, type SceneProp } from '../../../config/village';
+import { buildingSprite, CHEST_DAILY, CHEST_DAILY_OPEN, crackedLabel, houseSprite, NPC_SHEET, LOT_SCENE_LABEL, NPC_LABEL, PET_SPRITE, SCENE_PROPS, kidName, previewBuildingLevel, visibleCracks, type SceneProp } from '../../../config/village';
 import type { NpcId, VillageDoc, VillageSceneEvent } from '../../../types/village';
 import type { ChestMapLook } from '../../../services/village/chest';
-import { npcTarget, npcTouch, npcHopPx, lookFacing, npcWalk, npcRoutine, heroClickPlan, heroGroundPlan, heroWalkAlong, heroShouldOpen, arrivePulse, DEFAULT_WALK_GRAPH, HERO_ARRIVE_HOLD_MS, HERO_WALK_PX_PER_FRAME, type WalkGraph } from '../../../services/village/npcBehavior';
+import { npcTarget, lookFacing, npcWalk, npcRoutine, heroClickPlan, heroGroundPlan, heroWalkAlong, heroShouldOpen, arrivePulse, DEFAULT_WALK_GRAPH, HERO_ARRIVE_HOLD_MS, HERO_WALK_PX_PER_FRAME, type WalkGraph } from '../../../services/village/npcBehavior';
 import { buildingLevelSum, villageGrowthStage } from '../../../services/village/season';
 import { isNightHour } from '../../../utils/clock';
 import { quizBlocksDest } from '../../../services/village/quizGate';
 import { DOLL_BODY_H, DOLL_FOOT_Y, dollLookKey, resolveLook, type DollDir } from '../../../config/doll';
+import { NPC_BODY_H, NPC_CELL, NPC_FOOT_Y, npcPose } from '../../../services/village/npcPose';
 import { drawDoll, idleDollCol, loadDoll, walkDollCol, type DollModel } from './paperDoll';
 import { paintLotRuins, paintRuinedSprite } from './drawDamage';
 import {
   defaultFireflies,
-  idleBob,
-  idleShift,
   paintCampFlame,
-  paintCharBlink,
   paintClosedSign,
   paintGateLock,
   paintEmber,
@@ -34,7 +32,6 @@ import {
   pickHit,
   paintEmptyLot,
   skipLotSprite,
-  paintSitLog,
   paintChestGlint,
   chestLidBob,
   DEFAULT_GROWTH,
@@ -42,18 +39,11 @@ import {
   type HoverKind,
 } from './drawAmbient';
 
-const NPC_EYES: Record<string, { y: number; left: number; right: number }> = {
-  sabio: { y: 19 / 64, left: 25 / 64, right: 38 / 64 },
-  ferreiro: { y: 18 / 64, left: 25 / 64, right: 36 / 64 },
-  comerciante: { y: 20 / 64, left: 24 / 64, right: 37 / 64 },
-  olheiro: { y: 20 / 64, left: 24 / 64, right: 37 / 64 },
-};
-
 const BACKDROP = '/assets/village/scene/backdrop-day.png?v=arena13';
 /** O mesmo fundo sem a torre de madeira (scripts/build-backdrop-torre.cjs). */
 const BACKDROP_TORRE = '/assets/village/scene/backdrop-day-torre.png?v=1';
 const MOON = '/assets/english/ui/moon.webp';
-const ANCHORS_URL = '/assets/village/scene/anchors.json?v=chest3';
+const ANCHORS_URL = '/assets/village/scene/anchors.json?v=npc3';
 const SKY_H = 86;
 
 function fenceSouthSrc(level: number): string {
@@ -112,8 +102,8 @@ const FALLBACK: SceneAnchors = {
   npcs: {
     sabio: { x: 848, y: 268, h: 74, door: { x: 848, y: 320 } },
     comerciante: { x: 838, y: 468, h: 74, door: { x: 838, y: 500 } },
-    ferreiro: { x: 78, y: 250, h: 74, door: { x: 108, y: 318 } },
-    olheiro: { x: 1114, y: 79, h: 52, door: { x: 1110, y: 168 } },
+    ferreiro: { x: 78, y: 250, h: 74, door: { x: 124, y: 262 } },
+    olheiro: { x: 1114, y: 79, h: 74, door: { x: 1110, y: 168 } },
   },
   lights: [
     { id: 'mina', x: 640, y: 96, r: 52 },
@@ -127,13 +117,13 @@ const FALLBACK: SceneAnchors = {
   props: SCENE_PROPS,
   npcSpots: {
     comerciante: {
-      morning: { x: 1172, y: 486, door: { x: 1148, y: 508 } },
-      afternoon: { x: 996, y: 228, door: { x: 1004, y: 268 } },
+      morning: { x: 1172, y: 486, door: { x: 1126, y: 496 } },
+      afternoon: { x: 984, y: 228, door: { x: 940, y: 240 } },
       night: null,
     },
     sabio: {
-      day: { x: 620, y: 240, door: { x: 620, y: 268 } },
-      night: { x: 1052, y: 228, door: { x: 1048, y: 260 } },
+      day: { x: 620, y: 240, door: { x: 574, y: 250 } },
+      night: { x: 1094, y: 234, door: { x: 1056, y: 256 } },
     },
   },
   hotspots: {
@@ -1313,51 +1303,39 @@ const VillageScene: React.FC<Props> = ({
           }
           return;
         }
-        const spr = img(ISO_NPC[npc], bump);
-        const walkSpr = ISO_NPC_WALK[npc] ? img(ISO_NPC_WALK[npc], bump) : null;
-        const walkCols = walkSpr && walkSpr.naturalWidth >= 128 ? Math.floor(walkSpr.naturalWidth / 64) : 1;
-        const hasWalk = walkCols > 1;
-        const touch = npcClickId.current === npc ? npcTouch(now, npcClickAt.current, speech?.npc === npc) : { jump: false, talking: false, waving: false };
+        const sheet = img(NPC_SHEET[npc], bump);
         const walking = walked.walking;
         if (walking) walkingNow.push(npc);
-        const sit = pos.sitting && !walked.walking;
-        const hop = npcClickId.current === npc ? npcHopPx(now, npcClickAt.current, reducedMotion) : 0;
-        const useWalk = hasWalk && walking;
-        const nBob = sit
-          ? 0
-          : hop + (useWalk ? 0 : idleBob(now, i + 1, walking || touch.talking, reducedMotion) + (walking && walked.step ? -5 : 0));
-        const walkFace = walking ? lookFacing(prev.x, target.x) : lookFacing(pos.x, hx);
-        const nShift = useWalk ? 0 : walking ? (walked.step ? 3 : -2) * walkFace : (sit ? 0 : idleShift(now, i + 1, reducedMotion));
-        const wave = touch.waving && !reducedMotion && !sit && !walking;
-        const nW = sit
-          ? Math.round(a.h * 1.12)
-          : useWalk
-            ? a.h
-            : walking && !walked.step
-              ? Math.round(a.h * 1.08)
-              : wave ? a.h * 1.08 : a.h;
-        const nH = sit
-          ? Math.round(a.h * 0.7)
-          : useWalk
-            ? a.h
-            : walking && !walked.step
-              ? Math.round(a.h * 0.9)
-              : wave ? a.h * 0.9 : a.h;
-        const nx = pos.x + nShift;
+        const pose = npcPose({
+          npc,
+          now,
+          dx: target.x - prev.x,
+          dy: target.y - prev.y,
+          walking,
+          sitting: pos.sitting && !walking,
+          sinceTouch: npcClickId.current === npc ? now - npcClickAt.current : Infinity,
+          reduced: reducedMotion,
+          seed: i + 1,
+        });
+        // altura e largura da área de toque; o desenho sai sempre na proporção original
+        const npcTexel = a.h / 64;
+        const nW = a.h * 0.72;
+        const nH = NPC_BODY_H * npcTexel * (pos.sitting && !walking ? 0.95 : 1);
+        const nx = pos.x;
         const routine = npcRoutine(npc as NpcId, hour);
         const spot = anchors.npcSpots?.[npc]?.[routine.spot];
-        const door = spot?.door || a.door || { x: pos.x, y: Math.min(pos.y + 16, 518) };
-        const npcTop = pos.y - nH + nBob - (sit ? 8 : 0);
+        // o herói para ao lado, nunca em cima (tampava o rosto de quem fala)
+        const near = spot?.door || a.door;
+        const door = near && Math.abs(near.x - pos.x) >= 36 ? near : { x: pos.x - 46, y: Math.min(pos.y + 10, 518) };
+        const npcTop = pos.y - nH;
         const hit: Hotspot = {
           id: `npc:${npc}`,
           x: nx - nW / 2,
           y: npcTop,
           w: nW,
-          h: nH + (sit ? 8 : 0),
+          h: nH,
           label: NPC_LABEL[npc] || npc,
           hover: 'npc',
-          sprite: spr || undefined,
-          pixel: false,
           door,
         };
         layers.push({
@@ -1366,34 +1344,21 @@ const VillageScene: React.FC<Props> = ({
           hit,
           draw: (c) => {
             groundShadow(c, nx, pos.y - 2, nW, night);
-            if (sit) paintSitLog(c, nx, pos.y);
-            const sheet = useWalk && walkSpr ? walkSpr : spr;
             if (!sheet) return;
             c.save();
-            const face = walking ? walkFace : lookFacing(nx, hx);
-            const oy = pos.y - nH + nBob - (sit ? 8 : 0);
-            const fi = useWalk ? Math.floor((pos.x + pos.y) / 10) % walkCols : 0;
-            const sx = useWalk ? fi * 64 : 0;
-            const sw = useWalk ? 64 : sheet.naturalWidth || nW;
-            const sh = useWalk ? 64 : sheet.naturalHeight || nH;
-            if (face < 0) {
-              c.translate(nx, 0);
-              c.scale(-1, 1);
-              c.drawImage(sheet, sx, 0, sw, sh, -nW / 2, oy, nW, nH);
-            } else {
-              c.drawImage(sheet, sx, 0, sw, sh, nx - nW / 2, oy, nW, nH);
-            }
+            c.translate(nx, pos.y - NPC_FOOT_Y * npcTexel);
+            if (pose.flip) c.scale(-1, 1);
+            c.drawImage(sheet, pose.col * NPC_CELL, pose.row * NPC_CELL, NPC_CELL, NPC_CELL, (-NPC_CELL / 2) * npcTexel, 0, NPC_CELL * npcTexel, NPC_CELL * npcTexel);
             c.restore();
             if (walking && !reducedMotion) {
               paintPuff(c, {
-                x: nx - face * 7,
+                x: nx - (pose.row === 4 ? (pose.flip ? -7 : 7) : 0),
                 y: pos.y - (walked.step ? 1 : 3),
                 r: walked.step ? 3 : 2,
                 a: 0.42,
                 vy: 0,
               }, 'dust');
             }
-            if (!useWalk) paintCharBlink(c, nx - nW / 2, oy, nW, nH, now, i + 2, face, reducedMotion, NPC_EYES[npc]);
           },
         });
       });

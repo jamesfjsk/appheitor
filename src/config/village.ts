@@ -397,8 +397,13 @@ export const ISO_NPC: Record<string, string> = {
   ferreiro: '/assets/village/npc/ferreiro-iso.png',
   olheiro: '/assets/village/npc/olheiro-iso.png',
 };
-/** Folha 8×64: walk cycle (PixelLab). Só quem troca de posto na cena. */
-export const ISO_NPC_WALK: Record<string, string> = {};
+/** Folha de quadros do NPC na Vila (parado, acenar, andar, trabalhar, sentar); ver services/village/npcPose.ts. */
+export const NPC_SHEET: Record<string, string> = {
+  sabio: '/assets/char/npc/sabio.png',
+  comerciante: '/assets/char/npc/comerciante.png',
+  ferreiro: '/assets/char/npc/ferreiro.png',
+  olheiro: '/assets/char/npc/olheiro.png',
+};
 
 export const NPC_LABEL: Record<string, string> = {
   sabio: 'Sábio',

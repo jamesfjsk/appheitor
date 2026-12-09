@@ -4,7 +4,7 @@ import { buildingLevelSum, closeSeasonState, countWeekTorches, recordsAfterWeek,
 import { checkinXp, sageReplyFor, tomorrowValid } from '../checkin';
 import { evaluateAchievements, progressOf, rewardHasGold, visibleAchievements } from '../achievements';
 import { GAME_ACHIEVEMENTS } from '../../../data/achievements';
-import { heroClickPlan, heroGroundPlan, heroRoute, heroShakeTarget, heroShouldOpen, heroStandPoint, heroWalkAlong, heroWalkDurationMs, heroWalkablePoint, lookFacing, npcHopPx, npcRoutine, npcTarget, npcTouch, npcWalk, tapPulse, DEFAULT_WALK_GRAPH, HERO_OPEN_MAX_MS, HERO_ARRIVE_PX } from '../npcBehavior';
+import { heroClickPlan, heroGroundPlan, heroRoute, heroShakeTarget, heroShouldOpen, heroStandPoint, heroWalkAlong, heroWalkDurationMs, heroWalkablePoint, lookFacing, npcRoutine, npcTarget, npcWalk, tapPulse, DEFAULT_WALK_GRAPH, HERO_OPEN_MAX_MS, HERO_ARRIVE_PX } from '../npcBehavior';
 import { friendTier, pickDialogue, talkPointsToday, type DialogueCtx } from '../dialogue';
 
 test('semana ISO vira rótulo Semana de 14 a 20/09', () => {
@@ -141,13 +141,6 @@ test('npcBehavior: horários, caminhada e toque', () => {
   expect(done.walking).toBe(false);
   const still = npcWalk({ x: 0, y: 0 }, { x: 48, y: 0 }, 1, true);
   expect(still.x).toBe(48);
-  const t = npcTouch(200, 100, true);
-  expect(t.jump).toBe(true);
-  expect(t.talking).toBe(true);
-  expect(npcTouch(500, 100, false).jump).toBe(false);
-  expect(npcHopPx(160, 100, false) < 0).toBe(true);
-  expect(npcHopPx(500, 100, false)).toBe(0);
-  expect(npcHopPx(160, 100, true)).toBe(0);
   expect(lookFacing(100, 50)).toBe(-1);
   const water = { x: 1125, y: 345, w: 145, h: 125 };
   const inWater = (p: { x: number; y: number }) => (

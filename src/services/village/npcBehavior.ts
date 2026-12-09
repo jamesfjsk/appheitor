@@ -18,12 +18,6 @@ export interface NpcWalk {
   step: 0 | 1;
 }
 
-export interface NpcTouch {
-  jump: boolean;
-  talking: boolean;
-  waving: boolean;
-}
-
 /** Rotina por hora. Comerciante some às 21h; Sábio senta à noite. */
 export function npcRoutine(npc: NpcId, hour: number): NpcRoutine {
   const h = ((Math.trunc(hour) % 24) + 24) % 24;
@@ -78,23 +72,6 @@ export function npcWalk(
     walking,
     step: walking && (Math.floor((from.x + from.y) / 8) % 2 === 0) ? 0 : 1,
   };
-}
-
-export function npcTouch(nowMs: number, clickAt: number, balloonOpen: boolean): NpcTouch {
-  const dt = nowMs - clickAt;
-  return {
-    jump: dt >= 0 && dt < 320,
-    talking: balloonOpen,
-    waving: !balloonOpen && dt >= 0 && dt < 400,
-  };
-}
-
-/** Arco de pulo em pixels (negativo = pra cima). 0 se já passou. */
-export function npcHopPx(nowMs: number, clickAt: number, reduced: boolean): number {
-  if (reduced) return 0;
-  const dt = nowMs - clickAt;
-  if (dt < 0 || dt > 320) return 0;
-  return -Math.round(14 * Math.sin((dt / 320) * Math.PI));
 }
 
 export function lookFacing(selfX: number, targetX: number): 1 | -1 {

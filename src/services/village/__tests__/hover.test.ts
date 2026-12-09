@@ -1,5 +1,5 @@
 import { expect, run, test } from '../../english/__tests__/harness';
-import { hoverAnchor, hoverLabelPos, idleFrameIndex, idleBob, idleShift, pickHit, visibleGrowthMarks, DEFAULT_GROWTH, wrapDrift, breezeSway, paintWind, paintSkyLife, skipLotSprite } from '../../../components/hero/village/drawAmbient';
+import { hoverAnchor, hoverLabelPos, idleFrameIndex, pickHit, visibleGrowthMarks, DEFAULT_GROWTH, wrapDrift, breezeSway, paintWind, paintSkyLife, skipLotSprite } from '../../../components/hero/village/drawAmbient';
 import { previewBuildingLevel, previewLevelFrom } from '../../../config/village';
 
 test('cerca: âncora no portão, não no rodapé da caixa AABB', () => {
@@ -38,8 +38,6 @@ test('idle: pisca de vez em quando e respeita reducedMotion', () => {
   expect(idleFrameIndex(0, 1)).toBe(0);
   expect(idleFrameIndex(2900, 4)).toBe(1);
   expect(idleFrameIndex(2000, 4)).toBe(0);
-  expect(idleBob(0, 0, false, true)).toBe(0);
-  expect(idleShift(0, 0, true)).toBe(0);
 });
 
 test('crescimento: estágio 1 vazio, 2 e 3 acumulam marcas', () => {
