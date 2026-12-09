@@ -4,6 +4,8 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Chess } from 'chess.js';
 import { Lightbulb, Flag, Undo2 } from 'lucide-react';
+import CharacterPreview from '../CharacterPreview';
+import { useVillage } from '../../../../contexts/VillageContext';
 import ChessBoard, { type BoardMove } from '../../../arena/ChessBoard';
 import { useSound } from '../../../../contexts/SoundContext';
 import { askBot } from '../../../../services/arena/chessBot';
@@ -24,6 +26,7 @@ const BotGame: React.FC<{
   onExit: () => void;
   onRematch: (color: Side) => void;
 }> = ({ uid, level, color, resume, onExit, onRematch }) => {
+  const { village } = useVillage();
   const { playClick, playHammer, playTaskComplete, playError, playNotification } = useSound();
   const bot = levelById(level);
   const chessRef = useRef<Chess>(new Chess());
@@ -186,7 +189,7 @@ const BotGame: React.FC<{
         {who === 'bot' ? (
           <img src={bot.image} alt="" className="ar-player-face mc-pixel" />
         ) : (
-          <img src="/assets/village/char/miner-iso.png" alt="" className="ar-player-face mc-pixel" />
+          <CharacterPreview character={village.character} size={40} portrait className="ar-player-face" />
         )}
         <div className="min-w-0">
           <p className="ar-player-name">{who === 'bot' ? (bot.who === bot.name ? bot.who : `${bot.who} · ${bot.name}`) : `Você (${myLabel})`}</p>

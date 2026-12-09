@@ -19,14 +19,11 @@ function thumb(item: Item): React.ReactNode {
   if (item.slot === 'shirt' || item.slot === 'pants') {
     return <GarmentIcon kind={item.slot} hex={cosmeticSwatchHex(item.id) || undefined} />;
   }
-  if (item.slot === 'cape' && item.kind === 'cosmetic' && !item.icon.includes('milestone')) {
-    return <GarmentIcon kind={item.id === 'cape_vila' ? 'scarf' : 'cape'} hex={cosmeticSwatchHex(item.id) || '#B33A2B'} />;
-  }
   const hex = item.kind === 'cosmetic' && (item.slot === 'skin' || item.slot === 'hair') ? cosmeticSwatchHex(item.id) : null;
   if (hex) {
     return <span className="mn-item-swatch" style={{ background: hex }} />;
   }
-  return <img src={item.icon} alt="" className="w-8 h-8 mc-pixel" draggable={false} onError={(e) => { e.currentTarget.style.opacity = '0.25'; }} />;
+  return <img src={item.icon} alt="" className="mn-slot-img mc-pixel" draggable={false} onError={(e) => { e.currentTarget.style.opacity = '0.25'; }} />;
 }
 
 const ItemSlot: React.FC<{

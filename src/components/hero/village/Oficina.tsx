@@ -3,6 +3,7 @@ import toast from 'react-hot-toast';
 import { BUILDINGS, buildingCost, buildingEffectNow, MATERIAL_ICONS, MATERIAL_LABELS, MATERIALS } from '../../../config/englishBase';
 import { GEAR, ISO_NPC, buildingSprite, pickaxeInfo, visibleCracks } from '../../../config/village';
 import { ITEMS } from '../../../config/items';
+import { GEAR_CAPE } from '../../../config/doll';
 import { canCraft } from '../../../services/village/shop';
 import type { ForgeTab } from '../../../services/village/furnace';
 import { useVillage } from '../../../contexts/VillageContext';
@@ -67,7 +68,7 @@ const Oficina: React.FC<{
       )}
     >
       <div className="p-4 space-y-3">
-        <p className="text-sm mc-muted shrink-0">{speech} O fogo fica aqui. Chapéu é com o Comerciante.</p>
+        <p className="text-sm mc-muted shrink-0">{speech} O fogo fica aqui. Roupa é com o Comerciante.</p>
         <div className="flex flex-wrap gap-2">
           {MATERIALS.map((m) => (
             <span key={m} className="mc-chip mc-slot px-2 py-1 flex items-center gap-1" title={m === 'madeira' ? 'Missões da manhã' : m === 'pedra' ? 'Missões da tarde' : m === 'ferro' ? 'Missões da noite' : 'Mina e Queima'}>
@@ -96,11 +97,12 @@ const Oficina: React.FC<{
           <>
             <div className="flex gap-3 items-start">
               <CharacterPreview
-                character={village.character}
+                character={selected.slot === 'cape' ? { ...village.character, cape: GEAR_CAPE } : village.character}
                 gear={selected.slot === 'pickaxe'
                   ? { ...village.gear, pickaxe: selected.level as PickaxeLevel }
-                  : village.gear}
+                  : selected.slot === 'lamp' ? { ...village.gear, lamp: 1 } : village.gear}
                 size={128}
+                back={selected.slot === 'cape' || selected.slot === 'pickaxe'}
               />
               {selectedItem && (
                 <p className="text-sm pt-1">
@@ -108,7 +110,7 @@ const Oficina: React.FC<{
                   {selected.effect}
                   {selected.slot === 'pickaxe' && (
                     <span className="block mt-1 text-xs mc-muted">
-                      Na mão: {hand.label}
+                      Com você: {hand.label}
                       {previewPick.level > hand.level ? ' · esta ainda não é sua' : previewPick.level === hand.level ? ' · é esta' : ''}
                     </span>
                   )}

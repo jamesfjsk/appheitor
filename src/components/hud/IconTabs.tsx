@@ -4,11 +4,14 @@
 // O nome aparece ao passar o mouse e para leitor de tela; o ativo brilha em dourado.
 // ========================================
 
+import type { ReactNode } from 'react';
 import { useSound } from '../../contexts/SoundContext';
 
 export interface IconTab<T extends string> {
   id: T;
   icon: string;
+  /** figura viva no lugar do ícone (ex.: o rosto do próprio boneco) */
+  figure?: ReactNode;
   label: string;
   /** número no canto (avisos) */
   count?: number;
@@ -46,7 +49,7 @@ function IconTabs<T extends string>({ tabs, value, onChange, size = 'md', classN
             className={`hk-tile ${on ? 'is-on' : ''} ${t.locked ? 'is-lock' : ''}`}
             onClick={() => { if (on) return; if (!t.locked) playClick(); onChange(t.id); }}
           >
-            <img src={t.icon} alt="" className="hk-ico" draggable={false} />
+            {t.figure ? <span className="hk-ico hk-figure" aria-hidden>{t.figure}</span> : <img src={t.icon} alt="" className="hk-ico" draggable={false} />}
             {t.count ? <span className="hk-badge" aria-hidden>{t.count > 9 ? '9+' : t.count}</span> : null}
             {t.meter !== undefined ? (
               <span className={`hk-meter ${t.meter >= 1 ? 'is-full' : ''}`} aria-hidden><i style={{ width: `${Math.round(Math.min(1, Math.max(0, t.meter)) * 100)}%` }} /></span>

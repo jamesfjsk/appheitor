@@ -9,7 +9,7 @@ import { chestAllowed, chestMapLook, chestNeedDone, chestNeedLine, chestWaitCopy
 import { computeTaskLoot, xpWithBoots } from '../loot';
 import { defaultHabitsForNow, noticesForNow, pickLine } from '../notices';
 import { dueTasksOn, isChestTime, nextFullDays, periodAllowedAt, rangeCoversDate, weekdayFromDate } from '../schedule';
-import { canBuy, canCraft, costOf, isForSale, missingFor, tradePreview } from '../shop';
+import { canBuy, canCraft, costOf, isForSale, isShopOpen, missingFor, tradePreview } from '../shop';
 import { burnedToday, furnaceOpensForge, forgeStartTab } from '../furnace';
 import type { NoticeContext, ScheduleTask, VillageGear } from '../../../types/village';
 
@@ -323,14 +323,15 @@ test('curva nova e chave de presente por temporada', () => {
 });
 
 test('Mercado cobra materiais (08/12/2026) e canCraft recusa sem ferro', () => {
-  expect(costOf('hat_cap').cost).toEqual({ madeira: 20, pedra: 10, ferro: 0, redstone: 0 });
+  expect(costOf('top_moletom').cost).toEqual({ madeira: 20, pedra: 10, ferro: 0, redstone: 0 });
   expect(costOf('hat_crown').rare).toEqual({ diamante: 2, esmeralda: 0 });
   expect(costOf('skin_1').cost).toEqual({ madeira: 0, pedra: 0, ferro: 0, redstone: 0 });
-  expect(isForSale('hat_cap')).toBe(true);
+  expect(isForSale('top_moletom')).toBe(true);
+  expect(isForSale('hat_cap')).toBe(false);
   expect(isForSale('milestone_30')).toBe(false); // peça de marco não se compra
   expect(isForSale('shirt_1')).toBe(false);
   const poor = { materials: { madeira: 5, pedra: 10 }, rare: {} };
-  expect(missingFor(poor, 'hat_cap')).toEqual([{ key: 'madeira', need: 15 }]);
+  expect(missingFor(poor, 'top_moletom')).toEqual([{ key: 'madeira', need: 15 }]);
   expect(missingFor({ materials: { madeira: 60, pedra: 40 }, rare: { esmeralda: 1 } }, 'pet_wolf')).toEqual([{ key: 'esmeralda', need: 2 }]);
   const mats = { madeira: 10, pedra: 10, ferro: 0, redstone: 10 };
   const rare = { diamante: 0, esmeralda: 0 };
@@ -339,15 +340,20 @@ test('Mercado cobra materiais (08/12/2026) e canCraft recusa sem ferro', () => {
   expect(canCraft({ ...mats, ferro: 20, pedra: 12 }, rare, 'pickaxe_iron', 1).ok).toBe(true);
   expect(canCraft({ ...mats, ferro: 19, pedra: 12 }, rare, 'pickaxe_iron', 1).ok).toBe(false); // custo x2 em 08/12/2026
   const rich = { materials: { madeira: 20, pedra: 10 }, rare: {} };
-  expect(canBuy({ owned: [] }, poor, 'hat_cap').reason).toBe('materials');
-  expect(canBuy({ owned: [] }, rich, 'hat_cap').ok).toBe(true);
-  expect(canBuy({ owned: ['hat_cap'] }, rich, 'hat_cap').reason).toBe('owned');
+  expect(canBuy({ owned: [] }, poor, 'top_moletom').reason).toBe('materials');
+  expect(canBuy({ owned: [] }, rich, 'top_moletom').ok).toBe(true);
+  expect(canBuy({ owned: ['top_moletom'] }, rich, 'top_moletom').reason).toBe('owned');
   expect(canBuy({ owned: [] }, rich, 'milestone_30').reason).toBe('not_for_sale');
   expect(tradePreview('madeira', 'pedra')).toEqual({ ok: true, fromQty: 3, toQty: 1, from: 'madeira', to: 'pedra' });
+  // a loja publicada só abre com as duas chaves do painel; o atalho é só do localhost
+  expect(isShopOpen({ shopEnabled: true }, { shop: true }, false)).toBe(true);
+  expect(isShopOpen({ shopEnabled: true }, { shop: false }, false)).toBe(false);
+  expect(isShopOpen({ shopEnabled: false }, { shop: true }, false)).toBe(false);
+  expect(isShopOpen({ shopEnabled: true }, { shop: false }, true)).toBe(true);
   expect(tradePreview('ferro', 'ferro').ok).toBe(false);
   expect(tradePreview('madeira', 'redstone').ok).toBe(false);
   expect(tradePreview('redstone', 'pedra').ok).toBe(false);
-  expect(canBuy({ owned: [] }, rich, 'hat_cap', 1).reason).toBe('level');
+  expect(canBuy({ owned: [] }, rich, 'top_moletom', 1).reason).toBe('level');
   expect(canCraft({ madeira: 10, pedra: 10, ferro: 10, redstone: 10 }, rare, 'pickaxe_iron', 1, 5).reason).toBe('level');
   expect(canCraft({ madeira: 0, pedra: 0, ferro: 28, redstone: 20 }, rare, 'pickaxe_gold', 2, 22).reason).toBe('rare');
   expect(canCraft({ madeira: 0, pedra: 0, ferro: 28, redstone: 20 }, { diamante: 0, esmeralda: 2 }, 'pickaxe_gold', 2, 22).ok).toBe(true);

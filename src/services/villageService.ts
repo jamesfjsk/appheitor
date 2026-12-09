@@ -48,12 +48,13 @@ import {
   kidName,
   villageLabel,
 } from '../config/village';
+import { GEAR_CAPE, ownsPiece } from '../config/doll';
 import { MATERIALS, initialBaseDoc } from '../config/englishBase';
 import { MINER_MISSIONS_ACHIEVEMENTS } from '../config/villageAchievements';
 import { fromBaseDoc } from './englishBaseService';
 import { claimKey, hasClaim, levelGiftClaimKey, levelGiftPendingKey, rareGiftForLevel } from './village/claims';
 import { chestAllowed, chestNeedLeft, dailyChestContents } from './village/chest';
-import { canBuy, canCraft, costOf, tradePreview } from './village/shop';
+import { canBuy, canCraft, costOf, isShopOpen, tradePreview } from './village/shop';
 import { dueCompletionsCount, dueTasksOn } from './village/schedule';
 import { applyMaterialRepair, canRepair, isBroken, liveBuildingLevel, repairRefund, ruinUseError } from './village/repair';
 import { capGold } from './village/caps';
@@ -252,6 +253,12 @@ export function fromVillageDoc(uid: string, data: Record<string, unknown>): Vill
       hat: strOrNull(rawChar.hat),
       cape: strOrNull(rawChar.cape),
       pet: strOrNull(rawChar.pet),
+      ...(rawChar.sex === 'menino' || rawChar.sex === 'menina' ? { sex: rawChar.sex } : {}),
+      ...(typeof rawChar.hairStyle === 'string' ? { hairStyle: rawChar.hairStyle } : {}),
+      ...(typeof rawChar.hairColor === 'string' ? { hairColor: rawChar.hairColor } : {}),
+      ...(typeof rawChar.top === 'string' ? { top: rawChar.top } : {}),
+      ...(typeof rawChar.bottom === 'string' ? { bottom: rawChar.bottom } : {}),
+      ...(typeof rawChar.shoes === 'string' ? { shoes: rawChar.shoes } : {}),
     },
     owned: strArray(data.owned),
     claimed,
@@ -340,7 +347,8 @@ export async function resetCharacter(uid: string): Promise<void> {
 function pieceAllowed(village: VillageDoc, id: string | null): boolean {
   if (!id) return true;
   if (FREE_COSMETIC_IDS.includes(id)) return true;
-  return village.owned.includes(id);
+  if (id === GEAR_CAPE) return Number(village.gear.cape) >= 1;
+  return ownsPiece(village.owned, id);
 }
 
 export async function saveCharacter(uid: string, character: VillageCharacter): Promise<void> {
@@ -349,7 +357,8 @@ export async function saveCharacter(uid: string, character: VillageCharacter): P
     const village = snap.exists() ? fromVillageDoc(uid, snap.data()) : initialVillageDoc(uid, nowIso());
     if (!snap.exists()) tx.set(villageRef(uid), stripUndefined(village));
     const next = { ...character };
-    const fields: Array<keyof VillageCharacter> = ['skin', 'hair', 'shirt', 'pants', 'hat', 'cape', 'pet'];
+    // sexo, estilo e cor do cabelo são escolha livre; as peças precisam ser dele
+    const fields: Array<keyof VillageCharacter> = ['skin', 'hair', 'shirt', 'pants', 'hat', 'cape', 'pet', 'top', 'bottom', 'shoes'];
     for (const f of fields) {
       const val = next[f];
       if (typeof val === 'string' && !pieceAllowed(village, val)) {
@@ -380,7 +389,7 @@ export async function buyCosmetic(uid: string, itemId: string): Promise<void> {
       ...DEFAULT_MODULES,
       ...(mSnap.exists() ? (mSnap.data() as Partial<ModuleSettings>) : {}),
     };
-    if (!settings.shopEnabled || modules.shop === false) throw new Error('A loja da Vila está desligada');
+    if (!isShopOpen(settings, modules)) throw new Error('A loja da Vila está desligada');
     if (isBroken(village.cracks, 'mercado')) throw ruinUseError('mercado');
     // Desde 08/12/2026 o Mercado cobra materiais e raros; o gold fica para os prêmios da vida real.
     const minerLevel = getLevelFromXP(Number(pSnap.data()?.totalXP) || 0);
@@ -400,6 +409,7 @@ export async function buyCosmetic(uid: string, itemId: string): Promise<void> {
       esmeralda: Math.max(0, village.rare.esmeralda - rareCost.esmeralda),
     };
     const owned = village.owned.includes(itemId) ? village.owned : [...village.owned, itemId];
+    // (a compra veste a peça na hora, como antes)
     const newItems = village.newItems.includes(itemId) ? village.newItems : [...village.newItems, itemId];
     const character = { ...village.character };
     if (item.slot === 'hat' || item.slot === 'cape' || item.slot === 'pet') {

@@ -2653,12 +2653,13 @@
 .mn-doll {
   display: grid;
   grid-template-columns: 68px minmax(156px, 1fr) 68px;
-  grid-template-rows: auto minmax(72px, 1fr) minmax(72px, 1fr) auto;
+  grid-template-rows: repeat(4, minmax(66px, auto)) auto;
   grid-template-areas:
-    "cape  hat    pick"
-    "shirt body   lamp"
-    "pants body   boots"
-    "pet   body   .";
+    "look   body   pick"
+    "top    body   cape"
+    "bottom body   boots"
+    "shoes  body   lamp"
+    ".      pet    .";
   gap: 6px 4px;
   justify-items: center;
   align-items: center;
@@ -2688,11 +2689,12 @@
   z-index: 1;
   filter: drop-shadow(0 4px 0 rgba(0, 0, 0, 0.35));
 }
-.mn-eq-hat { grid-area: hat; }
+.mn-eq-look { grid-area: look; }
 .mn-eq-cape { grid-area: cape; }
 .mn-eq-pickaxe { grid-area: pick; }
-.mn-eq-shirt { grid-area: shirt; }
-.mn-eq-pants { grid-area: pants; }
+.mn-eq-top { grid-area: top; }
+.mn-eq-bottom { grid-area: bottom; }
+.mn-eq-shoes { grid-area: shoes; }
 .mn-eq-pet { grid-area: pet; }
 .mn-eq-lamp { grid-area: lamp; }
 .mn-eq-boots { grid-area: boots; }
@@ -2750,8 +2752,8 @@
   height: 100%;
 }
 .mn-eq-img {
-  width: 34px;
-  height: 34px;
+  width: 40px;
+  height: 40px;
   object-fit: contain;
 }
 .mn-eq-stack {
@@ -2902,6 +2904,45 @@
 }
 .mn-inv-tag.is-plain {
   color: #c4b8a8;
+}
+/* aba Visual: sexo e cabelo em miniatura, cor e pele em quadradinho */
+.mn-look-opts {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+.mn-look-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.mn-inv-slot.mn-look-thumb {
+  width: 68px;
+  height: 68px;
+  padding: 0;
+}
+.mn-look-sw {
+  width: 44px;
+  height: 44px;
+  border: 3px solid #17130f;
+  box-shadow: inset 3px 3px 0 rgba(255, 255, 255, 0.25), inset -3px -3px 0 rgba(0, 0, 0, 0.3);
+  cursor: pointer;
+}
+.mn-look-sw.is-on {
+  border-color: #e8b923;
+  box-shadow: inset 3px 3px 0 rgba(255, 255, 255, 0.25), inset -3px -3px 0 rgba(0, 0, 0, 0.3), 0 0 0 2px #e8b923;
+}
+/* provador do Mercado e desenho da peça na prateleira */
+.mn-try {
+  width: 168px;
+  height: 168px;
+  overflow: hidden;
+}
+.mn-slot-img {
+  width: 48px;
+  height: 48px;
+  object-fit: contain;
 }
 .mn-inv-none-x {
   display: block;
@@ -5482,6 +5523,10 @@ div.mn-pack-cell {
 .mn-cost-part.is-short .mn-cost-n,
 .mn-cost-part.is-short .mn-cost-l { color: #ff7a6b; }
 .mn-cost-have { color: #ff7a6b; font-weight: 600; }
+.mc-paper .mn-cost { color: #3d2918; text-shadow: none; }
+.mc-paper .mn-cost-n { color: #3d2918; text-shadow: none; }
+.mc-paper .mn-cost-l { color: #6b4a2c; text-shadow: none; }
+.hk-figure { display: grid; place-items: center; overflow: hidden; }
 
 .mn-wallet {
   display: flex;

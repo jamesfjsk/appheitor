@@ -1,14 +1,13 @@
 import React, { useState } from 'react';
 import toast from 'react-hot-toast';
-import { COSMETICS, DEFAULT_CHARACTER, PANTS_HEX, SHIRT_HEX } from '../../../config/village';
+import { DEFAULT_CHARACTER } from '../../../config/village';
+import { resolveLook } from '../../../config/doll';
 import { useVillage } from '../../../contexts/VillageContext';
 import { useSound } from '../../../contexts/SoundContext';
 import type { VillageCharacter } from '../../../types/village';
 import CharacterPreview from './CharacterPreview';
-import GarmentIcon from './GarmentIcon';
+import LookPicker from './LookPicker';
 
-const SHIRTS = ['shirt_1', 'shirt_2', 'shirt_3', 'shirt_4', 'shirt_5', 'shirt_6', 'shirt_7', 'shirt_8'];
-const PANTS = ['pants_1', 'pants_2', 'pants_3', 'pants_4', 'pants_5', 'pants_6', 'pants_7', 'pants_8'];
 const SAGE = '/assets/village/npc/sabio-iso.png';
 const HOUSE = '/assets/village/buildings/casa-1.png';
 const LIB = '/assets/village/buildings/mesa-1.png';
@@ -24,17 +23,16 @@ const SAGE_STEPS = [
   { title: 'O Baú do Dia', text: 'Às 18h, com tudo feito, o Baú do Dia abre. Antes de dormir, feche o dia na Casa.', icon: CHEST },
 ] as const;
 
-function labelOf(id: string): string {
-  return COSMETICS.find((c) => c.id === id)?.label || id;
-}
-
 const Onboarding: React.FC = () => {
   const { completeOnboarding } = useVillage();
   const { playClick } = useSound();
   const [step, setStep] = useState(0);
   const [characterName, setCharacterName] = useState('Heitor');
   const [villageName, setVillageName] = useState('Vila do Heitor');
-  const [character, setCharacter] = useState<VillageCharacter>({ ...DEFAULT_CHARACTER });
+  const [character, setCharacter] = useState<VillageCharacter>(() => {
+    const { sex, hairStyle, hairColor, skin, top, bottom, shoes } = resolveLook(null);
+    return { ...DEFAULT_CHARACTER, sex, hairStyle, hairColor, skin, top, bottom, shoes };
+  });
   const [busy, setBusy] = useState(false);
   const sage = step >= 1 ? SAGE_STEPS[step - 1] : null;
   const lastSage = step === SAGE_STEPS.length;
@@ -70,7 +68,7 @@ const Onboarding: React.FC = () => {
               <div className="flex flex-col sm:flex-row gap-4 items-center sm:items-start mb-4">
                 <div className="shrink-0 text-center">
                   <div className="mc-slot w-36 h-36 p-2 flex items-center justify-center mx-auto">
-                    <CharacterPreview character={character} size={120} />
+                    <CharacterPreview character={character} size={132} />
                   </div>
                   <p className="mc-lbl mt-2">Assim vai ficar</p>
                 </div>
@@ -80,37 +78,7 @@ const Onboarding: React.FC = () => {
                   <label className="mc-lbl block mb-1">Nome da vila</label>
                   <input className="w-full h-11 px-3 mb-4 text-[#1f1a17] rounded-md" value={villageName} onChange={(e) => setVillageName(e.target.value)} maxLength={30} />
 
-                  <p className="mc-lbl mb-1">Camisa</p>
-                  <div className="flex gap-2 mb-3 flex-wrap">
-                    {SHIRTS.map((id) => (
-                      <button
-                        key={id}
-                        type="button"
-                        title={labelOf(id)}
-                        aria-label={labelOf(id)}
-                        className={`mc-slot w-11 h-11 flex items-center justify-center ${character.shirt === id ? 'mc-slot-selected' : ''}`}
-                        onClick={() => pick({ shirt: id })}
-                      >
-                        <GarmentIcon kind="shirt" hex={SHIRT_HEX[id]} size={28} />
-                      </button>
-                    ))}
-                  </div>
-
-                  <p className="mc-lbl mb-1">Calça</p>
-                  <div className="flex gap-2 mb-1 flex-wrap">
-                    {PANTS.map((id) => (
-                      <button
-                        key={id}
-                        type="button"
-                        title={labelOf(id)}
-                        aria-label={labelOf(id)}
-                        className={`mc-slot w-11 h-11 flex items-center justify-center ${character.pants === id ? 'mc-slot-selected' : ''}`}
-                        onClick={() => pick({ pants: id })}
-                      >
-                        <GarmentIcon kind="pants" hex={PANTS_HEX[id]} size={28} />
-                      </button>
-                    ))}
-                  </div>
+                  <LookPicker character={character} onChange={pick} />
                 </div>
               </div>
             </>

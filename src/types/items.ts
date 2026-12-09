@@ -13,6 +13,9 @@ export type ItemSlot =
   | 'hat'
   | 'cape'
   | 'pet'
+  | 'top'
+  | 'bottom'
+  | 'shoes'
   | GearSlot;
 
 export type ItemState = 'bloqueado' | 'a_venda' | 'seu' | 'equipado' | 'novo' | 'em_breve';

@@ -51,6 +51,13 @@ export interface VillageCharacter {
   hat: string | null;
   cape: string | null;
   pet: string | null;
+  /** Boneco em camadas (09/12/2026, config/doll.ts). Ausente = padrão (menino, minerador). */
+  sex?: 'menino' | 'menina';
+  hairStyle?: string;
+  hairColor?: string;
+  top?: string;
+  bottom?: string;
+  shoes?: string;
 }
 
 export interface VillageRare {
@@ -199,7 +206,7 @@ export interface HealthDoc {
 
 export interface CosmeticItem {
   id: string;
-  slot: 'skin' | 'hair' | 'shirt' | 'pants' | 'hat' | 'cape' | 'pet';
+  slot: 'skin' | 'hair' | 'shirt' | 'pants' | 'hat' | 'cape' | 'pet' | 'top' | 'bottom' | 'shoes';
   label: string;
   /** Valor de referência em gold (> 0 = vende no Mercado). Desde 08/12/2026 o preço é pago em materiais (cost). */
   basePrice: number;

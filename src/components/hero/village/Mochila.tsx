@@ -7,6 +7,7 @@ import { MATERIAL_ICONS, MATERIAL_LABELS } from '../../../config/englishBase';
 import type { Material } from '../../../types/english';
 import { calculateLevelSystem } from '../../../utils/levelSystem';
 import { kidName } from '../../../config/village';
+import CharacterPreview from './CharacterPreview';
 import CharacterEditor, { type DollSlot } from './CharacterEditor';
 import IconTabs from '../../hud/IconTabs';
 
@@ -20,7 +21,7 @@ const Mochila: React.FC<{
   onOpenMarket: () => void;
   startTab?: PackTab;
   startSlot?: DollSlot;
-}> = ({ onClose, onOpenWorkshop, onOpenMarket, startTab = 'ficha', startSlot = 'shirt' }) => {
+}> = ({ onClose, onOpenWorkshop, onOpenMarket, startTab = 'ficha', startSlot = 'top' }) => {
   const { village, materials, seeItems } = useVillage();
   const { progress } = useData();
   const level = calculateLevelSystem(progress.totalXP || 0).currentLevel;
@@ -60,7 +61,7 @@ const Mochila: React.FC<{
             value={tab}
             onChange={(id) => setTab(id)}
             tabs={[
-              { id: 'ficha', icon: '/assets/village/char/miner-iso.png', label: 'Ficha do minerador' },
+              { id: 'ficha', icon: '', figure: <CharacterPreview character={village.character} size={44} portrait />, label: 'Ficha do minerador' },
               { id: 'sacola', icon: '/assets/ui/hud/dock-mochila.png', label: 'Sacola de materiais' },
             ]}
           />

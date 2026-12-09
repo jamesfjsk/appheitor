@@ -1,18 +1,18 @@
 import React, { useEffect, useRef, useState } from 'react';
 import type { BuildingId } from '../../../types/english';
-import { buildingSprite, CHEST_DAILY, CHEST_DAILY_OPEN, crackedLabel, houseSprite, ISO_MINER, ISO_MINER_IDLE, ISO_MINER_WALK, ISO_NPC, ISO_NPC_WALK, LOT_SCENE_LABEL, NPC_LABEL, PET_SPRITE, SCENE_PROPS, kidName, lookBodySrc, previewBuildingLevel, visibleCracks, type SceneProp } from '../../../config/village';
+import { buildingSprite, CHEST_DAILY, CHEST_DAILY_OPEN, crackedLabel, houseSprite, ISO_NPC, ISO_NPC_WALK, LOT_SCENE_LABEL, NPC_LABEL, PET_SPRITE, SCENE_PROPS, kidName, previewBuildingLevel, visibleCracks, type SceneProp } from '../../../config/village';
 import type { NpcId, VillageDoc, VillageSceneEvent } from '../../../types/village';
 import type { ChestMapLook } from '../../../services/village/chest';
-import { npcTarget, npcTouch, npcHopPx, lookFacing, npcWalk, npcRoutine, heroClickPlan, heroGroundPlan, heroWalkAlong, heroShouldOpen, arrivePulse, DEFAULT_WALK_GRAPH, HERO_ARRIVE_HOLD_MS, type WalkGraph } from '../../../services/village/npcBehavior';
+import { npcTarget, npcTouch, npcHopPx, lookFacing, npcWalk, npcRoutine, heroClickPlan, heroGroundPlan, heroWalkAlong, heroShouldOpen, arrivePulse, DEFAULT_WALK_GRAPH, HERO_ARRIVE_HOLD_MS, HERO_WALK_PX_PER_FRAME, type WalkGraph } from '../../../services/village/npcBehavior';
 import { buildingLevelSum, villageGrowthStage } from '../../../services/village/season';
 import { isNightHour } from '../../../utils/clock';
 import { quizBlocksDest } from '../../../services/village/quizGate';
-import { lookOverlaySrc, paintCharacterLook, type LookKit } from './drawCharacter';
+import { DOLL_BODY_H, DOLL_FOOT_Y, dollLookKey, resolveLook, type DollDir } from '../../../config/doll';
+import { drawDoll, idleDollCol, loadDoll, walkDollCol, type DollModel } from './paperDoll';
 import { paintLotRuins, paintRuinedSprite } from './drawDamage';
 import {
   defaultFireflies,
   idleBob,
-  idleFrameIndex,
   idleShift,
   paintCampFlame,
   paintCharBlink,
@@ -177,37 +177,6 @@ type Layer = {
 
 const cache = new Map<string, HTMLImageElement>();
 const failed = new Set<string>();
-
-function bakeCharSheet(
-  dest: HTMLCanvasElement,
-  sheet: HTMLImageElement,
-  character: VillageDoc['character'],
-  kit: LookKit,
-): number {
-  const n = Math.max(1, Math.floor(sheet.naturalWidth / 64));
-  dest.width = 64 * n;
-  dest.height = 64;
-  const src = document.createElement('canvas');
-  src.width = 64;
-  src.height = 64;
-  const painted = document.createElement('canvas');
-  painted.width = 64;
-  painted.height = 64;
-  const sctx = src.getContext('2d');
-  const pctx = painted.getContext('2d');
-  const dctx = dest.getContext('2d');
-  if (!sctx || !pctx || !dctx) return 1;
-  sctx.imageSmoothingEnabled = false;
-  pctx.imageSmoothingEnabled = false;
-  dctx.imageSmoothingEnabled = false;
-  for (let i = 0; i < n; i++) {
-    sctx.clearRect(0, 0, 64, 64);
-    sctx.drawImage(sheet, i * 64, 0, 64, 64, 0, 0, 64, 64);
-    paintCharacterLook(pctx, src, null, character, kit, 'iso');
-    dctx.drawImage(painted, i * 64, 0);
-  }
-  return n;
-}
 
 function img(src: string, onReady?: () => void): HTMLImageElement | null {
   if (failed.has(src)) return null;
@@ -811,9 +780,9 @@ const VillageScene: React.FC<Props> = ({
   const [cursor, setCursor] = useState('default');
   const [anchors, setAnchors] = useState<SceneAnchors>(FALLBACK);
   const [tick, setTick] = useState(0);
-  const lookCanvas = useRef<HTMLCanvasElement | null>(null);
-  const idleCanvas = useRef<HTMLCanvasElement | null>(null);
-  const lookKey = useRef('');
+  const dollModel = useRef<DollModel | null>(null);
+  /** visual do boneco já assado nas folhas (null = ainda carregando) */
+  const dollLoading = useRef<string | null>(null);
   const npcClickAt = useRef(0);
   const npcClickId = useRef('');
   const npcLast = useRef<Record<string, { x: number; y: number; t: number }>>({});
@@ -860,16 +829,6 @@ const VillageScene: React.FC<Props> = ({
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
-    if (!lookCanvas.current) {
-      lookCanvas.current = document.createElement('canvas');
-      lookCanvas.current.width = 64;
-      lookCanvas.current.height = 64;
-    }
-    if (!idleCanvas.current) {
-      idleCanvas.current = document.createElement('canvas');
-      idleCanvas.current.width = 64;
-      idleCanvas.current.height = 64;
-    }
     let raf = 0;
     let alive = true;
     let visible = true;
@@ -919,19 +878,19 @@ const VillageScene: React.FC<Props> = ({
       let hx = heroPos.current.x;
       let hy = heroPos.current.y;
       let walking = false;
-      let step: 0 | 1 = 0;
       let walkFace: 1 | -1 | null = null;
       let movedT = 1;
       let walkAlong = 0;
+      let walkDir: DollDir = 'south';
       if (trip) {
         const moved = heroWalkAlong(trip.points, now - trip.start, trip.duration);
         hx = moved.x;
         hy = moved.y;
         walking = moved.walking;
-        step = moved.step;
         walkFace = moved.face;
         movedT = moved.t;
         walkAlong = moved.along;
+        walkDir = moved.dir;
         heroPos.current = { x: hx, y: hy };
       }
       const pulseOf = (id: string) => {
@@ -1251,34 +1210,35 @@ const VillageScene: React.FC<Props> = ({
         });
       }
 
-      const bodySrc = lookBodySrc(village.character);
-      const miner = img(bodySrc, bump);
-      const isoMiner = img(ISO_MINER, bump);
-      const walkSheet = img(ISO_MINER_WALK, bump);
-      const idleSheet = img(ISO_MINER_IDLE, bump);
-      const posed = bodySrc !== ISO_MINER;
+      // Boneco em camadas (09/12/2026): visual montado por config/doll.ts, quadros feitos por paperDoll.ts.
+      const look = resolveLook(village.character, village.gear);
+      const dollKey = dollLookKey(look);
+      if (dollModel.current?.key !== dollKey && dollLoading.current !== dollKey) {
+        dollLoading.current = dollKey;
+        void loadDoll(look).then((model) => {
+          if (dollLoading.current !== dollKey) return;
+          dollModel.current = model;
+          bump();
+        }).catch(() => {
+          if (dollLoading.current === dollKey) dollLoading.current = null;
+        });
+      }
       const petSrc = village.character.pet ? PET_SPRITE[village.character.pet] : null;
       const pet = petSrc ? img(petSrc, bump) : null;
-      const charH = heroHome.h;
+      // 15% maior que a marca da cena: é o personagem principal, e o rosto precisa aparecer
+      const charH = heroHome.h * 1.15;
       const charW = charH;
-      const walkCols = posed ? 1 : walkSheet && walkSheet.naturalWidth >= 128 ? Math.floor(walkSheet.naturalWidth / 64) : 1;
-      const idleCols = posed ? 1 : idleSheet && idleSheet.naturalWidth >= 128 ? Math.floor(idleSheet.naturalWidth / 64) : 1;
-      const hasWalk = walkCols > 1;
-      const hasIdle = idleCols > 1;
+      // o herói antigo ocupava ~77% da altura do quadro de 64
+      const texel = (charH * 0.766) / DOLL_BODY_H;
       let extraBob = 0;
       if (event && !reducedMotion) {
         const age = now - event.at;
         if (event.kind === 'task_done' && age < 540) extraBob = (Math.floor(age / 180) % 2) * -4;
         if (event.kind === 'level_up' && age < 800) extraBob = -Math.abs(Math.sin(age / 90)) * 10;
       }
-      if (walking && !hasWalk) extraBob += step === 0 ? 0 : -4;
-      const charBob = (walking && hasWalk ? 0 : idleBob(now, 0, walking, reducedMotion)) + extraBob;
-      const drawW = walking && !hasWalk && step === 0 ? charW * 1.06 : charW;
-      const drawH = walking && !hasWalk && step === 0 ? charH * 0.92 : charH;
-      const useWalk = hasWalk && walking;
-      const fi = useWalk
-        ? Math.floor(walkAlong / 20) % walkCols
-        : idleFrameIndex(now, hasIdle ? idleCols : 1, 0);
+      const charBob = extraBob;
+      const useWalk = walking && !reducedMotion;
+      const dollCol = useWalk ? walkDollCol(walkAlong / HERO_WALK_PX_PER_FRAME) : idleDollCol(now, reducedMotion);
       const charHit: Hotspot = {
         id: 'character',
         x: hx - charW / 2,
@@ -1293,37 +1253,21 @@ const VillageScene: React.FC<Props> = ({
         y: hy,
         hit: charHit,
         draw: (c) => {
-          groundShadow(c, hx, hy - 2, charW, night);
-          if (!miner) return;
-          const overlay = lookOverlaySrc(village.character, village.gear);
-          const capeImg = overlay.cape ? img(overlay.cape, bump) : null;
-          const pickImg = overlay.pickaxe ? img(overlay.pickaxe, bump) : null;
-          const kit: LookKit = { pet, cape: capeImg, pickaxe: pickImg, gear: village.gear, iso: isoMiner };
-          const key = `${bodySrc}|${posed ? 1 : 0}|${walkCols}|${idleCols}|${village.character.skin}|${village.character.hair}|${village.character.shirt}|${village.character.pants}|${village.character.hat || ''}|${village.character.cape || ''}|${village.character.pet || ''}|${village.gear.pickaxe}|${overlay.pickaxe || ''}|${village.gear.boots}|${capeImg ? 1 : 0}|${pickImg ? 1 : 0}`;
-          const walkOff = lookCanvas.current;
-          const idleOff = idleCanvas.current;
-          if (lookKey.current !== key) {
-            const walkSrc = posed ? miner : walkSheet && walkSheet.naturalWidth >= 64 ? walkSheet : miner;
-            const idleSrc = posed ? miner : idleSheet && idleSheet.naturalWidth >= 128 ? idleSheet : miner;
-            if (walkOff && walkSrc) bakeCharSheet(walkOff, walkSrc, village.character, kit);
-            if (idleOff && idleSrc) bakeCharSheet(idleOff, idleSrc, village.character, kit);
-            lookKey.current = key;
-          }
-          const off = useWalk ? walkOff : idleOff;
-          if (off) {
+          groundShadow(c, hx, hy - 2, charW * 0.8, night);
+          const model = dollModel.current;
+          if (model) {
             const face = walkFace ?? (hover.current ? lookFacing(hx, hover.current.x + hover.current.w / 2) : 1);
-            const ox = hx - drawW / 2;
-            const oy = hy - drawH + charBob;
-            const sx = fi * 64;
-            c.save();
-            if (face < 0) {
-              c.translate(hx, 0);
-              c.scale(-1, 1);
-              c.drawImage(off, sx, 0, 64, 64, -drawW / 2, oy, drawW, drawH);
-            } else {
-              c.drawImage(off, sx, 0, 64, 64, ox, oy, drawW, drawH);
+            // andando vira para onde vai; parado fica de frente
+            const dir: DollDir = useWalk ? walkDir : 'south';
+            drawDoll(c, model, dir, dollCol, hx, hy - 1 + charBob, texel, DOLL_FOOT_Y, dir === 'east' && face < 0);
+            if (pet) {
+              // o pet anda ao lado, do lado para onde o herói olha
+              const ph = charH * 0.36;
+              c.save();
+              c.imageSmoothingEnabled = false;
+              c.drawImage(pet, hx + face * charH * 0.42 - ph / 2, hy - ph - 1, ph, ph);
+              c.restore();
             }
-            c.restore();
             if (event?.kind === 'level_up' && !reducedMotion) {
               const age = now - event.at;
               if (age < 900) {

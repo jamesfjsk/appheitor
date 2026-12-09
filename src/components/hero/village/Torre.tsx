@@ -76,7 +76,7 @@ const PIXEL: Record<string, string> = {
   sun: '/assets/english/ui/sun.webp',
   clock: '/assets/english/ui/clock.webp',
   forge: '/assets/english/ui/crafting.webp',
-  home: '/assets/english/ui/miner.webp',
+  home: '/assets/char/doll/hero-face.png',
   pickaxe: '/assets/english/ui/pickaxe.webp',
   helmet: '/assets/english/ui/base/i_helmet.webp',
   book: '/assets/english/ui/book.webp',

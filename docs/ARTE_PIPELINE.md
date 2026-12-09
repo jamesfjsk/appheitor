@@ -49,3 +49,15 @@ Dois ciclos para o herói do Túnel (corrida, apanhar, cair), com referência e 
 
 Testados no mesmo dia, com o herói do Túnel: (1) PixelLab `animate-with-text`, dois ciclos, reprovado (perde a picareta, inventa formas); (2) PixelLab `animate-with-skeleton` (`scripts/pixellab-skel.cjs`, poses em coordenadas), reprovado (identidade boa, poses ignoradas); (3) **gpt-image-1 `/images/edits` com a referência do personagem, um quadro por chamada, a pose descrita em texto, fundo magenta**: aprovado. A identidade é a mesma em todos os quadros e cada pose sai de verdade (corrida com quatro passadas, apanhar de olhos fechados, cair deitado com estrelinhas). Custo por quadro em torno de US$ 0,04 na qualidade média. Ferramentas no repositório: `docs/arte/quadros.json` (personagem, referência, descrição, ações e poses), `node scripts/gpt-frames.cjs <personagem> [ação]` (gera `docs/arte/quadros/frame-<p>-<ação>-<n>.png`, 1024 px, fora do git), `node scripts/frames-to-sheet.cjs <personagem> <ação> [célula]` (tira o magenta e a franja, recorta, alinha os pés, reduz sem borrar, grava `public/assets/village/tunnel/<p>-<ação>.png` e o `.json` com o número de quadros, e a prancha `board-*.png`). Regra de aceite: prancha em 3x lida pelo líder; quadro que muda roupa, cabeça ou some com a ferramenta é refeito com a pose reescrita.
 
+
+## Boneco em camadas: padrão travado (pai, 09/12/2026)
+
+**Regra:** roupa, cabelo, capa ou skin nova nunca muda o rosto, o corpo nem os cabelos que já existem.
+
+- **O que está travado:** `body`, `head-*` e `hair-*` em `public/assets/char/doll/` (assinatura de cada arquivo em `src/config/dollLock.json`), a tela de 108x108, os tons de pele, os tons do castanho e o balanço da cabeça.
+- **Quem cobra:** `src/services/village/__tests__/dollLock.test.ts`. Ele falha se uma arte travada mudar, se um cabelo cobrir os olhos ou se uma roupa desenhar no rosto. O gerador de arte também se recusa a regravar arte travada.
+- **Skin e cor de cabelo novas** são só uma rampa de 5 tons em `src/config/doll.ts`. Não existe desenho novo.
+- **Roupa e cabelo novos** nascem como equipamento do mesmo personagem-base na PixelLab. Só a camada da peça entra no jogo; o rosto que a IA devolve é descartado.
+- **Cabelo novo aprovado:** rodar `node scripts/travar-boneco.mjs` para travá-lo.
+- **Trocar uma arte travada:** só com o OK do pai, com `--refazer=<arquivo>`.
+- **Retrato do herói** fora da Vila (login, propaganda): `hero.png`. Dentro do jogo, usar `CharacterPreview portrait`, que é o próprio boneco da criança.

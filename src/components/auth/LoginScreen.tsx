@@ -8,7 +8,7 @@ import { useOffline } from '../../contexts/OfflineContext';
 import toast from 'react-hot-toast';
 
 const BANNER = '/assets/english/ui/banner.webp';
-const MINER = '/assets/village/char/miner-iso.png';
+const MINER = '/assets/char/doll/hero-face.png';
 
 const LoginScreen: React.FC = () => {
   const { user, login, loading } = useAuth();
@@ -95,8 +95,8 @@ const LoginScreen: React.FC = () => {
                 onClick={handleHeitorLogin}
                 className="mc-btn mc-btn-row mc-btn-green w-full h-16 rounded-lg px-3 text-left"
               >
-                <span className="mc-slot w-12 h-12 p-1 shrink-0">
-                  <img src={MINER} alt="" className="w-full h-full object-contain mc-pixel" draggable={false} />
+                <span className="mc-slot w-12 h-12 p-0 shrink-0 flex items-center justify-center">
+                  <img src={MINER} alt="" className="w-9 h-9 max-w-none shrink-0" draggable={false} />
                 </span>
                 <span>
                   <span className="block text-xl font-bold">Entrar como Heitor</span>

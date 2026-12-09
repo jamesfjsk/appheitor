@@ -115,7 +115,7 @@ export const HERO_ARRIVE_PX = 24;
 /** Só segurança: se a viagem travar, abre mesmo assim depois disto. */
 export const HERO_OPEN_MAX_MS = 6000;
 export const HERO_ARRIVE_HOLD_MS = 140;
-const HERO_WALK_PX_PER_FRAME = 20;
+export const HERO_WALK_PX_PER_FRAME = 20;
 
 /** Arranque curto, cruzeiro linear, freio no fim — peso sem demora. */
 export function easeWalk(t: number): number {
@@ -532,14 +532,16 @@ export function heroWalkAlong(
   points: Pt[],
   elapsedMs: number,
   durationMs: number,
-): { x: number; y: number; t: number; along: number; walking: boolean; step: 0 | 1; face: 1 | -1 } {
+): { x: number; y: number; t: number; along: number; walking: boolean; step: 0 | 1; face: 1 | -1; dir: 'south' | 'east' | 'north' } {
   const pts = points.length >= 2 ? points : [{ x: 0, y: 0 }, { x: 0, y: 0 }];
   const end = pts[pts.length - 1];
   const startFace = lookFacing(pts[0].x, pts[Math.min(1, pts.length - 1)].x);
-  if (durationMs <= 0) return { x: end.x, y: end.y, t: 1, along: pathLength(pts), walking: false, step: 0, face: startFace };
+  if (durationMs <= 0) return { x: end.x, y: end.y, t: 1, along: pathLength(pts), walking: false, step: 0, face: startFace, dir: 'south' };
   const raw = Math.min(1, Math.max(0, elapsedMs / durationMs));
   const t = easeWalk(raw);
   const total = pathLength(pts);
+  // direção do trecho: subindo mostra as costas, descendo a frente, o resto de lado
+  let dir: 'south' | 'east' | 'north' = 'east';
   let remain = t * total;
   const along = remain;
   let x = pts[0].x;
@@ -551,6 +553,8 @@ export function heroWalkAlong(
     const seg = Math.hypot(b.x - a.x, b.y - a.y);
     if (seg < 0.001) continue;
     if (Math.abs(b.x - a.x) > 6) face = lookFacing(a.x, b.x);
+    // trecho curtinho não vira o corpo (evita piscar de direção nas emendas do caminho)
+    if (seg > 10 || i === 1) dir = Math.abs(b.y - a.y) > Math.abs(b.x - a.x) * 0.9 ? (b.y < a.y ? 'north' : 'south') : 'east';
     if (remain <= seg) {
       const u = remain / seg;
       x = a.x + (b.x - a.x) * u;
@@ -570,6 +574,7 @@ export function heroWalkAlong(
     walking,
     step: walking && Math.floor(along / HERO_WALK_PX_PER_FRAME) % 2 === 0 ? 0 : 1,
     face,
+    dir,
   };
 }
 

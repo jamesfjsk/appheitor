@@ -141,7 +141,7 @@ const VillageHome: React.FC<Props> = ({
   const driftLine = clockDriftWarning(driftMs);
   const [district, setDistrict] = useState<District>(null);
   const [packTab, setPackTab] = useState<PackTab>('ficha');
-  const [packSlot, setPackSlot] = useState<DollSlot>('shirt');
+  const [packSlot, setPackSlot] = useState<DollSlot>('top');
   const [lot, setLot] = useState<BuildingId | null>(null);
   const [forgeTab, setForgeTab] = useState<ForgeTab>('gear');
   const [dockTab, setDockTab] = useState<'vila' | 'missoes'>('vila');
@@ -477,10 +477,10 @@ const VillageHome: React.FC<Props> = ({
       return;
     }
     const lv = (bid: BuildingId) => buildings[bid] || 0;
-    if (id === 'character') { setPackTab('ficha'); setPackSlot('shirt'); setDistrict('pack'); return; }
+    if (id === 'character') { setPackTab('ficha'); setPackSlot('top'); setDistrict('pack'); return; }
     if (id === 'house') { setCasaTab('missoes'); setDistrict('house'); return; }
     if (id === 'mine') { setDistrict('mine'); return; }
-    if (id === 'pack') { setPackTab('ficha'); setPackSlot('shirt'); setDistrict('pack'); return; }
+    if (id === 'pack') { setPackTab('ficha'); setPackSlot('top'); setDistrict('pack'); return; }
     if (id === 'market') {
       if (broken('mercado') || lv('mercado') < 1) setLot('mercado');
       else setDistrict('market');
@@ -638,7 +638,7 @@ const VillageHome: React.FC<Props> = ({
         onOpenTower={() => { setLot(null); setDistrict('tower'); }}
         nextEventLabel={nextEventLabel}
         hour={hour}
-        avatar={<CharacterPreview character={village.character} gear={village.gear} size={64} />}
+        avatar={<CharacterPreview character={village.character} size={64} portrait />}
         materials={(Object.keys(MATERIAL_LABELS) as Array<keyof typeof MATERIAL_LABELS>).map((m) => ({ id: m, icon: MATERIAL_ICONS[m], label: MATERIAL_LABELS[m], value: materials[m] || 0 }))}
         subtitle={`${kidName(village.characterName)} · ${villageLabel(village.name)}`}
         fullDays={village.fullDays}
@@ -908,7 +908,6 @@ const VillageHome: React.FC<Props> = ({
             }
             setDistrict('bank');
           }}
-          onOpenPack={() => openDistrict('pack')}
         />
       )}
       {district === 'pack' ? <Mochila startTab={packTab} startSlot={packSlot} onClose={() => setDistrict(null)} onOpenWorkshop={() => openDistrict('workshop')} onOpenMarket={() => openDistrict('market')} /> : null}

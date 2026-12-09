@@ -14,7 +14,7 @@ const STORAGE_KEY = 'mm_teaser_diamonds';
 const MUSIC_KEY = 'mm_teaser_music'; // '0' = ele desligou de propósito
 
 const COMING = [
-  { icon: ISO_MINER, title: 'Seu minerador', text: 'Crie o personagem, escolha roupa, capacete e picareta.' },
+  { icon: ISO_MINER, title: 'Seu minerador', text: 'Crie o personagem e escolha cabelo, roupa e picareta.' },
   { icon: '/assets/village/buildings/fornalha-1.png', title: 'A Vila', text: 'Cada missão do dia rende material para construir a sua base.' },
   { icon: '/assets/village/items/chest_daily.png', title: 'Baú do Dia', text: 'Fechou todas as missões? O baú abre à noite.' },
   { icon: '/assets/village/items/lantern.png', title: 'A Mina', text: 'Contratos em inglês com o Comerciante, o Ferreiro e o Sábio.' },

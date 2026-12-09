@@ -4,12 +4,15 @@ import React, { useEffect, useMemo, useState } from 'react';
 import toast from 'react-hot-toast';
 import { Chess } from 'chess.js';
 import { Flag } from 'lucide-react';
+import CharacterPreview from '../CharacterPreview';
+import { useVillage } from '../../../../contexts/VillageContext';
 import ChessBoard, { type BoardMove } from '../../../arena/ChessBoard';
 import { useSound } from '../../../../contexts/SoundContext';
 import { moveLine, pieceImage, type Side } from '../../../../services/arena/chessGame';
 import { createMatch, playMatchMove, resignMatch, subscribeMatch, type ArenaMatch } from '../../../../services/arena/matchService';
 
 const PaiMatch: React.FC<{ uid: string }> = ({ uid }) => {
+  const { village } = useVillage();
   const { playClick, playHammer, playNotification, playError, playTaskComplete } = useSound();
   const [match, setMatch] = useState<ArenaMatch | null | undefined>(undefined);
   const [busy, setBusy] = useState(false);
@@ -123,7 +126,7 @@ const PaiMatch: React.FC<{ uid: string }> = ({ uid }) => {
           onSelect={playClick}
         />
         <div className={`ar-player${myTurn ? ' is-turn' : ''}`}>
-          <img src="/assets/village/char/miner-iso.png" alt="" className="ar-player-face mc-pixel" />
+          <CharacterPreview character={village.character} size={40} portrait className="ar-player-face" />
           <div className="min-w-0">
             <p className="ar-player-name">Você ({match.childColor === 'w' ? 'brancas' : 'pretas'})</p>
             <p className="ar-player-sub">{myTurn ? 'sua vez!' : ' '}</p>

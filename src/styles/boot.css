@@ -69,9 +69,9 @@
 
 .mn-boot-hero {
   position: relative;
-  width: min(36vw, 148px);
+  width: 160px;
   height: auto;
-  margin-bottom: -22px;
+  margin-bottom: -8px;
   z-index: 3;
   image-rendering: pixelated;
   animation: mn-boot-hero-bob 1.2s steps(2, end) infinite;
@@ -225,7 +225,7 @@
     bottom: 7%;
     transform: translateX(-50%);
   }
-  .mn-boot-hero { width: 132px; margin-bottom: -18px; }
+  .mn-boot-hero { width: 160px; margin-bottom: -8px; }
   .mn-boot-plaque { padding: 18px 14px 14px; }
   .mn-boot-title { font-size: 14px; }
   .mn-boot-cave { object-position: center 22%; }
@@ -238,7 +238,7 @@
 }
 
 @media (max-height: 700px) and (min-width: 421px) {
-  .mn-boot-hero { width: 112px; margin-bottom: -18px; }
+  .mn-boot-hero { width: 120px; margin-bottom: -6px; }
   .mn-boot-plaque { padding: 16px 16px 12px; }
 }
 

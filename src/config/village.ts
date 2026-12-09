@@ -4,6 +4,7 @@
 // ========================================
 
 import type { BuildingId, Material } from '../types/english';
+import { DOLL_ICON, DOLL_PIECE_BY_ID } from './doll';
 import type {
   CosmeticItem,
   EconomySettings,
@@ -285,6 +286,19 @@ export const COSMETIC_PRICE: Record<string, { cost: Partial<Record<Material, num
   hair_2: { cost: { madeira: 10, pedra: 6 } },
   hair_3: { cost: { madeira: 10, pedra: 6 } },
   hair_4: { cost: { madeira: 10, pedra: 6 } },
+  // Boneco em camadas (09/12/2026): peças vendidas separadas; preço sobe com a raridade.
+  top_moletom: { cost: { madeira: 20, pedra: 10 } },
+  top_time: { cost: { madeira: 20, pedra: 10 } },
+  bottom_jeans: { cost: { madeira: 16, pedra: 8 } },
+  shoes_tenis: { cost: { madeira: 14, pedra: 8 } },
+  top_jaqueta: { cost: { madeira: 40, ferro: 15 } },
+  bottom_cargo: { cost: { madeira: 30, ferro: 12 } },
+  top_ferro: { cost: { ferro: 45, pedra: 25 }, rare: { esmeralda: 2 } },
+  bottom_ferro: { cost: { ferro: 35, pedra: 20 }, rare: { esmeralda: 1 } },
+  top_diamante: { cost: { ferro: 55, redstone: 12 }, rare: { diamante: 3 } },
+  bottom_diamante: { cost: { ferro: 45, redstone: 10 }, rare: { diamante: 2 } },
+  shoes_ferro: { cost: { ferro: 25, pedra: 15 }, rare: { esmeralda: 1 } },
+  shoes_diamante: { cost: { ferro: 35, redstone: 8 }, rare: { diamante: 1 } },
 };
 
 const cosmetic = (
@@ -346,6 +360,25 @@ export const COSMETICS: CosmeticItem[] = [
   cosmetic('milestone_40', 'hat', 'Coroa de Lenda', 0, false, true, 40),
   cosmetic('hat_mestre_obras', 'hat', 'Capacete de mestre de obras', 0, false, true, 1),
   cosmetic('cape_vila', 'cape', 'Cachecol da vila', 0, false, true, 1),
+  // Boneco em camadas (09/12/2026). As peças iniciais são de graça; as outras se compram no Mercado.
+  cosmetic('top_camiseta', 'top', 'Camiseta', 0, true),
+  cosmetic('top_minerador', 'top', 'Camisa de minerador', 0, true),
+  cosmetic('top_moletom', 'top', 'Moletom', 40, false, false, 5),
+  cosmetic('top_time', 'top', 'Camisa do time', 40, false, false, 5),
+  cosmetic('top_jaqueta', 'top', 'Jaqueta de explorador', 80, false, false, 10),
+  cosmetic('top_ferro', 'top', 'Armadura de ferro', 150, false, true, 20),
+  cosmetic('top_diamante', 'top', 'Armadura de diamante', 250, false, true, 30),
+  cosmetic('bottom_short', 'bottom', 'Short', 0, true),
+  cosmetic('bottom_minerador', 'bottom', 'Calça de minerador', 0, true),
+  cosmetic('bottom_jeans', 'bottom', 'Calça jeans', 30, false, false, 5),
+  cosmetic('bottom_cargo', 'bottom', 'Calça cargo', 60, false, false, 10),
+  cosmetic('bottom_ferro', 'bottom', 'Calça de ferro', 120, false, true, 20),
+  cosmetic('bottom_diamante', 'bottom', 'Calça de diamante', 200, false, true, 30),
+  cosmetic('shoes_sapato', 'shoes', 'Sapato', 0, true),
+  cosmetic('shoes_bota', 'shoes', 'Bota', 0, true),
+  cosmetic('shoes_tenis', 'shoes', 'Tênis', 30, false, false, 5),
+  cosmetic('shoes_ferro', 'shoes', 'Bota de ferro', 100, false, true, 20),
+  cosmetic('shoes_diamante', 'shoes', 'Bota de diamante', 160, false, true, 30),
 ];
 
 export const COSMETIC_BY_ID: Record<string, CosmeticItem> = Object.fromEntries(COSMETICS.map((c) => [c.id, c]));
@@ -353,7 +386,7 @@ export const COSMETIC_BY_ID: Record<string, CosmeticItem> = Object.fromEntries(C
 export const FREE_COSMETIC_IDS: string[] = COSMETICS.filter((c) => c.free).map((c) => c.id);
 
 /** Retrato iso (HUD, teaser, ícone da Vila). Câmera canônica do minerador. */
-export const ISO_MINER = '/assets/village/char/miner-iso.png';
+export const ISO_MINER = '/assets/char/doll/hero.png';
 /** Folha 8×64: walk cycle (PixelLab). Grama do chão removida. */
 export const ISO_MINER_WALK = '/assets/village/char/miner-walk.png?v=2';
 /** Folha 4×64: idle (pisca / peso). */
@@ -487,7 +520,7 @@ export const GEAR_SPRITE: Record<string, string> = {
   boots: '/assets/village/items/boots.png',
   helmet: '/assets/village/items/iron-helmet.png',
   lamp: '/assets/village/items/lantern.png',
-  cape: '/assets/village/items/cape.png',
+  cape: DOLL_ICON('cape_gear'),
 };
 
 export const PICK_OVERLAY: Record<number, string> = {
@@ -510,21 +543,23 @@ export function pickaxeInfo(level: number): { level: PickaxeLevel; label: string
 }
 
 export const COSMETIC_ICON: Record<string, string> = {
+  // ícone do boneco em camadas: recorte da própria camada (igual ao que aparece no boneco)
+  ...Object.fromEntries(Object.keys(DOLL_PIECE_BY_ID).map((id) => [id, DOLL_ICON(id)])),
   hat_cap: '/assets/village/items/cap.png',
   hat_deco: '/assets/village/items/helmet-deco.png',
   hat_crown: '/assets/village/items/crown.png',
-  cape_red: '/assets/village/items/cape.png',
-  cape_blue: '/assets/village/items/cape.png',
+  cape_red: DOLL_ICON('cape_red'),
+  cape_blue: DOLL_ICON('cape_blue'),
   pet_wolf: '/assets/village/pets/lobo.png',
   pet_cat: '/assets/village/pets/gato.png',
   pet_parrot: '/assets/village/pets/papagaio.png',
   // Prêmios de marco com ícone próprio (antes repetiam o capacete, a capa e a coroa comuns).
   milestone_10: '/assets/village/items/milestone_10.png',
-  milestone_20: '/assets/village/items/milestone_20.png',
+  milestone_20: DOLL_ICON('milestone_20'),
   milestone_30: '/assets/village/items/milestone_30.png',
   milestone_40: '/assets/village/items/milestone_40.png',
   hat_mestre_obras: '/assets/village/items/iron-helmet.png',
-  cape_vila: '/assets/village/items/cape.png',
+  cape_vila: DOLL_ICON('cape_vila'),
 };
 
 export const DISTRICT_ICONS: Record<string, string> = {
@@ -585,6 +620,7 @@ export const HOTBAR_ICONS: Record<string, string> = {
 
 /** Cosméticos sem sprite próprio não entram na Loja nem no editor. */
 export function cosmeticHasSprite(id: string): boolean {
+  if (DOLL_PIECE_BY_ID[id]) return true;
   if (SKIN_SPRITE[id] || SHIRT_HEX[id] || PANTS_HEX[id] || HAT_SPRITE[id] || PET_SPRITE[id]) return true;
   if (HAIR_HEX[id] || CAPE_HEX[id] || HAT_HEX[id]) return true;
   if (id === 'shirt_team') return true;

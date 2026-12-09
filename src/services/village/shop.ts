@@ -1,8 +1,14 @@
 import type { Material } from '../../types/english';
 import type { CosmeticItem, VillageDoc, VillageRare } from '../../types/village';
 import { COSMETIC_BY_ID, GEAR_BY_ID } from '../../config/village';
+import { ownsPiece } from '../../config/doll';
 
 const MATERIALS: Material[] = ['madeira', 'pedra', 'ferro', 'redstone'];
+
+/** A loja abre pelas chaves do painel (Loja ligada + módulo shop). No localhost abre sempre, para o pai testar antes de ligar. */
+export function isShopOpen(settings: { shopEnabled: boolean }, modules: { shop?: boolean }, dev = Boolean(import.meta.env?.DEV)): boolean {
+  return dev || (settings.shopEnabled && modules.shop !== false);
+}
 
 /** Preço de um cosmético em materiais e raros (08/12/2026: o Mercado não cobra mais gold). */
 export function costOf(item: CosmeticItem | string): { cost: Record<Material, number>; rare: VillageRare } {
@@ -16,10 +22,13 @@ export function costOf(item: CosmeticItem | string): { cost: Record<Material, nu
   return { cost, rare };
 }
 
+/** Sem lugar no boneco novo: chapéu saiu, cor de cabelo virou escolha livre, camisa e calça antigas viraram peças. */
+const RETIRED_SLOTS = new Set<CosmeticItem['slot']>(['hat', 'hair', 'shirt', 'pants']);
+
 /** Vende no Mercado: tem preço em materiais (peça de marco e inicial não vendem). */
 export function isForSale(item: CosmeticItem | string): boolean {
   const def = typeof item === 'string' ? COSMETIC_BY_ID[item] : item;
-  if (!def || def.free) return false;
+  if (!def || def.free || RETIRED_SLOTS.has(def.slot)) return false;
   const { cost, rare } = costOf(def);
   return MATERIALS.some((m) => cost[m] > 0) || rare.diamante > 0 || rare.esmeralda > 0;
 }
@@ -51,7 +60,7 @@ export function canBuy(
   const def = typeof item === 'string' ? COSMETIC_BY_ID[item] : item;
   if (!def) return { ok: false, reason: 'unknown' };
   if (def.free) return { ok: false, reason: 'free' };
-  if (village.owned.includes(def.id)) return { ok: false, reason: 'owned' };
+  if (ownsPiece(village.owned, def.id)) return { ok: false, reason: 'owned' };
   if (!isForSale(def)) return { ok: false, reason: 'not_for_sale' };
   const need = def.minLevel ?? 0;
   if (typeof level === 'number' && level < need) return { ok: false, reason: 'level', minLevel: need };
