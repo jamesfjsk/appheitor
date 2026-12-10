@@ -5,6 +5,7 @@
 // sufixo solto, para não reprovar red/bed/need/king/morning/evening.
 // ========================================
 
+import type { Beyond } from './englishUnits';
 import type { ForgeTarget, LetterGenre, LetterQuestionKind, NoteErrorTag } from '../types/english';
 
 export type LevelNumber = 1 | 2 | 3;
@@ -307,12 +308,35 @@ export function isTokenForbidden(token: string, level: number, prev?: string, ne
   return false;
 }
 
+/** A forma pertence ao assunto do dia, que está acima do cartão? */
+function isFreed(token: string, beyond: Beyond): boolean {
+  if (beyond === 'ing') return ingLemma(token) !== null;
+  const was = ['was', 'were', "wasn't", "weren't"].includes(token);
+  if (beyond === 'was') return was;
+  return beyond === 'past' && (was || edLemma(token) !== null || IRREGULAR_PAST.includes(token));
+}
+
+const BEYOND_CARD: Record<Beyond, { allow: string; drop: RegExp }> = {
+  ing: { allow: 'present continuous (am/is/are + -ing)', drop: /-ing/ },
+  was: { allow: 'was / were (with yesterday, last night, last week)', drop: /past tense/ },
+  past: { allow: 'simple past: was/were, -ed, common irregular verbs (went, saw, ate, had, made), didn\'t, Did you...?', drop: /past tense/ },
+  compare: { allow: 'comparatives with -er than (bigger than, better than)', drop: /comparatives/ },
+};
+
+/** O cartão do nível, com o assunto do dia liberado. */
+export function cardFor(lv: EnglishLevel, beyond: Beyond[] = []): Pick<EnglishLevel, 'promptAllowed' | 'promptForbidden'> {
+  return {
+    promptAllowed: [...lv.promptAllowed, ...beyond.map((b) => BEYOND_CARD[b].allow)],
+    promptForbidden: lv.promptForbidden.filter((line) => !beyond.some((b) => BEYOND_CARD[b].drop.test(line))),
+  };
+}
+
 /** Tokens proibidos do texto, sem repetição, na ordem em que aparecem */
-export function findForbiddenTokens(text: string, level: number): string[] {
+export function findForbiddenTokens(text: string, level: number, beyond: Beyond[] = []): string[] {
   const tokens = tokenize(text);
   const found: string[] = [];
   tokens.forEach((t, i) => {
-    if (isTokenForbidden(t, level, tokens[i - 1], tokens[i + 1], tokens[i + 2]) && !found.includes(t)) found.push(t);
+    if (isTokenForbidden(t, level, tokens[i - 1], tokens[i + 1], tokens[i + 2]) && !found.includes(t) && !beyond.some((b) => isFreed(t, b))) found.push(t);
   });
   return found;
 }

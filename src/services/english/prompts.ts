@@ -8,7 +8,8 @@
 
 import type { ContractType, ForgeItem, ForgeTarget, LetterGenre, MerchantStep, NoteErrorTag, NoteInfo } from '../../types/english';
 import { MERCHANT_CATALOGS, RELATION_EN, type MerchantCatalogs } from '../../config/englishBase';
-import { FORGE_TAG_TARGETS, NUMBER_WORDS, letterWordRange, levelFor, type EnglishLevel } from '../../config/englishLevels';
+import { FORGE_TAG_TARGETS, NUMBER_WORDS, cardFor, letterWordRange, levelFor, type EnglishLevel } from '../../config/englishLevels';
+import type { Beyond } from '../../config/englishUnits';
 
 export interface BuiltPrompt {
   system: string;
@@ -45,7 +46,10 @@ export interface LetterPromptInput extends PromptInputBase {
   unitPattern?: string;
 }
 
-export type NotePromptInput = PromptInputBase;
+export interface NotePromptInput extends PromptInputBase {
+  /** O assunto do dia: o modelo usa, e o que ele tem acima do cartão fica liberado. */
+  unit?: { name: string; lesson: string; beyond?: Beyond[] };
+}
 
 export interface ForgePromptInput extends PromptInputBase {
   target: ForgeTarget;
@@ -210,23 +214,24 @@ const LETTER_QUESTION_WORDS: Record<1 | 2 | 3, { allowed: string; never: string 
   3: { allowed: 'what, where, who, which, why, how many, is/are, do/does, can, was/were, must', never: 'did, will, would, should' },
 };
 
-function levelCard(lv: EnglishLevel): string {
+function levelCard(lv: EnglishLevel, beyond: Beyond[] = []): string {
+  const card = cardFor(lv, beyond);
   return [
     `LEVEL CARD (level ${lv.level} of 3)`,
     'Allowed grammar:',
-    bullet(lv.promptAllowed),
+    bullet(card.promptAllowed),
     'Forbidden (never use, not even in questions or options):',
-    bullet(lv.promptForbidden),
+    bullet(card.promptForbidden),
     `Maximum words per sentence: ${lv.maxWords}. Numbers 1-20 are written as words (two, three).`,
   ].join('\n');
 }
 
-function commonSystem(lv: EnglishLevel, role: string): string {
+function commonSystem(lv: EnglishLevel, role: string, beyond: Beyond[] = []): string {
   return [
     `You write English learning content for a 10-year-old Brazilian beginner who plays a Minecraft-style game about building a base. ${role}`,
     'Learner-facing text is simple English inside the level card. Every translation, hint, rule and explanation is in Brazilian Portuguese (pt-BR).',
     'Reply with ONE JSON object only, no markdown, no comments, exactly the keys of the schema.',
-    levelCard(lv),
+    levelCard(lv, beyond),
   ].join('\n\n');
 }
 
@@ -336,9 +341,10 @@ function notePrompt(input: NotePromptInput): BuiltPrompt {
   const lv = levelFor(input.level);
   const [sMin, sMax] = lv.noteSentences;
   const sentences = sMin === sMax ? `${sMin}` : `${sMin}-${sMax}`;
-  const system = commonSystem(lv, 'You create a short writing task: the learner writes a real-life note in English from a brief in Portuguese. The note always teaches two things: the English of the level, and one home/school/football habit (homework first, ask politely, help at home, wait, say sorry, tell the truth). Never a mine shopping list (no torches, swords, pickaxes, caves, tunnels).');
+  const system = commonSystem(lv, 'You create a short writing task: the learner writes a real-life note in English from a brief in Portuguese. The note always teaches two things: the English of the level, and one home/school/football habit (homework first, ask politely, help at home, wait, say sorry, tell the truth). Never a mine shopping list (no torches, swords, pickaxes, caves, tunnels).', input.unit?.beyond);
   const user = [
     commonUser(input),
+    ...(input.unit ? [`Today's grammar, in Portuguese: "${input.unit.name}". ${input.unit.lesson} The model MUST use this grammar in at least two sentences, and the brief must ask for it naturally.`] : []),
     'The brief is in Portuguese and asks the learner to write a note with exactly 3 pieces of information:',
     bullet(lv.noteInfoKinds.map((k, i) => `info ${i + 1}: ${k}`)),
     'Rules:',

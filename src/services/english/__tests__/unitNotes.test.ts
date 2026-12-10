@@ -1,13 +1,14 @@
 import { expect, run, test } from './harness';
 import { UNIT_ORDER, unitById } from '../../../config/englishUnits';
+import { cardFor, findForbiddenTokens, levelFor } from '../../../config/englishLevels';
 import { noteFromUnit } from '../units';
 import { allPegsOn, pegLit, trayForStage } from '../notePlay';
 import { normalizedTokens } from '../notePrecheck';
 
-const notes = UNIT_ORDER.flatMap((id) => [noteFromUnit(unitById(id), 0), noteFromUnit(unitById(id), 1)]);
+const notes = UNIT_ORDER.flatMap((id) => unitById(id).notes.map((_, i) => noteFromUnit(unitById(id), i)));
 
 test('recado da unidade: a frase-guia acende os três pregos, e o quadro vazio nenhum', () => {
-  expect(notes.length).toBe(20);
+  expect(notes.length).toBe(50);
   for (const n of notes) {
     expect(n.mustInclude.length).toBe(3);
     if (!allPegsOn(n.model, n.mustInclude)) throw new Error(`frase-guia não acende tudo: ${n.model}`);
@@ -41,6 +42,21 @@ test('recado da unidade: no degrau "escrever" o banco aparece com as palavras da
   expect(tray.includes('there') && !tray.includes('There')).toBe(true);
   const leo = noteFromUnit(unitById('u7'), 1);
   expect(trayForStage(1, leo.model, leo.wordBank).includes('Leo')).toBe(true);
+});
+
+test('assunto acima do cartão: o recado dele passa no próprio assunto e não passa sem ele', () => {
+  for (const id of UNIT_ORDER) {
+    const u = unitById(id);
+    if (!u.mark) continue;
+    for (const n of u.notes) {
+      if (!new RegExp(u.mark, 'i').test(n.model)) throw new Error(`${id}: o modelo não usa o assunto: ${n.model}`);
+      const left = findForbiddenTokens(n.model, u.level, u.beyond);
+      if (left.length) throw new Error(`${id}: ainda proibido ${left.join()} em ${n.model}`);
+    }
+    const card = cardFor(levelFor(u.level), u.beyond);
+    if (card.promptForbidden.length >= levelFor(u.level).promptForbidden.length) throw new Error(`${id}: o cartão não abriu`);
+  }
+  expect(findForbiddenTokens('I played soccer.', 2)).toEqual(['played']);
 });
 
 void run();

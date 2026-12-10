@@ -5,6 +5,7 @@
 // Só a primeira batida paga; a segunda é treino; depois a peça certa brilha e ele mesmo põe no lugar.
 // No fim, até 2 barras de assuntos antigos: não pagam nem tiram material, mexem no brilho da medalha.
 // As barras rachadas voltam uma vez no fim (só treino).
+// A escada: a mesma frase sabe ser de escolher, de montar ou de escrever. Dois acertos seguidos pedem mais; um erro pede menos.
 // ========================================
 
 import React, { useEffect, useMemo, useRef, useState } from 'react';
@@ -14,12 +15,12 @@ import { unitById } from '../../../../config/englishUnits';
 import { FORJA, FORJA_ALL, lingote, type BarState } from '../../../../config/forja';
 import { useSound } from '../../../../contexts/SoundContext';
 import { barTokens, clueOf, isPair } from '../../../../services/english/clue';
-import { piecesOrder } from '../../../../services/english/forgeMolds';
+import { kindFor, piecesOrder, playedItems, stepAfter } from '../../../../services/english/forgeLadder';
 import { medalsOf, type MedalState } from '../../../../services/english/review';
 import { seedFromString } from '../../../../services/english/shuffle';
 import { playText, prefetchAudio, stopAudio } from '../../../../services/englishTts';
 import { readingMs } from '../../../../services/quiz/provaRules';
-import type { ForgeItem, ForgeLesson as Lesson } from '../../../../types/english';
+import type { ForgeItem, ForgeKind, ForgeLesson as Lesson } from '../../../../types/english';
 import type { ContractScreenProps } from './ContractShell';
 import { BarBox, Broken, Plate, Word, useFlight, useGapX, useSmith, useSwing } from './ForgeBar';
 import ForgeLesson from './ForgeLesson';
@@ -53,11 +54,16 @@ const lessonOf = (id: string): Lesson => {
 };
 
 const askOf = (item: ForgeItem): string => {
-  if (item.kind === 'scramble') return 'Monte a frase na ordem certa.';
+  if (item.kind === 'scramble') return item.decoy ? 'Monte a frase. Uma peça não serve!' : 'Monte a frase na ordem certa.';
   if (item.kind === 'gap') return isPair(item) ? 'Qual frase está certa?' : 'Qual peça completa a barra?';
   const hint = /\((.+?)\)/.exec(item.prompt)?.[1];
-  return hint ? `Grave "${hint}" do jeito certo.` : 'Grave a palavra que falta.';
+  if (!hint) return 'Grave a palavra que falta.';
+  const listed = hint.split(/, | ou /).some((w) => item.accepted.includes(w));
+  return listed ? `Grave a certa: ${hint}?` : `Grave "${hint}" do jeito certo.`;
 };
+
+/** As peças da mesa. Na de montar, a última é a errada. */
+const wordsOf = (item: ForgeItem): string[] => (item.kind === 'scramble' ? [...item.words, ...(item.decoy ? [item.decoy] : [])] : []);
 
 const readText = (item: ForgeItem): string => {
   if (item.kind === 'scramble') return item.words.join(' ');
@@ -71,10 +77,13 @@ const ForgeContract: React.FC<ContractScreenProps<'forge'>> = ({ contract, base,
   const flight = useFlight();
   const gap = useRef<HTMLSpanElement>(null);
 
-  const items = contract.content.items;
+  const { ladder, start = 2 } = contract.content;
+  /** Que forma cada frase tomou. A próxima só se decide quando a de agora termina. */
+  const [kinds, setKinds] = useState<ForgeKind[]>(() => (ladder?.[0] ? [kindFor(ladder[0], start)] : []));
+  const items = useMemo(() => playedItems(contract.content, kinds), [contract.content, kinds]);
   /** As do assunto de hoje. As antigas vêm depois e não entram na conta do material nem do selo. */
   const mainCount = items.filter((it) => !it.old).length;
-  const tiles = useMemo(() => items.map((it, i) => (it.kind === 'scramble' ? piecesOrder(it.words, seedFromString(`${contract.id}|${contract.version}|${i}|${it.answer}`)) : [])), [items, contract.id, contract.version]);
+  const tiles = useMemo(() => items.map((it, i) => (it.kind === 'scramble' ? piecesOrder(wordsOf(it), seedFromString(`${contract.id}|${contract.version}|${i}|${it.answer}`)) : [])), [items, contract.id, contract.version]);
   const [medals] = useState(() => medalsOf(base));
   const [phase, setPhase] = useState<Phase>('main');
   const [order, setOrder] = useState<number[]>(() => items.map((_, i) => i));
@@ -98,7 +107,7 @@ const ForgeContract: React.FC<ContractScreenProps<'forge'>> = ({ contract, base,
   const [hot, setHot] = useState(false);
   const [hits, setHits] = useState<{ n: number; good: boolean }>({ n: 0, good: false });
   const [leaving, setLeaving] = useState(false);
-  const [lessonOpen, setLessonOpen] = useState(() => (contract.content.dayInUnit ?? 1) === 1 && Boolean(contract.content.lesson));
+  const [lessonOpen, setLessonOpen] = useState(() => Boolean(contract.content.lesson) && (contract.content.lessonFirst ?? (contract.content.dayInUnit ?? 1) === 1));
   const [lessonViews, setLessonViews] = useState(0);
   const missRow = useRef(0);
   const busy = useRef(false);
@@ -107,13 +116,15 @@ const ForgeContract: React.FC<ContractScreenProps<'forge'>> = ({ contract, base,
 
   useEffect(() => {
     for (const src of FORJA_ALL) { const im = new Image(); im.src = src; }
-    prefetchAudio(items.map(fullSentence));
+    prefetchAudio(contract.content.items.map(fullSentence));
     return () => stopAudio();
-  }, [items]);
+  }, [contract.content]);
 
   const cur = order[pos]!;
   const item = items[cur]!;
-  const old = item.old ?? null;
+  const words = wordsOf(item);
+  // na Ferraria misturada, toda barra é de um assunto que já tem medalha
+  const old = item.old ?? (item.from ? { unit: item.from } : null);
   const unit = old?.unit ?? contract.content.unitId ?? 'u1';
   const lesson = old ? lessonOf(old.unit) : contract.content.lesson;
   const wasState = old ? medals.find((m) => m.unit === old.unit)?.state ?? 'now' : 'now';
@@ -194,16 +205,20 @@ const ForgeContract: React.FC<ContractScreenProps<'forge'>> = ({ contract, base,
       while (k < row.length && row[k] === k) k++;
       setFused(k);
       setBuilt(row.slice(0, k));
+      // a peça errada racha e sai da mesa
+      const bad = item.words.length;
+      if (row.includes(bad)) { setBroken([bad]); setCrack((c) => ({ n: (c?.n ?? 0) + 1, text: words[bad]! })); }
     });
   };
   const pushWord = (idx: number, el: Element): void => {
-    if (item.kind !== 'scramble' || !ready() || built.includes(idx)) return;
+    if (item.kind !== 'scramble' || !ready() || built.includes(idx) || broken.includes(idx) || built.length >= item.words.length) return;
     if (guided && idx !== built.length) return;
     flight.from(el);
     sealSfx(snd, 'pega');
     const row = [...built, idx];
+    setCrack(null);
     setBuilt(row);
-    if (snd) void playText(item.words[idx]!);
+    if (snd) void playText(words[idx]!);
     if (guided && row.length === item.words.length) strikeWords(row);
   };
   const popWord = (k: number): void => {
@@ -228,7 +243,7 @@ const ForgeContract: React.FC<ContractScreenProps<'forge'>> = ({ contract, base,
       max: mainCount,
       materialEarned: forgeMaterial(score),
       // wrongItems: índices lidos por englishAi.yesterdayMistakes (2 deles voltam na Ferraria de amanhã)
-      details: { perItem: earned, wrongItems: wrongIdx, redo: wrongIdx, redoCorrect, target: contract.content.target, msPerItem: msPerItem.current, lessonViews },
+      details: { perItem: earned, wrongItems: wrongIdx, redo: wrongIdx, redoCorrect, ...(ladder ? { kinds, start } : {}), target: contract.content.target, msPerItem: msPerItem.current, lessonViews },
     });
   };
 
@@ -241,7 +256,11 @@ const ForgeContract: React.FC<ContractScreenProps<'forge'>> = ({ contract, base,
     setTries(0); setGuided(false); setResolved(null); setPlaced(null); setBroken([]); setCrack(null);
     setBuilt([]); setFused(0); setTyped(''); setHot(false);
     itemStart.current = 0;
-    if (pos + 1 >= order.length) { setPhase('redo'); setOrder(missed); setPos(0); } else setPos(pos + 1);
+    if (pos + 1 >= order.length) { setPhase('redo'); setOrder(missed); setPos(0); } else {
+      const slot = phase === 'main' ? ladder?.[pos + 1] : undefined;
+      if (slot) setKinds([...kinds, kindFor(slot, stepAfter(start, earned.slice(0, pos + 1).map((e) => e === 1)), kinds[pos])]);
+      setPos(pos + 1);
+    }
     // dois erros seguidos: o Ferreiro mostra a lição antes da próxima
     if (missRow.current >= 2) { missRow.current = 0; setLessonOpen(true); }
   };
@@ -249,18 +268,20 @@ const ForgeContract: React.FC<ContractScreenProps<'forge'>> = ({ contract, base,
   const wrongNow = tries > 0 && !solved;
   const lit = wrongNow ? clueOf(unit, item) : [];
   const ask = askOf(item);
-  const says = resolved === 'correct' ? 'Barra pronta!' : tries > 0 ? item.rule : phase === 'redo' ? `Esta rachou. ${ask}` : ask;
+  const says = resolved === 'correct' ? item.pt ?? 'Barra pronta!' : tries > 0 ? item.rule : phase === 'redo' ? `Esta rachou. ${ask}` : ask;
+  // a linha pequena: a medalha, se a barra mexe numa; senão, a tradução quando a barra foi consertada
+  const aside = item.from && tries === 0 && wasState !== 'dull' ? '' : old && phase === 'main' ? OLD_SAYS(wasState, medalState, tries > 0) : resolved === 'correct' && item.pt ? 'Barra pronta!' : resolved === 'fixed' ? item.pt ?? '' : '';
 
   const bar = (): React.ReactNode => {
     if (item.kind === 'scramble') {
       return (
         <>
           {built.map((wi, k) => (
-            <button key={wi} type="button" className={`fg-posta${k < fused ? ' is-presa' : ''}`} onClick={() => popWord(k)} aria-label={item.words[wi]}>
-              <span className="fg-voa" ref={k === built.length - 1 ? flight.land : undefined}><Plate text={item.words[wi]!} look={solved || k < fused ? 'pronta' : 'quente'} /></span>
+            <button key={wi} type="button" className={`fg-posta${k < fused ? ' is-presa' : ''}`} onClick={() => popWord(k)} aria-label={words[wi]}>
+              <span className="fg-voa" ref={k === built.length - 1 ? flight.land : undefined}><Plate text={words[wi]!} look={solved || k < fused ? 'pronta' : 'quente'} /></span>
             </button>
           ))}
-          {built.length < item.words.length && <span key="vaga" className={`fg-vaga${wrongNow ? ' is-pedindo' : ''}`} data-testid="scramble-line" />}
+          {built.length < item.words.length && <span key="vaga" className={`fg-vaga${wrongNow ? ' is-pedindo' : ''}`} data-testid="scramble-line">{crack && <Broken key={crack.n} text={crack.text} />}</span>}
         </>
       );
     }
@@ -310,7 +331,7 @@ const ForgeContract: React.FC<ContractScreenProps<'forge'>> = ({ contract, base,
     const full = item.kind === 'scramble' ? built.length === item.words.length : typed.trim().length > 0;
     return (
       <>
-        {item.kind === 'scramble' && tiles[cur]!.map((wi) => piece(wi, item.words[wi]!, built.includes(wi), guided && wi === built.length, `block-${wi}`, (el) => pushWord(wi, el)))}
+        {item.kind === 'scramble' && tiles[cur]!.map((wi) => piece(wi, words[wi]!, built.includes(wi) || broken.includes(wi), guided && wi === built.length, `block-${wi}`, (el) => pushWord(wi, el)))}
         {!(guided && item.kind === 'scramble') && (
           <span className="fg-acoes">
             {item.kind === 'scramble' && <button type="button" className="mc-btn mc-btn-dark fg-volta" disabled={built.length <= fused} onClick={() => popWord(built.length - 1)} aria-label="Desfazer"><img src={FORJA.volta} alt="" draggable={false} /></button>}
@@ -344,7 +365,7 @@ const ForgeContract: React.FC<ContractScreenProps<'forge'>> = ({ contract, base,
         <>
           <div className="fg-fala" aria-live="polite">
             {old && <span className="fg-medalha" data-testid="forge-old" data-state={medalState}><MedalPic key={medalState} unit={old.unit} state={medalState} className={medalState === 'won' && tries > 0 ? 'is-nova' : ''} /></span>}
-            <span data-testid={tries > 0 ? 'forge-rule' : undefined}>{old && phase === 'main' && <small>{OLD_SAYS(wasState, medalState, tries > 0)}</small>}{says}</span>
+            <span data-testid={tries > 0 ? 'forge-rule' : undefined}>{aside && <small>{aside}</small>}{says}</span>
           </div>
           <BarBox key={`${phase}${pos}`} bench={bench} done={solved} className="fg-chega" testid={`forge-item-${cur}`}>{bar()}</BarBox>
           <div className="fg-baixo" key={`b${phase}${pos}`} style={{ top: bench.coals.top, height: bench.coals.height }}>{coals()}</div>

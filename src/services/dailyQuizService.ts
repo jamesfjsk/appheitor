@@ -27,7 +27,8 @@ import { avoidQuestionsFromRecent, type DedupeNeedle } from './quiz/dedupe';
 import { challengeLine, type ChallengeItem } from './quiz/challengeLine';
 import { pickTheme, rotationProfileFrom, type ThemeHistoryEntry } from './quiz/rotation';
 import { letterLevelOf } from './english/letterLevel';
-import { currentUnit } from './english/units';
+import { studyUnit } from './english/review';
+import type { BaseDoc } from '../types/english';
 import { unitById } from '../config/englishUnits';
 
 export type { QuizAbout, QuizTiming };
@@ -334,17 +335,16 @@ async function buildAndSave(userId: string, date: string, today: string, count: 
   const challenge = challengeLine(await loadChallengeItems(userId, today), today) ?? undefined;
   const baseSnap = await getDoc(doc(db, 'englishBase', userId));
   const rawBase = baseSnap.exists()
-    ? (baseSnap.data() as { level?: number; letterLevel?: 1 | 2 | 3; unit?: { id?: string } })
+    ? (baseSnap.data() as { level?: number; letterLevel?: 1 | 2 | 3; unit?: { id?: string }; units?: BaseDoc['units'] })
     : {};
   const panelLevel = rawBase.level === 1 || rawBase.level === 2 || rawBase.level === 3 ? rawBase.level : 1;
   const letter = rawBase.letterLevel === 1 || rawBase.letterLevel === 2 || rawBase.letterLevel === 3
     ? { letterLevel: rawBase.letterLevel }
     : null;
-  const open = currentUnit(
-    { unit: rawBase.unit?.id ? { id: rawBase.unit.id, startedOn: date, forges: [] } : undefined },
+  const unit = unitById(studyUnit(
+    { unit: rawBase.unit?.id ? { id: rawBase.unit.id, startedOn: date, forges: [] } : undefined, units: rawBase.units },
     date,
-  );
-  const unit = unitById(open.id);
+  ));
   const generated = await generateDailyQuiz({
     seed: pick.theme,
     count,
@@ -357,7 +357,8 @@ async function buildAndSave(userId: string, date: string, today: string, count: 
     review,
     ...(challenge ? { challenge } : {}),
     englishLevel: letterLevelOf(letter, panelLevel),
-    englishUnit: `${unit.name}: ${unit.lesson}`,
+    // a prova ainda não aceita passado nem -ing: nesses assuntos ela segue o nível, sem a regra do dia
+    englishUnit: unit.beyond ? undefined : `${unit.name}: ${unit.lesson}`,
   });
   const theme: DailyQuizTheme = {
     ...generated.theme,

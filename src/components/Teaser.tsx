@@ -1,4 +1,4 @@
-import { DIAMANTE, PICARETA, TOCHA } from '../config/arte';
+import { DIAMANTE, GOLD, PICARETA, TOCHA } from '../config/arte';
 import React, { useEffect, useRef, useState } from 'react';
 import ComicBackdrop from './common/ComicBackdrop';
 import { createTeaserMusic, type TeaserMusic } from './teaserMusic';
@@ -19,7 +19,7 @@ const COMING = [
   { icon: '/assets/village/buildings/fornalha-1.png', title: 'A Vila', text: 'Cada missão do dia rende material para construir a sua base.' },
   { icon: '/assets/village/items/chest_daily.png', title: 'Baú do Dia', text: 'Fechou todas as missões? O baú abre à noite.' },
   { icon: '/assets/village/items/lantern.png', title: 'A Mina', text: 'Contratos em inglês com o Comerciante, o Ferreiro e o Sábio.' },
-  { icon: '/assets/village/rewards/dinheiro.png', title: 'Cofrinho', text: 'Guarde gold para algo grande e veja ele render.' },
+  { icon: GOLD, title: 'Cofrinho', text: 'Guarde gold para algo grande e veja ele render.' },
 ];
 
 type Sfx = { hit: () => void; win: () => void };

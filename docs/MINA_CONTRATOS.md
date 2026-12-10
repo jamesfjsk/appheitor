@@ -339,3 +339,18 @@ Tudo da Ferraria acontece na mesma cena; nenhum passo volta ao quadro marrom.
 - **Conta do material, do selo e da revisão: não mudou.** Só a primeira batida vale.
 - **Arquivos:** `ForgeContract` (o jogo), `ForgeBar` (peças, golpe e passos), `ForgeLesson`, `ForgeDone`, `src/styles/forja.css`. Arte em `public/assets/village/forja/`, fontes em `design/forja-2026-12/`.
 - **Teste:** no painel Teste dá para escolher o assunto antes de "Quase um selo".
+
+### 9.11 A progressão da Ferraria (10/12/2026)
+
+Substitui as listas e os moldes sorteados do §9.3. O que o §9.9 e o §9.10 dizem da cena continua valendo.
+
+- **Banco escrito à mão:** 20 assuntos, 36 frases cada, 6 por dia. A ordem é fixa por criança e assunto: em 6 dias nenhuma frase se repete. As regras do assunto ficam espalhadas pelos dias. Nada é gerado por IA na hora: uma barra com duas respostas certas ensina errado.
+- **A escada.** Cada frase sabe ser até 4 barras: (1) escolher entre 2, (2) escolher entre 3, (3) montar com uma peça errada no meio, (4) escrever. Dois acertos seguidos sobem um degrau, um erro desce um. No alto, montar e escrever se alternam.
+- **Degrau do começo:** 2, no normal; 3, se o assunto anterior foi vencido no primeiro dia, e no "Tudo misturado"; 1, depois de um dia com 2 acertos ou menos.
+- **Lição** abre sozinha no primeiro dia do assunto e depois de um dia ruim.
+- **Medalha:** 5 de 6 de primeira em 2 dias, como antes. **Ou no primeiro dia**, com 6 de 6 e pelo menos 4 barras de montar ou escrever. A medalha de um dia só é revista em 3 dias, não em 7. Depois de 6 Ferrarias sem medalha, o assunto passa e volta na revisão.
+- **Tudo misturado (`mix`):** depois do assunto 20, 6 barras de 6 assuntos. Primeiro os de medalha sem brilho, depois os que ele não vê há mais tempo. Paga material e mexe no brilho.
+- **Tradução** da frase aparece quando a barra fica pronta.
+- **Recado** de um assunto acima do cartão do nível libera a gramática daquele assunto (`beyond`). A Carta e o quiz não mudam por causa dele.
+- **Arquivos:** `src/data/forge/frases1.ts` e `frases2.ts`, `forgeBank.ts`, `forgeLadder.ts`, `forgeMolds.ts`, `units.ts`, `review.ts`, `src/config/englishUnits2.ts`. Testes em `forgeBank.test.ts`, `forgeUnits.test.ts` e `forgeReview.test.ts`.
+- **Teste:** painel Teste, Ferraria: escolher o assunto e tocar em "Assunto novo" ou "Quase um selo".

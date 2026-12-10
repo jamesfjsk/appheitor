@@ -26,7 +26,7 @@ import type {
 } from '../../types/english';
 import { LEVELS, levelFor, type LevelNumber } from '../../config/englishLevels';
 import { BUILDINGS, CONTRACT_ICONS, CONTRACT_LABELS, MATERIALS, MATERIAL_ICONS, MATERIAL_LABELS, baseLevel } from '../../config/englishBase';
-import { unitById } from '../../config/englishUnits';
+import { MIX, unitById } from '../../config/englishUnits';
 import { letterLevelOf } from '../../services/english/letterLevel';
 import { nextMerchantLevel } from '../../services/english/merchantRoom';
 import { currentUnit, dayInUnit } from '../../services/english/units';
@@ -653,7 +653,6 @@ const UsageCard = ({ usage, month, capReached, nearCap }: UsageCardProps) => {
 
 const HowHeGoes = ({ base, recent, today }: { base: BaseDoc | null; recent: DailyPlan[] | null; today: string }) => {
   const unit = currentUnit(base, today);
-  const info = unitById(unit.id);
   const day = dayInUnit(unit, today);
   const book = base?.units ?? {};
   const sealed = Object.entries(book).filter(([, row]) => row.sealedOn);
@@ -707,10 +706,10 @@ const HowHeGoes = ({ base, recent, today }: { base: BaseDoc | null; recent: Dail
     <div className="bg-white rounded-2xl border border-gray-200 p-6" data-testid="english-how">
       <h2 className="text-xl font-bold text-gray-900">Inglês: como ele vai</h2>
       <p className="mt-3 text-sm text-gray-800">
-        Unidade {info.name}, dia {day}. Ferrarias: {unit.forges.length === 0 ? 'ainda nenhuma nesta unidade.' : unit.forges.map((row) => `${fmtDate(row.date)} ${row.first}/${row.max}`).join(' · ')}
+        {unit.id === MIX ? 'Terminou os 20 assuntos: cada Ferraria agora mistura 6 deles.' : `Unidade ${unitById(unit.id).name}, dia ${day}.`} Ferrarias: {unit.forges.length === 0 ? 'ainda nenhuma nesta unidade.' : unit.forges.map((row) => `${fmtDate(row.date)} ${row.first}/${row.max}`).join(' · ')}
       </p>
       <p className="mt-2 text-sm text-gray-800">
-        Seladas: {sealed.length ? sealed.map(([id, row]) => `${nameOf(id)} (${fmtDate(row.sealedOn ?? '')}${row.dull ? ', errou na revisão' : ''})`).join(' · ') : 'nenhuma ainda.'}
+        Seladas: {sealed.length ? sealed.map(([id, row]) => `${nameOf(id)} (${fmtDate(row.sealedOn ?? '')}${row.quick ? ', no primeiro dia' : ''}${row.dull ? ', errou na revisão' : ''})`).join(' · ') : 'nenhuma ainda.'}
         {' '}Para rever: {review.length ? review.map(([id]) => nameOf(id)).join(' · ') : 'nenhuma.'}
       </p>
       <p className="mt-2 text-sm text-gray-800">

@@ -26,7 +26,7 @@ Conteúdo do §9 de `docs/MINA_CONTRATOS.md`, escrito pelo líder em 30/09/2026.
 
 ## Ordem
 
-U1 → U10, uma de cada vez. O banco do nível 3 vem quando ele selar a U10.
+U1 → U10, uma de cada vez. Depois da U10 vêm as U11 a U20, em `INGLES_UNIDADES_2.md`.
 
 ---
 

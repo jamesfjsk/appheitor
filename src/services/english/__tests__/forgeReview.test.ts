@@ -1,17 +1,19 @@
 import { expect, run, test } from './harness';
 import { UNIT_ORDER } from '../../../config/englishUnits';
 import type { BaseDoc, ForgeItem } from '../../../types/english';
-import { checkForgeItem, forgeItemsFor, oldBarOf, piecesOrder, soleAnswer } from '../forgeMolds';
+import { piecesOrder } from '../forgeLadder';
+import { checkForgeItem, forgeSlotsFor, oldBarOf, soleAnswer } from '../forgeMolds';
 import { closeForge, medalsAfter, medalsOf, oldBarsFor, queueAfter, unitsDue } from '../review';
 import { dayInUnit } from '../units';
 
 type Book = Pick<BaseDoc, 'unit' | 'units' | 'reviewQueue'>;
+const barsOf = (unit: string, day: number, seed: number): ForgeItem[] => forgeSlotsFor(unit, day, 1, seed).map((s) => s.gap);
 const bar = (unit: string): ForgeItem => oldBarOf(unit, 3, 7);
 const open = (id: string): Book['unit'] => ({ id, startedOn: '2026-12-01', forges: [] });
 
 test('medalhas: ganha, sem brilho, atual e apagada', () => {
   const m = medalsOf({ unit: { id: 'u4', startedOn: '2026-12-01', forges: [{ date: '2026-12-02', first: 5, max: 6 }, { date: '2026-12-03', first: 2, max: 6 }] }, units: { u1: { sealedOn: '2026-10-11' }, u2: { sealedOn: '2026-10-30', dull: true }, u3: { review: true } } });
-  expect(m.map((x) => x.state).join(' ')).toBe('won dull dull now todo todo todo todo todo todo');
+  expect(m.map((x) => x.state).join(' ')).toBe(['won dull dull now', ...Array(16).fill('todo')].join(' '));
   expect(m[3].days).toBe(1);
   expect(medalsOf(null).map((x) => x.state).slice(0, 2)).toEqual(['now', 'todo']);
 });
@@ -33,19 +35,17 @@ test('no máximo 2 barras antigas: uma de medalha e uma que ele errou', () => {
   expect(oldBarsFor({ unit: open('u1') }, '2026-12-10', bar)).toEqual([]);
 });
 
-test('a Ferraria tem as 6 do assunto e as antigas no fim, com a marca', () => {
+test('as barras antigas levam a marca e nunca são de montar', () => {
   const old = oldBarsFor({ unit: open('u5'), units: { u1: { sealedOn: '2026-10-11' }, u2: { sealedOn: '2026-10-30' } } }, '2026-12-10', bar);
-  const items = forgeItemsFor('u5', 1, 99, old);
-  expect(items).toHaveLength(8);
-  expect(items.map((x) => x.old?.unit ?? '-').join('')).toBe('------u1u2');
-  expect(items.slice(6).every((x) => x.kind !== 'scramble')).toBe(true);
+  expect(old.map((x) => x.old?.unit)).toEqual(['u1', 'u2']);
+  expect(old.every((x) => x.kind !== 'scramble')).toBe(true);
 });
 
 test('toda barra antiga passa no validador e tem uma resposta só', () => {
   const bad: string[] = [];
   for (const id of UNIT_ORDER) for (let d = 0; d < 12; d++) {
     const item = oldBarOf(id, d, d * 31);
-    const p = checkForgeItem(id, item);
+    const p = checkForgeItem(item);
     if (p.length || !soleAnswer(item)) bad.push(`${id} d${d} ${p.join()}`);
   }
   expect(bad).toEqual([]);
@@ -75,7 +75,7 @@ test('assunto que passou sem selo ganha a medalha em 3 dias certos', () => {
 });
 
 test('a barra errada volta em 1, 3 e 7 dias, e errar de novo volta para 1', () => {
-  const item = forgeItemsFor('u5', 1, 5)[2];
+  const item = barsOf('u5', 1, 5)[2]!;
   let q = queueAfter([], [{ unit: 'u5', item, ok: false }], '2026-12-10');
   expect([q.length, q[0].box, q[0].due]).toEqual([1, 1, '2026-12-11']);
   const back = (): ForgeItem => ({ ...q[0].item, old: { unit: 'u5', key: q[0].key } });
@@ -90,7 +90,7 @@ test('a barra errada volta em 1, 3 e 7 dias, e errar de novo volta para 1', () =
 });
 
 test('fechar a Ferraria: sela, abre o próximo assunto no dia 1 e não conta plano velho', () => {
-  const items = forgeItemsFor('u5', 2, 3);
+  const items = barsOf('u5', 2, 3);
   const base: Book = { unit: { id: 'u5', startedOn: '2026-12-01', forges: [{ date: '2026-12-08', first: 6, max: 6 }] }, units: {} };
   const done = closeForge(base, { date: '2026-12-10', unitId: 'u5', items, perItem: [1, 1, 1, 1, 1, 0], first: 5, max: 6 });
   expect(done.seals).toEqual(['u5']);
@@ -102,11 +102,11 @@ test('fechar a Ferraria: sela, abre o próximo assunto no dia 1 e não conta pla
   expect([stale.unit.id, stale.unit.forges.length, stale.seals.length]).toEqual(['u6', 0, 0]);
 });
 
-test('as peças nunca vêm na ordem da frase, e a certa de 2 opções não fica sempre no mesmo lugar', () => {
+test('as peças nunca vêm na ordem da frase, e a certa não fica sempre no mesmo lugar', () => {
   for (let s = 0; s < 200; s++) expect(piecesOrder(['I want', 'to play', 'soccer'], s).join()).not.toBe('0,1,2');
   const at = new Set<number>();
-  for (let s = 2; s < 60; s++) for (const item of forgeItemsFor('u10', 2, s)) if (item.kind === 'gap' && item.options.length === 2) at.add(item.answer);
-  expect([...at].sort()).toEqual([0, 1]);
+  for (let s = 2; s < 60; s++) for (const item of barsOf('u10', 2, s)) if (item.kind === 'gap' && item.options.length === 3) at.add(item.answer);
+  expect([...at].sort()).toEqual([0, 1, 2]);
 });
 
 void run();

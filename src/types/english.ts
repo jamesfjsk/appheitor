@@ -123,10 +123,30 @@ export interface ForgeOld {
 }
 
 export type ForgeItem = (
-  | { kind: 'scramble'; words: string[]; answer: string; rule: string; audio?: string }
+  /** `decoy`: peça errada que fica na brasa junto com as certas. */
+  | { kind: 'scramble'; words: string[]; decoy?: string; answer: string; rule: string; audio?: string }
   | { kind: 'gap'; sentence: string; options: string[]; answer: number; rule: string }
   | { kind: 'typed'; prompt: string; sentence: string; accepted: string[]; rule: string }
-) & { old?: ForgeOld };
+) & {
+  old?: ForgeOld;
+  /** Tradução, mostrada quando a barra fica pronta. */
+  pt?: string;
+  /** Palavras da frase que acendem no erro. Sem isto, quem escolhe é clue.ts. */
+  clue?: number[];
+  /** Ferraria misturada: de que assunto veio. Vale material e mexe na medalha. */
+  from?: string;
+};
+
+/** As formas de uma barra, da mais fácil para a mais difícil: escolher entre 2, entre 3, montar, escrever. */
+export type ForgeKind = 'choose' | 'gap' | 'build' | 'type';
+export type ForgeStep = 1 | 2 | 3 | 4;
+/** A mesma frase nas formas que ela sabe ter. */
+export interface ForgeSlot {
+  choose: ForgeItem;
+  gap: ForgeItem;
+  build?: ForgeItem;
+  type?: ForgeItem;
+}
 
 export type ForgeItemKind = ForgeItem['kind'];
 
@@ -152,6 +172,12 @@ export interface ForgeContent {
   unitId?: string;
   dayInUnit?: number;
   lesson?: ForgeLesson;
+  /** A escada: as 6 frases do dia em todas as formas. Sem isto (plano antigo), valem as barras de `items`. */
+  ladder?: ForgeSlot[];
+  /** Passo em que a escada começa hoje. */
+  start?: ForgeStep;
+  /** Abre com a lição: assunto novo, ou o último dia foi ruim. */
+  lessonFirst?: boolean;
 }
 
 // ---------- Contratos ----------
@@ -275,8 +301,8 @@ export interface BaseDoc {
   letterWeakStreak?: number;
   /** Unidade aberta. Sem o campo, a próxima Ferraria começa na U1. */
   unit?: { id: string; startedOn: string; forges: { date: string; first: number; max: number }[] };
-  /** `review`: passou sem selo. `dull`: errou na revisão e a medalha perdeu o brilho. `last`: última revisão. `hits`: acertos na revisão de quem passou sem selo. */
-  units?: Record<string, { sealedOn?: string; review?: true; dull?: true; last?: string; hits?: number }>;
+  /** `review`: passou sem selo. `dull`: errou na revisão e a medalha perdeu o brilho. `last`: última revisão. `hits`: acertos na revisão de quem passou sem selo. `quick`: ganhou no primeiro dia, e a primeira revisão vem em 3 dias. */
+  units?: Record<string, { sealedOn?: string; review?: true; dull?: true; last?: string; hits?: number; quick?: true }>;
   /** Nível do Comerciante. Sem o campo, começa pelo desempenho, sob o teto do painel. */
   merchantLevel?: number;
   merchantWeakStreak?: number;

@@ -5,6 +5,13 @@
   border: 0 solid transparent; border-width: 12px 28px; border-image: url('/assets/village/selos/prancha.png') 4 10 fill / 12px 28px / 0 stretch;
   image-rendering: pixelated; --passo: 58px;
 }
+.sl-vira { flex: none; align-self: center; width: 56px; height: 56px; padding: 0; margin: 0 8px; border: 0; background: none; cursor: pointer; image-rendering: pixelated; filter: drop-shadow(0 4px 0 rgba(10, 5, 2, 0.6)); }
+.sl-vira img { width: 100%; height: 100%; object-fit: contain; }
+.sl-vira.is-volta img { transform: scaleX(-1); }
+.sl-vira:disabled { opacity: 0.25; cursor: default; }
+.sl-vira:not(:disabled):hover { filter: drop-shadow(0 4px 0 rgba(10, 5, 2, 0.6)) brightness(1.15); }
+.is-sala .sl-prancha { animation: sl-troca 0.16s steps(4); }
+@keyframes sl-troca { from { opacity: 0.2; transform: translateY(-10px); } }
 .sl-lugar { position: relative; display: block; width: 48px; height: 48px; padding: 2px 0; border: 0; background: url('/assets/village/selos/vaga.png') center / 48px 44px no-repeat; image-rendering: pixelated; }
 button.sl-lugar { cursor: pointer; }
 button.sl-lugar:hover .sl-medalha, .sl-lugar.is-aberta .sl-medalha { translate: 0 -3px; }
@@ -33,6 +40,10 @@ button.sl-lugar:focus-visible { outline: 3px solid #ffe08a; outline-offset: 2px;
 @media (max-width: 720px) {
   .sl-prancha { grid-template-columns: repeat(5, 48px); gap: 12px 8px; border-width: 10px 22px; border-image-width: 10px 22px; padding: 2px 2px 8px; }
   .sl-etiqueta { left: 50%; width: min(280px, 86vw); }
+  /* em pé não há lado livre: as setas ficam embaixo da prancha */
+  .sl-raiz { flex-wrap: wrap; }
+  .sl-raiz .sl-prancha { order: -1; margin: 0 calc(50% - 170px) 6px; }
+  .sl-vira { margin: 0 14px; }
 }
 @media (max-height: 520px) and (min-width: 721px) { .sl-prancha { border-width: 8px 24px; border-image-width: 8px 24px; padding: 0 6px 8px; } }
 
@@ -94,4 +105,4 @@ button.sl-lugar:focus-visible { outline: 3px solid #ffe08a; outline-offset: 2px;
 .sl-comecar img { width: 32px; height: 32px; image-rendering: pixelated; }
 /* em pé, a prancha desce para não dividir a linha com o X; deitado no celular, o botão sai da frente dos dois */
 @media (max-width: 720px) { .sl-cena.is-sala .sl-topo { top: 70px; } }
-@media (max-height: 520px) and (min-width: 721px) { .sl-comecar { left: auto; right: 26px; bottom: 26px; translate: none; } }
+@media (max-height: 520px) and (min-width: 721px) { .is-sala .sl-raiz { padding-right: 56px; } .sl-vira { width: 48px; height: 48px; margin: 0 3px; } .sl-comecar { left: auto; right: 26px; bottom: 26px; translate: none; } }

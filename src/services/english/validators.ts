@@ -19,6 +19,7 @@ import type {
 } from '../../types/english';
 import { MERCHANT_CATALOGS, RELATION_EN, type MerchantCatalogs } from '../../config/englishBase';
 import { LETTER_GENRES, NUMBER_WORDS, findForbiddenTokens, letterWordRange, levelFor, tokenize } from '../../config/englishLevels';
+import type { Beyond } from '../../config/englishUnits';
 import { scrambleWordCap } from './prompts';
 import { gapped, offlineSentences } from './merchantRoom';
 import { missingInfos, normalize, normalizedTokens, singularize } from './notePrecheck';
@@ -417,7 +418,7 @@ export function briefIdeaProblems(brief: string, infos: NoteInfo[]): string[] {
 }
 
 /** model precisa conter as 3 infos (pré-checagem); banco 10-14 sem dígitos; templates do nível quando faltam */
-export function validateNote(raw: unknown, level: number): ValidationResult<NoteContent> {
+export function validateNote(raw: unknown, level: number, beyond: Beyond[] = []): ValidationResult<NoteContent> {
   const lv = levelFor(level);
   const problems: string[] = [];
   const r = isRecord(raw) ? raw : {};
@@ -456,7 +457,7 @@ export function validateNote(raw: unknown, level: number): ValidationResult<Note
       ok = false;
       problems.push(`model não contém: ${missing.map((m) => m.pt).join('; ')}`);
     }
-    const forbidden = findForbiddenTokens(model, lv.level);
+    const forbidden = findForbiddenTokens(model, lv.level, beyond);
     if (forbidden.length) {
       ok = false;
       problems.push(`tokens proibidos no model: ${forbidden.join(', ')}`);
@@ -479,7 +480,7 @@ export function validateNote(raw: unknown, level: number): ValidationResult<Note
     problems.push(`banco com ${wordBank.length} palavras (mínimo ${NOTE_BANK_RANGE[0]})`);
   }
   // O prompt não pede templates: os moldes são os do nível; se a IA mandar, só ficam os com ___ e dentro do nível
-  let templates = strArray(r.templates).filter((t) => t.includes('___') && findForbiddenTokens(t, lv.level).length === 0);
+  let templates = strArray(r.templates).filter((t) => t.includes('___') && findForbiddenTokens(t, lv.level, beyond).length === 0);
   if (templates.length === 0) templates = [...lv.noteTemplates];
   const hint = lv.level === 3 ? str(r.hint) : '';
   if (lv.level === 3 && !hint) problems.push('hint vazio no nível 3');

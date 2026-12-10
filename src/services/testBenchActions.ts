@@ -4,7 +4,7 @@ import { FirestoreService } from './firestoreService';
 import { ensureBase } from './englishBaseService';
 import { dailyQuizId } from './dailyQuizService';
 import { getLevelFromXP, getXPForLevel } from '../utils/levelSystem';
-import { UNIT_ORDER } from '../config/englishUnits';
+import { MIX, UNIT_ORDER } from '../config/englishUnits';
 import { LEVEL_CAP } from '../config/rules';
 import type { Material } from '../types/english';
 import { addDays } from '../utils/clock';
@@ -34,9 +34,10 @@ export async function grantTestMaterial(email: string | null | undefined, uid: s
 
 /**
  * Ferraria de teste: o assunto pedido com um dia bom, e medalha em todos os de antes (a segunda sem brilho). Acertando 5 hoje, sai o selo.
+ * `fresh`: no primeiro dia do assunto, para ver a lição e a medalha de quem acerta tudo.
  * A Ferraria de hoje reabre; ela é montada de novo quando a Mina abrir.
  */
-export async function setTestForge(email: string | null | undefined, uid: string, date: string, unit = 'u5'): Promise<void> {
+export async function setTestForge(email: string | null | undefined, uid: string, date: string, unit = 'u5', fresh = false): Promise<void> {
   assertTest(email);
   await ensureBase(uid);
   const plan = doc(db, 'englishPlans', `${uid}_${date}`);
@@ -44,9 +45,9 @@ export async function setTestForge(email: string | null | undefined, uid: string
   const contracts = (snap.data()?.contracts ?? {}) as Record<string, { type?: string }>;
   const id = Object.keys(contracts).find((k) => contracts[k]?.type === 'forge');
   if (!id) throw new Error('Abra a Mina uma vez e volte aqui.');
-  const before = UNIT_ORDER.slice(0, UNIT_ORDER.findIndex((u) => u === unit));
+  const before = unit === MIX ? [...UNIT_ORDER] : UNIT_ORDER.slice(0, UNIT_ORDER.findIndex((u) => u === unit));
   await updateDoc(doc(db, 'englishBase', uid), {
-    unit: { id: unit, startedOn: addDays(date, -2), forges: [{ date: addDays(date, -1), first: 5, max: 6 }] },
+    unit: { id: unit, startedOn: addDays(date, -2), forges: fresh ? [] : [{ date: addDays(date, -1), first: 5, max: 6 }] },
     units: Object.fromEntries(before.map((id, i) => [id, { sealedOn: addDays(date, -10 * (before.length - i)), ...(id === 'u2' ? { last: addDays(date, -1), dull: true } : {}) }])),
     reviewQueue: [],
     updatedAt: new Date().toISOString(),

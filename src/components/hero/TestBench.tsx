@@ -8,13 +8,12 @@ import { getTodayBrazil } from '../../utils/clock';
 import { getLevelFromXP } from '../../utils/levelSystem';
 import { LEVEL_CAP } from '../../config/rules';
 import { isTestAccount, setBenchFree, setTestHour, TEST_QUIZ_EVENT, testHour } from '../../services/testBench';
-import { unitById } from '../../config/englishUnits';
 import { grantTestGold, grantTestMaterial, setTestForge, setTestLevel, skipTestQuiz } from '../../services/testBenchActions';
 import { useBenchFree, useTestHour } from '../../hooks/useTestBench';
 import type { Material } from '../../types/english';
 import type { Task } from '../../types';
 import type { Medal } from '../../services/english/review';
-import { UNIT_ORDER } from '../../config/englishUnits';
+import { MIX, MIX_NAME, UNIT_ORDER, unitById } from '../../config/englishUnits';
 
 const PACK: Array<{ id: Material; label: string }> = [
   { id: 'madeira', label: 'Madeira' },
@@ -158,9 +157,13 @@ const TestBench: React.FC = () => {
         <p className="mc-lbl">Ferraria</p>
         <select className="mc-slot w-full min-h-[36px] px-1 text-sm text-white" aria-label="Assunto da Ferraria" data-testid="test-forge-unit" value={forgeUnit} onChange={(e) => setForgeUnit(e.target.value)}>
           {UNIT_ORDER.map((u) => <option key={u} value={u} className="text-black">{unitById(u).name}</option>)}
+          <option value={MIX} className="text-black">{MIX_NAME}</option>
         </select>
         <button type="button" data-testid="test-forge" className="mc-btn mc-btn-stone min-h-[36px] w-full px-2 text-sm" disabled={busy} onClick={() => { playClick(); void run(async () => { await setTestForge(email, uid, getTodayBrazil(), forgeUnit); toast.success('Abra a Mina: acertando 5, sai o selo.'); }); }}>
           Quase um selo
+        </button>
+        <button type="button" data-testid="test-forge-new" className="mc-btn mc-btn-stone min-h-[36px] w-full px-2 text-sm" disabled={busy} onClick={() => { playClick(); void run(async () => { await setTestForge(email, uid, getTodayBrazil(), forgeUnit, true); toast.success('Abra a Mina: acertando as 6, sai o selo.'); }); }}>
+          Assunto novo
         </button>
         <button type="button" data-testid="test-seal" className="mc-btn mc-btn-stone min-h-[36px] w-full px-2 text-sm" onClick={() => { playClick(); setSeal(true); }}>
           Cena do selo

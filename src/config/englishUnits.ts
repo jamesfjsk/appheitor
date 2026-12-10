@@ -1,5 +1,6 @@
-// Banco das 10 unidades, transcrito de docs/conteudo/INGLES_UNIDADES.md sem mudar o texto.
-// Aprovado pelo pai em 02/10/2026.
+// Banco dos 20 assuntos. 1 a 10: docs/conteudo/INGLES_UNIDADES.md, aprovado pelo pai em 02/10/2026, sem mudar o texto.
+// 11 a 20: englishUnits2.ts. As frases da Ferraria ficam em src/data/forge/.
+import { ENGLISH_UNITS_2 } from './englishUnits2';
 
 export interface UnitExample {
   en: string;
@@ -15,6 +16,9 @@ export interface UnitNote {
   keys: [string[], string[], string[]];
 }
 
+/** O que o assunto usa e o cartão do nível 2 ainda proíbe: é liberado só no Recado dele (englishLevels.ts). */
+export type Beyond = 'ing' | 'was' | 'past' | 'compare';
+
 export interface EnglishUnit {
   id: string;
   level: 1 | 2;
@@ -23,12 +27,20 @@ export interface EnglishUnit {
   examples: UnitExample[];
   wrong: string;
   right: string;
-  notes: [UnitNote, UnitNote];
-  /** Palavras que a barra pode usar, além das comuns. */
-  words: string[];
+  notes: UnitNote[];
+  beyond?: Beyond[];
+  /** Como reconhecer o assunto num Recado feito pela IA (expressão regular). */
+  mark?: string;
 }
 
-export const UNIT_ORDER = ['u1', 'u2', 'u3', 'u4', 'u5', 'u6', 'u7', 'u8', 'u9', 'u10'] as const;
+export const UNIT_ORDER = ['u1', 'u2', 'u3', 'u4', 'u5', 'u6', 'u7', 'u8', 'u9', 'u10', 'u11', 'u12', 'u13', 'u14', 'u15', 'u16', 'u17', 'u18', 'u19', 'u20'] as const;
+/** Depois do último assunto: cada dia, 6 barras de 6 assuntos. */
+export const MIX = 'mix';
+export const MIX_NAME = 'Tudo misturado';
+/** Barras do assunto por Ferraria. */
+export const BARS = 6;
+/** Barras de montar ou escrever que fazem um dia perfeito valer como prova de que ele já sabia. */
+export const HARD_FOR_QUICK = 4;
 
 export const ENGLISH_UNITS: Record<string, EnglishUnit> = {
   u1: {
@@ -58,7 +70,6 @@ export const ENGLISH_UNITS: Record<string, EnglishUnit> = {
         keys: [['hungry'], ['table ready'], ['plates clean']],
       },
     ],
-    words: ['i', 'am', 'is', 'are', 'he', 'she', 'leo', 'ana', 'my', 'dog', 'the', 'cat', 'you', 'we', 'they', 'and', 'dogs', 'it', 'lamp', 'ball', 'bag', 'eggs', 'boots', 'books', 'hungry', 'tired', 'happy', 'ready', 'late', 'at', 'school', 'in', 'garden', 'cold', 'big', 'wet', 'new', 'on', 'table', 'box', 'under', 'bed'],
   },
   u2: {
     id: 'u2',
@@ -87,7 +98,6 @@ export const ENGLISH_UNITS: Record<string, EnglishUnit> = {
         keys: [['umbrella bag'], ['ball'], ['new']],
       },
     ],
-    words: ['a', 'an', 'apple', 'egg', 'orange', 'onion', 'umbrella', 'owl', 'elephant', 'ant', 'dog', 'cat', 'ball', 'box', 'lamp', 'bag', 'banana', 'pencil', 'book', 'helmet', 'bucket', 'cake', 'old', 'big', 'small', 'red', 'blue', 'i', 'have', 'want', 'there', 'is', 'in', 'the', 'it'],
   },
   u3: {
     id: 'u3',
@@ -116,7 +126,6 @@ export const ENGLISH_UNITS: Record<string, EnglishUnit> = {
         keys: [['two bananas'], ['three cookies'], ['please']],
       },
     ],
-    words: ['dog', 'dogs', 'cat', 'cats', 'apple', 'apples', 'egg', 'eggs', 'ball', 'balls', 'book', 'books', 'pencil', 'pencils', 'banana', 'bananas', 'bag', 'bags', 'boot', 'boots', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'i', 'have', 'see', 'need', 'there', 'are'],
   },
   u4: {
     id: 'u4',
@@ -145,7 +154,6 @@ export const ENGLISH_UNITS: Record<string, EnglishUnit> = {
         keys: [['three eggs fridge'], ['cake'], ['grandma']],
       },
     ],
-    words: ['there', 'is', 'are', 'a', 'an', 'one', 'two', 'three', 'cat', 'egg', 'eggs', 'book', 'books', 'ball', 'balls', 'lamp', 'in', 'the', 'box', 'bag', 'fridge', 'on', 'table', 'bed', 'under', 'next', 'to', 'door'],
   },
   u5: {
     id: 'u5',
@@ -175,7 +183,6 @@ export const ENGLISH_UNITS: Record<string, EnglishUnit> = {
         keys: [['sleep'], ['water'], ['please']],
       },
     ],
-    words: ['i', 'you', 'we', 'they', 'want', 'need', 'to', 'play', 'soccer', 'eat', 'sleep', 'read', 'go', 'home', 'watch', 'tv', 'help', 'do', 'homework', 'drink', 'water', 'pizza', 'apple', 'book', 'ball'],
   },
   u6: {
     id: 'u6',
@@ -204,7 +211,6 @@ export const ENGLISH_UNITS: Record<string, EnglishUnit> = {
         keys: [['can kick'], ["can't catch", 'cannot catch', 'can not catch'], ['help']],
       },
     ],
-    words: ['can', "can't", 'cannot', 'a', 'bird', 'fly', 'fish', 'swim', 'frog', 'jump', 'horse', 'run', 'runs', 'fast', 'cat', 'climb', 'tree', 'cow', 'walk', 'dog', 'read', 'baby', 'drive', 'car', 'chair', 'talk', 'i', 'to'],
   },
   u7: {
     id: 'u7',
@@ -233,7 +239,6 @@ export const ENGLISH_UNITS: Record<string, EnglishUnit> = {
         keys: [['leo plays'], ['runs fast'], ['play with him']],
       },
     ],
-    words: ['play', 'plays', 'like', 'likes', 'eat', 'eats', 'drink', 'drinks', 'read', 'reads', 'sleep', 'sleeps', 'run', 'runs', 'walk', 'walks', 'want', 'wants', 'need', 'needs', 'help', 'helps', 'cook', 'cooks', 'he', 'she', 'it', 'leo', 'ana', 'my', 'dad', 'dog', 'i', 'you', 'we', 'they', 'soccer', 'chess', 'tea', 'milk', 'books', 'pizza', 'fast', 'mom'],
   },
   u8: {
     id: 'u8',
@@ -262,7 +267,6 @@ export const ENGLISH_UNITS: Record<string, EnglishUnit> = {
         keys: [['pencil'], ['eraser'], ['help']],
       },
     ],
-    words: ["don't", "doesn't", 'does', 'not', 'i', 'you', 'we', 'they', 'he', 'she', 'it', 'leo', 'ana', 'my', 'mom', 'dog', 'friends', 'like', 'likes', 'play', 'drink', 'eat', 'fish', 'chess', 'coffee', 'milk', 'carrots', 'watch', 'tv', 'cats', 'sleep'],
   },
   u9: {
     id: 'u9',
@@ -291,7 +295,6 @@ export const ENGLISH_UNITS: Record<string, EnglishUnit> = {
         keys: [['any eggs'], ['need eggs', 'some eggs'], ['cake']],
       },
     ],
-    words: ['some', 'any', 'apples', 'eggs', 'cookies', 'bananas', 'milk', 'water', 'bread', 'juice', 'books', 'pencils', 'i', 'have', 'there', 'are', 'we', 'need', 'do', 'you', 'is', "don't", "aren't"],
   },
   u10: {
     id: 'u10',
@@ -320,8 +323,8 @@ export const ENGLISH_UNITS: Record<string, EnglishUnit> = {
         keys: [['video games', 'videogames'], ['wait'], ['homework first']],
       },
     ],
-    words: ['because', 'i', 'sleep', 'eat', 'am', 'tired', 'hungry', 'wear', 'coat', 'it', 'is', 'cold', 'stay', 'home', 'late', 'the', 'bus', 'slow', 'wait', 'dinner', 'first', 'happy', 'friday'],
   },
+  ...ENGLISH_UNITS_2,
 };
 
 export function unitById(id: string): EnglishUnit {
@@ -330,6 +333,5 @@ export function unitById(id: string): EnglishUnit {
 
 export function nextUnitId(id: string): string {
   const i = UNIT_ORDER.indexOf(id as (typeof UNIT_ORDER)[number]);
-  if (i < 0 || i >= UNIT_ORDER.length - 1) return UNIT_ORDER[UNIT_ORDER.length - 1];
-  return UNIT_ORDER[i + 1];
+  return i < 0 ? MIX : UNIT_ORDER[i + 1] ?? MIX;
 }

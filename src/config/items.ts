@@ -11,7 +11,7 @@ import {
   cosmeticHasSprite,
 } from './village';
 import { MATERIAL_ICONS, MATERIAL_LABELS } from './englishBase';
-import { DIAMANTE } from './arte';
+import { DIAMANTE, GOLD } from './arte';
 import { NATAL_ITENS } from './natal';
 
 /** Raridade: nome, cor (moldura, nome no tooltip) e ordem. Uma tabela só para Mercado, Ferraria, Mochila e Torre. */
@@ -140,7 +140,7 @@ export const ITEMS: Item[] = [
     id: 'gold',
     name: 'Gold',
     kind: 'rare',
-    icon: '/assets/village/rewards/dinheiro.png',
+    icon: GOLD,
     rarity: 'raro',
     description: 'Dinheiro dos prêmios de verdade e do Cofrinho. Roupas e pets se pagam com materiais.',
     source: 'evento',

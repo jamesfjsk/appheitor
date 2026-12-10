@@ -3,6 +3,7 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import * as arte from '../../../config/arte';
+import { ITEM_BY_ID } from '../../../config/items';
 import { expect, run, test } from '../../english/__tests__/harness';
 
 const ROOT = process.cwd();
@@ -23,6 +24,11 @@ test('só um desenho de gold: nenhuma tela aponta para outro arquivo de moeda', 
   const other = /\/[\w/-]*(?:gold|coin|moeda)[\w-]*\.(?:png|webp|svg|gif)/gi;
   const bad = code.flatMap((f) => (read(f).match(other) ?? []).filter((m) => m !== GOLD && m !== GOLD_GIRO && !/pick-gold|btn-gold/.test(m)).map((m) => `${f}: ${m}`));
   expect(bad).toEqual([]);
+});
+
+test('o gold da lista de itens é a moeda; o maço de dinheiro é só prêmio de verdade', () => {
+  expect(ITEM_BY_ID.gold.icon).toBe(GOLD);
+  expect(code.filter((f) => read(f).includes('rewards/dinheiro.'))).toEqual([]);
 });
 
 test('a tela importa o nome: ninguém escreve o caminho da pasta oficial', () => {

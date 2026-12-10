@@ -1,6 +1,6 @@
 import { expect, run, test } from './harness';
-import { UNIT_ORDER } from '../../../config/englishUnits';
-import { checkForgeItem, forgeItemsFor, soleAnswer, typedAccepts } from '../forgeMolds';
+import { frasesOf, slotOf } from '../forgeBank';
+import { typedAccepts } from '../forgeMolds';
 import { noteMistakeBar } from '../review';
 import { currentUnit, knownLemmas, unitAfterForge, type UnitBook } from '../units';
 
@@ -32,27 +32,8 @@ test('selo no dia 2, sem selo, e para rever', () => {
   expect(currentUnit(null).id).toBe('u1');
 });
 
-test('10 unidades por 50 sementes passam no validador e têm uma resposta só', () => {
-  const bad: string[] = [];
-  for (const id of UNIT_ORDER) {
-    for (let seed = 1; seed <= 50; seed++) {
-      for (const day of [1, 3]) {
-        const items = forgeItemsFor(id, day, seed);
-        expect(items).toHaveLength(6);
-        for (const item of items) {
-          const problems = checkForgeItem(id, item);
-          if (problems.length) bad.push(`${id} s${seed} d${day}: ${problems.join(',')}`);
-          if (!soleAnswer(item)) bad.push(`${id} s${seed} duas`);
-        }
-      }
-    }
-  }
-  if (bad.length) throw new Error(bad.slice(0, 12).join(' | '));
-});
-
 test('escrever aceita apóstrofo, maiúscula e does not', () => {
-  const items = forgeItemsFor('u8', 2, 1);
-  const typed = items.find((item) => item.kind === 'typed');
+  const typed = slotOf(frasesOf('u8')[0]!, 1).type;
   if (!typed) throw new Error('sem escrever');
   expect(typedAccepts(typed, "Doesn't")).toBe(true);
   expect(typedAccepts(typed, 'does not')).toBe(true);

@@ -30,10 +30,11 @@ import { createRng, mixSeed, pickOne, seedFromString } from './english/shuffle';
 import { validateLetter, validateMerchant, validateNote, type MerchantValidation, type ValidationResult } from './english/validators';
 import { callOpenAI, isAIConfigured } from './aiQuiz';
 import { arrangeLetterQuestions, letterAfterReviews, letterLevelOf, parseLetterReview, c1QuestionOk, parseC2Letter, type LetterReview } from './english/letterLevel';
-import { forgeItemsFor, oldBarOf } from './english/forgeMolds';
-import { oldBarsFor } from './english/review';
-import { unitById } from '../config/englishUnits';
-import { currentUnit, dayInUnit, knownLemmas, noteFromUnit } from './english/units';
+import { deckSeedOf, forgeSlotsFor, mixSlotsFor, oldBarOf } from './english/forgeMolds';
+import { kindFor } from './english/forgeLadder';
+import { mixUnits, oldBarsFor, studyUnit } from './english/review';
+import { MIX, MIX_NAME, unitById } from '../config/englishUnits';
+import { currentUnit, dayInUnit, knownLemmas, lessonFirst, noteFromUnit, startStep } from './english/units';
 import { pickC1Letter } from '../data/englishC1Letters';
 import { currentUsageMonth, getUsage, isOverCap } from './aiUsage';
 import { addDays } from './dailyQuizService';
@@ -74,11 +75,12 @@ export interface GenerateInput {
   genre?: LetterGenre;
   /** Reserva: chaves (offlineKey) dos contratos recentes, para não repetir */
   avoidOffline?: string[];
-  /** Unidade aberta e o dia nela. Sem isto, a Ferraria usa a U1 no dia 1. */
+  /** Assunto que manda no Recado e na Carta, e o dia nele. */
   unitId?: string;
   dayInUnit?: number;
-  /** Ferraria: barras de assuntos antigos, no fim. */
-  oldBars?: ForgeItem[];
+  /** A Ferraria do dia. `again`: o pai pediu outra; vale a versão nova do contrato. */
+  forge?: (seed: number, again: number) => ForgeContent;
+  again?: number;
   /** Nível próprio da Carta. Sem isto, a geração trata como C1. */
   letterTier?: 1 | 2 | 3;
   merchantDone?: number;
@@ -553,7 +555,8 @@ async function generateC2Letter(input: GenerateInput): Promise<Generated<LetterC
         seed: input.seed + attempt,
         genre: input.genre ?? 'letter',
         letterTier: 2,
-        unitPattern: unit.lesson,
+        // assunto acima do cartão da Carta (passado, -ing): ele fica no Recado e na Ferraria
+        unitPattern: unit.beyond ? undefined : unit.lesson,
         retryProblems: attempt ? ['The previous story failed the review or the C2 shape. Write a new one, 50 to 70 words, Portuguese questions, 3 English options copied from the text.'] : undefined,
       });
       const content = c2FromRaw(await ask(prompt), input.vocabKnown);
@@ -610,12 +613,11 @@ async function generateLetterContent(input: GenerateInput): Promise<Generated<Le
   return { ...offline, problems: [...problems, ...offline.problems] };
 }
 
-/** O Recado da unidade para hoje, sem repetir o que já saiu nos últimos dias; null quando os dois já saíram. */
+/** O Recado da unidade para hoje, sem repetir o que já saiu nos últimos dias; null quando todos já saíram. */
 function unitNoteFor(unit: ReturnType<typeof unitById>, day: number, avoid: string[]): NoteContent | null {
-  const order: Array<0 | 1> = day <= 1 ? [0, 1] : [1, 0];
   const seen = new Set(avoid);
-  for (const which of order) {
-    const note = noteFromUnit(unit, which);
+  for (let i = 0; i < unit.notes.length; i++) {
+    const note = noteFromUnit(unit, day - 1 + i);
     if (!seen.has(offlineKey('note', note))) return note;
   }
   return null;
@@ -623,6 +625,7 @@ function unitNoteFor(unit: ReturnType<typeof unitById>, day: number, avoid: stri
 
 function noteKeepsPattern(unit: ReturnType<typeof unitById>, model: string): boolean {
   const text = model.toLowerCase();
+  if (unit.mark) return new RegExp(unit.mark, 'i').test(text);
   return unit.notes.some((note) => {
     const keys = note.model.toLowerCase().replace(/[^a-z' ]/g, ' ').split(/\s+/).filter((w) => w.length > 3);
     return keys.filter((w) => text.includes(w)).length >= 2;
@@ -632,11 +635,9 @@ function noteKeepsPattern(unit: ReturnType<typeof unitById>, model: string): boo
 async function generateNote(input: GenerateInput): Promise<Generated<NoteContent>> {
   const unit = unitById(input.unitId || 'u1');
   const day = input.dayInUnit ?? 1;
-  if (day <= 2) {
-    // Sem Ferraria a unidade fica no dia 2: o mesmo Recado voltava todo dia. Os dois já saíram? Vai para a IA no padrão da unidade.
-    const fresh = unitNoteFor(unit, day, input.avoidOffline ?? []);
-    if (fresh) return { content: fresh, source: 'offline', problems: [] };
-  }
+  // Primeiro os recados escritos à mão. Todos já saíram nos últimos dias? Vai para a IA no padrão do assunto.
+  const fresh = unitNoteFor(unit, day, input.avoidOffline ?? []);
+  if (fresh) return { content: fresh, source: 'offline', problems: [] };
   const lv = levelFor(input.level);
   let problems: string[] = [];
   if (isAIConfigured()) {
@@ -649,13 +650,14 @@ async function generateNote(input: GenerateInput): Promise<Generated<NoteContent
           avoidNames: input.avoidNames,
           seed: input.seed,
           retryProblems,
+          ...(unit.mark ? { unit } : {}),
         }),
-      (raw) => validateNote(raw, lv.level)
+      (raw) => validateNote(raw, lv.level, unit.beyond)
     );
     if (result && noteKeepsPattern(unit, result.content.model)) return { content: result.content, source: 'ai', problems: p };
     problems = p;
   }
-  return { content: noteFromUnit(unit, 0), source: 'offline', problems };
+  return { content: noteFromUnit(unit, day - 1), source: 'offline', problems };
 }
 
 /** Alvo por id ou rótulo (rotação do nível ou etiqueta do Recado); sem id, rotação pela semente */
@@ -670,36 +672,35 @@ export function resolveForgeTarget(level: number, target: string | undefined, se
   return lv.forgeTargets[(seed >>> 0) % lv.forgeTargets.length];
 }
 
-/** A Ferraria do dia, tirada da base como ela está agora. */
-export function forgeContentOf(uid: string, date: string, base: BaseDoc, seed: number): ForgeContent {
-  const unit = currentUnit(base, date);
-  return forgeContent({ seed, unitId: unit.id, dayInUnit: dayInUnit(unit, date), oldBars: oldBarsOf(uid, date, base) });
-}
-
-const oldBarsOf = (uid: string, date: string, base: BaseDoc): ForgeItem[] =>
-  oldBarsFor(base, date, (id) => oldBarOf(id, dayIndexOf(date), seedFromString(`${uid}|${date}|${id}`)));
-
-function forgeContent(input: Pick<GenerateInput, 'seed' | 'unitId' | 'dayInUnit' | 'oldBars'>): ForgeContent {
-  const id = input.unitId || 'u1';
-  const day = input.dayInUnit ?? 1;
-  const unit = unitById(id);
+/** A Ferraria do dia, tirada da base como ela está agora. `again`: versão do contrato quando o pai pede outra. */
+export function forgeContentOf(uid: string, date: string, base: Pick<BaseDoc, 'unit' | 'units' | 'reviewQueue'>, seed: number, again = 0): ForgeContent {
+  const open = currentUnit(base, date);
+  const day = dayInUnit(open, date);
+  const start = startStep(base, date);
+  const info = open.id === MIX ? null : unitById(open.id);
+  const ladder = info
+    ? forgeSlotsFor(open.id, day, deckSeedOf(uid, open.id), seed, again)
+    : mixSlotsFor(mixUnits(base.units, date), dayIndexOf(date) + again * 7, seed);
+  const old = oldBarsFor(base, date, (id) => oldBarOf(id, dayIndexOf(date), seedFromString(`${uid}|${date}|${id}`)));
   return {
-    target: unit.name,
-    items: forgeItemsFor(id, day, input.seed, input.oldBars),
-    unitId: id,
+    target: info?.name ?? MIX_NAME,
+    items: [...ladder.map((slot) => slot[kindFor(slot, start)] ?? slot.gap), ...old],
+    unitId: open.id,
     dayInUnit: day,
-    lesson: {
-      name: unit.name,
-      text: unit.lesson,
-      examples: unit.examples,
-      wrong: unit.wrong,
-      right: unit.right,
-    },
+    ladder,
+    start,
+    ...(info
+      ? {
+          lesson: { name: info.name, text: info.lesson, examples: info.examples, wrong: info.wrong, right: info.right },
+          lessonFirst: lessonFirst(open, date),
+        }
+      : {}),
   };
 }
 
 async function generateForge(input: GenerateInput): Promise<Generated<ForgeContent>> {
-  return { content: forgeContent(input), source: 'offline', problems: [] };
+  const make = input.forge ?? ((seed: number, again: number) => forgeContentOf('', input.date, {}, seed, again));
+  return { content: make(input.seed, input.again ?? 0), source: 'offline', problems: [] };
 }
 
 /** Um contrato de um tipo: IA validada, retentativa e reserva. Nunca rejeita. */
@@ -741,7 +742,7 @@ export interface DayContext {
   letterTier: 1 | 2 | 3;
   unitId: string;
   dayInUnit: number;
-  oldBars: ForgeItem[];
+  forge: (seed: number, again: number) => ForgeContent;
   /** Sempre null. O pedido da Mesa saiu; o campo fica para os documentos antigos. */
   themeRequest: string | null;
 }
@@ -795,7 +796,7 @@ export function dayContextFor(ctx: Pick<BuildContext, 'uid' | 'date' | 'level' |
   const genre2 = genre2Pool.length ? pickOne(rng, genre2Pool) : genre1;
 
   const dayIndex = dayIndexOf(ctx.date);
-  const openUnit = unitById(currentUnit(ctx.base, ctx.date).id);
+  const openUnit = unitById(studyUnit(ctx.base, ctx.date));
   const forgeTarget: ForgeTarget = { id: openUnit.id, label: openUnit.name, kind: 'form' };
 
   const vocabKnown = knownLemmas(ctx.base.vocab).slice(0, VOCAB_PROMPT_MAX);
@@ -828,9 +829,9 @@ export function dayContextFor(ctx: Pick<BuildContext, 'uid' | 'date' | 'level' |
   return {
     level: lv.level,
     letterTier: letterLevelOf(ctx.base, lv.level),
-    unitId: currentUnit(ctx.base, ctx.date).id,
+    unitId: openUnit.id,
     dayInUnit: dayInUnit(currentUnit(ctx.base, ctx.date), ctx.date),
-    oldBars: oldBarsOf(ctx.uid, ctx.date, ctx.base),
+    forge: (seed, again) => forgeContentOf(ctx.uid, ctx.date, ctx.base, seed, again),
     daySeed,
     specs,
     vocabKnown,
@@ -910,7 +911,7 @@ function inputFor(day: DayContext, spec: DaySpec, date: string, seed: number, ex
     letterTier: day.letterTier,
     unitId: day.unitId,
     dayInUnit: day.dayInUnit,
-    oldBars: day.oldBars,
+    forge: day.forge,
     avoidOffline: day.avoidOffline,
     merchantDone: day.merchantDone,
     avoidMerchantSteps: day.avoidMerchantSteps,
@@ -1001,6 +1002,6 @@ export async function regenerateSingle(
   }
   const letter = Object.values(plan.contracts).find((c) => c.type === 'letter') ?? null;
   const extra: Partial<GenerateInput> =
-    old.type === 'forge' ? { forgeTarget: day.forgeTarget.id, retryItems: day.retryItems, letterContext: letterContextOf(letter) } : {};
+    old.type === 'forge' ? { again: version, forgeTarget: day.forgeTarget.id, retryItems: day.retryItems, letterContext: letterContextOf(letter) } : {};
   return generateFor(spec, inputFor(day, spec, ctx.date, seed, extra), day.forgeTarget, version);
 }

@@ -20,7 +20,9 @@ import { VERB_LEMMAS } from '../config/englishLevels';
 import { nextScaffoldStage } from './english/scoring';
 import { letterLevelOf, nextLetterLevel } from './english/letterLevel';
 import { mixSeed, seedFromString } from './english/shuffle';
-import { closeForge, oldBarsFor, type MedalChange, type ReviewEntry } from './english/review';
+import { playedItems } from './english/forgeLadder';
+import { MIX } from '../config/englishUnits';
+import { closeForge, mixUnits, oldBarsFor, type MedalChange, type ReviewEntry } from './english/review';
 import { currentUnit, dayInUnit } from './english/units';
 import { nextMerchantLevel, repairMerchantContent } from './english/merchantRoom';
 import { normalizedTokens } from './english/notePrecheck';
@@ -485,7 +487,8 @@ const oldMarks = (items: ForgeItem[]): string => items.filter((i) => i.old).map(
 function forgeIsFresh(content: ForgeContent, base: BaseDoc, date: string): boolean {
   const unit = currentUnit(base, date);
   const old = oldBarsFor(base, date, () => ({ kind: 'typed', prompt: '', sentence: '', accepted: [], rule: '' }));
-  return content.unitId === unit.id && content.dayInUnit === dayInUnit(unit, date) && oldMarks(content.items) === oldMarks(old);
+  const mixed = unit.id !== MIX || content.ladder?.map((s) => s.gap.from).join() === mixUnits(base.units, date).join();
+  return Boolean(content.ladder) && mixed && content.unitId === unit.id && content.dayInUnit === dayInUnit(unit, date) && oldMarks(content.items) === oldMarks(old);
 }
 
 /**
@@ -711,7 +714,7 @@ export async function completeContract(
       ? closeForge(base, {
           date,
           unitId: contract.content.unitId,
-          items: contract.content.items,
+          items: playedItems(contract.content, outcome.details?.kinds),
           perItem: Array.isArray(outcome.details?.perItem) ? (outcome.details.perItem as number[]) : [],
           first: num(outcome.score),
           max: num(outcome.max),

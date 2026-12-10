@@ -25,7 +25,7 @@ Regra do pai, 10/12/2026: **a mesma coisa tem sempre o mesmo desenho, em qualque
 | Coração | `CORACAO` | |
 | Golpe forte | `RAIO` | |
 | A Mina, o trabalho | `PICARETA` | As picaretas que ele usa, uma por material, são itens e ficam em `config/village.ts`. |
-| Assunto de inglês dominado | `selo(unit)` em `config/selos.ts` | A medalha do Ferreiro, uma por assunto, sempre a mesma placa de seis lados. |
+| Assunto de inglês dominado | `selo(unit)` em `config/selos.ts` | A medalha do Ferreiro, uma por assunto (20), sempre a mesma placa de seis lados. A prancha mostra 10 por vez; a seta que vira é a `btn-play.png`. |
 | Barra da Ferraria | `lingote(estado)` em `config/forja.ts` | Vazia, quente, pronta, rachada e remendada. |
 
 Arte do gold: `design/gold-2026-12/` (`gold.cjs` gera, `monta.cjs` recorta). Moedas dentro de outra arte, como o envelope do salário, são redesenhadas a partir dela.

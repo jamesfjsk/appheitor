@@ -24,6 +24,7 @@ export function barTokens(sentence: string): BarToken[] {
 /** Posições que acendem. Vale para escolher e escrever; a frase montada ensina de outro jeito (o que está certo fica preso). */
 export function clueOf(unit: string, item: ForgeItem): number[] {
   if (item.kind === 'scramble' || isPair(item)) return [];
+  if (item.clue?.length) return item.clue;
   const row = barTokens(item.sentence);
   const at = row.findIndex((w) => w.gap);
   if (at < 0) return [];

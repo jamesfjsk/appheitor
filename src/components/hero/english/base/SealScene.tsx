@@ -95,7 +95,7 @@ const SealScene: React.FC<{ unit: string; before: Medal[]; after: Medal[]; onDon
         {hits > 0 && <Sparks key={hits} x={hot.x} y={hot.y} n={10 + hits * 6} s={s} />}
       </ForgeStage>
 
-      <MedalRack ref={rack} medals={medals} still fresh={phase === 'fim' ? [unit] : []} className="sl-topo" />
+      <MedalRack ref={rack} medals={medals} still focus={unit} fresh={phase === 'fim' ? [unit] : []} className="sl-topo" />
 
       {phase === 'forja' && swing < 0 && hits < HITS && (
         <button type="button" className="sl-bata" style={{ left: hot.x, top: hot.y, '--s': `${s}px` } as React.CSSProperties} aria-label="Bater na bigorna" data-testid="seal-hit" onClick={(e) => { e.stopPropagation(); strike(); }}>

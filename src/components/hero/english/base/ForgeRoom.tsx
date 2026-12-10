@@ -1,4 +1,4 @@
-// Entrar na Ferraria: a forja por dentro, com a prancha das 10 medalhas na parede. Dela sai o trabalho do dia.
+// Entrar na Ferraria: a forja por dentro, com a prancha das medalhas na parede. Dela sai o trabalho do dia.
 // Com a Ferraria de hoje já feita, dá para entrar só para ver as medalhas.
 import React, { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
