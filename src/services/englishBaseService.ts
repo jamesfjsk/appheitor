@@ -9,7 +9,7 @@
 
 import { arrayUnion, collection, doc, getDoc, onSnapshot, runTransaction, serverTimestamp, setDoc, updateDoc } from 'firebase/firestore';
 import { db } from '../config/firebase';
-import type { BaseDoc, BuildingId, Contract, ContractOutcome, ContractResult, DailyPlan, Material, MaterialCount, PlanSource, ScaffoldStage } from '../types/english';
+import type { BaseDoc, BuildingId, Contract, ContractOutcome, ContractResult, DailyPlan, ForgeContent, ForgeItem, Material, MaterialCount, PlanSource, ScaffoldStage } from '../types/english';
 import { BUILDINGS, MATERIALS, baseLevel, buildingCost, buildingOpensLater, canAfford, initialBaseDoc, isBuildingUnlocked, keepDoneContracts, missingMaterials } from '../config/englishBase';
 import { DEFAULT_ECONOMY } from '../config/village';
 import { getSettings } from './settingsService';
@@ -19,10 +19,12 @@ import { cracksOf, isBroken, liveBuildingLevel, ruinUseError } from './village/r
 import { VERB_LEMMAS } from '../config/englishLevels';
 import { nextScaffoldStage } from './english/scoring';
 import { letterLevelOf, nextLetterLevel } from './english/letterLevel';
-import { currentUnit, unitAfterForge } from './english/units';
+import { mixSeed, seedFromString } from './english/shuffle';
+import { closeForge, oldBarsFor, type MedalChange, type ReviewEntry } from './english/review';
+import { currentUnit, dayInUnit } from './english/units';
 import { nextMerchantLevel, repairMerchantContent } from './english/merchantRoom';
 import { normalizedTokens } from './english/notePrecheck';
-import { assertAiBudget, buildDailyContracts, regenerateSingle } from './englishAi';
+import { assertAiBudget, buildDailyContracts, forgeContentOf, regenerateSingle } from './englishAi';
 import { prefetchAudio } from './englishTts';
 import { addDays } from './dailyQuizService';
 import { generationBlock, guardHost, refuseMessage } from './generationGuard';
@@ -64,6 +66,9 @@ export interface CompleteResult {
   material: Material;
   /** Construções cujo custo passou a fechar com este contrato */
   unlockedBuildings: BuildingId[];
+  /** Ferraria: selos ganhos agora e medalhas que mudaram de brilho. */
+  seals?: string[];
+  medals?: MedalChange[];
 }
 
 // ---------- utilitários ----------
@@ -178,6 +183,9 @@ export function fromBaseDoc(uid: string, data: Record<string, unknown>): BaseDoc
         }
       : {}),
     ...(isRecord(data.units) ? { units: data.units as BaseDoc['units'] } : {}),
+    ...(Array.isArray(data.reviewQueue)
+      ? { reviewQueue: (data.reviewQueue as unknown[]).filter((r): r is ReviewEntry => isRecord(r) && typeof r.key === 'string' && typeof r.due === 'string' && isRecord(r.item)) }
+      : {}),
     ...(data.merchantLevel === 1 || data.merchantLevel === 2 || data.merchantLevel === 3
       ? { merchantLevel: data.merchantLevel as 1 | 2 | 3 }
       : {}),
@@ -471,9 +479,45 @@ async function generateInto(
 
 const inFlight = new Map<string, Promise<DailyPlan>>();
 
+const oldMarks = (items: ForgeItem[]): string => items.filter((i) => i.old).map((i) => `${i.old?.unit}:${i.old?.key ?? ''}`).join('|');
+
+/** A Ferraria aberta ainda combina com o assunto, o dia e as medalhas de agora? */
+function forgeIsFresh(content: ForgeContent, base: BaseDoc, date: string): boolean {
+  const unit = currentUnit(base, date);
+  const old = oldBarsFor(base, date, () => ({ kind: 'typed', prompt: '', sentence: '', accepted: [], rule: '' }));
+  return content.unitId === unit.id && content.dayInUnit === dayInUnit(unit, date) && oldMarks(content.items) === oldMarks(old);
+}
+
+/**
+ * O plano de amanhã é montado hoje, antes da Ferraria de hoje. No dia, a Ferraria ainda fechada é refeita com a base
+ * como ela está: sem isto, depois de um selo vinha o assunto velho contando para o novo (achado em 10/12/2026).
+ */
+async function freshenForge(uid: string, plan: DailyPlan): Promise<DailyPlan> {
+  const open = Object.values(plan.contracts).find((c) => c.type === 'forge');
+  if (!open || open.type !== 'forge' || open.status !== 'open' || plan.date !== getTodayBrazil()) return plan;
+  const base = await ensureBase(uid);
+  if (forgeIsFresh(open.content, base, plan.date)) return plan;
+  const content = forgeContentOf(uid, plan.date, base, mixSeed(seedFromString(planId(uid, plan.date)), open.version + 1));
+  const next: Contract = { ...open, content, title: content.target, version: open.version + 1 };
+  const ok = await runTransaction(db, async (tx) => {
+    const snap = await tx.get(planRef(uid, plan.date));
+    const now = snap.exists() ? fromPlanDoc(snap.id, snap.data()).contracts[open.id] : undefined;
+    if (!now || now.status !== 'open' || now.version !== open.version) return false;
+    tx.update(planRef(uid, plan.date), { [`contracts.${open.id}`]: stripUndefined(next) });
+    return true;
+  });
+  return ok ? { ...plan, contracts: { ...plan.contracts, [open.id]: next } } : plan;
+}
+
 async function ensurePlanInner(uid: string, date: string, onProgress?: (ready: number, total: number) => void): Promise<DailyPlan> {
   const existing = await getPlan(uid, date);
-  if (existing?.status === 'ready') return existing;
+  if (existing?.status === 'ready') {
+    // a Ferraria velha ainda serve para jogar: falha aqui não pode fechar a Mina
+    return freshenForge(uid, existing).catch((e) => {
+      console.warn('englishBase: Ferraria não foi refeita', e);
+      return existing;
+    });
+  }
   const version = await planGenerationVersion(uid);
   for (let attempt = 0; attempt < WAIT_ATTEMPTS; attempt++) {
     const base = await ensureBase(uid);
@@ -663,11 +707,15 @@ export async function completeContract(
       ? nextLetterLevel(letterNow, base.level, letterPerfectStreak, letterWeakStreak)
       : letterNow;
     const letterMoved = contract.type === 'letter' && letterNext !== letterNow;
-    const forgeBook = contract.type === 'forge'
-      ? unitAfterForge(
-          { unit: currentUnit(base, date), units: base.units ?? {} },
-          { date, first: num(outcome.score), max: num(outcome.max) },
-        ).book
+    const forge = contract.type === 'forge'
+      ? closeForge(base, {
+          date,
+          unitId: contract.content.unitId,
+          items: contract.content.items,
+          perItem: Array.isArray(outcome.details?.perItem) ? (outcome.details.perItem as number[]) : [],
+          first: num(outcome.score),
+          max: num(outcome.max),
+        })
       : null;
     const nextBase: BaseDoc = {
       ...base,
@@ -682,7 +730,7 @@ export async function completeContract(
       letterLevel: letterMoved || contract.type === 'letter' ? letterNext : base.letterLevel,
       letterPerfectStreak: letterMoved ? 0 : letterPerfectStreak,
       letterWeakStreak: letterMoved ? 0 : letterWeakStreak,
-      ...(forgeBook ? { unit: forgeBook.unit, units: forgeBook.units } : {}),
+      ...(forge ? { unit: forge.unit, units: forge.units, reviewQueue: forge.reviewQueue } : {}),
       updatedAt: finishedAt,
     };
     wordsMastered = Object.values(vocab).filter((v) => (v?.seen ?? 0) >= 3).length;
@@ -714,7 +762,10 @@ export async function completeContract(
       version: contract.version,
       createdAt: serverTimestamp(),
     });
-    out = { xp, gold, rewarded, materialEarned: material, material: contract.material, unlockedBuildings };
+    out = {
+      xp, gold, rewarded, materialEarned: material, material: contract.material, unlockedBuildings,
+      ...(forge ? { seals: forge.seals, medals: forge.changes } : {}),
+    };
   });
 
   if (!out) throw new Error('Falha ao concluir o contrato.');

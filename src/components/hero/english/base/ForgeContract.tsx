@@ -1,341 +1,367 @@
 // ========================================
-// A Base: contrato da Ferraria. 6 peças: scramble (blocos clicáveis com desfazer),
-// gap (3 opções) e typed (campo). Erro -> regra + 1 tentativa (só treino, não paga) -> revela.
-// Peças erradas voltam uma vez no fim (repescagem, sem material).
+// A Base: contrato da Ferraria, jogado dentro da forja (docs/MINA_CONTRATOS.md §9.9).
+// A frase é uma barra na bigorna; as palavras são peças na brasa. A criança escolhe, a peça voa para a barra e o Ferreiro bate.
+// Certa: a barra fica pronta. Errada: a peça racha e a palavra que decide acende na frase.
+// Só a primeira batida paga; a segunda é treino; depois a peça certa brilha e ele mesmo põe no lugar.
+// No fim, até 2 barras de assuntos antigos: não pagam nem tiram material, mexem no brilho da medalha.
+// As barras rachadas voltam uma vez no fim (só treino).
 // ========================================
 
-import React, { useEffect, useRef, useState } from 'react';
-import { Undo2, Volume2 } from 'lucide-react';
-import type { ForgeItem } from '../../../../types/english';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { forgeMaterial } from '../../../../config/englishRewards';
-import { readingMs } from '../../../../services/quiz/provaRules';
+import { unitById } from '../../../../config/englishUnits';
+import { FORJA, FORJA_ALL, lingote, type BarState } from '../../../../config/forja';
+import { useSound } from '../../../../contexts/SoundContext';
+import { barTokens, clueOf, isPair } from '../../../../services/english/clue';
+import { piecesOrder } from '../../../../services/english/forgeMolds';
+import { medalsOf, type MedalState } from '../../../../services/english/review';
+import { seedFromString } from '../../../../services/english/shuffle';
 import { playText, prefetchAudio, stopAudio } from '../../../../services/englishTts';
+import { readingMs } from '../../../../services/quiz/provaRules';
+import type { ForgeItem, ForgeLesson as Lesson } from '../../../../types/english';
 import type { ContractScreenProps } from './ContractShell';
+import { BarBox, Broken, Plate, Word, useFlight, useGapX, useSmith, useSwing } from './ForgeBar';
+import ForgeLesson from './ForgeLesson';
+import ForgeStage, { Sparks, useBench } from './ForgeStage';
+import { MedalPic } from './Medals';
+import { sealSfx } from './sealSfx';
+import '../../../../styles/forja.css';
 
 type Earned = 0 | 1;
-type Resolved = 'correct' | 'revealed' | null;
-type Phase = 'main' | 'redo' | 'summary';
+type Phase = 'main' | 'redo';
+
+const OLD_SAYS = (was: MedalState, now: MedalState, answered: boolean): string => {
+  if (was === 'now') return 'Uma que escapou outro dia.';
+  if (!answered) return was === 'dull' ? 'Acerte para ela brilhar de novo.' : 'Você ainda lembra desta?';
+  return now === 'won' ? 'Brilhando!' : 'Perdeu o brilho. Amanhã você tenta de novo.';
+};
 
 const MAIN_TRIES = 2;
 const REDO_TRIES = 1;
 
 const norm = (s: string): string => s.toLowerCase().replace(/’/g, "'").replace(/[^a-z0-9' ]+/g, ' ').replace(/\s+/g, ' ').trim();
-
 const answerOf = (item: ForgeItem): string => {
-  switch (item.kind) {
-    case 'scramble':
-      return item.answer;
-    case 'gap':
-      return item.options[item.answer] ?? '';
-    case 'typed':
-      return item.accepted[0] ?? '';
-  }
+  if (item.kind === 'scramble') return item.answer;
+  return item.kind === 'gap' ? item.options[item.answer] ?? '' : item.accepted[0] ?? '';
+};
+const fullSentence = (item: ForgeItem): string => (item.kind === 'scramble' || isPair(item) ? answerOf(item) : item.sentence.replace('___', answerOf(item)));
+
+const lessonOf = (id: string): Lesson => {
+  const u = unitById(id);
+  return { name: u.name, text: u.lesson, examples: u.examples, wrong: u.wrong, right: u.right };
 };
 
-const fullSentence = (item: ForgeItem): string => (item.kind === 'scramble' ? item.answer : item.sentence.replace('___', answerOf(item)));
-
-const KIND_LABEL: Record<ForgeItem['kind'], string> = {
-  scramble: 'Monte a frase na ordem certa',
-  gap: 'Escolha a forma certa',
-  typed: 'Digite o que falta',
+const askOf = (item: ForgeItem): string => {
+  if (item.kind === 'scramble') return 'Monte a frase na ordem certa.';
+  if (item.kind === 'gap') return isPair(item) ? 'Qual frase está certa?' : 'Qual peça completa a barra?';
+  const hint = /\((.+?)\)/.exec(item.prompt)?.[1];
+  return hint ? `Grave "${hint}" do jeito certo.` : 'Grave a palavra que falta.';
 };
 
-const ForgeContract: React.FC<ContractScreenProps<'forge'>> = ({ contract, sfx, onFinish }) => {
+const readText = (item: ForgeItem): string => {
+  if (item.kind === 'scramble') return item.words.join(' ');
+  return item.kind === 'gap' && isPair(item) ? item.options.join(' ') : item.sentence;
+};
+
+const ForgeContract: React.FC<ContractScreenProps<'forge'>> = ({ contract, base, onFinish, onQuit }) => {
+  const { isSoundEnabled: snd } = useSound();
+  const bench = useBench();
+  const { swing, strike } = useSwing();
+  const flight = useFlight();
+  const gap = useRef<HTMLSpanElement>(null);
+
   const items = contract.content.items;
+  /** As do assunto de hoje. As antigas vêm depois e não entram na conta do material nem do selo. */
+  const mainCount = items.filter((it) => !it.old).length;
+  const tiles = useMemo(() => items.map((it, i) => (it.kind === 'scramble' ? piecesOrder(it.words, seedFromString(`${contract.id}|${contract.version}|${i}|${it.answer}`)) : [])), [items, contract.id, contract.version]);
+  const [medals] = useState(() => medalsOf(base));
   const [phase, setPhase] = useState<Phase>('main');
   const [order, setOrder] = useState<number[]>(() => items.map((_, i) => i));
   const [pos, setPos] = useState(0);
-  const [earned, setEarned] = useState<Earned[]>(() => items.map(() => 0));
+  const [bars, setBars] = useState<BarState[]>(() => items.map(() => 'vazio' as const));
+  const [earned, setEarned] = useState<Earned[]>(() => items.map(() => 0 as const));
   const [redoCorrect, setRedoCorrect] = useState(0);
-  // estado da peça atual
+  // a barra na bigorna
   const [tries, setTries] = useState(0);
-  const [resolved, setResolved] = useState<Resolved>(null);
+  /** Gastou as tentativas: a peça certa brilha e ele mesmo põe no lugar. */
+  const [guided, setGuided] = useState(false);
+  const [resolved, setResolved] = useState<'correct' | 'fixed' | null>(null);
+  const [placed, setPlaced] = useState<number | null>(null);
+  const [broken, setBroken] = useState<number[]>([]);
+  const [crack, setCrack] = useState<{ n: number; text: string } | null>(null);
   const [built, setBuilt] = useState<number[]>([]);
+  /** Quantas peças da frase montada já estão presas na barra. */
+  const [fused, setFused] = useState(0);
   const [typed, setTyped] = useState('');
-  const [gapWrong, setGapWrong] = useState<number[]>([]);
-  const [speaking, setSpeaking] = useState(false);
-  const [itemReady, setItemReady] = useState(false);
+  const [nope, setNope] = useState(0);
+  const [hot, setHot] = useState(false);
+  const [hits, setHits] = useState<{ n: number; good: boolean }>({ n: 0, good: false });
+  const [leaving, setLeaving] = useState(false);
   const [lessonOpen, setLessonOpen] = useState(() => (contract.content.dayInUnit ?? 1) === 1 && Boolean(contract.content.lesson));
   const [lessonViews, setLessonViews] = useState(0);
-  const [missRow, setMissRow] = useState(0);
+  const missRow = useRef(0);
+  const busy = useRef(false);
   const itemStart = useRef(0);
   const msPerItem = useRef<number[]>(items.map(() => 0));
 
   useEffect(() => {
+    for (const src of FORJA_ALL) { const im = new Image(); im.src = src; }
     prefetchAudio(items.map(fullSentence));
     return () => stopAudio();
   }, [items]);
 
-  const cur = order[pos];
-  const item: ForgeItem | undefined = items[cur];
-  const maxTries = phase === 'redo' ? REDO_TRIES : MAIN_TRIES;
-  const wrongIdx = items.map((_, i) => i).filter((i) => earned[i] < 1);
+  const cur = order[pos]!;
+  const item = items[cur]!;
+  const old = item.old ?? null;
+  const unit = old?.unit ?? contract.content.unitId ?? 'u1';
+  const lesson = old ? lessonOf(old.unit) : contract.content.lesson;
+  const wasState = old ? medals.find((m) => m.unit === old.unit)?.state ?? 'now' : 'now';
+  // a medalha responde na hora: brilha no acerto de primeira, apaga no erro
+  const medalState = wasState === 'now' ? 'now' : phase === 'redo' ? 'dull' : tries === 0 ? wasState : resolved === 'correct' ? 'won' : 'dull';
+  /** Tempo de ler a frase: é o que a peça leva para esquentar. */
+  const heat = readingMs(readText(item), 1500, 3000);
+  const solved = resolved !== null;
+  const pair = isPair(item);
 
   useEffect(() => {
-    if (!item) return;
-    itemStart.current = Date.now();
-    setItemReady(false);
-    const phrase = item.kind === 'scramble' ? item.words.join(' ') : item.sentence;
-    const wait = readingMs(phrase, 1500, 3000);
-    const timer = window.setTimeout(() => setItemReady(true), wait);
+    if (lessonOpen) return undefined;
+    if (!itemStart.current) itemStart.current = Date.now();
+    const timer = window.setTimeout(() => setHot(true), heat);
     return () => window.clearTimeout(timer);
-  }, [cur, phase, item]);
+  }, [cur, phase, heat, lessonOpen]);
 
-  const record = (ok: boolean, triesUsed: number) => {
-    if (phase === 'main') {
-      // recompensa só de primeira (decisão do pai em 18/09); a segunda tentativa é treino e vai para a repescagem
-      const value: Earned = ok && triesUsed === 1 ? 1 : 0;
-      setEarned((prev) => prev.map((e, i) => (i === cur ? value : e)));
-    } else if (ok) {
-      setRedoCorrect((n) => n + 1);
-    }
+  const x = useGapX(gap, bench, `${phase}${pos}${lessonOpen}`);
+  const smith = useSmith(bench, x, swing, solved);
+
+  const boom = (good: boolean): void => {
+    setHits((h) => ({ n: h.n + 1, good }));
+    sealSfx(snd, good ? 'martelo' : 'racha');
   };
 
-  const check = (ok: boolean) => {
-    if (!item || resolved || !itemReady) return;
+  /** O golpe decide. `wrong` arruma a barra quando a peça não serve. */
+  const hit = (ok: boolean, wrong: () => void): void => {
+    busy.current = true;
     if (phase === 'main' && msPerItem.current[cur] === 0) msPerItem.current[cur] = Date.now() - itemStart.current;
-    const t = tries + 1;
-    setTries(t);
-    if (ok) {
-      sfx.hit(t === 1 ? 2 : 0);
-      setResolved('correct');
-      setMissRow(0);
-      record(true, t);
-      return;
-    }
-    sfx.miss();
-    setMissRow((n) => n + 1);
-    if (t >= 2 || missRow + 1 >= 2) setLessonOpen(true);
-    if (t >= maxTries) {
-      setResolved('revealed');
-      record(false, t);
-    }
+    strike(() => {
+      boom(ok);
+      const t = guided ? tries : tries + 1;
+      setTries(t);
+      if (ok) {
+        const first = !guided && t === 1;
+        if (!guided) {
+          missRow.current = 0;
+          // recompensa só de primeira (decisão do pai em 18/09); a segunda tentativa é treino e volta no fim
+          if (phase === 'redo') setRedoCorrect((n) => n + 1);
+          else if (first) setEarned((prev) => prev.map((e, i) => (i === cur ? 1 : e)));
+        }
+        const now: BarState = phase === 'redo' ? (guided ? 'trincado' : 'remendado') : first ? 'pronto' : 'trincado';
+        setBars((row) => row.map((v, i) => (i === cur ? now : v)));
+        setResolved(first ? 'correct' : 'fixed');
+        if (first) window.setTimeout(() => sealSfx(snd, 'brilho'), 240);
+        if (snd) window.setTimeout(() => void playText(fullSentence(item)), 420);
+        return;
+      }
+      wrong();
+      missRow.current += 1;
+      if (old && t === 1 && phase === 'main' && wasState === 'won') sealSfx(snd, 'apaga');
+      if (t >= (phase === 'redo' ? REDO_TRIES : MAIN_TRIES)) setGuided(true);
+    }, () => { busy.current = false; });
+  };
+  const ready = (): boolean => hot && !busy.current && !solved;
+
+  // ---------- completar: uma peça no buraco ----------
+  const pickGap = (idx: number, el: Element): void => {
+    if (item.kind !== 'gap' || !ready() || broken.includes(idx)) return;
+    if (guided && idx !== item.answer) return;
+    flight.from(el);
+    sealSfx(snd, 'pega');
+    setCrack(null);
+    setPlaced(idx);
+    hit(idx === item.answer, () => {
+      setPlaced(null);
+      setBroken((b) => [...b, idx]);
+      setCrack((c) => ({ n: (c?.n ?? 0) + 1, text: item.options[idx]! }));
+    });
   };
 
-  const next = () => {
-    stopAudio();
-    setTries(0);
-    setResolved(null);
-    setBuilt([]);
-    setTyped('');
-    setGapWrong([]);
-    if (pos + 1 < order.length) {
-      setPos(pos + 1);
-      return;
-    }
-    if (phase === 'main' && wrongIdx.length > 0) {
-      setPhase('redo');
-      setOrder(wrongIdx);
-      setPos(0);
-      return;
-    }
-    setPhase('summary');
+  // ---------- montar: as peças entram em fila ----------
+  const strikeWords = (row: number[]): void => {
+    if (item.kind !== 'scramble' || !ready()) return;
+    hit(norm(row.map((i) => item.words[i]).join(' ')) === norm(item.answer), () => {
+      // o que está na ordem certa fica preso; o resto volta para a brasa
+      let k = 0;
+      while (k < row.length && row[k] === k) k++;
+      setFused(k);
+      setBuilt(row.slice(0, k));
+    });
+  };
+  const pushWord = (idx: number, el: Element): void => {
+    if (item.kind !== 'scramble' || !ready() || built.includes(idx)) return;
+    if (guided && idx !== built.length) return;
+    flight.from(el);
+    sealSfx(snd, 'pega');
+    const row = [...built, idx];
+    setBuilt(row);
+    if (snd) void playText(item.words[idx]!);
+    if (guided && row.length === item.words.length) strikeWords(row);
+  };
+  const popWord = (k: number): void => {
+    if (!ready() || k < fused || guided) return;
+    setBuilt((b) => b.filter((_, i) => i !== k));
   };
 
-  const listen = async (s: string) => {
-    if (speaking) return;
-    setSpeaking(true);
-    await playText(s);
-    setSpeaking(false);
+  // ---------- gravar: a palavra escrita no buraco ----------
+  const strikeTyped = (): void => {
+    if (item.kind !== 'typed' || !ready() || !typed.trim()) return;
+    const ok = item.accepted.some((a) => norm(a) === norm(typed));
+    if (guided && !ok) { setNope((n) => n + 1); return; }
+    setCrack(null);
+    hit(ok, () => { setCrack((c) => ({ n: (c?.n ?? 0) + 1, text: typed.trim() })); setTyped(''); });
   };
 
-  const deliver = () => {
-    const hits = earned.reduce<number>((a, b) => a + b, 0);
+  const finish = (): void => {
+    const wrongIdx = items.map((_, i) => i).filter((i) => earned[i]! < 1);
+    const score = earned.slice(0, mainCount).reduce<number>((a, b) => a + b, 0);
     onFinish({
-      score: hits,
-      max: items.length,
-      materialEarned: forgeMaterial(hits),
+      score,
+      max: mainCount,
+      materialEarned: forgeMaterial(score),
       // wrongItems: índices lidos por englishAi.yesterdayMistakes (2 deles voltam na Ferraria de amanhã)
       details: { perItem: earned, wrongItems: wrongIdx, redo: wrongIdx, redoCorrect, target: contract.content.target, msPerItem: msPerItem.current, lessonViews },
     });
   };
 
-  // ---------- Scramble ----------
-  const pushWord = (idx: number) => {
-    if (!item || item.kind !== 'scramble' || resolved) return;
-    setBuilt((b) => [...b, idx]);
-    void playText(item.words[idx]);
-  };
-  const popWord = (k: number) => {
-    if (resolved) return;
-    setBuilt((b) => b.filter((_, i) => i !== k));
-  };
-  const checkScramble = () => {
-    if (!item || item.kind !== 'scramble') return;
-    check(norm(built.map((i) => item.words[i]).join(' ')) === norm(item.answer));
-  };
-
-  // ---------- Gap ----------
-  const pickGap = (idx: number) => {
-    if (!item || item.kind !== 'gap' || resolved || gapWrong.includes(idx)) return;
-    if (idx !== item.answer) setGapWrong((w) => [...w, idx]);
-    check(idx === item.answer);
+  const missed = items.map((_, i) => i).filter((i) => earned[i]! < 1);
+  const isLast = pos + 1 >= order.length && (phase === 'redo' || missed.length === 0);
+  const next = (): void => {
+    if (busy.current || !solved) return;
+    stopAudio();
+    if (isLast) { finish(); return; }
+    setTries(0); setGuided(false); setResolved(null); setPlaced(null); setBroken([]); setCrack(null);
+    setBuilt([]); setFused(0); setTyped(''); setHot(false);
+    itemStart.current = 0;
+    if (pos + 1 >= order.length) { setPhase('redo'); setOrder(missed); setPos(0); } else setPos(pos + 1);
+    // dois erros seguidos: o Ferreiro mostra a lição antes da próxima
+    if (missRow.current >= 2) { missRow.current = 0; setLessonOpen(true); }
   };
 
-  // ---------- Typed ----------
-  const checkTyped = () => {
-    if (!item || item.kind !== 'typed' || !typed.trim()) return;
-    check(item.accepted.some((a) => norm(a) === norm(typed)));
-  };
+  const wrongNow = tries > 0 && !solved;
+  const lit = wrongNow ? clueOf(unit, item) : [];
+  const ask = askOf(item);
+  const says = resolved === 'correct' ? 'Barra pronta!' : tries > 0 ? item.rule : phase === 'redo' ? `Esta rachou. ${ask}` : ask;
 
-  if (phase === 'summary') {
-    const hits = earned.reduce<number>((a, b) => a + b, 0);
-    return (
-      <div className="text-center py-4" data-testid="forge-summary">
-        <p className="mc-title text-xs sm:text-sm">Ferraria</p>
-        <p className="mc-font text-2xl text-white mt-3">{hits}<span className="mc-muted text-base"> / {items.length}</span></p>
-        <p className="text-sm mc-muted mt-1">peças consertadas</p>
-        {wrongIdx.length > 0 && (
-          <p className="text-sm text-white/85 mt-3">Repescagem: {redoCorrect} de {wrongIdx.length} peças refeitas certas (só treino).</p>
-        )}
-        <button onClick={deliver} className="mc-btn mc-btn-green mt-6 px-8 py-3 text-base font-bold uppercase" data-testid="forge-deliver">Entregar contrato</button>
-      </div>
-    );
-  }
-
-  if (lessonOpen && contract.content.lesson) {
-    const lesson = contract.content.lesson;
-    return (
-      <div className="mc-card p-4" data-testid="forge-lesson">
-        <p className="mc-lbl mb-2">{lesson.name}</p>
-        <p className="text-base text-white mb-3">{lesson.text}</p>
-        {lesson.examples.map((ex) => (
-          <button
-            key={ex.en}
-            type="button"
-            className="mc-btn mc-btn-stone w-full text-left mb-2 min-h-[44px]"
-            onClick={() => { void playText(ex.en); }}
-          >
-            {ex.en}
-            <span className="block text-sm opacity-80">{ex.pt}</span>
-          </button>
-        ))}
-        <p className="text-sm line-through opacity-70">{lesson.wrong}</p>
-        <p className="text-sm mb-3">{lesson.right}</p>
-        <button
-          type="button"
-          className="mc-btn mc-btn-green min-h-[44px] px-4"
-          onClick={() => { setLessonOpen(false); setLessonViews((n) => n + 1); }}
-        >
-          Vamos à bigorna
-        </button>
-      </div>
-    );
-  }
-
-  if (!item) return null;
-
-  const showRule = tries > 0 && !(resolved === 'correct' && tries === 1);
-  const done = resolved !== null;
-
-  return (
-    <div data-testid="forge-contract">
-      <div className="flex items-center justify-between mb-2 flex-wrap gap-1">
-        <span className="mc-font text-[9px] sm:text-[10px] mc-muted uppercase">
-          {phase === 'redo' ? `Repescagem ${pos + 1} de ${order.length} (só treino)` : `Peça ${pos + 1} de ${order.length}`}
-        </span>
-        <span className="text-xs mc-muted">{contract.content.target}</span>
-        {(contract.content.dayInUnit ?? 1) > 1 && contract.content.lesson && (
-          <button type="button" className="mc-btn mc-btn-stone min-h-[44px] px-3" onClick={() => { setLessonOpen(true); setLessonViews((n) => n + 1); }}>
-            Ver a regra
-          </button>
-        )}
-      </div>
-      <div className="mc-bar mb-3"><div className="mc-bar-fill" style={{ width: `${((phase === 'main' ? pos : items.length) / items.length) * 100}%` }} /></div>
-
-      <div className="mc-card p-3" data-testid={`forge-item-${cur}`}>
-        <p className="mc-font text-[9px] mc-warn uppercase mb-2">{KIND_LABEL[item.kind]}</p>
-
-        {!itemReady && (
-          <p className="text-sm text-white/85 mb-3" data-testid="forge-item-closed">A frase está na mesa. As peças abrem quando você terminar de ler.</p>
-        )}
-
-        {item.kind === 'scramble' && (
-          <div>
-            {!itemReady && <p className="text-base font-bold text-white mb-3">{item.words.join(' ')}</p>}
-            {/* Linha de resposta: clicar num bloco devolve ao monte */}
-            {itemReady && <div className="mc-slot min-h-[3.25rem] p-2 flex flex-wrap gap-1.5 items-center" data-testid="scramble-line">
-              {built.length === 0 && <span className="text-xs mc-muted">Clique nos blocos na ordem certa</span>}
-              {built.map((wi, k) => (
-                <button key={`${wi}-${k}`} onClick={() => popWord(k)} disabled={done} className="mc-btn mc-btn-gold px-2.5 py-1.5 text-sm font-bold">{item.words[wi]}</button>
-              ))}
-            </div>}
-            {itemReady && <div className="flex flex-wrap gap-1.5 mt-3 min-h-[2.5rem]">
-              {item.words.map((w, wi) =>
-                built.includes(wi) ? null : (
-                  <button key={wi} onClick={() => pushWord(wi)} disabled={done} className="mc-btn mc-btn-stone px-2.5 py-1.5 text-sm font-bold" data-testid={`block-${wi}`}>{w}</button>
-                )
-              )}
-            </div>}
-            {itemReady && !done && (
-              <div className="flex gap-2 mt-3 justify-end">
-                <button onClick={() => setBuilt((b) => b.slice(0, -1))} disabled={built.length === 0} className="mc-btn mc-btn-dark px-3 py-2 text-sm font-bold"><Undo2 className="w-4 h-4" /> Desfazer</button>
-                <button onClick={checkScramble} disabled={built.length !== item.words.length} className="mc-btn mc-btn-green px-5 py-2 text-sm font-bold" data-testid="forge-check">Conferir</button>
-              </div>
-            )}
-          </div>
-        )}
-
-        {item.kind === 'gap' && (
-          <div>
-            <p className="text-base font-bold text-white mb-3 font-mono tracking-wide">{done ? fullSentence(item) : item.sentence}</p>
-            {itemReady && <div className="grid gap-2 sm:grid-cols-3">
-              {item.options.map((opt, idx) => {
-                const wrong = gapWrong.includes(idx);
-                const right = done && idx === item.answer;
-                return (
-                  <button key={idx} onClick={() => pickGap(idx)} disabled={done || wrong} className={`mc-slot px-3 py-2 text-sm text-white ${right ? 'mc-slot-good' : ''} ${wrong ? 'mc-slot-bad opacity-60' : ''}`} data-testid={`gap-${idx}`}>
-                    {opt}
-                  </button>
-                );
-              })}
-            </div>}
-          </div>
-        )}
-
-        {item.kind === 'typed' && (
-          <div>
-            <p className="text-sm text-white/85 mb-1">{item.prompt}</p>
-            <p className="text-base font-bold text-white mb-3 font-mono tracking-wide">{done ? fullSentence(item) : item.sentence}</p>
-            {itemReady && !done && (
-              <div className="flex gap-2">
-                <input
-                  value={typed}
-                  onChange={(e) => setTyped(e.target.value)}
-                  onKeyDown={(e) => { if (e.key === 'Enter') checkTyped(); }}
-                  spellCheck={false}
-                  autoCorrect="off"
-                  autoCapitalize="off"
-                  autoComplete="off"
-                  placeholder="..."
-                  className="mc-slot flex-1 min-w-0 text-white text-base px-3 py-2 outline-none placeholder:text-white/40"
-                  data-testid="typed-input"
-                />
-                <button onClick={checkTyped} disabled={!typed.trim()} className="mc-btn mc-btn-green px-5 py-2 text-sm font-bold" data-testid="forge-check">Conferir</button>
-              </div>
-            )}
-          </div>
-        )}
-
-        {showRule && (
-          <p className={`mt-3 text-sm leading-snug ${resolved === 'correct' ? 'mc-good' : 'mc-warn'}`} data-testid="forge-rule">
-            {resolved === 'revealed' ? 'Resposta: ' : resolved === 'correct' ? 'Certo na 2ª tentativa. ' : 'Não foi assim. '}
-            {resolved === 'revealed' && <span className="font-bold text-white">{fullSentence(item)}. </span>}
-            {item.rule}
-          </p>
-        )}
-        {resolved === 'correct' && tries === 1 && <p className="mt-3 text-sm mc-good font-bold">Certo.</p>}
-
-        {done && (
-          <div className="flex items-center gap-2 mt-4 justify-end">
-            <button onClick={() => void listen(fullSentence(item))} disabled={speaking} className="mc-btn mc-btn-stone px-3 py-2 text-sm font-bold"><Volume2 className="w-4 h-4" /> Ouvir</button>
-            <button onClick={next} className="mc-btn mc-btn-green px-5 py-2 text-sm font-bold" data-testid="forge-next">
-              {pos + 1 < order.length ? 'Próxima peça' : phase === 'main' && wrongIdx.length > 0 ? 'Repescagem' : 'Ver o resultado'}
+  const bar = (): React.ReactNode => {
+    if (item.kind === 'scramble') {
+      return (
+        <>
+          {built.map((wi, k) => (
+            <button key={wi} type="button" className={`fg-posta${k < fused ? ' is-presa' : ''}`} onClick={() => popWord(k)} aria-label={item.words[wi]}>
+              <span className="fg-voa" ref={k === built.length - 1 ? flight.land : undefined}><Plate text={item.words[wi]!} look={solved || k < fused ? 'pronta' : 'quente'} /></span>
             </button>
-          </div>
+          ))}
+          {built.length < item.words.length && <span key="vaga" className={`fg-vaga${wrongNow ? ' is-pedindo' : ''}`} data-testid="scramble-line" />}
+        </>
+      );
+    }
+    const full = item.kind === 'gap' && placed !== null;
+    const slot = (
+      <span ref={gap} className={full || (item.kind === 'typed' && solved) ? `fg-posta${solved ? '' : ' is-furo'}` : `fg-vaga${pair ? ' is-larga' : ''}${wrongNow ? ' is-pedindo' : ''}`}>
+        {item.kind === 'gap' && placed !== null && <span key={placed} className="fg-voa" ref={flight.land}><Plate text={item.options[placed]!} look={solved ? 'pronta' : 'quente'} /></span>}
+        {item.kind === 'typed' && solved && <Plate text={typed.trim()} look="pronta" />}
+        {item.kind === 'typed' && !solved && (
+          <input
+            value={typed} onChange={(e) => setTyped(e.target.value.slice(0, 14))} onKeyDown={(e) => { if (e.key === 'Enter') strikeTyped(); }}
+            className={nope ? `is-nao-${nope % 2}` : ''} style={{ width: `${Math.max(6, typed.length + 1, guided ? answerOf(item).length + 1 : 0)}ch` }}
+            placeholder={guided ? answerOf(item) : ''} aria-label="Palavra que falta" autoFocus={bench.kind === 'larga'}
+            spellCheck={false} autoCorrect="off" autoCapitalize="off" autoComplete="off" data-testid="typed-input"
+          />
         )}
+        {crack && <Broken key={crack.n} text={crack.text} />}
+      </span>
+    );
+    if (pair) return slot;
+    const row = barTokens(item.sentence);
+    const at = row.findIndex((w) => w.gap);
+    // o ponto colado no buraco anda com ele quando a frase quebra de linha
+    const glued = row[at + 1]?.glue ? row[at + 1]! : null;
+    return row.map((w, i) => {
+      if (w.gap) return <span key={i} className="fg-junto">{slot}{glued && <Word w={glued} lit={lit.includes(i + 1)} />}</span>;
+      if (glued && i === at + 1) return null;
+      return <Word key={i} w={w} lit={lit.includes(i)} />;
+    });
+  };
+
+  const piece = (key: number, text: string, out: boolean, glow: boolean, id: string, go: (el: Element) => void): React.ReactNode =>
+    out
+      ? <span key={key} className="fg-peca is-fora" aria-hidden><Plate text={text} /></span>
+      : <button key={key} type="button" className={`fg-peca${glow ? ' is-esta' : ''}`} aria-disabled={!hot} onClick={(e) => go(e.currentTarget)} data-testid={id}><Plate text={text} heat={heat} /></button>;
+
+  const coals = (): React.ReactNode => {
+    if (solved) {
+      return (
+        <>
+          <button type="button" className="fg-ouvir" onClick={() => void playText(fullSentence(item))} aria-label={`Ouvir: ${fullSentence(item)}`}><img src="/assets/ui/hud/btn-som.png" alt="" draggable={false} /></button>
+          <button type="button" className="mc-btn mc-btn-green fg-bate" onClick={next} data-testid="forge-next">{isLast ? 'Entregar' : 'Próxima'}</button>
+        </>
+      );
+    }
+    if (item.kind === 'gap') return item.options.map((opt, i) => piece(i, opt, broken.includes(i) || placed === i, guided && i === item.answer, `gap-${i}`, (el) => pickGap(i, el)));
+    const full = item.kind === 'scramble' ? built.length === item.words.length : typed.trim().length > 0;
+    return (
+      <>
+        {item.kind === 'scramble' && tiles[cur]!.map((wi) => piece(wi, item.words[wi]!, built.includes(wi), guided && wi === built.length, `block-${wi}`, (el) => pushWord(wi, el)))}
+        {!(guided && item.kind === 'scramble') && (
+          <span className="fg-acoes">
+            {item.kind === 'scramble' && <button type="button" className="mc-btn mc-btn-dark fg-volta" disabled={built.length <= fused} onClick={() => popWord(built.length - 1)} aria-label="Desfazer"><img src={FORJA.volta} alt="" draggable={false} /></button>}
+            <button type="button" className="mc-btn mc-btn-green fg-bate" disabled={!full} onClick={() => (item.kind === 'scramble' ? strikeWords(built) : strikeTyped())} data-testid="forge-check"><img src={FORJA.martelo} alt="" draggable={false} />Bater</button>
+          </span>
+        )}
+      </>
+    );
+  };
+
+  return createPortal(
+    <div className={`sl-cena is-jogo is-${bench.kind}`} style={{ '--brasa': `${384 * Math.max(2, Math.ceil(innerWidth / 384))}px` } as React.CSSProperties} data-testid="forge-contract">
+      <ForgeStage stage={bench} pose={smith.pose} metal={0} shake={hits.n} at={smith.at} flip={smith.flip}>
+        {hits.n > 0 && <Sparks key={hits.n} x={smith.at} y={bench.hot.y} n={hits.good ? 22 : 7} s={bench.s} />}
+      </ForgeStage>
+      <i className="fg-brasa" style={{ top: bench.coals.top, height: bench.coals.height }} aria-hidden><i /></i>
+
+      <div className="fg-hud">
+        {lesson && !lessonOpen
+          ? <button type="button" className="fg-livro" onClick={() => { if (!busy.current) setLessonOpen(true); }} aria-label="Ver a regra" title="Ver a regra" data-testid="forge-rule-open"><img src={FORJA.livro} alt="" draggable={false} /></button>
+          : <span className="fg-livro" />}
+        <div className="fg-fila" role="img" aria-label={`Barra ${pos + 1} de ${order.length}`}>
+          {items.map((it, i) => <img key={i} className={it.old ? 'is-antiga' : ''} src={lingote(i === cur && !solved && !lessonOpen ? 'quente' : bars[i]!)} data-bar={bars[i]} alt="" draggable={false} />)}
+        </div>
+        <button type="button" className="sl-sair" aria-label="Sair da Ferraria" data-testid="forge-quit" onClick={() => setLeaving(true)} />
       </div>
-    </div>
+
+      {lessonOpen && lesson ? (
+        <ForgeLesson lesson={lesson} bench={bench} gap={gap} strike={strike} onHit={boom} onClose={() => { stopAudio(); setLessonOpen(false); setLessonViews((n) => n + 1); }} />
+      ) : (
+        <>
+          <div className="fg-fala" aria-live="polite">
+            {old && <span className="fg-medalha" data-testid="forge-old" data-state={medalState}><MedalPic key={medalState} unit={old.unit} state={medalState} className={medalState === 'won' && tries > 0 ? 'is-nova' : ''} /></span>}
+            <span data-testid={tries > 0 ? 'forge-rule' : undefined}>{old && phase === 'main' && <small>{OLD_SAYS(wasState, medalState, tries > 0)}</small>}{says}</span>
+          </div>
+          <BarBox key={`${phase}${pos}`} bench={bench} done={solved} className="fg-chega" testid={`forge-item-${cur}`}>{bar()}</BarBox>
+          <div className="fg-baixo" key={`b${phase}${pos}`} style={{ top: bench.coals.top, height: bench.coals.height }}>{coals()}</div>
+        </>
+      )}
+
+      {leaving && (
+        <div className="fg-sair" data-testid="forge-leave">
+          <p>A Ferraria fica aberta no quadro. Você recomeça da primeira barra.</p>
+          <div>
+            <button type="button" className="mc-btn mc-btn-stone" onClick={() => { stopAudio(); onQuit(); }}>Sair</button>
+            <button type="button" className="mc-btn mc-btn-green" onClick={() => setLeaving(false)}>Continuar</button>
+          </div>
+        </div>
+      )}
+    </div>,
+    document.body,
   );
 };
 

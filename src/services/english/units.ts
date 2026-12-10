@@ -18,6 +18,12 @@ export interface ActiveUnit {
 export interface UnitRecord {
   sealedOn?: string;
   review?: true;
+  /** Errou na revisão: a medalha perde o brilho até ele acertar. */
+  dull?: true;
+  /** Dia da última revisão. */
+  last?: string;
+  /** Acertos na revisão de um assunto que passou sem selo. */
+  hits?: number;
 }
 
 export interface UnitBook {
@@ -33,18 +39,16 @@ export function currentUnit(base: { unit?: ActiveUnit | null } | null | undefine
   return { id: 'u1', startedOn: today, forges: [] };
 }
 
-function good(mark: ForgeMark): boolean {
+export function good(mark: ForgeMark): boolean {
   return mark.max >= 6 && mark.first >= 5;
 }
 
-/** Dia dentro da unidade, 1 no dia em que ela começou. */
+/**
+ * Dia dentro da unidade: 1 até ele fazer a primeira Ferraria dela, mesmo que falte uns dias.
+ * Antes o dia do selo anterior já contava como dia 1, e o cartão da lição nunca abria (achado em 10/12/2026).
+ */
 export function dayInUnit(unit: ActiveUnit, today: string): number {
-  const dates = new Set(unit.forges.map((f) => f.date));
-  if (unit.startedOn) dates.add(unit.startedOn);
-  if (today) dates.add(today);
-  const sorted = [...dates].filter(Boolean).sort();
-  const at = sorted.indexOf(today || unit.startedOn);
-  return at < 0 ? 1 : at + 1;
+  return 1 + new Set(unit.forges.map((f) => f.date).filter((d) => !today || d < today)).size;
 }
 
 export interface ForgeClose {

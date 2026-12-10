@@ -670,6 +670,8 @@ button.hk-plaque:hover { filter: brightness(1.12); }
   pointer-events: none;
 }
 .hk-note-go { margin-top: auto; width: 100%; min-height: 46px; font-size: 15px; }
+/* papel já feito que ainda abre (a Ferraria, para ver as medalhas) */
+.hk-note-door { position: absolute; inset: -18px -20px -8px -8px; border: 0; background: none; cursor: pointer; }
 .hk-play {
   display: inline-block;
   width: 0;
@@ -682,8 +684,6 @@ button.hk-plaque:hover { filter: brightness(1.12); }
 }
 .hk-note.is-coming { align-items: center; justify-content: center; opacity: 0.6; }
 .hk-note-coming { font-family: var(--mc-pixel); font-size: 18px; color: #7a4a16; animation: hk-bob 1.2s steps(3) infinite; }
-.hk-unit-seal { display: flex; align-items: center; gap: 8px; color: #3b2614; font-weight: 700; margin-bottom: 10px; }
-.hk-unit-seal img { width: 28px; height: 36px; object-fit: contain; image-rendering: pixelated; }
 .hk-board-end { display: flex; flex-direction: column; align-items: center; gap: 8px; margin-top: 14px; color: #ffe9b0; font-weight: 700; text-align: center; }
 .hk-board-end img { width: 48px; height: 48px; image-rendering: pixelated; }
 @media (prefers-reduced-motion: reduce) {

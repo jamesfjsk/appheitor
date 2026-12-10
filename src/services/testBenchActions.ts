@@ -4,8 +4,10 @@ import { FirestoreService } from './firestoreService';
 import { ensureBase } from './englishBaseService';
 import { dailyQuizId } from './dailyQuizService';
 import { getLevelFromXP, getXPForLevel } from '../utils/levelSystem';
+import { UNIT_ORDER } from '../config/englishUnits';
 import { LEVEL_CAP } from '../config/rules';
 import type { Material } from '../types/english';
+import { addDays } from '../utils/clock';
 import { isTestAccount } from './testBench';
 
 function assertTest(email: string | null | undefined): void {
@@ -28,6 +30,28 @@ export async function grantTestMaterial(email: string | null | undefined, uid: s
     [`materials.${material}`]: increment(qty),
     updatedAt: new Date().toISOString(),
   });
+}
+
+/**
+ * Ferraria de teste: o assunto pedido com um dia bom, e medalha em todos os de antes (a segunda sem brilho). Acertando 5 hoje, sai o selo.
+ * A Ferraria de hoje reabre; ela é montada de novo quando a Mina abrir.
+ */
+export async function setTestForge(email: string | null | undefined, uid: string, date: string, unit = 'u5'): Promise<void> {
+  assertTest(email);
+  await ensureBase(uid);
+  const plan = doc(db, 'englishPlans', `${uid}_${date}`);
+  const snap = await getDoc(plan);
+  const contracts = (snap.data()?.contracts ?? {}) as Record<string, { type?: string }>;
+  const id = Object.keys(contracts).find((k) => contracts[k]?.type === 'forge');
+  if (!id) throw new Error('Abra a Mina uma vez e volte aqui.');
+  const before = UNIT_ORDER.slice(0, UNIT_ORDER.findIndex((u) => u === unit));
+  await updateDoc(doc(db, 'englishBase', uid), {
+    unit: { id: unit, startedOn: addDays(date, -2), forges: [{ date: addDays(date, -1), first: 5, max: 6 }] },
+    units: Object.fromEntries(before.map((id, i) => [id, { sealedOn: addDays(date, -10 * (before.length - i)), ...(id === 'u2' ? { last: addDays(date, -1), dull: true } : {}) }])),
+    reviewQueue: [],
+    updatedAt: new Date().toISOString(),
+  });
+  await updateDoc(plan, { [`contracts.${id}.status`]: 'open', [`contracts.${id}.result`]: null });
 }
 
 /** Fecha a prova de hoje sem pagar gold. A Mina e o Mercado deixam de pedir a prova. */

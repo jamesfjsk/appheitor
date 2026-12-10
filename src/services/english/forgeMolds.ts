@@ -2,11 +2,7 @@
 
 import type { ForgeItem } from '../../types/english';
 import { unitById, type EnglishUnit } from '../../config/englishUnits';
-import { shuffleOptions } from './shuffle';
-
-export interface ReviewBar {
-  item: ForgeItem;
-}
+import { mixSeed, seededShuffle } from './shuffle';
 
 const COMMON = new Set([
   'i', 'you', 'we', 'they', 'he', 'she', 'it', 'a', 'an', 'the', 'my', 'is', 'am', 'are',
@@ -179,19 +175,32 @@ function take(pool: Raw[], kind: Raw['kind'], seed: number, n: number, freeze: b
 
 function reshape(item: ForgeItem, seed: number, freeze: boolean): ForgeItem {
   if (freeze || item.kind !== 'gap') return item;
-  const moved = shuffleOptions(item.options, item.answer, seed);
-  return { ...item, options: moved.options, answer: moved.answer };
+  // sorteio de verdade: "nunca a ordem original" punha a certa sempre no segundo lugar quando há 2 opções
+  const order = seededShuffle(item.options.map((_, i) => i), mixSeed(seed, item.sentence + item.options.join()));
+  return { ...item, options: order.map((i) => item.options[i]), answer: order.indexOf(item.answer) };
 }
 
-export function forgeItemsFor(unitId: string, dayInUnit: number, seed: number, review: ReviewBar[] = []): ForgeItem[] {
+/** Barra da medalha: escolher ou escrever, que é onde a regra aparece. Roda com o dia, para não repetir a da semana passada. */
+export function oldBarOf(unitId: string, day: number, seed: number): ForgeItem {
+  const rows = (POOLS[unitId] ?? POOLS.u1).filter((row) => row.kind === 'gap' || row.kind === 'type');
+  return reshape(rows[((day % rows.length) + rows.length) % rows.length].item, seed, false);
+}
+
+/** Ordem das peças na mesa. Nunca a da frase: até 10/12/2026 elas vinham prontas, e bastava tocar da esquerda para a direita. */
+export function piecesOrder(words: string[], seed: number): number[] {
+  const idx = seededShuffle(words.map((_, i) => i), seed);
+  if (idx.length > 1 && idx.every((v, i) => v === i)) idx.push(idx.shift() as number);
+  return idx;
+}
+
+/** 6 barras da unidade (valem o material e o selo) e, no fim, as de assuntos antigos. */
+export function forgeItemsFor(unitId: string, dayInUnit: number, seed: number, old: ForgeItem[] = []): ForgeItem[] {
   const pool = POOLS[unitId] ?? POOLS.u1;
   const mix = dayInUnit <= 1 ? DAY1 : LATER;
   const freeze = seed === 1 && dayInUnit <= 1;
   const used = new Set<string>();
   const made = mix.map((kind, i) => take(pool, kind, seed, i, freeze, used));
-  const extra = review.slice(0, 2).map((row) => row.item);
-  if (extra.length === 0) return made;
-  return [...made.slice(0, 6 - extra.length), ...extra];
+  return [...made, ...old.map((item, i) => reshape(item, seed + 101 + i, false))];
 }
 
 function tokens(text: string): string[] {

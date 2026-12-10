@@ -17,6 +17,8 @@ export interface CompleteReward {
   materialEarned: number;
   material: Material;
   unlockedBuildings: BuildingId[];
+  /** Ferraria: selos ganhos agora */
+  seals?: string[];
 }
 
 interface Props {
@@ -117,12 +119,6 @@ const ContractResult: React.FC<Props> = ({ contract, outcome, reward, buildable,
         {contract.type === 'letter' && (
           <p className="text-sm text-white/85 text-center">
             {outcome.score} de {outcome.max} perguntas certas em "{contract.content.title}".
-          </p>
-        )}
-
-        {contract.type === 'forge' && (
-          <p className="text-sm text-white/85 text-center">
-            {outcome.score} de {outcome.max} peças consertadas na Ferraria.
           </p>
         )}
 

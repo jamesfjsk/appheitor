@@ -87,7 +87,7 @@ const an = (s: string, d: TunnelDifficulty, next: string, why?: string, trap?: s
 const a = (s: string, d: TunnelDifficulty, next: string, why?: string, trap?: string): Row => [
   s,
   'a',
-  [['an', trap ?? `A outra linha é apple, egg, old. ${up(next)} começa com som de consoante.`], ['two', TWO]],
+  [['an', trap ?? `An é para apple, egg, old. ${up(next)} começa com som de consoante.`], ['two', TWO]],
   why ?? `"${next}" começa com som de consoante: a ${next}.`,
   d,
 ];

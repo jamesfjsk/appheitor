@@ -211,11 +211,11 @@ Uma **unidade** é um padrão de frase com uma lição curta: am/is/are, want to
   - do dia 2 em diante: 1 de escolher, 2 de completar, 2 de montar e 1 de escrever.
 - **Desce na hora.** Dois erros seguidos: o cartão da lição volta, e a próxima barra é de escolher.
 - **Barras antigas.** No fim, entram até 2 barras de revisão:
-  - as erradas voltam em 1, 3 e 7 dias (caixas);
-  - cada unidade selada volta uma vez por semana;
+  - uma é de um assunto com medalha (uma vez por semana), a outra é uma barra errada (1, 3 e 7 dias);
   - a frase do Recado com erro vira uma barra dele: "Qual está certa? 'I want play soccer.' ou 'I want to play soccer.'".
 - **O alvo nunca vem da etiqueta do Recado.** Saem o `FORGE_TAG_TARGETS` como escolha do alvo e o "Frases completas".
-- Paga como hoje: os acertos de primeira sobre o total de barras.
+- Paga os acertos de primeira sobre as 6 barras do assunto. As antigas não contam na nota.
+- **Montar a frase** (10/12/2026): as peças chegam embaralhadas, nunca na ordem certa, e a frase pronta não aparece antes.
 
 ### 9.4 Carta: uma história curta com motivo
 
@@ -309,3 +309,33 @@ Com a nota nova, os Recados de 28/09 e de 30/09 teriam dado 2 de 3 na primeira t
 4. Comerciante, painel e prova.
 
 O pacote está em `docs/etapas/PROMPT_CURSOR_2026-09-30_INGLES.md`.
+
+### 9.9 As medalhas do Ferreiro (10/12/2026)
+
+Pedido do pai: a criança precisa ver o que já domina, e o selo precisa valer alguma coisa.
+
+- **Onde ficam.** Na parede **da Ferraria**, nunca no quadro da Mina (correção do pai). Tocar no papel da Ferraria abre a forja por dentro: fogo, Ferreiro, bigorna, o herói da criança e a prancha das 10 medalhas. "Começar" leva ao trabalho do dia. Com a Ferraria feita, o papel reabre a sala só para olhar.
+- **Estados da medalha:** ganha (acesa), sem brilho (errou na revisão), a da vez (placa crua com 2 marcas, uma por dia bom) e as que faltam (buraco na madeira). Tocar mostra o assunto e um exemplo com voz.
+- **Ganhar.** 5 de 6 de primeira em 2 dias. Um assunto que passou sem selo ganha a medalha depois de 3 revisões certas em dias diferentes.
+- **Cena do selo.** A criança toca, o Ferreiro bate; são 3 golpes, o metal vira a medalha, ela sobe girando e a criança pendura na prancha.
+- **Revisão.** Errar a barra antiga tira o brilho da medalha, sem perder a medalha. Ela volta no dia seguinte, e acertar acende de novo.
+- **Dados.** `units[id]` ganha `dull`, `last` e `hits`; `reviewQueue` ganha `unit`. Regras em `src/services/english/review.ts`, testes em `forgeReview.test.ts`.
+- **Telas.** `ForgeStage` (o palco), `ForgeRoom` (a entrada), `SealScene` (a cena) e `Medals` (a prancha). Arte em `public/assets/village/selos/`, fontes em `design/selos-2026-12/`.
+- **Teste.** Painel Teste, seção Ferraria: "Quase um selo" e "Cena do selo".
+
+### 9.10 As perguntas na forja (10/12/2026)
+
+Tudo da Ferraria acontece na mesma cena; nenhum passo volta ao quadro marrom.
+
+- **A frase é uma barra de ferro na bigorna**, com um buraco. As palavras são **peças na brasa**. Elas começam frias e esquentam no tempo de ler a frase; só quente dá para tocar.
+- **A criança toca, a peça voa, o Ferreiro bate.** Ele anda até ficar atrás do buraco. O golpe é que decide, com o congelamento curto no impacto.
+- **Certa:** a barra ganha borda dourada e a voz lê a frase.
+- **Errada:** a peça racha no meio e cai. A **palavra que decide** acende na frase ("three", "want", "doesn't") e a regra aparece em uma linha. Quem escolhe a palavra é `src/services/english/clue.ts`, com teste para todos os moldes.
+- **Na frase montada**, o que está na ordem certa fica preso e o resto volta para a brasa.
+- **Depois de 2 erros**, só a peça certa brilha e ele mesmo põe no lugar (na de escrever, as letras aparecem apagadas para ele copiar). Não vale acerto.
+- **Lição:** uma barra com o erro típico do assunto. Ele manda bater, a palavra errada cai, a certa entra, e só então o manual abre com a regra e os exemplos. Abre no primeiro dia do assunto, depois de 2 erros seguidos (antes da próxima barra) e no livro do canto.
+- **Fila no alto:** vazia, quente, pronta, rachada e remendada (consertada na repescagem).
+- **Fim:** as barras aparecem uma a uma na bigorna e o pagamento cai na brasa. Se ganhou selo, a cena do selo vem no meio.
+- **Conta do material, do selo e da revisão: não mudou.** Só a primeira batida vale.
+- **Arquivos:** `ForgeContract` (o jogo), `ForgeBar` (peças, golpe e passos), `ForgeLesson`, `ForgeDone`, `src/styles/forja.css`. Arte em `public/assets/village/forja/`, fontes em `design/forja-2026-12/`.
+- **Teste:** no painel Teste dá para escolher o assunto antes de "Quase um selo".

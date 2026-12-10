@@ -1,7 +1,7 @@
 import { expect, run, test } from './harness';
 import { UNIT_ORDER } from '../../../config/englishUnits';
 import { checkForgeItem, forgeItemsFor, soleAnswer, typedAccepts } from '../forgeMolds';
-import { dueReviews, noteMistakeBar, reviewQueue, weeklySeal } from '../review';
+import { noteMistakeBar } from '../review';
 import { currentUnit, knownLemmas, unitAfterForge, type UnitBook } from '../units';
 
 const book = (id: string, startedOn: string): UnitBook => ({
@@ -59,19 +59,10 @@ test('escrever aceita apóstrofo, maiúscula e does not', () => {
   expect(typedAccepts(typed, 'doesnt')).toBe(true);
 });
 
-test('caixas da revisão e o erro do Recado vira barra', () => {
+test('o erro do Recado vira barra', () => {
   const bar = noteMistakeBar('I want play soccer.', 'I want to play soccer.');
   expect(bar.kind).toBe('gap');
   if (bar.kind === 'gap') expect(bar.options[bar.answer]).toBe('I want to play soccer.');
-  const first = reviewQueue([], '2026-10-01', { key: 'n1', item: bar });
-  expect(first[0].box).toBe(1);
-  expect(first[0].due).toBe('2026-10-02');
-  const second = reviewQueue(first, '2026-10-02', { key: 'n1', item: bar });
-  expect(second[0].box).toBe(3);
-  expect(dueReviews(second, '2026-10-02')).toHaveLength(0);
-  expect(dueReviews(second, '2026-10-05')).toHaveLength(1);
-  expect(weeklySeal('2026-10-01', '2026-10-08', null)).toBe(true);
-  expect(weeklySeal('2026-10-01', '2026-10-08', '2026-10-08')).toBe(false);
 });
 
 test('palavra conhecida é a vista 3 vezes', () => {

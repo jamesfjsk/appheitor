@@ -8,7 +8,8 @@
 import React, { useState } from 'react';
 import type { BaseDoc, Contract, DailyPlan } from '../../../../types/english';
 import { CONTRACT_ICONS, CONTRACT_LABELS, MATERIAL_ICONS, MATERIAL_LABELS } from '../../../../config/englishBase';
-import { unitById } from '../../../../config/englishUnits';
+import { medalsOf } from '../../../../services/english/review';
+import ForgeRoom from './ForgeRoom';
 import { REWARDED_OTHER_SLOTS } from '../../../../config/englishRewards';
 import { challengeIdOf, sharedSlotsLeft } from '../../../../services/english/rewardSlots';
 import { visibleCracks } from '../../../../config/village';
@@ -32,6 +33,8 @@ const canRedo = (c: Contract): boolean =>
 
 const ContractBoard: React.FC<Props> = ({ plan, base, onOpen, onRedo, onGoVillage, topLeft }) => {
   const [redoing, setRedoing] = useState<string | null>(null);
+  /** Ferraria já feita: o papel dela abre a forja, só para ver as medalhas. */
+  const [forge, setForge] = useState<Contract | null>(null);
   const { village } = useVillage();
 
   const challengeId = challengeIdOf(plan);
@@ -114,6 +117,9 @@ const ContractBoard: React.FC<Props> = ({ plan, base, onOpen, onRedo, onGoVillag
         )}
         {done && <img src={FEITO} alt="Feito" className="hk-note-stamp" />}
 
+        {done && c.type === 'forge' && (
+          <button type="button" className="hk-note-door" aria-label="Ver as medalhas na Ferraria" data-testid="see-forge" onClick={() => setForge(c)} />
+        )}
         {done && canRedo(c) && (
           <button onClick={() => void redo(id)} disabled={redoing !== null} className="mc-btn mc-btn-wood hk-note-go" data-testid={`redo-${c.type}`}>
             De novo
@@ -156,16 +162,12 @@ const ContractBoard: React.FC<Props> = ({ plan, base, onOpen, onRedo, onGoVillag
         )}
       </div>
 
-      {Object.entries(base.units ?? {}).filter(([, row]) => row.sealedOn).map(([uid]) => (
-        <div key={uid} className="hk-card hk-unit-seal" data-testid={`seal-${uid}`}>
-          <img src={`${HUD}/seal-challenge.png`} alt="" />
-          <span>Selo do Ferreiro: {unitById(uid).name}</span>
-        </div>
-      ))}
 
       <div className="hk-board">
         {ids.map(renderCard)}
       </div>
+
+      {forge && <ForgeRoom medals={medalsOf(base, plan.date)} material={forge.material} onQuit={() => setForge(null)} />}
 
       {doneCount >= plan.order.length && plan.order.length > 0 && (
         <div className="hk-board-end">

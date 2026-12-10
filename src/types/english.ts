@@ -116,10 +116,17 @@ export interface NoteContent {
 
 // ---------- Ferraria ----------
 
-export type ForgeItem =
+/** Barra de um assunto antigo, no fim da Ferraria. Com `key`, é uma que ele errou e está na fila; sem, é a barra da medalha. */
+export interface ForgeOld {
+  unit: string;
+  key?: string;
+}
+
+export type ForgeItem = (
   | { kind: 'scramble'; words: string[]; answer: string; rule: string; audio?: string }
   | { kind: 'gap'; sentence: string; options: string[]; answer: number; rule: string }
-  | { kind: 'typed'; prompt: string; sentence: string; accepted: string[]; rule: string };
+  | { kind: 'typed'; prompt: string; sentence: string; accepted: string[]; rule: string }
+) & { old?: ForgeOld };
 
 export type ForgeItemKind = ForgeItem['kind'];
 
@@ -140,7 +147,7 @@ export interface ForgeLesson {
 
 export interface ForgeContent {
   target: string;
-  /** 6 itens; até 2 podem ser revisão */
+  /** 6 itens da unidade, que valem o material e o selo, e até 2 de assuntos antigos no fim */
   items: ForgeItem[];
   unitId?: string;
   dayInUnit?: number;
@@ -268,11 +275,13 @@ export interface BaseDoc {
   letterWeakStreak?: number;
   /** Unidade aberta. Sem o campo, a próxima Ferraria começa na U1. */
   unit?: { id: string; startedOn: string; forges: { date: string; first: number; max: number }[] };
-  units?: Record<string, { sealedOn?: string; review?: true }>;
+  /** `review`: passou sem selo. `dull`: errou na revisão e a medalha perdeu o brilho. `last`: última revisão. `hits`: acertos na revisão de quem passou sem selo. */
+  units?: Record<string, { sealedOn?: string; review?: true; dull?: true; last?: string; hits?: number }>;
   /** Nível do Comerciante. Sem o campo, começa pelo desempenho, sob o teto do painel. */
   merchantLevel?: number;
   merchantWeakStreak?: number;
-  reviewQueue?: { key: string; box: 1 | 3 | 7; due: string; item: ForgeItem }[];
+  /** Barras erradas, que voltam em 1, 3 e 7 dias. */
+  reviewQueue?: { key: string; unit?: string; box: 1 | 3 | 7; due: string; item: ForgeItem }[];
   contractsDone: number;
   /** Entregas do Comerciante concluídas (sobe o nível da Mina pelo desempenho) */
   merchantDone: number;

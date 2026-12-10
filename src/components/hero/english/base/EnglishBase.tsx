@@ -28,6 +28,7 @@ import RecadoBoard from './RecadoBoard';
 import { useData } from '../../../../contexts/DataContext';
 import { useVillage } from '../../../../contexts/VillageContext';
 import { claimKey, hasClaim } from '../../../../services/village/claims';
+import { slotFreeFor } from '../../../../services/english/rewardSlots';
 import { noteDoneOf } from '../../../../services/village/redstone';
 import { pickaxeInfo } from '../../../../config/village';
 import { setAppBusy } from '../../../../services/appUpdate';
@@ -370,6 +371,7 @@ const EnglishBase: React.FC<Props> = ({ onClose, onOpenLot }) => {
               level={plan.level}
               base={base}
               sfx={sfx}
+              willPay={slotFreeFor(plan, active.id)}
               onDone={backToBoard}
               onQuit={backToBoard}
               onBuildNow={spendOnLot}

@@ -710,7 +710,7 @@ const HowHeGoes = ({ base, recent, today }: { base: BaseDoc | null; recent: Dail
         Unidade {info.name}, dia {day}. Ferrarias: {unit.forges.length === 0 ? 'ainda nenhuma nesta unidade.' : unit.forges.map((row) => `${fmtDate(row.date)} ${row.first}/${row.max}`).join(' · ')}
       </p>
       <p className="mt-2 text-sm text-gray-800">
-        Seladas: {sealed.length ? sealed.map(([id, row]) => `${nameOf(id)} (${fmtDate(row.sealedOn ?? '')})`).join(' · ') : 'nenhuma ainda.'}
+        Seladas: {sealed.length ? sealed.map(([id, row]) => `${nameOf(id)} (${fmtDate(row.sealedOn ?? '')}${row.dull ? ', errou na revisão' : ''})`).join(' · ') : 'nenhuma ainda.'}
         {' '}Para rever: {review.length ? review.map(([id]) => nameOf(id)).join(' · ') : 'nenhuma.'}
       </p>
       <p className="mt-2 text-sm text-gray-800">

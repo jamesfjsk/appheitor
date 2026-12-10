@@ -8,10 +8,13 @@ import { getTodayBrazil } from '../../utils/clock';
 import { getLevelFromXP } from '../../utils/levelSystem';
 import { LEVEL_CAP } from '../../config/rules';
 import { isTestAccount, setBenchFree, setTestHour, TEST_QUIZ_EVENT, testHour } from '../../services/testBench';
-import { grantTestGold, grantTestMaterial, setTestLevel, skipTestQuiz } from '../../services/testBenchActions';
+import { unitById } from '../../config/englishUnits';
+import { grantTestGold, grantTestMaterial, setTestForge, setTestLevel, skipTestQuiz } from '../../services/testBenchActions';
 import { useBenchFree, useTestHour } from '../../hooks/useTestBench';
 import type { Material } from '../../types/english';
 import type { Task } from '../../types';
+import type { Medal } from '../../services/english/review';
+import { UNIT_ORDER } from '../../config/englishUnits';
 
 const PACK: Array<{ id: Material; label: string }> = [
   { id: 'madeira', label: 'Madeira' },
@@ -28,6 +31,10 @@ const HOURS: Array<{ hour: number; label: string }> = [
 
 // só existe no desenvolvimento: o site publicado não leva nada daqui
 const LabTest = import.meta.env.DEV ? React.lazy(() => import('../../dev/LabTest')) : null;
+
+const SealScene = React.lazy(() => import('./english/base/SealScene'));
+/** Prancha de exemplo: 4 medalhas e a quinta na bigorna. */
+const RACK = (won: number): Medal[] => UNIT_ORDER.map((unit, i) => ({ unit, state: i < won ? 'won' : i === won ? 'now' : 'todo', days: i === won && won === 4 ? 2 : 0 }));
 
 const ORDER = { morning: 0, afternoon: 1, evening: 2 } as const;
 
@@ -47,6 +54,8 @@ const TestBench: React.FC = () => {
   const [open, setOpen] = useState(true);
   const [busy, setBusy] = useState(false);
   const [levelDraft, setLevelDraft] = useState('');
+  const [seal, setSeal] = useState(false);
+  const [forgeUnit, setForgeUnit] = useState<string>('u5');
 
   if (!isTestAccount(user?.email) || !childUid) return null;
 
@@ -144,6 +153,20 @@ const TestBench: React.FC = () => {
       </button>
 
       {LabTest && <React.Suspense fallback={null}><LabTest uid={uid} email={email} /></React.Suspense>}
+
+      <div className="space-y-1">
+        <p className="mc-lbl">Ferraria</p>
+        <select className="mc-slot w-full min-h-[36px] px-1 text-sm text-white" aria-label="Assunto da Ferraria" data-testid="test-forge-unit" value={forgeUnit} onChange={(e) => setForgeUnit(e.target.value)}>
+          {UNIT_ORDER.map((u) => <option key={u} value={u} className="text-black">{unitById(u).name}</option>)}
+        </select>
+        <button type="button" data-testid="test-forge" className="mc-btn mc-btn-stone min-h-[36px] w-full px-2 text-sm" disabled={busy} onClick={() => { playClick(); void run(async () => { await setTestForge(email, uid, getTodayBrazil(), forgeUnit); toast.success('Abra a Mina: acertando 5, sai o selo.'); }); }}>
+          Quase um selo
+        </button>
+        <button type="button" data-testid="test-seal" className="mc-btn mc-btn-stone min-h-[36px] w-full px-2 text-sm" onClick={() => { playClick(); setSeal(true); }}>
+          Cena do selo
+        </button>
+        {seal && <React.Suspense fallback={null}><SealScene unit="u5" before={RACK(4)} after={RACK(5)} onDone={() => setSeal(false)} /></React.Suspense>}
+      </div>
 
       <div className="space-y-1">
         <p className="mc-lbl">Recurso</p>
