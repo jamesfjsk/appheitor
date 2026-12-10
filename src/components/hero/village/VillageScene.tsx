@@ -1,15 +1,22 @@
 import React, { useEffect, useRef, useState } from 'react';
 import type { BuildingId } from '../../../types/english';
-import { buildingSprite, CHEST_DAILY, CHEST_DAILY_OPEN, crackedLabel, houseSprite, NPC_SHEET, LOT_SCENE_LABEL, NPC_LABEL, PET_SPRITE, SCENE_PROPS, kidName, previewBuildingLevel, visibleCracks, type SceneProp } from '../../../config/village';
+import { buildingSprite, CHEST_DAILY, CHEST_DAILY_OPEN, crackedLabel, houseSprite, NPC_SHEET, LOT_SCENE_LABEL, NPC_LABEL, SCENE_PROPS, kidName, previewBuildingLevel, visibleCracks, type SceneProp } from '../../../config/village';
 import type { NpcId, VillageDoc, VillageSceneEvent } from '../../../types/village';
 import type { ChestMapLook } from '../../../services/village/chest';
-import { npcTarget, lookFacing, npcWalk, npcRoutine, heroClickPlan, heroGroundPlan, heroWalkAlong, heroShouldOpen, arrivePulse, DEFAULT_WALK_GRAPH, HERO_ARRIVE_HOLD_MS, HERO_WALK_PX_PER_FRAME, type WalkGraph } from '../../../services/village/npcBehavior';
+import { npcTarget, lookFacing, npcWalk, npcRoutine, heroClickPlan, heroGroundPlan, heroWalkAlong, heroShouldOpen, arrivePulse, inVillageWater, nearestWalkPoint, DEFAULT_WALK_GRAPH, HERO_ARRIVE_HOLD_MS, HERO_WALK_PX_PER_FRAME, type WalkGraph } from '../../../services/village/npcBehavior';
 import { buildingLevelSum, villageGrowthStage } from '../../../services/village/season';
 import { isNightHour } from '../../../utils/clock';
 import { quizBlocksDest } from '../../../services/village/quizGate';
 import { DOLL_BODY_H, DOLL_FOOT_Y, dollLookKey, resolveLook, type DollDir } from '../../../config/doll';
 import { NPC_BODY_H, NPC_CELL, NPC_FOOT_Y, npcPose } from '../../../services/village/npcPose';
 import { drawDoll, idleDollCol, loadDoll, walkDollCol, type DollModel } from './paperDoll';
+import { drawDuoProp, drawPet } from './petDraw';
+import { drawDollDuo, loadDollDuo, type DollDuoModel } from './dollDuo';
+import { petVoice } from './petSfx';
+import { PET_SHEETS } from '../../../config/petMotion';
+import { petCuddle, petSpawn, petStep, petTouch, type PetState } from '../../../services/village/petLife';
+import { duoView } from '../../../services/village/petDuo';
+import { useSound } from '../../../contexts/SoundContext';
 import { saveBootHero } from '../../common/bootHero';
 import { dismissBoot } from '../../common/bootOverlay';
 import { paintLotRuins, paintRuinedSprite } from './drawDamage';
@@ -783,6 +790,12 @@ const VillageScene: React.FC<Props> = ({
   const npcClickId = useRef('');
   const npcLast = useRef<Record<string, { x: number; y: number; t: number }>>({});
   const heroPos = useRef<{ x: number; y: number } | null>(null);
+  const petState = useRef<PetState | null>(null);
+  const petEventAt = useRef(0);
+  const petTap = useRef(0);
+  const duoModel = useRef<DollDuoModel | null>(null);
+  const duoLoading = useRef<string | null>(null);
+  const { isSoundEnabled } = useSound();
   const heroTrip = useRef<{
     points: Array<{ x: number; y: number }>;
     to: { x: number; y: number };
@@ -1244,8 +1257,6 @@ const VillageScene: React.FC<Props> = ({
           if (dollLoading.current === dollKey) dollLoading.current = null;
         });
       }
-      const petSrc = village.character.pet ? PET_SPRITE[village.character.pet] : null;
-      const pet = petSrc ? img(petSrc, bump) : null;
       // 15% maior que a marca da cena: é o personagem principal, e o rosto precisa aparecer
       const charH = heroHome.h * 1.15;
       const charW = charH;
@@ -1276,19 +1287,17 @@ const VillageScene: React.FC<Props> = ({
         draw: (c) => {
           groundShadow(c, hx, hy - 2, charW * 0.8, night);
           const model = dollModel.current;
-          if (model) {
+          const duo = !walking && petState.current?.duo ? duoView(petState.current, { x: hx, y: hy, face: 1, walking }, now, texel) : null;
+          if (model && duo && duo.hero !== 'frente') {
+            // brincando com o pet: olha para ele, ajoelha, arremessa, oferece o braço
+            const moves = duoModel.current?.key === dollKey ? duoModel.current : null;
+            if (duo.col >= 0 && moves) drawDollDuo(c, moves, duo.col, now % 3500 < 160, hx, hy - 1, texel, duo.face < 0);
+            else drawDoll(c, model, 'east', dollCol, hx, hy - 1, texel, DOLL_FOOT_Y, duo.face < 0);
+          } else if (model) {
             const face = walkFace ?? (hover.current ? lookFacing(hx, hover.current.x + hover.current.w / 2) : 1);
             // andando vira para onde vai; parado fica de frente
             const dir: DollDir = useWalk ? walkDir : 'south';
             drawDoll(c, model, dir, dollCol, hx, hy - 1 + charBob, texel, DOLL_FOOT_Y, dir === 'east' && face < 0);
-            if (pet) {
-              // o pet anda ao lado, do lado para onde o herói olha
-              const ph = charH * 0.36;
-              c.save();
-              c.imageSmoothingEnabled = false;
-              c.drawImage(pet, hx + face * charH * 0.42 - ph / 2, hy - ph - 1, ph, ph);
-              c.restore();
-            }
             if (event?.kind === 'level_up' && !reducedMotion) {
               const age = now - event.at;
               if (age < 900) {
@@ -1302,6 +1311,79 @@ const VillageScene: React.FC<Props> = ({
           }
         },
       });
+
+      // O pet tem vida própria (services/village/petLife.ts): segue o rastro, chega ao lado, brinca e dorme.
+      const petId = village.character.pet;
+      const petSheet = petId && PET_SHEETS[petId] ? img(PET_SHEETS[petId].src, bump) : null;
+      if (petId && petSheet) {
+        const hero = { x: hx, y: hy, face: walkFace ?? petState.current?.face ?? 1, walking };
+        if (petState.current?.id !== petId) petState.current = petSpawn(petId, hero, now);
+        const pet = petState.current;
+        // os gestos do herói com o pet só são montados quando existe pet
+        if (duoModel.current?.key !== dollKey && duoLoading.current !== dollKey) {
+          duoLoading.current = dollKey;
+          void loadDollDuo(look).then((m) => {
+            if (duoLoading.current === dollKey) duoModel.current = m;
+          }).catch(() => {
+            if (duoLoading.current === dollKey) duoLoading.current = null;
+          });
+        }
+        if (petTap.current) {
+          // toque no pet: se os dois estão parados, o herói vai fazer carinho
+          const at = petTap.current;
+          petTap.current = 0;
+          if (reducedMotion || duoModel.current?.key !== dollKey || !petCuddle(pet, now, hero, texel)) petTouch(pet, at);
+        }
+        petStep(pet, {
+          now,
+          hero,
+          night,
+          reduced: reducedMotion,
+          texel,
+          play: !speech && !frozen && duoModel.current?.key === dollKey,
+          canStand: (p) => p.x > 30 && p.x < W - 30 && !inVillageWater(p, anchors.water),
+          open: (p) => p.x > 30 && p.x < W - 30 && !inVillageWater(p, anchors.water) && nearestWalkPoint(p, anchors.walk || DEFAULT_WALK_GRAPH).dist < 46,
+        });
+        // comemora junto quando a missão termina ou o nível sobe
+        if (event && event.at !== petEventAt.current && (event.kind === 'task_done' || event.kind === 'level_up')) {
+          petEventAt.current = event.at;
+          if (now - event.at < 1500 && !reducedMotion) petTouch(pet, now);
+        }
+        const size = PET_SHEETS[petId];
+        const petHit: Hotspot = {
+          id: 'pet',
+          x: pet.x - 17 * texel,
+          y: pet.y - pet.alt - size.foot * 0.82 * texel,
+          w: 34 * texel,
+          h: size.foot * 0.82 * texel + 2,
+          // sem placa de nome: cobria os corações, e dá para ver quem é
+          label: '',
+          hover: 'npc',
+        };
+        layers.push({
+          id: 'pet',
+          y: pet.y,
+          hit: petHit,
+          draw: (c) => {
+            groundShadow(c, pet.x, pet.y - 2, (pet.alt > 4 ? 44 : 66) * texel, night);
+            drawPet(c, petSheet, pet, now, texel, reducedMotion);
+          },
+        });
+        const toy = duoView(pet, hero, now, texel);
+        if (toy?.prop) {
+          const { prop } = toy;
+          layers.push({
+            id: 'pet-toy',
+            y: hy + 3,
+            draw: (c) => {
+              if (prop.h < 40) groundShadow(c, prop.x, hy - 1, 20 * texel, night);
+              drawDuoProp(c, prop, prop.x, hy - 1, texel, hx + toy.face * 24 * texel);
+            },
+          });
+        }
+        canvas.dataset.duo = pet.duo ? `${pet.duo.scene}:${pet.duo.step}` : '';
+        canvas.dataset.pet = `${Math.round(pet.x)},${Math.round(pet.y)},${pet.act}`;
+      }
 
       const npcLive: Record<string, { x: number; y: number; h: number }> = {};
       const walkingNow: string[] = [];
@@ -1432,11 +1514,15 @@ const VillageScene: React.FC<Props> = ({
       layers.sort((a, b) => a.y - b.y);
       layers.forEach((layer) => layer.draw(ctx));
       const picked = layers.flatMap((layer) => (layer.hit ? [layer.hit] : []));
+      const petSpot = picked.find((h) => h.id === 'pet');
       spots.current = [
-        ...picked.filter((h) => h.hover !== 'npc' && h.id !== 'chest' && h.id !== 'character'),
+        // no celular o bicho é pequeno: a folga em volta só vale onde não há outra coisa para tocar
+        ...(petSpot ? [{ ...petSpot, x: petSpot.x - 16, y: petSpot.y - 14, w: petSpot.w + 32, h: petSpot.h + 24 }] : []),
+        ...picked.filter((h) => h.hover !== 'npc' && h.id !== 'chest' && h.id !== 'character' && h.id !== 'pet'),
         ...picked.filter((h) => h.id === 'character'),
+        ...(petSpot ? [petSpot] : []),
         ...picked.filter((h) => h.id === 'chest'),
-        ...picked.filter((h) => h.hover === 'npc'),
+        ...picked.filter((h) => h.hover === 'npc' && h.id !== 'character' && h.id !== 'pet'),
       ];
 
       if (cracks.length) {
@@ -1651,7 +1737,8 @@ const VillageScene: React.FC<Props> = ({
       rubble.current.forEach((p) => paintPuff(ctx, p, 'rubble'));
 
       const over = hover.current;
-      if (over) {
+      // no pet, o losango do cursor taparia a brincadeira
+      if (over && over.id !== 'pet') {
         const mark = paintHover(ctx, over, night, elapsed, reducedMotion);
         const talking = Boolean(speech && over.id === `npc:${speech.npc}`);
         if (over.label && !talking) paintHoverLabel(ctx, over.label, mark.x, mark.y);
@@ -1684,7 +1771,7 @@ const VillageScene: React.FC<Props> = ({
       document.removeEventListener('visibilitychange', onVis);
       io.disconnect();
     };
-  }, [village, buildings, hour, gated, reducedMotion, anchors, speech, tick, houseSmoke, buildFx, repairFx, event, date, chestLook, labLevel, labCall]);
+  }, [village, buildings, hour, gated, reducedMotion, anchors, speech, tick, houseSmoke, buildFx, repairFx, event, date, chestLook, labLevel, labCall, frozen]);
 
   const sceneXY = (e: React.MouseEvent<HTMLCanvasElement>) => {
     const canvas = ref.current;
@@ -1740,6 +1827,12 @@ const VillageScene: React.FC<Props> = ({
         const xy = sceneXY(e);
         if (!xy) return;
         const hit = pickHit(spots.current, xy.x, xy.y);
+        if (hit?.id === 'pet' && petState.current) {
+          // carinho: ele responde e o herói não sai andando
+          petTap.current = performance.now();
+          petVoice(isSoundEnabled, petState.current.id);
+          return;
+        }
         if (hit) {
           if (hit.id.startsWith('npc:')) {
             npcClickId.current = hit.id.slice(4);

@@ -66,6 +66,10 @@ Testados no mesmo dia, com o herói do Túnel: (1) PixelLab `animate-with-text`,
 
 Toda roupa nova (blusa, calça, sapato) precisa da folha do golpe em `public/assets/char/doll/act/`, senão o herói luta sem ela. Passos em `design/tunel-2026-12/`: `node vestir.cjs` (veste as animações `golpe` e `tombo` e baixa o export), descompactar em `export/` e `node montar-golpe.cjs export`. Rosto, cabelo, capa e mochila não são gerados: o jogo usa as folhas travadas, só deslocadas.
 
+### Roupa nova também entra nos gestos com o pet (10/12/2026)
+
+Ajoelhar, arremessar e oferecer o braço têm folha própria por roupa em `public/assets/char/doll/duo/`. Passos em `docs/PETS.md`. O teste `petDuo.test.ts` falha se faltar uma peça.
+
 ### NPCs da Vila (09/12/2026)
 
 - **Regra:** nunca esticar nem espremer o desenho para fingir movimento. Sentar, andar, acenar e trabalhar são quadros de verdade (`public/assets/char/npc/<npc>.png`, escolhidos por `services/village/npcPose.ts`).
