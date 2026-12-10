@@ -23,7 +23,7 @@ function idle(id: string, ms: number, o: { open?: (p: { x: number }) => boolean;
 }
 
 test('toda cena usa animação que existe, e todo gesto cai numa coluna da folha', () => {
-  const owner: Record<DuoScene, string[]> = { carinho: ['pet_wolf', 'pet_cat'], busca: ['pet_wolf'], novelo: ['pet_cat'], enrosca: ['pet_cat'], poleiro: ['pet_parrot'], cabeca: ['pet_parrot'] };
+  const owner: Record<DuoScene, string[]> = { carinho: ['pet_wolf', 'pet_cat', 'pet_reindeer'], cenoura: ['pet_reindeer'], busca: ['pet_wolf'], novelo: ['pet_cat'], enrosca: ['pet_cat'], poleiro: ['pet_parrot'], cabeca: ['pet_parrot'] };
   for (const [scene, steps] of Object.entries(DUO_STEPS)) for (const st of steps) {
     for (const id of owner[scene as DuoScene]) expect(Boolean(PET_SHEETS[id]!.rows[duoRow(st.act)])).toBe(true);
     for (let t = 0; t < 3000; t += 40) expect(gestureCol(st.hero, t) < DUO_MOTION.length).toBe(true);

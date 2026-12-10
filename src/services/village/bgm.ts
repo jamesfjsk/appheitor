@@ -1,6 +1,11 @@
 /** Trilha da Vila: loop com crossfade, some na Mina/prova, respeita o mudo. */
+import { isNatal } from '../../config/natal';
+import { getTodayBrazil } from '../../utils/clock';
 
 export const VILLAGE_THEME = '/assets/village/music/vila.mp3?v=15';
+/** O mesmo tema em versão natalina, só em dezembro (design/natal-2026-12/musica/natal.cjs). */
+export const NATAL_THEME = '/assets/village/music/vila-natal.mp3?v=1';
+export const villageTheme = (date: string): string => (isNatal(date) ? NATAL_THEME : VILLAGE_THEME);
 export const BGM_VOL = 0.24;
 export const BGM_DUCK_VOL = 0.06;
 export const SOUND_PREF_KEY = 'mm_sound';
@@ -75,7 +80,9 @@ class VillageBgm {
   }
 
   private make(): HTMLAudioElement {
-    const el = new Audio(VILLAGE_THEME);
+    const theme = villageTheme(getTodayBrazil());
+    const el = new Audio(theme);
+    el.dataset.theme = theme;
     el.preload = 'auto';
     el.loop = false;
     el.volume = 0;
@@ -129,6 +136,12 @@ class VillageBgm {
     const remain = dur - cur.currentTime;
     if (!cur.ended && remain > CROSS_S) return;
     this.crossing = true;
+    // a festa começa ou termina com o jogo aberto: a próxima volta já toca a trilha certa
+    const theme = villageTheme(getTodayBrazil());
+    if (other.dataset.theme !== theme) {
+      other.dataset.theme = theme;
+      other.src = theme;
+    }
     other.currentTime = 0;
     other.volume = 0;
     void other.play().catch(() => undefined);

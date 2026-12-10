@@ -28,10 +28,11 @@ export const PET_LIFE: Record<string, PetTraits> = {
   pet_wolf: { move: 'corre', stride: 11, alt: 0, side: 48, idleMs: 110, fun: ['rabo', 'uiva', 'cava'] },
   pet_cat: { move: 'corre', stride: 9, alt: 0, side: 44, idleMs: 190, fun: ['lava', 'bote', 'espreguica'] },
   pet_parrot: { move: 'voa', stride: 0, alt: 30, side: 40, idleMs: 170, fun: ['danca', 'penas', 'canta'] },
+  pet_reindeer: { move: 'corre', stride: 10, alt: 0, side: 48, idleMs: 140, fun: ['salta', 'neve', 'gira'] },
 };
 
 /** Animações desenhadas de lado: para o outro lado, espelha. */
-const SIDE = new Set(['uiva', 'rabo', 'cava', 'espreguica', 'bote', 'canta', 'carinho', 'pega', 'entrega', 'espera', 'tapa', 'espia']);
+const SIDE = new Set(['uiva', 'rabo', 'cava', 'espreguica', 'bote', 'canta', 'carinho', 'pega', 'entrega', 'espera', 'tapa', 'espia', 'salta', 'neve', 'gira', 'come']);
 /** Repetem enquanto o passo da cena durar. */
 const LOOP = new Set(['carinho', 'entrega', 'espera']);
 
@@ -145,6 +146,8 @@ export interface PetInput {
   now: number;
   hero: PetHero;
   night: boolean;
+  /** Há neve no chão: sem ela, a rena não brinca na neve. */
+  snow?: boolean;
   reduced: boolean;
   /** O pet pode parar aqui? (água, borda da cena) */
   canStand?: (p: Pt) => boolean;
@@ -303,7 +306,7 @@ export function petStep(s: PetState, input: PetInput): void {
       s.funs += 1;
       return;
     }
-    const pool = life.fun.filter((f) => f !== s.lastFun);
+    const pool = life.fun.filter((f) => f !== s.lastFun && (f !== 'neve' || input.snow));
     const fun = pool[Math.min(pool.length - 1, Math.floor(random() * pool.length))]!;
     s.lastFun = fun;
     s.funs += 1;

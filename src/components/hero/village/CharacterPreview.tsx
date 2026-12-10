@@ -46,7 +46,7 @@ const CharacterPreview: React.FC<Props> = ({ character, gear, size = 96, classNa
   useEffect(() => {
     const canvas = ref.current;
     const ctx = canvas?.getContext('2d');
-    if (!ctx) return;
+    if (!canvas || !ctx) return;
     let cancelled = false;
     let raf = 0;
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;

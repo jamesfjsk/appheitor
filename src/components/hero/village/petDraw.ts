@@ -2,6 +2,8 @@
 // borboleta que o gato tenta pegar. Tudo no tamanho de pixel do boneco.
 import { PET_SHEETS } from '../../../config/petMotion';
 import { petActMs, petPose, petShow, PET_LIFE, type PetState } from '../../../services/village/petLife';
+import { RENA_NARIZ } from '../../../config/renaNariz';
+import { paintGlow } from './drawAmbient';
 import type { DuoProp } from '../../../services/village/petDuo';
 
 type Ctx = CanvasRenderingContext2D;
@@ -90,6 +92,34 @@ export function drawPet(ctx: Ctx, sheet: CanvasImageSource, s: PetState, now: nu
   hearts(ctx, now - s.touchAt, s.x, y - PET_SHEETS[s.id]!.foot * 0.75 * texel, texel);
 }
 
+/** De noite o focinho da rena acende (desenhado por cima do escuro). */
+export function paintNariz(ctx: Ctx, s: PetState, now: number, texel: number, reduced: boolean) {
+  if (s.id !== 'pet_reindeer') return;
+  const pose = petPose(s, now, reduced);
+  const act = Object.keys(PET_SHEETS[s.id]!.rows).find((k) => PET_SHEETS[s.id]!.rows[k]![0] === pose.row);
+  const p = act ? RENA_NARIZ[act]?.[pose.col] : null;
+  if (!p) return;
+  const m = PET_SHEETS[s.id]!;
+  const x = s.x + (p[0] + 0.5 - m.w / 2) * (pose.flip ? -1 : 1) * texel;
+  const y = s.y - s.alt - (m.foot + 0.5 - p[1]) * texel;
+  const wave = reduced ? 1 : 0.86 + 0.14 * Math.sin(now / 420);
+  ctx.save();
+  ctx.globalCompositeOperation = 'lighter';
+  paintGlow(ctx, x, y, 22 * texel, [255, 60, 50], 0.42 * wave);
+  ctx.restore();
+  ctx.fillStyle = '#ff3a30';
+  ctx.fillRect(x - 1.5 * texel, y - 1.5 * texel, 3 * texel, 3 * texel);
+  ctx.fillStyle = '#ffd2c4';
+  ctx.fillRect(x - 1.5 * texel, y - 1.5 * texel, texel, texel);
+}
+
+/** Cenoura na mão, com a ponta para a rena: inteira e mordida. */
+const CARROT_TONES = { k: '#2a1206', g: '#4fae3a', G: '#2f7a28', o: '#ff8a1f', O: '#d9620c', y: '#ffb45a' };
+const CARROT: Stamp[] = [
+  { tones: CARROT_TONES, rows: ['.kk..kkkk.....', 'kggkkyyoykkk..', '.kgGkoooooooyk', 'kggkkOoOooOkk.', '.kk..kkkkkk...'] },
+  { tones: CARROT_TONES, rows: ['.kk..kkk......', 'kggkkyyok.....', '.kgGkooook....', 'kggkkOoOk.....', '.kk..kkk......'] },
+];
+
 /** Graveto girando: quatro desenhos, um por direção. */
 const STICK: Array<[number, number]> = [[10, 2], [8, 8], [1, 10], [8, -8]];
 const WOOL = ['#4a0d1c', '#a81f3c', '#e8466a', '#ff9db2'];
@@ -100,9 +130,15 @@ function dot(ctx: Ctx, x: number, y: number, texel: number, tone: string) {
 }
 
 /** Objeto da brincadeira, com o chão em (x, y). `hand`: de onde sai o fio do novelo. */
-export function drawDuoProp(ctx: Ctx, p: DuoProp, x: number, y: number, texel: number, hand: number) {
+export function drawDuoProp(ctx: Ctx, p: DuoProp, x: number, y: number, texel: number, hand: number, face: 1 | -1 = 1) {
   ctx.save();
   ctx.translate(x, y - p.h * texel);
+  if (p.kind === 'cenoura') {
+    if (face < 0) ctx.scale(-1, 1);
+    stamp(ctx, CARROT[Math.min(1, p.turn)]!, 5 * texel, 3 * texel, texel);
+    ctx.restore();
+    return;
+  }
   if (p.kind === 'graveto') {
     const [ax, ay] = STICK[((p.turn % 4) + 4) % 4]!;
     const n = Math.max(Math.abs(ax), Math.abs(ay));
@@ -144,7 +180,7 @@ export function drawPetShow(ctx: Ctx, sheet: CanvasImageSource, id: string, t: n
   const ms = act === 'parado' ? PET_LIFE[id]!.idleMs : petActMs(act);
   const col = act === 'parado' ? Math.floor(age / ms) % n : Math.min(n - 1, Math.floor(age / ms));
   // de lado, olha para o herói (que está à esquerda)
-  const flip = ['uiva', 'rabo', 'cava', 'espreguica', 'bote', 'canta'].includes(act);
+  const flip = ['uiva', 'rabo', 'cava', 'espreguica', 'bote', 'canta', 'salta', 'neve', 'gira'].includes(act);
   cell(ctx, sheet, id, row, col, flip, x, y, 1);
   if (!reduced) around(ctx, id, act, age, -1, x, y, 1);
 }

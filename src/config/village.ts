@@ -301,6 +301,13 @@ export const COSMETIC_PRICE: Record<string, { cost: Partial<Record<Material, num
   bottom_diamante: { cost: { ferro: 45, redstone: 10 }, rare: { diamante: 2 } },
   shoes_ferro: { cost: { ferro: 25, pedra: 15 }, rare: { esmeralda: 1 } },
   shoes_diamante: { cost: { ferro: 35, redstone: 8 }, rare: { diamante: 1 } },
+  // Natal: só em dezembro (config/natal.ts), sem nível mínimo, para dar tempo de usar.
+  top_sueter: { cost: { madeira: 20, pedra: 10 } },
+  shoes_noel: { cost: { madeira: 14, pedra: 8 } },
+  bottom_noel: { cost: { pedra: 25, ferro: 10 } },
+  top_noel: { cost: { pedra: 35, ferro: 15 } },
+  cape_noel: { cost: { madeira: 40, redstone: 6 } },
+  pet_reindeer: { cost: { madeira: 50, pedra: 40 }, rare: { esmeralda: 2 } },
 };
 
 const cosmetic = (
@@ -381,6 +388,12 @@ export const COSMETICS: CosmeticItem[] = [
   cosmetic('shoes_tenis', 'shoes', 'Tênis', 30, false, false, 5),
   cosmetic('shoes_ferro', 'shoes', 'Bota de ferro', 100, false, true, 20),
   cosmetic('shoes_diamante', 'shoes', 'Bota de diamante', 160, false, true, 30),
+  cosmetic('top_sueter', 'top', 'Suéter de Natal', 40),
+  cosmetic('top_noel', 'top', 'Casaco do Noel', 80),
+  cosmetic('bottom_noel', 'bottom', 'Calça do Noel', 60),
+  cosmetic('shoes_noel', 'shoes', 'Bota do Noel', 30),
+  cosmetic('cape_noel', 'cape', 'Capa de Natal', 80),
+  cosmetic('pet_reindeer', 'pet', 'Rena', 120),
 ];
 
 export const COSMETIC_BY_ID: Record<string, CosmeticItem> = Object.fromEntries(COSMETICS.map((c) => [c.id, c]));
@@ -460,6 +473,7 @@ export const HAT_HEX: Record<string, string> = {
 
 export const CAPE_HEX: Record<string, string> = {
   cape_red: '#B33A2B',
+  cape_noel: '#E0202A',
   cape_blue: '#3D6EA8',
   cape_vila: '#5B9B3A',
   milestone_20: '#3D6B2A',
@@ -507,6 +521,7 @@ export const PET_SPRITE: Record<string, string> = {
   pet_wolf: '/assets/village/pets/lobo.png',
   pet_cat: '/assets/village/pets/gato.png',
   pet_parrot: '/assets/village/pets/papagaio.png',
+  pet_reindeer: '/assets/village/pets/rena.png',
 };
 
 export const NPC_PORTRAIT: Record<string, string> = {
@@ -556,10 +571,12 @@ export const COSMETIC_ICON: Record<string, string> = {
   hat_deco: '/assets/village/items/helmet-deco.png',
   hat_crown: '/assets/village/items/crown.png',
   cape_red: DOLL_ICON('cape_red'),
+  cape_noel: DOLL_ICON('cape_noel'),
   cape_blue: DOLL_ICON('cape_blue'),
   pet_wolf: '/assets/village/pets/lobo.png',
   pet_cat: '/assets/village/pets/gato.png',
   pet_parrot: '/assets/village/pets/papagaio.png',
+  pet_reindeer: '/assets/village/pets/rena.png',
   // Prêmios de marco com ícone próprio (antes repetiam o capacete, a capa e a coroa comuns).
   milestone_10: '/assets/village/items/milestone_10.png',
   milestone_20: DOLL_ICON('milestone_20'),

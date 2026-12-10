@@ -28,13 +28,13 @@ export function gestureCol(g: Gesture, t: number): number {
   return s.cols[s.loop ? i % s.cols.length : Math.min(i, s.cols.length - 1)]!;
 }
 
-export type DuoPropKind = 'graveto' | 'novelo';
+export type DuoPropKind = 'graveto' | 'novelo' | 'cenoura';
 export interface DuoProp {
   kind: DuoPropKind;
   /** Distância do herói (para o lado do pet) e altura do chão. */
   u: number;
   h: number;
-  /** Giro: escolhe o desenho. */
+  /** Giro: escolhe o desenho (na cenoura, quantas mordidas). */
   turn: number;
 }
 
@@ -57,7 +57,7 @@ interface Step {
   prop?: (t: number, far: number) => DuoProp | null;
 }
 
-export type DuoScene = 'carinho' | 'busca' | 'novelo' | 'enrosca' | 'poleiro' | 'cabeca';
+export type DuoScene = 'carinho' | 'busca' | 'novelo' | 'enrosca' | 'poleiro' | 'cabeca' | 'cenoura';
 
 export interface Duo {
   scene: DuoScene;
@@ -76,6 +76,8 @@ const HAND = { u: 24, h: 27 };
 /** Altura do braço estendido e do topo da cabeça do boneco. */
 export const ARM_H = 49;
 export const HEAD_H = 74;
+/** A rena come de frente para a mão, então fica um passo mais longe que no carinho. */
+const EAT_U = 59;
 const FAR = 170;
 const FAR_MIN = 118;
 const CAT_U = 96;
@@ -89,6 +91,10 @@ const stickFly = (t: number, far: number): DuoProp => {
   return { kind: 'graveto', u: lerp(32, far, k), h: lerp(46, 3, k * k) + hop(k, 38), turn: k < 1 ? Math.floor(t / 55) : 0 };
 };
 const ball = (u: number, h = 0, turn = u): DuoProp => ({ kind: 'novelo', u, h, turn: Math.floor(turn / 5) });
+
+const carrot = (u: number, h: number, bites = 0) => (): DuoProp => ({ kind: 'cenoura', u, h, turn: bites });
+/** Morde quando abre a boca (terceiro quadro). */
+const bite = (before: number): Step => ({ hero: 'firme', act: 'come', heart: 700, prop: (t) => (t < 300 ? carrot(HAND.u, HAND.h, before)() : before < 1 ? carrot(HAND.u, HAND.h, before + 1)() : null) });
 
 const throwRound = (last: boolean): Step[] => [
   { hero: 'arma', act: 'espera', ms: 850, prop: (t) => (t < 260 ? stickHand(-21, 28)() : stickHand(-30, 52)()) },
@@ -126,6 +132,13 @@ export const DUO_STEPS: Record<DuoScene, Step[]> = {
     { hero: 'levanta', act: 'corre-east', go: 44, speed: 110, prop: (t) => (t < 130 ? ball(20, 26) : null) },
   ],
   enrosca: [{ hero: 'frente', act: 'corre-east', ms: 4200, lap: { rx: 30, ry: 9, alt: 0, turns: 2 } }, ...PETTING, { hero: 'levanta', act: 'parado', ms: 400 }],
+  cenoura: [
+    { hero: 'braco', act: 'espera', ms: 1100, prop: (t) => (t < 120 ? carrot(15, 27) : carrot(25, 41))() },
+    { hero: 'agacha', act: 'corre-east', go: EAT_U, speed: 70, prop: (t) => (t < 120 ? carrot(13, 28) : carrot(HAND.u, HAND.h))() },
+    bite(0),
+    bite(1),
+    { hero: 'levanta', act: 'feliz' },
+  ],
   poleiro: [
     { hero: 'braco', act: 'decola-east', ms: 620, fly: { u: 30, alt: ARM_H } },
     { hero: 'braco', act: 'danca', heart: 500 },
@@ -145,6 +158,7 @@ const SCENES: Record<string, { tap: DuoScene; play: DuoScene[] }> = {
   pet_wolf: { tap: 'carinho', play: ['busca', 'carinho'] },
   pet_cat: { tap: 'carinho', play: ['novelo', 'enrosca'] },
   pet_parrot: { tap: 'poleiro', play: ['poleiro', 'cabeca'] },
+  pet_reindeer: { tap: 'carinho', play: ['cenoura', 'carinho'] },
 };
 
 /** O gato espiando é o primeiro quadro do tapa: parado, de lado, olhando o novelo. */
@@ -258,9 +272,11 @@ export function duoStep(s: PetState, i: DuoInput, dt: number): void {
     const goal = step.go <= 0 ? d.far + step.go : step.go;
     const u = ((s.x - i.hero.x) * d.face) / i.texel;
     const move = Math.min(Math.abs(goal - u), (step.speed ?? 120) * dt);
-    s.run += move;
+    // só um passinho para abrir espaço: recua sem dar as costas, com os quadros ao contrário
+    const recua = step.hero === 'agacha' && goal > u;
+    s.run = recua ? Math.max(0, (s.run || 1e4) - move) : s.run + move;
     put(u + Math.sign(goal - u) * move);
-    s.face = (Math.abs(goal - u) > 1 ? Math.sign(goal - u) * d.face : s.face) as 1 | -1;
+    if (!recua) s.face = (Math.abs(goal - u) > 1 ? Math.sign(goal - u) * d.face : s.face) as 1 | -1;
     if (Math.abs(goal - u) <= move + 0.01 && t > 260) {
       if (step.prop && step.act === 'corre-east' && step.hero === 'lanca' && t < 640) return;
       nextStep(s, i);

@@ -75,5 +75,26 @@ export const PET_SHEETS: Record<string, PetSheet> = {
       'decola-east': [11, 9],
       'decola-north': [12, 9]
     }
+  },
+  pet_reindeer: {
+    src: '/assets/village/pets/rena-folha.png',
+    w: 60,
+    h: 58,
+    foot: 54,
+    rows: {
+      parado: [0, 8],
+      'corre-south': [1, 5],
+      'corre-east': [2, 8],
+      'corre-north': [3, 8],
+      feliz: [4, 13],
+      salta: [5, 17],
+      neve: [6, 17],
+      gira: [7, 17],
+      deita: [8, 13],
+      dorme: [9, 8],
+      carinho: [10, 16],
+      come: [11, 17],
+      espera: [12, 8]
+    }
   }
 };

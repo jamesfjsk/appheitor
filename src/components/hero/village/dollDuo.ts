@@ -10,6 +10,8 @@ const N = 128;
 const COLS = DUO_MOTION.length;
 const FOOT = DOLL_FOOT_Y + DUO_ORIGIN[1];
 const CX = DOLL_W / 2 + DUO_ORIGIN[0];
+/** Altura da barra das capas. */
+const BARRA = 12;
 
 export interface DollDuoModel {
   key: string;
@@ -63,7 +65,12 @@ async function build(look: DollLook, key: string): Promise<DollDuoModel> {
       if (!l.frames) {
         // ajoelhado, a barra da capa encosta no chão em vez de passar dele
         const h = Math.min(DOLL_H, DOLL_FOOT_Y + 1 - dy);
-        if (c) ctx.drawImage(c, DOLL_W, 0, DOLL_W, h, X + DUO_ORIGIN[0] + dx, Y + DUO_ORIGIN[1] + dy, DOLL_W, h);
+        const barra = h < DOLL_H && l.src.includes('/back-cape') ? BARRA : 0;
+        const x = X + DUO_ORIGIN[0] + dx;
+        const y = Y + DUO_ORIGIN[1] + dy;
+        if (c) ctx.drawImage(c, DOLL_W, 0, DOLL_W, h - barra, x, y, DOLL_W, h - barra);
+        // o pano dobra no meio: a barra desenhada continua sendo a barra
+        if (c && barra) ctx.drawImage(c, DOLL_W, DOLL_FOOT_Y + 1 - barra, DOLL_W, barra, x, y + h - barra, DOLL_W, barra);
       } else if (isBody(l) || isTop(l) || col < DUO_STAND_FROM) frame(duo(l.src));
       else if (c) ctx.drawImage(c, 0, DOLL_H, DOLL_W, DOLL_H, X + DUO_ORIGIN[0], Y + DUO_ORIGIN[1], DOLL_W, DOLL_H);
     }

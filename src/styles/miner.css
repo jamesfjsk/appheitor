@@ -1102,6 +1102,7 @@
   filter: blur(6px) brightness(0.42) saturate(0.8);
   pointer-events: none;
 }
+.mn-village .mn-stage.is-natal::before { background-image: url('/assets/village/natal/fundo.png?v=1'); }
 .mn-village .mn-stage .mn-scene {
   position: relative;
   z-index: 1;
@@ -5558,3 +5559,22 @@ div.mn-pack-cell {
 .mn-eq[data-rarity="lendario"] {
   box-shadow: inset 3px 3px 0 #0b0908, inset -3px -3px 0 #3a332e, inset 0 0 0 2px var(--rare), inset 0 0 12px var(--rare-glow);
 }
+
+/* Prateleira de Natal do Mercado: neve em cima, trenó e presentes; some depois de 31/12 */
+.mn-natal-shelf {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 14px;
+  min-height: 64px;
+  padding: 22px 12px 6px;
+  border: 2px solid #1a0f08;
+  border-top: 0;
+  background: url('/assets/village/natal/neve-borda.png?v=1') 0 0 / 96px 24px repeat-x, repeating-linear-gradient(90deg, #7d1f24 0 28px, #8d262b 28px 56px);
+  image-rendering: pixelated;
+  color: #fff3d6;
+  font-size: 17px;
+}
+.mn-natal-shelf span { align-self: center; }
+.mn-natal-shelf b { color: #ffd83d; font-weight: 600; }
+.mn-natal-shelf img { height: 46px; width: auto; }

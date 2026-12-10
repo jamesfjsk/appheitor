@@ -2,6 +2,8 @@ import type { Material } from '../../types/english';
 import type { CosmeticItem, VillageDoc, VillageRare } from '../../types/village';
 import { COSMETIC_BY_ID, GEAR_BY_ID } from '../../config/village';
 import { ownsPiece } from '../../config/doll';
+import { isNatal, NATAL_ITENS } from '../../config/natal';
+import { getTodayBrazil } from '../../utils/clock';
 
 const MATERIALS: Material[] = ['madeira', 'pedra', 'ferro', 'redstone'];
 
@@ -26,9 +28,10 @@ export function costOf(item: CosmeticItem | string): { cost: Record<Material, nu
 const RETIRED_SLOTS = new Set<CosmeticItem['slot']>(['hat', 'hair', 'shirt', 'pants']);
 
 /** Vende no Mercado: tem preço em materiais (peça de marco e inicial não vendem). */
-export function isForSale(item: CosmeticItem | string): boolean {
+export function isForSale(item: CosmeticItem | string, date = getTodayBrazil()): boolean {
   const def = typeof item === 'string' ? COSMETIC_BY_ID[item] : item;
   if (!def || def.free || RETIRED_SLOTS.has(def.slot)) return false;
+  if (NATAL_ITENS.has(def.id) && !isNatal(date)) return false;
   const { cost, rare } = costOf(def);
   return MATERIALS.some((m) => cost[m] > 0) || rare.diamante > 0 || rare.esmeralda > 0;
 }
@@ -55,13 +58,14 @@ export function canBuy(
   village: Pick<VillageDoc, 'owned'>,
   have: { materials: Partial<Record<Material, number>>; rare: Partial<VillageRare> },
   item: CosmeticItem | string,
-  level?: number
+  level?: number,
+  date?: string
 ): { ok: boolean; reason: 'ok' | 'owned' | 'materials' | 'unknown' | 'free' | 'level' | 'not_for_sale'; minLevel?: number } {
   const def = typeof item === 'string' ? COSMETIC_BY_ID[item] : item;
   if (!def) return { ok: false, reason: 'unknown' };
   if (def.free) return { ok: false, reason: 'free' };
   if (ownsPiece(village.owned, def.id)) return { ok: false, reason: 'owned' };
-  if (!isForSale(def)) return { ok: false, reason: 'not_for_sale' };
+  if (!isForSale(def, date)) return { ok: false, reason: 'not_for_sale' };
   const need = def.minLevel ?? 0;
   if (typeof level === 'number' && level < need) return { ok: false, reason: 'level', minLevel: need };
   if (missingFor(have, def).length) return { ok: false, reason: 'materials' };

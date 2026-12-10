@@ -7,6 +7,7 @@ import { useSound } from '../../../contexts/SoundContext';
 import { useAuth } from '../../../contexts/AuthContext';
 import { DAY_CHANGED_EVENT, useClock } from '../../../contexts/ClockContext';
 import { houseSprite, kidName, villageLabel, visibleCracks, crackedListSentence } from '../../../config/village';
+import { isNatal } from '../../../config/natal';
 import { BUILDING_BY_ID, MATERIAL_ICONS, MATERIAL_LABELS } from '../../../config/englishBase';
 import { dueTasksOn, periodAllowedAt } from '../../../services/village/schedule';
 import { chestAllowed, chestMapLook, chestWaitCopy, warehouseHoldsChest } from '../../../services/village/chest';
@@ -136,7 +137,7 @@ const VillageHome: React.FC<Props> = ({
   onOpenQuiz, quizLocked, punished = false,
 }) => {
   const { village, materials, buildings, economy, pauseDays, notices, ackNotice } = useVillage();
-  const { tasks, progress, flashReminders } = useData();
+  const { tasks, progress, flashReminders, loading: dataLoading } = useData();
   const { playClick, playHammer, playNotification, setMusicDuck } = useSound();
   const { hour, today, now, driftMs } = useClock();
   const { isPunished } = usePunishment();
@@ -743,7 +744,7 @@ const VillageHome: React.FC<Props> = ({
       )}
       </div>
       <div className="mn-village-main">
-      <div className="mn-stage mt-2">
+      <div className={`mn-stage mt-2${isNatal(today) ? ' is-natal' : ''}`}>
         <VillageScene
           village={village}
           buildings={buildings}
@@ -762,6 +763,7 @@ const VillageHome: React.FC<Props> = ({
           chestLook={chestLook}
           labLevel={career ? labLevelOf(career.rank) : inspector ? 1 : 0}
           labCall={labCall(job.state, job.cases, job.claimed, today)}
+          missoes={dataLoading ? null : { done, due: due.length }}
         />
         {speech && (
           <button type="button" className="mc-btn mc-btn-wood min-h-[44px] px-3 mn-speech-next" onClick={dismissSpeech}>Continuar</button>

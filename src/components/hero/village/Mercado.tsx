@@ -24,10 +24,12 @@ import CostLine from './CostLine';
 import RewardsPanel from '../RewardsPanel';
 import IconTabs from '../../hud/IconTabs';
 import { DIAMANTE } from '../../../config/arte';
+import { isNatal, natalArt, NATAL_ITENS } from '../../../config/natal';
 
 const COMERCIANTE = ISO_NPC.comerciante;
 /** Prateleiras por figura (regra do pai: pouco texto). */
 const FILTERS = [
+  { id: 'natal', label: 'Natal, só até 31/12', icon: natalArt('presentes') },
   { id: 'all', label: 'Tudo', icon: '/assets/village/items/mochila.png' },
   { id: 'top', label: 'Roupas', icon: COSMETIC_ICON.top_ferro },
   { id: 'bottom', label: 'Calças', icon: COSMETIC_ICON.bottom_jeans },
@@ -49,7 +51,8 @@ const Mercado: React.FC<{
   const shopOpen = isShopOpen(settings, modules);
   const [picked, setPicked] = useState<'real' | 'shop' | 'merchant' | null>(null);
   const [confirmBuy, setConfirmBuy] = useState(false);
-  const [filter, setFilter] = useState<(typeof FILTERS)[number]['id']>('all');
+  const natal = isNatal(getTodayBrazil());
+  const [filter, setFilter] = useState<(typeof FILTERS)[number]['id']>(natal ? 'natal' : 'all');
   const [cardId, setCardId] = useState<string | null>(null);
   const tab = picked ?? (shopOpen ? 'shop' : 'real');
   const level = calculateLevelSystem(progress.totalXP || 0).currentLevel;
@@ -71,7 +74,7 @@ const Mercado: React.FC<{
   const rarityOrder = (id: string) => RARITY[ITEMS.find((i) => i.id === id)?.rarity || 'comum'].order;
   const look = resolveLook(village.character);
   const wearing = (id: string) => [look.top, look.bottom, look.shoes, village.character.cape, village.character.pet].includes(id);
-  const shopItems = COSMETICS.filter((c) => cosmeticHasSprite(c.id) && isForSale(c)).filter((c) => filter === 'all' || c.slot === filter).sort((a, b) => {
+  const shopItems = COSMETICS.filter((c) => cosmeticHasSprite(c.id) && isForSale(c)).filter((c) => filter === 'all' || (filter === 'natal' ? NATAL_ITENS.has(c.id) : c.slot === filter)).sort((a, b) => {
     const oa = ownsPiece(village.owned, a.id);
     const ob = ownsPiece(village.owned, b.id);
     if (oa !== ob) return oa ? 1 : -1;
@@ -158,7 +161,7 @@ const Mercado: React.FC<{
               <span className="mn-wallet-part" title="Diamante"><img src={DIAMANTE} alt="" className="mc-pixel" draggable={false} /><span className="mc-num">{village.rare.diamante || 0}</span></span>
             </div>
             <p className="text-sm mc-muted">Toque numa peça para provar.</p>
-            <IconTabs size="sm" value={filter} onChange={(id) => { setFilter(id); setCardId(null); }} tabs={FILTERS.map((f) => ({ id: f.id, label: f.label, icon: f.icon }))} />
+            <IconTabs size="sm" value={filter} onChange={(id) => { setFilter(id); setCardId(null); }} tabs={FILTERS.filter((f) => natal || f.id !== 'natal').map((f) => ({ id: f.id, label: f.label, icon: f.icon }))} />
             {selected && (
               <div ref={cardRef}>
               <ItemCard item={ITEMS.find((i) => i.id === selected.id)!} character={village.character} gear={village.gear}>
@@ -198,6 +201,13 @@ const Mercado: React.FC<{
                   </div>
                 )}
               </ItemCard>
+              </div>
+            )}
+            {filter === 'natal' && (
+              <div className="mn-natal-shelf" role="img" aria-label="Peças de Natal, só até 31 de dezembro">
+                <img src={natalArt('treno')} alt="" className="mc-pixel" draggable={false} />
+                <span>Só até <b>31/12</b></span>
+                <img src={natalArt('presentes')} alt="" className="mc-pixel" draggable={false} />
               </div>
             )}
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">

@@ -10,7 +10,7 @@ import { quizBlocksDest } from '../../../services/village/quizGate';
 import { DOLL_BODY_H, DOLL_FOOT_Y, dollLookKey, resolveLook, type DollDir } from '../../../config/doll';
 import { NPC_BODY_H, NPC_CELL, NPC_FOOT_Y, npcPose } from '../../../services/village/npcPose';
 import { drawDoll, idleDollCol, loadDoll, walkDollCol, type DollModel } from './paperDoll';
-import { drawDuoProp, drawPet } from './petDraw';
+import { drawDuoProp, drawPet, paintNariz } from './petDraw';
 import { drawDollDuo, loadDollDuo, type DollDuoModel } from './dollDuo';
 import { petVoice } from './petSfx';
 import { PET_SHEETS } from '../../../config/petMotion';
@@ -20,6 +20,8 @@ import { useSound } from '../../../contexts/SoundContext';
 import { saveBootHero } from '../../common/bootHero';
 import { dismissBoot } from '../../common/bootOverlay';
 import { paintLotRuins, paintRuinedSprite } from './drawDamage';
+import { ARVORE, arvoreAcesos, isNatal, natalArt, natalBuilding, NATAL_ENFEITES, NATAL_FOLGA } from '../../../config/natal';
+import { arvoreInicio, arvorePasso, drawArvore, drawArvoreLuz, drawLuz, paintArvoreBrilho, paintNatalLuzes, paintNeve, somArvore, somEnfeite, type ArvoreState } from './natalDraw';
 import {
   defaultFireflies,
   paintCampFlame,
@@ -172,6 +174,9 @@ type Layer = {
   y: number;
   draw: (ctx: CanvasRenderingContext2D) => void;
   hit?: Hotspot;
+  /** só a silhueta (sem sombra) e as luzes acesas: usados na noite de Natal */
+  corpo?: (ctx: CanvasRenderingContext2D) => void;
+  luz?: (ctx: CanvasRenderingContext2D, a: number, b: number) => void;
 };
 
 const cache = new Map<string, HTMLImageElement>();
@@ -380,6 +385,13 @@ function spriteBox(
   };
 }
 
+/** A arte de Natal tem folga em volta para a neve: cresce a caixa sem mudar o tamanho da construção. */
+function natalBox<T extends { destW: number; destH: number; dx: number; dy: number }>(box: T): T {
+  const w = box.destW * NATAL_FOLGA;
+  const h = box.destH * NATAL_FOLGA;
+  return { ...box, destW: w, destH: h, dx: box.dx - (w - box.destW) / 2, dy: box.dy - (h - box.destH) / 2 };
+}
+
 /** Boca da chaminé da Fornalha, no sprite sentado no lote (não no canto do pad). */
 function forgeChimney(lot: { x: number; y: number; w: number; h: number }, level: number): { x: number; y: number } {
   const box = spriteBox(lot, level <= 0, 'lot');
@@ -427,13 +439,26 @@ function skyWeight(r: number, g: number, b: number, y: number) {
   return 0;
 }
 
+/** No fundo de Natal a neve também é branca: só é nuvem o que está no alto e longe dos picos e dos pinheiros. */
+const NATAL_MORROS: ReadonlyArray<[number, number]> = [[505, 728]];
+const NATAL_PICOS: ReadonlyArray<[number, number]> = [[327, -4], [885, 4]];
+const ehNuvem = (x: number, y: number) => y < 37
+  && !NATAL_MORROS.some(([a, z]) => x >= a && x <= z)
+  && !NATAL_PICOS.some(([px, py]) => Math.abs(x - px) < (y - py) * 1.1 + 3);
+function natalSkyWeight(r: number, g: number, b: number, x: number, y: number) {
+  if (y > 122) return 0;
+  if (b > 180 && b > r + 40 && b > g + 8) return 1;
+  if (Math.min(r, g, b) > 150 && Math.max(r, g, b) - Math.min(r, g, b) < 75) return ehNuvem(x, y) ? 1 : 0;
+  return b > r + 70 && b > g + 20 && b > 150 ? 0.8 : 0;
+}
+
 type NightStar = { x: number; y: number; s: number; p: number };
 type NightBake = { canvas: HTMLCanvasElement; stars: NightStar[] };
 
 const nightBake = new Map<string, NightBake>();
 let nightShade: HTMLCanvasElement | null = null;
 
-function bakeNight(source: HTMLImageElement): NightBake {
+function bakeNight(source: HTMLImageElement, natal = false): NightBake {
   const key = `${source.src}|n4`;
   const hit = nightBake.get(key);
   if (hit) return hit;
@@ -455,7 +480,7 @@ function bakeNight(source: HTMLImageElement): NightBake {
   for (let y = 0; y < h; y++) {
     for (let x = 0; x < w; x++) {
       const i = (y * w + x) * 4;
-      wt[y * w + x] = skyWeight(d[i], d[i + 1], d[i + 2], y);
+      wt[y * w + x] = natal ? natalSkyWeight(d[i], d[i + 1], d[i + 2], x, y) : skyWeight(d[i], d[i + 1], d[i + 2], y);
     }
   }
   const dil = new Float32Array(w * h);
@@ -521,6 +546,8 @@ function paintNightSky(
   elapsed: number,
   reduced: boolean,
   moon: HTMLImageElement | null,
+  mx = 236,
+  my = 14,
 ) {
   ctx.save();
   stars.forEach((st) => {
@@ -530,12 +557,13 @@ function paintNightSky(
     ctx.fillRect(st.x, st.y, st.s, st.s);
   });
   ctx.globalAlpha = 1;
-  const mx = 236;
-  const my = 14;
-  ctx.fillStyle = 'rgba(186, 206, 255, 0.18)';
-  ctx.beginPath();
-  ctx.arc(mx + 20, my + 20, 36, 0, Math.PI * 2);
-  ctx.fill();
+  // o halo some aos poucos, sem borda de disco
+  const halo = ctx.createRadialGradient(mx + 20, my + 20, 10, mx + 20, my + 20, 46);
+  halo.addColorStop(0, 'rgba(186, 206, 255, 0.34)');
+  halo.addColorStop(0.45, 'rgba(186, 206, 255, 0.14)');
+  halo.addColorStop(1, 'rgba(186, 206, 255, 0)');
+  ctx.fillStyle = halo;
+  ctx.fillRect(mx - 26, my - 26, 92, 92);
   if (moon) ctx.drawImage(moon, mx, my, 40, 40);
   else {
     ctx.fillStyle = '#efe9c6';
@@ -615,6 +643,7 @@ function paintNightLighting(
   lamps: Lamp[],
   elapsed: number,
   reduced: boolean,
+  veilK = 1,
 ) {
   if (!nightShade) nightShade = document.createElement('canvas');
   if (nightShade.width !== W || nightShade.height !== H) {
@@ -627,9 +656,9 @@ function paintNightLighting(
   d.clearRect(0, 0, W, H);
   const veil = d.createLinearGradient(0, 56, 0, H);
   veil.addColorStop(0, 'rgba(8, 12, 32, 0)');
-  veil.addColorStop(0.12, 'rgba(10, 16, 40, 0.38)');
-  veil.addColorStop(0.32, 'rgba(8, 14, 36, 0.58)');
-  veil.addColorStop(1, 'rgba(6, 10, 28, 0.7)');
+  veil.addColorStop(0.12, `rgba(10, 16, 40, ${0.38 * veilK})`);
+  veil.addColorStop(0.32, `rgba(8, 14, 36, ${0.58 * veilK})`);
+  veil.addColorStop(1, `rgba(6, 10, 28, ${0.7 * veilK})`);
   d.fillStyle = veil;
   d.fillRect(0, 0, W, H);
   d.globalCompositeOperation = 'destination-out';
@@ -758,11 +787,17 @@ interface Props {
   labLevel?: number;
   /** Objeto que chama em cima do Laboratório: contrato, envelope, pergunta do pai. */
   labCall?: string | null;
+  /** Missões do dia, para a árvore de Natal. Nulo enquanto carrega. */
+  missoes?: { done: number; due: number } | null;
 }
 
 const VillageScene: React.FC<Props> = ({
-  village, buildings, hour, gated, reducedMotion, speech, onClickSpot, onDismissSpeech, frozen = false, houseSmoke = false, buildFx = null, repairFx = null, className = '', date, event = null, chestLook = 'wait', labLevel = 0, labCall = null,
+  village, buildings, hour, gated, reducedMotion, speech, onClickSpot, onDismissSpeech, frozen = false, houseSmoke = false, buildFx = null, repairFx = null, className = '', date, event = null, chestLook = 'wait', labLevel = 0, labCall = null, missoes = null,
 }) => {
+  const natal = isNatal(date);
+  const arvore = useRef<ArvoreState | null>(null);
+  const missoesDone = missoes?.done ?? -1;
+  const missoesDue = missoes?.due ?? -1;
   const ref = useRef<HTMLCanvasElement>(null);
   const spots = useRef<Hotspot[]>([]);
   const hover = useRef<Hotspot | undefined>(undefined);
@@ -935,8 +970,8 @@ const VillageScene: React.FC<Props> = ({
       // O Olheiro mora na torre de madeira pintada no fundo. Com a Torre de pedra, o fundo
       // vem sem ela (as duas apareciam juntas) e ele desce para a porta (prints do pai, 08/12/2026).
       const torreUp = previewBuildingLevel('torre', buildings.torre || 0) >= 1 || cracks.includes('torre');
-      const ground = img(torreUp ? BACKDROP_TORRE : BACKDROP, bump);
-      const nightGround = night && ground ? bakeNight(ground) : null;
+      const ground = img(natal ? natalArt(torreUp ? 'fundo-torre' : 'fundo') : torreUp ? BACKDROP_TORRE : BACKDROP, bump);
+      const nightGround = night && ground ? bakeNight(ground, natal) : null;
       if (ground) sceneReady.current = true;
 
       if (!ground) {
@@ -977,9 +1012,12 @@ const VillageScene: React.FC<Props> = ({
         const visualLevel = reserved ? Math.max(1, level) : (cracked ? Math.max(1, level) : level);
         const empty = level === 0 && !cracked && !reserved;
         const src = buildingSprite(bid, visualLevel);
-        const sprite = img(src, bump);
+        const festa = natal && !empty ? natalBuilding(src) : null;
+        const sprite = img(festa ? festa.art : src, bump);
+        const luzes = festa && night && !cracked && !gated ? img(festa.luz, bump) : null;
         const kind = lot.id === 'campinho' ? 'campinho' : 'lot';
-        const { destW, destH, dx, dy } = spriteBox(lot, empty, kind);
+        const plain = spriteBox(lot, empty, kind);
+        const { destW, destH, dx, dy } = festa ? natalBox(plain) : plain;
         const name = cracked ? crackedLabel(lot.id) : LOT_SCENE_LABEL[lot.id];
         const skipSprite = skipLotSprite(lot.id, empty);
         const fenceBuilt = lot.id === 'cerca' && !empty;
@@ -1001,8 +1039,10 @@ const VillageScene: React.FC<Props> = ({
         layers.push({
           id: hit.id,
           // Torre pronta ordena pela base do sprite (antes pelo topo do lote, e o Olheiro aparecia "em cima" dela).
-          y: lot.id === 'torre' && !empty ? dy + destH : lot.y + lot.h + (empty && lot.id !== 'cerca' && lot.id !== 'torre' ? 12 : 0),
+          y: lot.id === 'torre' && !empty ? plain.dy + plain.destH : lot.y + lot.h + (empty && lot.id !== 'cerca' && lot.id !== 'torre' ? 12 : 0),
           hit: fenceBuilt ? undefined : hit,
+          corpo: sprite && !skipSprite && !empty ? (c) => c.drawImage(sprite, dx, dy, destW, destH) : undefined,
+          luz: luzes ? (c, a, b) => drawLuz(c, luzes, dx, dy, destW, destH, a, b) : undefined,
           draw: (c) => {
             let dw = destW;
             let dh = destH;
@@ -1058,13 +1098,15 @@ const VillageScene: React.FC<Props> = ({
       const fenceLv = buildings.cerca || 0;
       const fenceDown = cracks.includes('cerca');
       if (fenceLv >= 1 || fenceDown) {
-        const south = img(fenceSouthSrc(Math.max(1, fenceLv)), bump);
+        const southN = Math.min(3, Math.max(1, fenceLv));
+        const south = img(natal ? natalArt(`cerca-south-${southN}`) : fenceSouthSrc(southN), bump);
+        const southLuz = natal && night && !fenceDown ? img(natalArt(`cerca-south-${southN}-luz`), bump) : null;
         const fenceName = fenceDown ? crackedLabel('cerca') : 'Cerca';
         (anchors.wall || []).forEach((piece, i) => {
           const sprite = south;
           const sw = sprite ? (sprite.naturalWidth || piece.w) : piece.w;
           const sh = sprite ? (sprite.naturalHeight || piece.h) : piece.h;
-          const dx = piece.x;
+          const dx = piece.x - (natal ? 8 : 0);
           const dy = piece.y + piece.h - sh;
           const hit: Hotspot = {
             id: 'build:cerca',
@@ -1081,6 +1123,8 @@ const VillageScene: React.FC<Props> = ({
             id: `wall:${i}`,
             y: dy + sh,
             hit,
+            corpo: sprite ? (c) => c.drawImage(sprite, dx, dy) : undefined,
+            luz: southLuz ? (c, a, b) => drawLuz(c, southLuz, dx, dy, sw, sh, a, b) : undefined,
             draw: (c) => {
               if (!sprite) return;
               const pulse = pulseOf('cerca');
@@ -1130,8 +1174,12 @@ const VillageScene: React.FC<Props> = ({
         const lab = id === 'reserva' && labLevel > 0;
         const label = daily ? 'Baú do Dia' : lab ? 'Laboratório' : (box.label || (id === 'mine' ? 'Mina' : id));
         if (lab) {
-          const labSprite = img(`/assets/village/buildings/laboratorio-${Math.min(4, Math.max(1, labLevel))}.png`, bump);
-          const { destW, destH, dx, dy } = spriteBox({ ...box, id: 'mercado' }, false);
+          const labSrc = `/assets/village/buildings/laboratorio-${Math.min(4, Math.max(1, labLevel))}.png`;
+          const labFesta = natal ? natalBuilding(labSrc) : null;
+          const labSprite = img(labFesta ? labFesta.art : labSrc, bump);
+          const labLuz = labFesta && night ? img(labFesta.luz, bump) : null;
+          const labPlain = spriteBox({ ...box, id: 'mercado' }, false);
+          const { destW, destH, dx, dy } = labFesta ? natalBox(labPlain) : labPlain;
           layers.push({
             id,
             y: box.y + box.h,
@@ -1139,6 +1187,8 @@ const VillageScene: React.FC<Props> = ({
               id, x: dx, y: dy, w: destW, h: destH, label: gateName(id, gated, label),
               sprite: labSprite || undefined, pixel: Boolean(labSprite), hover: 'building', door: box.door,
             },
+            corpo: labSprite ? (c) => c.drawImage(labSprite, dx, dy, destW, destH) : undefined,
+            luz: labLuz ? (c, a, b) => drawLuz(c, labLuz, dx, dy, destW, destH, a, b) : undefined,
             draw: (c) => {
               if (!labSprite) return;
               const pulse = pulseOf(id);
@@ -1182,6 +1232,7 @@ const VillageScene: React.FC<Props> = ({
           id,
           y: box.y + box.h,
           hit,
+          corpo: spotSprite ? (c) => c.drawImage(spotSprite, box.x, box.y + bob, box.w, box.h) : undefined,
           draw: (c) => {
             const pulse = pulseOf(id);
             const ox = box.x + pulse.shakeX;
@@ -1210,10 +1261,14 @@ const VillageScene: React.FC<Props> = ({
       let chimneyX = 0;
       let chimneyY = 0;
       if (houseLot) {
-        const sprite = img(houseSprite(village.season), bump);
-        const { destW, destH, dx, dy } = spriteBox(houseLot, false, 'house');
-        chimneyX = dx + destW * 0.32;
-        chimneyY = dy + destH * 0.26;
+        const houseSrc = houseSprite(village.season);
+        const houseFesta = natal ? natalBuilding(houseSrc) : null;
+        const sprite = img(houseFesta ? houseFesta.art : houseSrc, bump);
+        const houseLuz = houseFesta && night ? img(houseFesta.luz, bump) : null;
+        const housePlain = spriteBox(houseLot, false, 'house');
+        const { destW, destH, dx, dy } = houseFesta ? natalBox(housePlain) : housePlain;
+        chimneyX = housePlain.dx + housePlain.destW * 0.32;
+        chimneyY = housePlain.dy + housePlain.destH * 0.26;
         const hit: Hotspot = {
           id: 'house',
           x: dx,
@@ -1230,6 +1285,8 @@ const VillageScene: React.FC<Props> = ({
           id: 'house',
           y: houseLot.y + houseLot.h,
           hit,
+          corpo: sprite ? (c) => c.drawImage(sprite, dx, dy, destW, destH) : undefined,
+          luz: houseLuz ? (c, a, b) => drawLuz(c, houseLuz, dx, dy, destW, destH, a, b) : undefined,
           draw: (c) => {
             if (!sprite) return;
             const pulse = pulseOf('house');
@@ -1286,6 +1343,11 @@ const VillageScene: React.FC<Props> = ({
         hit: charHit,
         draw: (c) => {
           groundShadow(c, hx, hy - 2, charW * 0.8, night);
+          drawHero(c);
+        },
+        corpo: (c) => drawHero(c),
+      });
+      const drawHero = (c: CanvasRenderingContext2D) => {
           const model = dollModel.current;
           const duo = !walking && petState.current?.duo ? duoView(petState.current, { x: hx, y: hy, face: 1, walking }, now, texel) : null;
           if (model && duo && duo.hero !== 'frente') {
@@ -1309,8 +1371,7 @@ const VillageScene: React.FC<Props> = ({
               }
             }
           }
-        },
-      });
+      };
 
       // O pet tem vida própria (services/village/petLife.ts): segue o rastro, chega ao lado, brinca e dorme.
       const petId = village.character.pet;
@@ -1338,6 +1399,7 @@ const VillageScene: React.FC<Props> = ({
           now,
           hero,
           night,
+          snow: natal,
           reduced: reducedMotion,
           texel,
           play: !speech && !frozen && duoModel.current?.key === dollKey,
@@ -1364,6 +1426,7 @@ const VillageScene: React.FC<Props> = ({
           id: 'pet',
           y: pet.y,
           hit: petHit,
+          corpo: (c) => drawPet(c, petSheet, pet, now, texel, reducedMotion),
           draw: (c) => {
             groundShadow(c, pet.x, pet.y - 2, (pet.alt > 4 ? 44 : 66) * texel, night);
             drawPet(c, petSheet, pet, now, texel, reducedMotion);
@@ -1377,7 +1440,7 @@ const VillageScene: React.FC<Props> = ({
             y: hy + 3,
             draw: (c) => {
               if (prop.h < 40) groundShadow(c, prop.x, hy - 1, 20 * texel, night);
-              drawDuoProp(c, prop, prop.x, hy - 1, texel, hx + toy.face * 24 * texel);
+              drawDuoProp(c, prop, prop.x, hy - 1, texel, hx + toy.face * 24 * texel, toy.face);
             },
           });
         }
@@ -1451,18 +1514,23 @@ const VillageScene: React.FC<Props> = ({
           hover: 'npc',
           door,
         };
-        layers.push({
-          id: hit.id,
-          y: pos.y,
-          hit,
-          draw: (c) => {
-            groundShadow(c, nx, pos.y - 2, nW, night);
+        const drawNpc = (c: CanvasRenderingContext2D) => {
             if (!sheet) return;
             c.save();
             c.translate(nx, pos.y - NPC_FOOT_Y * npcTexel);
             if (pose.flip) c.scale(-1, 1);
             c.drawImage(sheet, pose.col * NPC_CELL, pose.row * NPC_CELL, NPC_CELL, NPC_CELL, (-NPC_CELL / 2) * npcTexel, 0, NPC_CELL * npcTexel, NPC_CELL * npcTexel);
             c.restore();
+        };
+        layers.push({
+          id: hit.id,
+          y: pos.y,
+          hit,
+          corpo: drawNpc,
+          draw: (c) => {
+            groundShadow(c, nx, pos.y - 2, nW, night);
+            drawNpc(c);
+            if (!sheet) return;
             if (walking && !reducedMotion) {
               paintPuff(c, {
                 x: nx - (pose.row === 4 ? (pose.flip ? -7 : 7) : 0),
@@ -1499,6 +1567,7 @@ const VillageScene: React.FC<Props> = ({
           id: prop.id,
           y: prop.y + prop.h,
           hit,
+          corpo: sprite ? (c) => c.drawImage(sprite, prop.x, prop.y, prop.w, prop.h) : undefined,
           draw: (c) => {
             const pulse = pulseOf(prop.id);
             groundShadow(c, prop.x + prop.w / 2, prop.y + prop.h - 4, prop.w * 1.15, night);
@@ -1510,6 +1579,42 @@ const VillageScene: React.FC<Props> = ({
           },
         });
       });
+
+      if (natal) {
+        NATAL_ENFEITES.forEach((e) => {
+          const sprite = img(natalArt(e.art), bump);
+          if (!sprite) return;
+          const paint = (c: CanvasRenderingContext2D) => c.drawImage(sprite, Math.round(e.x - e.w / 2), e.y - e.h);
+          layers.push({ id: `natal:${e.id}`, y: e.y, corpo: paint, draw: (c) => { groundShadow(c, e.x, e.y - 3, e.w * 2.4, night); paint(c); } });
+        });
+        // a árvore acende com as missões do dia; sem a tela livre ela espera, para a criança ver acendendo
+        const dia = date || '';
+        const alvo = missoesDue < 0 ? (arvore.current?.acesos ?? 0) : arvoreAcesos(missoesDone, missoesDue);
+        if (missoesDue >= 0 || arvore.current) {
+          if (arvore.current?.dia !== dia) arvore.current = arvoreInicio(dia, alvo);
+          const novo = arvorePasso(arvore.current, alvo, now, !frozen && !hidden && elapsed > 1.2, reducedMotion);
+          if (novo) somEnfeite(isSoundEnabled, arvore.current.acesos);
+          canvas.dataset.arvore = `${arvore.current.acesos}/${alvo}`;
+        }
+        const st = arvore.current || { dia, acesos: 0, at: -1e9, toque: -1e9 };
+        const tree = img(natalArt('arvore'), bump);
+        const treeLuz = img(natalArt('arvore-luz'), bump);
+        if (tree) {
+          const box = { x: ARVORE.x - ARVORE.w / 2, y: ARVORE.y - ARVORE.h, w: ARVORE.w, h: ARVORE.h };
+          layers.push({
+            id: 'natal:arvore',
+            y: ARVORE.y,
+            hit: { id: 'natal:arvore', ...box, label: missoesDue > 0 ? `Árvore das missões: ${missoesDone} de ${missoesDue}` : 'Árvore das missões', sprite: tree, pixel: true, hover: 'building' },
+            corpo: (c) => c.drawImage(tree, box.x, box.y),
+            luz: treeLuz ? (c) => drawArvoreLuz(c, treeLuz, st, now, reducedMotion) : undefined,
+            draw: (c) => {
+              groundShadow(c, ARVORE.x, ARVORE.y - 5, ARVORE.w * 1.9, night);
+              drawArvore(c, tree, treeLuz, st, now, reducedMotion);
+              if (!night) paintArvoreBrilho(c, st, now, false, reducedMotion);
+            },
+          });
+        }
+      }
 
       layers.sort((a, b) => a.y - b.y);
       layers.forEach((layer) => layer.draw(ctx));
@@ -1709,14 +1814,32 @@ const VillageScene: React.FC<Props> = ({
       }
 
       if (!night) paintHourSky(ctx, W, H, hour);
-      paintWind(ctx, W, H, elapsed, night, reducedMotion);
+      if (!natal) paintWind(ctx, W, H, elapsed, night, reducedMotion);
 
       if (night) {
         const lamps = nightLamps(anchors, buildings);
-        paintNightLighting(ctx, W, H, lamps, elapsed, reducedMotion);
-        if (nightGround) paintNightSky(ctx, nightGround.stars, elapsed, reducedMotion, moon);
-        if (!reducedMotion) paintFireflies(ctx, flies.current, elapsed);
+        if (natal) {
+          // luz quente em volta de cada construção enfeitada e da árvore acesa
+          layers.forEach((l) => {
+            if (!l.luz || !l.hit) return;
+            if (l.id === 'natal:arvore') {
+              const k = (arvore.current?.acesos ?? 0) / 13;
+              if (k > 0) lamps.push({ x: ARVORE.x, y: ARVORE.y - 70, r: 60 + 40 * k, rgb: [255, 200, 120], base: 0.2 + 0.16 * k, flicker: 0.02 });
+            } else if (l.id.startsWith('wall')) {
+              for (let i = 0; i < 5; i++) lamps.push({ x: l.hit.x + l.hit.w * (0.1 + i * 0.2), y: l.hit.y + l.hit.h * 0.55, r: 44, rgb: [255, 190, 110], base: 0.14, flicker: 0.02 });
+            } else lamps.push({ x: l.hit.x + l.hit.w / 2, y: l.hit.y + l.hit.h * 0.56, r: l.hit.w * 0.58, rgb: [255, 190, 110], base: 0.24, flicker: 0.02 });
+          });
+        }
+        paintNightLighting(ctx, W, H, lamps, elapsed, reducedMotion, natal ? 0.8 : 1);
+        if (natal) {
+          paintNatalLuzes(ctx, layers, img(natalArt('fundo-luz'), bump), W, H, elapsed, reducedMotion);
+          if (arvore.current) paintArvoreBrilho(ctx, arvore.current, now, true, reducedMotion);
+        }
+        if (petSheet && petState.current?.id === petId) paintNariz(ctx, petState.current, now, texel, reducedMotion);
+        if (nightGround) paintNightSky(ctx, nightGround.stars, elapsed, reducedMotion, moon, ...(natal ? [104, 4] as const : []));
+        if (!reducedMotion && !natal) paintFireflies(ctx, flies.current, elapsed);
       }
+      if (natal) paintNeve(ctx, W, H, elapsed, night, reducedMotion);
 
       if (forgeLit) {
         const pulse = reducedMotion ? 0.22 : 0.18 + 0.12 * Math.sin(elapsed * 6.4);
@@ -1771,7 +1894,7 @@ const VillageScene: React.FC<Props> = ({
       document.removeEventListener('visibilitychange', onVis);
       io.disconnect();
     };
-  }, [village, buildings, hour, gated, reducedMotion, anchors, speech, tick, houseSmoke, buildFx, repairFx, event, date, chestLook, labLevel, labCall, frozen]);
+  }, [village, buildings, hour, gated, reducedMotion, anchors, speech, tick, houseSmoke, buildFx, repairFx, event, date, chestLook, labLevel, labCall, frozen, natal, missoesDone, missoesDue, isSoundEnabled]);
 
   const sceneXY = (e: React.MouseEvent<HTMLCanvasElement>) => {
     const canvas = ref.current;
@@ -1831,6 +1954,12 @@ const VillageScene: React.FC<Props> = ({
           // carinho: ele responde e o herói não sai andando
           petTap.current = performance.now();
           petVoice(isSoundEnabled, petState.current.id);
+          return;
+        }
+        if (hit?.id === 'natal:arvore' && arvore.current) {
+          // a árvore responde na hora: guizos, e o próximo enfeite pisca
+          arvore.current.toque = performance.now();
+          somArvore(isSoundEnabled);
           return;
         }
         if (hit) {

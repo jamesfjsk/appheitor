@@ -1,17 +1,17 @@
 # Pets
 
-Refeito em 10/12/2026. Os três bichos têm vida própria e brincam com o herói. Nada é esticado nem girado: todo movimento é quadro desenhado.
+Refeito em 10/12/2026. Os bichos têm vida própria e brincam com o herói. Nada é esticado nem girado: todo movimento é quadro desenhado.
 
-## Os três
+## Os quatro
 
-| | Lobo | Gato | Papagaio |
-|---|---|---|---|
-| Id | `pet_wolf` | `pet_cat` | `pet_parrot` |
-| Anda | galopa | trota de rabo em pé | levanta voo, voa e pousa |
-| Sozinho, parado | gira atrás do rabo, uiva, cava | se lava, caça a borboleta, se espreguiça | dança, arruma as penas, canta |
-| Com o herói | carinho, busca o graveto | carinho, novelo, passa entre as pernas | pousa no braço, pousa na cabeça |
-| Ícone | `lobo.png` | `gato.png` (também é o Gato da Vila no xadrez) | `papagaio.png` |
-| Folha | `lobo-folha.png` | `gato-folha.png` | `papagaio-folha.png` |
+| | Lobo | Gato | Papagaio | Rena (só vende no Natal) |
+|---|---|---|---|---|
+| Id | `pet_wolf` | `pet_cat` | `pet_parrot` | `pet_reindeer` |
+| Anda | galopa | trota de rabo em pé | levanta voo, voa e pousa | trota |
+| Sozinho, parado | gira atrás do rabo, uiva, cava | se lava, caça a borboleta, se espreguiça | dança, arruma as penas, canta | salta, dá voltas, brinca na neve (só com neve na Vila) |
+| Com o herói | carinho, busca o graveto | carinho, novelo, passa entre as pernas | pousa no braço, pousa na cabeça | carinho, come a cenoura da mão |
+| Ícone | `lobo.png` | `gato.png` (também é o Gato da Vila no xadrez) | `papagaio.png` | `rena.png` |
+| Folha | `lobo-folha.png` | `gato-folha.png` | `papagaio-folha.png` | `rena-folha.png` |
 
 As imagens ficam em `public/assets/village/pets/`. O ícone é o mesmo bicho da folha, de frente.
 

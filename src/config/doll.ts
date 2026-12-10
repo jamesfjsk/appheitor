@@ -85,17 +85,21 @@ export const DOLL_PIECES: DollPiece[] = [
   piece('top_jaqueta', 'top', 'Jaqueta de explorador'),
   piece('top_ferro', 'top', 'Armadura de ferro'),
   piece('top_diamante', 'top', 'Armadura de diamante'),
+  piece('top_sueter', 'top', 'Suéter de Natal'),
+  piece('top_noel', 'top', 'Casaco do Noel'),
   piece('bottom_short', 'bottom', 'Short'),
   piece('bottom_minerador', 'bottom', 'Calça de minerador'),
   piece('bottom_jeans', 'bottom', 'Calça jeans'),
   piece('bottom_cargo', 'bottom', 'Calça cargo'),
   piece('bottom_ferro', 'bottom', 'Calça de ferro'),
   piece('bottom_diamante', 'bottom', 'Calça de diamante'),
+  piece('bottom_noel', 'bottom', 'Calça do Noel'),
   piece('shoes_sapato', 'shoes', 'Sapato'),
   piece('shoes_bota', 'shoes', 'Bota'),
   piece('shoes_tenis', 'shoes', 'Tênis'),
   piece('shoes_ferro', 'shoes', 'Bota de ferro'),
   piece('shoes_diamante', 'shoes', 'Bota de diamante'),
+  piece('shoes_noel', 'shoes', 'Bota do Noel'),
 ];
 
 export const DOLL_PIECE_BY_ID: Record<string, DollPiece> = Object.fromEntries(DOLL_PIECES.map((p) => [p.id, p]));
@@ -128,7 +132,7 @@ export interface DollLook {
 }
 
 /** Capas com arte de boneco. O cachecol é leve e deixa a mochila à mostra. */
-export const DOLL_CAPES = new Set(['cape_red', 'cape_blue', 'milestone_20', 'cape_vila', 'cape_gear']);
+export const DOLL_CAPES = new Set(['cape_red', 'cape_blue', 'milestone_20', 'cape_vila', 'cape_gear', 'cape_noel']);
 /** A capa forjada na Ferraria (village.gear.cape), vestida como as outras. */
 export const GEAR_CAPE = 'cape_gear';
 const PICK_ID = ['wood', 'stone', 'iron', 'gold', 'diamond'];

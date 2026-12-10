@@ -12,6 +12,7 @@ import {
 } from './village';
 import { MATERIAL_ICONS, MATERIAL_LABELS } from './englishBase';
 import { DIAMANTE } from './arte';
+import { NATAL_ITENS } from './natal';
 
 /** Raridade: nome, cor (moldura, nome no tooltip) e ordem. Uma tabela só para Mercado, Ferraria, Mochila e Torre. */
 export const RARITY: Record<ItemRarity, { label: string; color: string; glow: string; order: number }> = {
@@ -46,6 +47,12 @@ const ITEM_RARITY: Record<string, ItemRarity> = {
   hat_mestre_obras: 'epico',
   cape_vila: 'epico',
   top_moletom: 'incomum',
+  top_sueter: 'incomum',
+  shoes_noel: 'incomum',
+  bottom_noel: 'raro',
+  top_noel: 'raro',
+  cape_noel: 'raro',
+  pet_reindeer: 'epico',
   top_time: 'incomum',
   bottom_jeans: 'incomum',
   shoes_tenis: 'incomum',
@@ -76,6 +83,7 @@ function cosmeticHowToGet(c: (typeof COSMETICS)[number]): string {
   if (MARCO_LEVEL[c.id]) return `Prêmio do nível ${MARCO_LEVEL[c.id]}. Não se compra.`;
   if (c.id === 'hat_mestre_obras') return 'Prêmio da conquista Base completa.';
   if (c.id === 'cape_vila') return 'Prêmio da conquista Todo mundo.';
+  if (NATAL_ITENS.has(c.id)) return 'Só vende no Natal, até 31/12.';
   return 'Vende no Mercado.';
 }
 
