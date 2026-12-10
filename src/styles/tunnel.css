@@ -1,0 +1,458 @@
+/* O Túnel (docs/JOGO_TUNEL.md): cena em cima, pergunta embaixo. Peças do kit do HUD. */
+.tn {
+  position: fixed; inset: 0; z-index: 80; display: flex; flex-direction: column;
+  background: #0b0908; color: #fff; font-family: var(--mc-body); overflow: hidden; user-select: none;
+  /* letra solta no mundo: contorno escuro no lugar de caixa */
+  --contorno: 3px 0 0 #1a0e05, -3px 0 0 #1a0e05, 0 3px 0 #1a0e05, 0 -3px 0 #1a0e05, 2px 2px 0 #1a0e05, -2px 2px 0 #1a0e05, 2px -2px 0 #1a0e05, -2px -2px 0 #1a0e05, 0 5px 0 rgba(10, 5, 2, 0.75);
+}
+.tn img { image-rendering: pixelated; max-width: none; }
+.tn-stage { position: relative; flex: 1; min-height: 0; }
+.tn-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+
+/* ---------- placar: herói à esquerda, caminho (ou chefe) no meio, pontos à direita ---------- */
+.tn { --u: 2px; }
+.tn-hud { position: absolute; inset: 0; pointer-events: none; z-index: 2; text-shadow: var(--contorno); }
+.tn-me { position: absolute; left: 10px; top: 8px; display: flex; align-items: flex-start; gap: 4px; }
+.tn-face { position: relative; width: calc(62 * var(--u)); height: calc(63 * var(--u)); flex: none; animation: tn-susto 0.35s linear; }
+.tn-face canvas { position: absolute; left: 50%; top: 47%; width: calc(56 * var(--u)) !important; height: calc(56 * var(--u)) !important; translate: -50% -50%; clip-path: circle(calc(23.5 * var(--u)) at 50% 50%); image-rendering: pixelated; }
+.tn-face canvas { z-index: 1; }
+.tn-face > img { position: absolute; inset: 0; width: 100%; height: 100%; filter: drop-shadow(0 3px 0 rgba(10, 5, 2, 0.6)); }
+.tn-stats { display: flex; flex-direction: column; align-items: flex-start; gap: 5px; padding-top: calc(5 * var(--u)); }
+.tn-hearts { display: flex; gap: 3px; }
+.tn-hearts img { width: calc(19 * var(--u)); height: calc(19 * var(--u)); object-fit: contain; display: block; }
+.tn-hearts > img { margin-left: 4px; animation: tn-hop 0.4s ease-out; }
+.tn-heart { position: relative; display: block; filter: drop-shadow(0 3px 0 rgba(10, 5, 2, 0.6)); }
+.tn-heart:not(.is-off) > img { animation: tn-hop 0.4s ease-out; }
+.tn-heart.is-off > img { filter: grayscale(1) brightness(0.28); }
+/* o coração parte em dois e cai */
+.tn-broke img { position: absolute; inset: 0; animation: tn-metade-e 0.7s ease-in forwards; clip-path: polygon(0 0, 46% 0, 58% 34%, 42% 58%, 52% 100%, 0 100%); }
+.tn-broke img + img { animation-name: tn-metade-d; clip-path: polygon(46% 0, 100% 0, 100% 100%, 52% 100%, 42% 58%, 58% 34%); }
+.tn-charge { display: flex; align-items: center; }
+.tn-charge > img { position: relative; z-index: 1; width: calc(17 * var(--u)); height: calc(19 * var(--u)); margin-right: calc(-7 * var(--u)); filter: drop-shadow(0 2px 0 rgba(10, 5, 2, 0.6)); }
+.tn-energy { box-sizing: border-box; width: calc(82 * var(--u)); height: calc(14 * var(--u)); padding: calc(4 * var(--u)) calc(11 * var(--u)) calc(4 * var(--u)) calc(12 * var(--u)); display: flex; gap: 3px; image-rendering: pixelated; border-image: url('/assets/village/tunnel/hud/barra-golpe.png') 4 13 4 13 fill / calc(4 * var(--u)) calc(13 * var(--u)) / 0 stretch; border-style: solid; border-width: 0; }
+.tn-energy i { flex: 1; background: rgba(255, 216, 61, 0.07); }
+.tn-energy i.is-on { background: linear-gradient(#fff3a8 35%, #ffc12e 35% 75%, #d98712 75%); animation: tn-acende 0.3s ease-out; }
+/* cheio: o próximo golpe num bicho forte vale por dois */
+.tn-charge.is-full { filter: drop-shadow(0 0 7px #ffd83d); }
+.tn-charge.is-full > img { animation: tn-pulse 0.35s steps(3) infinite alternate; }
+.tn-charge.is-full .tn-energy i { animation: tn-corre 0.8s linear infinite; }
+.tn-charge.is-full .tn-energy i:nth-child(2) { animation-delay: 0.1s; }
+.tn-charge.is-full .tn-energy i:nth-child(3) { animation-delay: 0.2s; }
+.tn-charge.is-full .tn-energy i:nth-child(4) { animation-delay: 0.3s; }
+.tn-chips { display: flex; gap: 8px; padding-left: 4px; }
+.tn-chip { position: relative; animation: tn-hop 0.35s ease-out; }
+.tn-chip img { width: 38px; height: 38px; object-fit: contain; display: block; filter: drop-shadow(0 2px 0 rgba(10, 5, 2, 0.6)); }
+.tn-chip b { position: absolute; right: -5px; bottom: -6px; font-size: 18px; animation: tn-hop 0.25s ease-out; }
+
+.tn-top { position: absolute; top: 10px; left: 50%; translate: -50% 0; display: flex; flex-direction: column; align-items: center; }
+.tn-path { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.tn-level { font-size: 21px; font-weight: 700; line-height: 1.2; color: #ffe2a0; }
+/* os nós ficam presos num trilho que vai acendendo */
+.tn-nodes { position: relative; display: flex; align-items: center; gap: 16px; }
+.tn-nodes::before { content: ''; position: absolute; left: 14px; right: 20px; top: calc(50% - 5px); height: 10px; box-sizing: border-box; border: 2px solid #1a0e05; background: linear-gradient(90deg, #39c8f0 calc(var(--feito) * 100%), #5a3a1e calc(var(--feito) * 100%)); box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.25); transition: background 0.3s; }
+.tn-nodes img { position: relative; width: calc(19 * var(--u)); height: calc(18 * var(--u)); filter: drop-shadow(0 2px 0 rgba(10, 5, 2, 0.6)); animation: tn-hop 0.3s ease-out; }
+.tn-nodes img.is-now { animation: tn-pulse 0.7s steps(4) infinite alternate; }
+.tn-nodes img.is-boss { width: calc(22 * var(--u)); height: calc(22 * var(--u)); animation: none; }
+
+.tn-score { position: absolute; top: 8px; right: 128px; display: flex; align-items: center; gap: 12px; text-align: right; line-height: 1.1; }
+.tn-score b { display: block; font-family: var(--mc-pixel); font-size: 28px; font-weight: 400; color: #ffd83d; }
+.tn-score span { display: flex; align-items: center; justify-content: flex-end; gap: 5px; margin-top: 4px; font-size: 18px; font-weight: 700; color: #ffe2a0; }
+.tn-score span img { width: 29px; height: 26px; filter: drop-shadow(0 2px 0 rgba(10, 5, 2, 0.6)); }
+.tn-score span.is-best { color: #8fffd0; }
+.tn-multi { font: 400 30px var(--mc-pixel); color: #ff9d3c; animation: tn-hop 0.35s ease-out; }
+
+.tn .tn-x { position: absolute; top: 8px; right: 12px; z-index: 4; }
+.tn .tn-snd { position: absolute; top: 8px; right: 66px; z-index: 4; width: 46px; height: 46px; padding: 0; border: 0; background: none; cursor: pointer; }
+.tn-snd img { width: 46px; height: 46px; object-fit: contain; }
+.tn-snd:hover { filter: brightness(1.12); }
+
+/* barras de vida: moldura de verdade; a perda fica clara e depois escorre */
+.tn-boss { text-align: center; animation: tn-desce 0.45s cubic-bezier(0.3, 1.3, 0.6, 1); }
+.tn-boss b { display: block; font-size: 22px; line-height: 1.1; color: #ffd0b0; }
+.tn-life { position: relative; background: center / 100% 100% no-repeat; image-rendering: pixelated; }
+.tn-life.is-chefe { width: calc(222 * var(--u)); height: calc(34 * var(--u)); margin-top: -8px; background-image: url('/assets/village/tunnel/hud/barra-chefe.png'); filter: drop-shadow(0 3px 0 rgba(10, 5, 2, 0.6)); }
+.tn-life.is-bicho { width: calc(52 * var(--u)); height: calc(12 * var(--u)); background: none; border-image: url('/assets/village/tunnel/hud/barra-bicho.png') 3 5 3 5 fill / calc(3 * var(--u)) calc(5 * var(--u)) / 0 stretch; border-style: solid; border-width: 0; filter: drop-shadow(0 2px 0 rgba(10, 5, 2, 0.6)); }
+.tn-life-in { position: absolute; overflow: hidden; }
+.is-chefe .tn-life-in { left: 11%; right: 11%; top: 35%; bottom: 17%; }
+.is-bicho .tn-life-in { left: calc(4 * var(--u)); right: calc(4 * var(--u)); top: calc(3 * var(--u)); bottom: calc(3 * var(--u)); }
+.tn-life-in > * { position: absolute; left: 0; top: 0; bottom: 0; }
+.tn-life-in u { background: #fff2c0; transition: width 0.45s 0.4s ease-in; }
+.tn-life-in i { background: linear-gradient(#ffb09a 22%, #f0473a 22% 62%, #b32420 62%); transition: width 0.08s linear; }
+/* um risco por golpe */
+.tn-life-in s { right: 0; background: repeating-linear-gradient(90deg, transparent 0 calc(100% / var(--n) - 3px), #1a0e05 calc(100% / var(--n) - 3px) calc(100% / var(--n))); }
+.tn-hp { position: absolute; translate: -50% calc(-100% - 2px); pointer-events: none; animation: tn-fala 0.2s ease-out; }
+
+/* ouvir o Sábio de novo */
+.tn .tn-ouvir { position: absolute; z-index: 3; width: 52px; height: 52px; padding: 0; border: 0; background: none; cursor: pointer; translate: 0 -50%; animation: tn-hop 0.35s ease-out; }
+.tn-ouvir img { width: 52px; height: 52px; object-fit: contain; filter: drop-shadow(0 3px 0 rgba(10, 5, 2, 0.6)); }
+.tn-ouvir:hover { filter: brightness(1.15); }
+
+.tn-banner { position: absolute; left: 0; right: 0; top: 32%; text-align: center; pointer-events: none; animation: tn-pop 0.3s ease-out; }
+.tn-banner small { display: block; font-size: 22px; font-weight: 700; text-shadow: 2px 2px 0 #1a0e05; }
+.tn-banner b { font-family: var(--mc-pixel); font-weight: 400; font-size: clamp(18px, 4vw, 36px); line-height: 1.4; color: #ffd83d; text-shadow: 4px 4px 0 #5a2d0a; }
+.tn-banner.is-boss b { color: #ff7a5a; text-shadow: 4px 4px 0 #3a0d06; }
+
+/* o Sábio (ou o motivo do acerto) fala solto na cena */
+.tn-say {
+  position: absolute; left: 50%; top: 106px; transform: translateX(-50%); width: min(780px, 60%); margin: 0; text-align: center; pointer-events: none; z-index: 2;
+  font-size: 27px; font-weight: 700; line-height: 1.25; text-wrap: balance; text-shadow: var(--contorno); animation: tn-fala 0.3s ease-out;
+}
+.tn-say.is-ok { color: #c9ffb4; }
+
+/* plaquinha que explica uma peça do placar */
+.tn-dica {
+  position: fixed; z-index: 30; transform: translateX(-50%); width: max-content; max-width: 250px; padding: 2px 8px 4px; pointer-events: none; text-align: center;
+  font-size: 17px; font-weight: 600; line-height: 1.25; text-wrap: balance; text-shadow: 1px 2px 0 #1a0e05; image-rendering: pixelated;
+  border: 8px solid transparent; border-image: url('/assets/ui/hud/plaque.png') 4 fill / 8px / 0 stretch; animation: tn-fala 0.15s ease-out;
+}
+.tn-dica.is-up { transform: translate(-50%, -100%); }
+.tn [data-dica] { pointer-events: auto; cursor: help; }
+
+/* ---------- pergunta: a terra embaixo dos trilhos ---------- */
+.tn-dock {
+  position: relative; z-index: 1; flex: none; height: 322px; margin-top: -16px; padding: 30px 20px 18px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 26px;
+}
+.tn-dock::before { content: ''; position: absolute; inset: 0; z-index: -1; background: url('/assets/village/tunnel/fx/terra.webp') center top / max(1536px, 100%) auto repeat-x, linear-gradient(transparent 20px, #24150c 20px); image-rendering: pixelated; }
+/* já deixa as outras pedras carregadas, para não piscar no toque */
+.tn-dock::after { content: url('/assets/village/tunnel/fx/pedra-ouro.png') url('/assets/village/tunnel/fx/pedra-certa.png') url('/assets/village/tunnel/fx/pedra-errada.png'); position: absolute; width: 0; height: 0; overflow: hidden; }
+/* a terra muda de cor com a zona */
+.tn-dock.is-cristal::before { filter: hue-rotate(255deg) saturate(0.8) brightness(0.95); }
+.tn-dock.is-lava::before { filter: hue-rotate(-14deg) saturate(1.5) brightness(0.9); }
+.tn-dock.is-caverna::before { filter: hue-rotate(185deg) saturate(0.6) brightness(0.95); }
+.tn-dock.is-toca::before { filter: hue-rotate(105deg) saturate(0.6) brightness(0.9); }
+
+.tn-ask { position: relative; display: flex; align-items: center; justify-content: center; gap: 18px; width: min(1100px, 100%); animation: tn-pop 0.18s ease-out; }
+.tn-ask > img { width: 60px; height: 60px; object-fit: contain; flex: none; filter: drop-shadow(0 3px 0 rgba(0, 0, 0, 0.6)); }
+.tn-ask > div { text-align: center; }
+.tn-ask small { display: block; font-size: 20px; font-weight: 600; color: #ffe2a0; text-shadow: var(--contorno); margin-bottom: 4px; }
+.tn-ask p { margin: 0; font-size: clamp(22px, 2.9vw, 38px); font-weight: 700; line-height: 1.25; text-wrap: balance; text-shadow: var(--contorno); }
+.tn-pic { display: inline-block; width: 1.15em; height: 1.15em; object-fit: contain; vertical-align: -0.22em; image-rendering: auto !important; }
+.tn-gap { display: inline-block; min-width: 2.4em; border-bottom: 5px solid #ffd83d; line-height: 1; }
+.tn-gap.is-full { min-width: 0; padding: 0 0.12em; color: #8ff07a; border-color: #8ff07a; animation: tn-encaixa 0.4s cubic-bezier(0.3, 1.6, 0.6, 1); }
+.tn-gap.is-bad { min-width: 0; padding: 0 0.12em; color: #ff8a78; border-color: #ff8a78; }
+/* revanche: acertar esta devolve um coração */
+.tn-back { position: absolute; right: 0; top: calc(50% - 22px); display: flex; align-items: center; gap: 2px; font-size: 28px; font-weight: 700; text-shadow: var(--contorno); animation: tn-hop 0.35s ease-out; }
+.tn-back img { width: 44px; height: 44px; object-fit: contain; animation: tn-pulse 0.5s steps(4) infinite alternate; }
+
+/* as respostas são pedras: douradas ao mirar, esmeralda se abrir, rachada se errar */
+.tn-ops { --px: 2; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 20px; width: min(1100px, 100%); }
+.tn .tn-op {
+  --px: 2; position: relative; isolation: isolate; min-width: 0; min-height: 84px; padding: 6px 20px 8px; border: 0; background: none; cursor: pointer;
+  display: flex; align-items: center; justify-content: center; gap: 4px; color: #fff; font: 700 29px/1.12 var(--mc-body); text-shadow: var(--contorno); text-wrap: balance; text-align: center;
+}
+.tn .tn-ops .tn-op { animation: tn-brota 0.32s calc(var(--i, 0) * 55ms) cubic-bezier(0.3, 1.4, 0.6, 1) backwards; }
+.tn-op::before {
+  content: ''; position: absolute; inset: calc(var(--px) * -9px) 0 0; z-index: -1; image-rendering: pixelated;
+  border: 0 solid transparent; border-image: url('/assets/village/tunnel/fx/pedra-normal.png') 20 30 10 30 fill / calc(var(--px) * 20px) calc(var(--px) * 30px) calc(var(--px) * 10px) / 0 stretch;
+  filter: drop-shadow(0 5px 0 rgba(10, 5, 2, 0.6));
+}
+.tn .tn-op.is-long, .tn .is-long .tn-op { font-size: 21px; }
+.tn-op.is-wrong::before { border-image-source: url('/assets/village/tunnel/fx/pedra-errada.png'); }
+.tn-op.is-right::before { border-image-source: url('/assets/village/tunnel/fx/pedra-certa.png'); }
+.tn .tn-op.is-right { color: #d4ffc4; }
+.tn .tn-op.is-wrong { color: #ffc2b8; }
+.tn .tn-ops .tn-op.is-right { animation: tn-encaixa 0.35s cubic-bezier(0.3, 1.6, 0.6, 1); }
+.tn .tn-ops .tn-op.is-wrong { animation: tn-treme 0.35s linear; }
+.tn .tn-ops.is-done .tn-op { pointer-events: none; }
+.tn .tn-ops.is-done .tn-op:not(.is-right):not(.is-wrong) { opacity: 0.25; transform: translateY(10px); transition: opacity 0.25s, transform 0.25s; }
+.tn .tn-op.is-dim { opacity: 0.22; cursor: default; }
+@media (hover: hover) {
+  .tn .tn-ops:not(.is-done) .tn-op:not(.is-dim):hover { transform: translateY(-4px); }
+  .tn .tn-ops:not(.is-done) .tn-op:not(.is-dim):hover::before { border-image-source: url('/assets/village/tunnel/fx/pedra-ouro.png'); }
+}
+.tn .tn-ops:not(.is-done) .tn-op:not(.is-dim):active { transform: translateY(3px); }
+.tn .tn-op:focus-visible { outline: none; }
+.tn .tn-op:focus-visible::before { border-image-source: url('/assets/village/tunnel/fx/pedra-ouro.png'); }
+
+/* ---------- a lição, na própria terra ---------- */
+.tn-ask.is-small { gap: 12px; animation: none; }
+.tn-ask.is-small > img { width: 40px; height: 40px; }
+.tn-ask.is-small small { display: none; }
+.tn-ask.is-small p { font-size: clamp(18px, 2vw, 26px); }
+.tn-dock:has(.tn-lesson) { justify-content: flex-start; gap: 8px; padding-bottom: 14px; }
+.tn-lesson { flex: 1; min-height: 0; width: min(1100px, 100%); display: flex; gap: 16px; cursor: pointer; }
+.tn-art { flex: 1; min-width: 0; min-height: 0; display: grid; place-items: center; position: relative; }
+.tn-art .tv { position: absolute; inset: 0; }
+.tn-sum { flex: none; width: 310px; display: grid; place-items: center; }
+.tn-sum b { font-size: 32px; font-weight: 700; color: #ffd83d; text-align: center; text-shadow: var(--contorno); animation: tn-encaixa 0.35s cubic-bezier(0.3, 1.6, 0.6, 1); }
+.tn-why { margin: 0; max-width: 700px; font-size: 28px; font-weight: 700; line-height: 1.3; text-align: center; text-wrap: balance; text-shadow: var(--contorno); animation: tn-fala 0.35s ease-out; }
+/* a escolha dele racha, balança e cai */
+.tn .tn-fallen { width: min(340px, 90%); cursor: pointer; animation: tn-treme 0.4s linear; }
+.tn .tn-fallen.is-falling { animation: tn-cai 0.42s cubic-bezier(0.6, 0, 0.9, 0.5) forwards; }
+.tn .tn-gem { width: 100%; min-height: 92px; font-size: 34px; animation: tn-nasce 0.5s cubic-bezier(0.3, 1.5, 0.6, 1), tn-chama 0.5s 0.6s steps(4) infinite alternate; }
+.tn .tn-gem.is-long { font-size: 22px; }
+
+.tv { overflow: visible; }
+.tv image { image-rendering: auto; }
+.tv-t { font-family: var(--mc-body); font-weight: 700; stroke: #1a0e05; paint-order: stroke; stroke-linejoin: round; }
+.tv-in { animation: tv-in 0.28s ease-out backwards; }
+.tv-pop, .tv-fly, .tv-drop, .tv-leave { transform-box: fill-box; transform-origin: 50% 50%; }
+.tv-pop { animation: tv-pop 0.26s cubic-bezier(0.3, 1.6, 0.6, 1) backwards; }
+.tv-fly { animation: tv-fly 0.45s cubic-bezier(0.4, 0, 0.6, 1.3) backwards; }
+.tv-drop { animation: tv-fly 0.4s cubic-bezier(0.4, 0, 0.6, 1.4) backwards; }
+.tv-leave { animation: tv-leave 0.5s ease-in both; }
+.tv-off { opacity: 0.25; transition: opacity 0.4s; }
+.tv-faint { opacity: 0.6; }
+.tv-lit, .tv-hit { filter: drop-shadow(0 0 7px rgba(255, 216, 61, 0.85)); }
+.tv-slide { transition: transform 0.55s ease-in, opacity 0.55s ease-in; }
+.tv-sink { transform: translateY(70px); opacity: 0; }
+.tv-grow { transition: y 0.8s ease-in-out, height 0.8s ease-in-out, transform 0.8s ease-in-out; }
+.tv-arc { fill: none; stroke-width: 4; stroke-dasharray: 1; animation: tv-arc 0.34s ease-out backwards; filter: drop-shadow(0 2px 0 rgba(10, 5, 2, 0.8)); }
+.tv-arc.is-fence { stroke-width: 8; }
+
+@keyframes tv-in { from { opacity: 0; } }
+@keyframes tv-pop { from { opacity: 0; transform: scale(0.2); } }
+@keyframes tv-fly { from { opacity: 0; transform: translateY(-60px); } }
+@keyframes tv-leave { to { opacity: 0; transform: translate(40px, -50px); } }
+@keyframes tv-arc { from { stroke-dashoffset: 1; } }
+@keyframes tn-fala { from { opacity: 0; translate: 0 10px; } }
+@keyframes tn-brota { from { opacity: 0; transform: translateY(46px); } }
+@keyframes tn-encaixa { 0% { transform: translateY(-14px) scale(1.15); } 60% { transform: translateY(3px) scale(0.98); } }
+@keyframes tn-treme { 20%, 60% { transform: translateX(-7px); } 40%, 80% { transform: translateX(7px); } }
+@keyframes tn-cai { 25% { transform: rotate(-5deg); } to { transform: translateY(190px) rotate(14deg); opacity: 0; } }
+@keyframes tn-nasce { from { opacity: 0; transform: translateY(60px) scale(0.6); } }
+@keyframes tn-chama { to { filter: brightness(1.22); transform: translateY(-4px); } }
+
+/* ---------- janelas ---------- */
+.tn-veil { position: absolute; inset: 0; z-index: 5; display: flex; align-items: center; justify-content: center; padding: 12px; background: rgba(8, 6, 5, 0.66); overflow: auto; }
+.tn-loading { font-size: 20px; font-weight: 700; }
+.tn h2 { margin: 0; font-family: var(--mc-pixel); font-weight: 400; font-size: 24px; line-height: 1.4; color: #ffd83d; text-shadow: 3px 3px 0 #5a2d0a; }
+.tn-btns { display: flex; flex-wrap: wrap; gap: 14px; justify-content: center; }
+
+/* ---------- o acampamento: entrada e fim ---------- */
+.tn-home { --sw: min(600px, 52vw); position: absolute; inset: 0; z-index: 3; display: flex; flex-direction: column; align-items: center; pointer-events: none; text-shadow: var(--contorno); }
+.tn-home button { pointer-events: auto; }
+/* placa pendurada: desce balançando nas correntes; tudo dentro dela é medido pela largura */
+.tn-sign { position: relative; flex: none; width: var(--sw); height: calc(var(--sw) * 0.5667); margin-top: calc(var(--sw) * -0.13); font-size: calc(var(--sw) / 30); transform-origin: 50% 0; animation: tn-pendura 1s cubic-bezier(0.3, 1.2, 0.5, 1); }
+.tn-sign > img { position: absolute; inset: 0; width: 100%; height: 100%; filter: drop-shadow(0 6px 0 rgba(10, 5, 2, 0.45)); }
+.tn-board { position: absolute; left: 13%; right: 13%; top: 49%; bottom: 7%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.25em; text-align: center; }
+.tn .tn-board h2 { font-size: 1.15em; line-height: 1.2; text-shadow: 0.14em 0.14em 0 #1a0e05; }
+.is-intro .tn-board { gap: 0.6em; }
+.tn .is-intro .tn-board h2 { font-size: 2em; }
+.tn .tn-home.is-pause { display: flex; gap: 22px; justify-content: flex-start; }
+.is-pause .tn-board { gap: 0.7em; }
+.tn .is-pause .tn-board h2 { font-size: 1.5em; }
+.is-pause .tn-board p { margin: 0; font-size: 1.15em; font-weight: 700; }
+.tn-final { font-family: var(--mc-pixel); font-weight: 400; font-size: 2.5em; line-height: 1.1; color: #fff; text-shadow: 0.1em 0.1em 0 #1a0e05; }
+.tn-final.is-best { color: #ffd83d; animation: tn-pulse 0.5s steps(4) infinite alternate; }
+.tn-recs { display: flex; gap: 1.2em; justify-content: center; font-size: 1.1em; font-weight: 700; }
+.tn-recs span { display: flex; align-items: center; gap: 0.3em; }
+.tn-recs img { width: 1.7em; height: 1.6em; object-fit: contain; }
+.is-over .tn-board { justify-content: flex-start; padding-top: 1.1em; }
+/* estrelas presas na beira de baixo da placa */
+.tn-stars { position: absolute; left: 50%; bottom: -3.9em; translate: -50% 0; display: flex; gap: 0.5em; }
+.tn-stars span { position: relative; width: 3.8em; height: 3.6em; }
+.tn-stars span:nth-child(2) { top: 0.6em; }
+.tn-stars img { position: absolute; inset: 0; width: 100%; height: 100%; filter: drop-shadow(0 4px 0 rgba(10, 5, 2, 0.6)); }
+.tn-stars .is-won { animation: tn-bate 0.34s cubic-bezier(0.5, 0, 0.7, 1); }
+
+.tn-mid { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 16px 12px 0; }
+.is-over .tn-mid { padding-top: calc(var(--sw) * 0.14); }
+/* chefes vencidos; os outros são só sombra */
+.tn-trophies { display: flex; gap: 8px; justify-content: center; }
+.tn-trophies i { width: 68px; height: 68px; display: flex; align-items: center; justify-content: center; overflow: hidden; border: 10px solid transparent; border-image: url('/assets/ui/hud/slot.png') 5 fill / 10px / 0 stretch; image-rendering: pixelated; box-sizing: border-box; animation: tn-fala 0.3s ease-out; }
+.tn-trophies b { flex: none; width: 66px; height: 66px; margin-top: -6px; background-size: 800% 400%; image-rendering: auto; filter: brightness(0) invert(0.36) sepia(0.5); }
+.tn-trophies .is-won b { filter: none; }
+.tn-prizes { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 28px; }
+.tn-prizes span { display: flex; align-items: center; gap: 8px; font-size: 22px; font-weight: 700; color: #ffe2a0; }
+.tn-prizes img { width: 40px; height: 40px; object-fit: contain; }
+/* os prêmios saltam do vagão e ficam no ar */
+.tn-loot { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 26px; }
+.tn-loot span { display: flex; flex-direction: column; align-items: center; font-size: 25px; font-weight: 700; line-height: 1.1; animation: tn-salta 0.65s calc(var(--i) * 130ms) cubic-bezier(0.25, 0.8, 0.4, 1) backwards; }
+.tn-loot img { width: 58px; height: 58px; object-fit: contain; filter: drop-shadow(0 3px 0 rgba(10, 5, 2, 0.6)); animation: tn-boia 1.4s calc(var(--i) * -300ms) ease-in-out infinite alternate; }
+.tn-loot .is-gold { color: #ffd83d; }
+.tn-loot .is-rare { color: #8fffd0; }
+.tn-loot .is-xp { color: #b4f08a; }
+.tn-wait { margin: 0; font-size: 18px; font-weight: 700; }
+.tn-err { margin: 0; font-size: 18px; font-weight: 700; color: #ffb4a8; text-align: center; }
+
+.tn-foot { flex: none; display: flex; flex-direction: column; align-items: center; gap: 10px; width: 100%; padding: 0 12px 14px; box-sizing: border-box; }
+.tn-foot > p { margin: 0; font-size: 20px; font-weight: 700; color: #ffe2a0; }
+.tn-moon { width: 40px; height: 40px; object-fit: contain; vertical-align: middle; }
+.tn .tn-home .mc-btn { min-height: 60px; min-width: 160px; font-size: 21px; }
+.tn .tn-home .mc-btn.tn-go { min-width: 240px; min-height: 70px; font-size: 27px; }
+/* o que ele errou virou pedra no chão: esmeralda se aprendeu, ampulheta se volta */
+.tn-learn { align-self: flex-end; width: min(700px, 56%); margin-right: 3%; display: flex; flex-direction: column; align-items: center; gap: 22px; padding-bottom: 14px; }
+.tn-learn > small { font-size: 18px; font-weight: 700; color: #ffd83d; margin-bottom: -18px; animation: tn-fala 0.25s ease-out; }
+.tn-learn > small:has(+ .is-first) { animation: tn-fala 0.3s 1.5s ease-out backwards; }
+.tn-again { margin: 0; max-width: 560px; font-size: 25px; font-weight: 700; line-height: 1.25; text-align: center; text-wrap: balance; animation: tn-fala 0.25s ease-out; }
+.tn-again.is-first { animation-delay: 1.6s; animation-fill-mode: backwards; }
+.tn-again b { color: #8ff07a; }
+.tn-pebbles { display: flex; gap: 18px; }
+.tn .tn-pebble { width: 168px; min-height: 76px; animation: tn-brota 0.35s calc(1.6s + var(--i) * 120ms) cubic-bezier(0.3, 1.4, 0.6, 1) backwards; }
+.tn-pebble img { width: 46px; height: 46px; object-fit: contain; filter: drop-shadow(0 2px 0 rgba(10, 5, 2, 0.6)); }
+.tn-pebble .is-mark { width: 32px; height: 32px; margin-left: 4px; }
+.tn .tn-pebble.is-open { translate: 0 -5px; }
+.tn .tn-pebble.is-open:not(.is-right)::before { border-image-source: url('/assets/village/tunnel/fx/pedra-ouro.png'); }
+@media (hover: hover) { .tn .tn-pebble:hover { filter: brightness(1.12); } }
+
+/* os prêmios saltam da boca do baú e ficam no ar */
+.tn-perks { position: absolute; inset: 0; z-index: 3; }
+.tn-perk {
+  position: absolute; left: calc(50% + var(--lado) * min(260px, 32%)); top: calc(100% + 34px); width: min(240px, 31%); translate: -50% 0; padding: 0; border: 0; background: none; cursor: pointer; color: #fff; font-family: var(--mc-body);
+  display: flex; flex-direction: column; align-items: center; gap: 2px; text-shadow: var(--contorno); animation: tn-sai 0.6s calc(var(--i) * 140ms) cubic-bezier(0.2, 0.9, 0.4, 1.15) backwards;
+}
+.tn-perk img { width: 104px; height: 104px; object-fit: contain; filter: drop-shadow(0 0 12px rgba(255, 216, 61, 0.75)) drop-shadow(0 4px 0 rgba(0, 0, 0, 0.6)); animation: tn-boia 1.4s calc(var(--i) * -400ms) ease-in-out infinite alternate; }
+.tn-perk:hover img, .tn-perk:focus-visible img { width: 118px; height: 118px; margin: -7px; filter: drop-shadow(0 0 18px #ffd83d) brightness(1.15); }
+.tn-perk:focus-visible { outline: none; }
+.tn-perk b { font-size: 27px; color: #ffd83d; }
+.tn-perk small { font-size: 19px; font-weight: 600; line-height: 1.2; text-wrap: balance; }
+@keyframes tn-sai { from { left: var(--bx); top: calc(var(--by) - 50px); opacity: 0; transform: scale(0.15); } }
+@keyframes tn-boia { from { transform: translateY(5px); } to { transform: translateY(-5px); } }
+
+@keyframes tn-susto { 15%, 55% { transform: translateX(-4px); } 35%, 75% { transform: translateX(4px); } }
+@keyframes tn-metade-e { 20% { transform: translate(-3px, -5px) rotate(-8deg); } to { transform: translate(-16px, 46px) rotate(-38deg); opacity: 0; } }
+@keyframes tn-metade-d { 20% { transform: translate(3px, -5px) rotate(8deg); } to { transform: translate(16px, 46px) rotate(38deg); opacity: 0; } }
+@keyframes tn-acende { from { filter: brightness(2.4); } }
+@keyframes tn-corre { 25% { filter: brightness(1.5); } 60% { filter: none; } }
+@keyframes tn-desce { from { transform: translateY(-110px); } }
+@keyframes tn-pendura { 0% { transform: translateY(-105%); } 45% { transform: translateY(0) rotate(1.6deg); } 65% { transform: rotate(-1.1deg); } 82% { transform: rotate(0.5deg); } }
+@keyframes tn-bate { from { opacity: 0; transform: scale(3.2) rotate(-35deg); } 70% { opacity: 1; transform: scale(0.88); } }
+@keyframes tn-salta { from { position: relative; opacity: 0; transform: translate(calc(var(--bx) - 50vw), calc(var(--by) - 45vh)) scale(0.3); } 55% { opacity: 1; } }
+@keyframes tn-pulse { to { transform: scale(1.08); filter: brightness(1.25); } }
+@keyframes tn-hop { from { transform: scale(1.6); } }
+@keyframes tn-pop { from { opacity: 0; transform: scale(0.9); } }
+
+@media (max-width: 720px) {
+  .tn { --u: 1.25px; }
+  .tn-me { left: 6px; top: 6px; }
+  .tn-stats { gap: 3px; padding-top: 4px; }
+  .tn-chip img { width: 28px; height: 28px; }
+  .tn-chip b { font-size: 15px; }
+  .tn-top { top: 92px; }
+  .tn-level { display: none; }
+  .tn-nodes { gap: 10px; }
+  .tn-boss b { font-size: 17px; }
+  .tn-life.is-chefe { --u: 1.4px; margin-top: -4px; }
+  .tn-life.is-bicho { --u: 1.6px; }
+  .tn-score { top: 8px; right: 62px; gap: 6px; }
+  .tn-score b { font-size: 18px; }
+  .tn-score span { font-size: 14px; margin-top: 2px; }
+  .tn-score span img { width: 19px; height: 17px; }
+  .tn-multi { font-size: 18px; }
+  .tn .tn-snd { top: 60px; right: 12px; }
+  .tn-say { top: 128px; width: 92%; font-size: 20px; }
+  .tn-hud:has(.tn-boss) ~ .tn-say { top: 164px; }
+  .tn-dock { height: 396px; padding: 26px 12px 12px; gap: 22px; }
+  .tn-ask { gap: 10px; }
+  .tn-ask > img { width: 38px; height: 38px; }
+  .tn-back { top: -44px; right: 0; font-size: 22px; }
+  .tn-back img { width: 34px; height: 34px; }
+  .tn-ask small { font-size: 17px; }
+  .tn-ops { grid-auto-flow: row; grid-template-columns: 1fr 1fr; gap: 22px 10px; }
+  .tn-ops > :nth-child(3):last-child { grid-column: 1 / -1; }
+  .tn .tn-op { --px: 1.6; min-height: 68px; font-size: 22px; padding: 4px 12px 6px; }
+  .tn .tn-op.is-long, .tn .is-long .tn-op { font-size: 17px; }
+  .tn-lesson { flex-direction: column; gap: 6px; }
+  .tn-sum { width: 100%; height: 84px; }
+  .tn-sum b { font-size: 26px; }
+  .tn .tn-gem { width: min(300px, 100%); min-height: 70px; margin-top: 12px; font-size: 27px; }
+  .tn .tn-gem.is-long { font-size: 18px; }
+  .tn-why { font-size: 21px; }
+  .tn-perk { top: calc(100% + 60px); }
+  .tn-perk img { width: 72px; height: 72px; }
+  .tn-perk:hover img, .tn-perk:focus-visible img { width: 82px; height: 82px; margin: -5px; }
+  .tn-perk b { font-size: 19px; }
+  .tn-perk small { font-size: 15px; }
+  /* acampamento em pé */
+  .tn-home { --sw: min(380px, 98vw); }
+  .tn-sign { margin-top: 0; }
+  .tn-mid { gap: 10px; }
+  .is-over .tn-mid { padding-top: 56px; }
+  .tn-trophies { gap: 4px; }
+  .tn-trophies i { width: 56px; height: 56px; border-width: 8px; }
+  .tn-trophies b { width: 54px; height: 54px; }
+  .tn-prizes span { font-size: 18px; }
+  .tn-prizes img { width: 32px; height: 32px; }
+  .tn-loot { gap: 2px 16px; }
+  .tn-loot span { font-size: 19px; }
+  .tn-loot img { width: 42px; height: 42px; }
+  .tn-learn { width: 100%; margin: 0; gap: 14px; padding-bottom: 6px; }
+  .tn-learn > small { font-size: 15px; margin-bottom: -12px; }
+  .tn-again { font-size: 18px; }
+  .tn-pebbles { gap: 10px; }
+  .tn .tn-pebble { width: 108px; min-height: 60px; padding: 2px 6px 4px; }
+  .tn-pebble img { width: 34px; height: 34px; }
+  .tn-pebble .is-mark { width: 24px; height: 24px; margin: 0; }
+  .tn .tn-home .mc-btn { min-height: 54px; min-width: 140px; font-size: 19px; }
+  .tn-btns { gap: 8px; flex-wrap: nowrap; }
+}
+/* deitado ou notebook baixo */
+@media (max-height: 640px) and (min-width: 721px) {
+  .tn { --u: 1.5px; }
+  .tn-dock { height: 250px; padding: 22px 16px 10px; gap: 20px; }
+  .tn-ask > img { width: 42px; height: 42px; }
+  .tn-ask p { font-size: 23px; }
+  .tn-ask small { font-size: 16px; margin: 0; }
+  .tn-ask.is-small p { font-size: 19px; }
+  .tn-ask.is-small > img { width: 30px; height: 30px; }
+  .tn .tn-op { --px: 1.6; min-height: 62px; font-size: 22px; }
+  .tn .tn-op.is-long, .tn .is-long .tn-op { font-size: 17px; }
+  .tn-ops { gap: 12px; }
+  .tn-level { font-size: 17px; }
+  .tn-boss b { font-size: 18px; }
+  .tn-score b { font-size: 22px; }
+  .tn-score span { font-size: 16px; }
+  .tn-score span img { width: 22px; height: 20px; }
+  .tn-say { font-size: 20px; top: 76px; }
+  .tn-sum { width: 240px; }
+  .tn-sum b { font-size: 25px; }
+  .tn .tn-gem { min-height: 70px; font-size: 26px; }
+  .tn .tn-gem.is-long { font-size: 18px; }
+  .tn-why { font-size: 21px; }
+  .tn-perk img { width: 76px; height: 76px; }
+  .tn-perk:hover img, .tn-perk:focus-visible img { width: 86px; height: 86px; margin: -5px; }
+  .tn-perk b { font-size: 21px; }
+  .tn-perk small { font-size: 16px; }
+  /* acampamento baixo: a placa à esquerda, o resto à direita */
+  .tn-home { --sw: min(440px, 43vw); display: grid; grid-template-columns: 46% 1fr; grid-template-rows: 1fr auto; justify-items: center; align-items: start; }
+  .tn-sign { grid-row: 1 / 3; margin-top: calc(var(--sw) * -0.16); }
+  .tn-mid { padding: 64px 12px 0; align-self: stretch; }
+  .is-over .tn-mid { padding-top: 62px; }
+  .tn-learn { width: 100%; margin: 0; gap: 18px; padding-bottom: 8px; }
+  .tn-learn > small { font-size: 16px; margin-bottom: -14px; }
+  .tn-again { font-size: 20px; }
+  .tn .tn-pebble { width: 132px; min-height: 60px; }
+  .tn-pebble img { width: 38px; height: 38px; }
+  .tn-pebble .is-mark { width: 26px; height: 26px; }
+  .tn-loot img { width: 46px; height: 46px; }
+  .tn-loot span { font-size: 21px; }
+  .tn-trophies i { width: 56px; height: 56px; border-width: 8px; }
+  .tn-trophies b { width: 54px; height: 54px; }
+  .tn-foot { padding-bottom: 10px; gap: 6px; }
+  .tn .tn-home .mc-btn { min-height: 52px; min-width: 130px; font-size: 18px; }
+  .tn .tn-home .mc-btn.tn-go { min-width: 200px; min-height: 60px; font-size: 24px; }
+}
+/* celular deitado */
+@media (max-height: 480px) {
+  .tn { --u: 1.1px; }
+  .tn-me { top: 4px; left: 6px; }
+  .tn-stats { gap: 1px; padding-top: 2px; }
+  .tn-chip img { width: 24px; height: 24px; }
+  .tn-top { top: 6px; }
+  .tn-level { display: none; }
+  .tn-boss b { display: none; }
+  .tn-life.is-chefe { --u: 1.2px; margin-top: 0; }
+  .tn-banner { top: 34%; }
+  .tn-say { top: 46px; width: 62%; font-size: 17px; }
+  .tn-home { --sw: min(330px, 42vw); }
+  .tn-mid, .is-over .tn-mid { padding-top: 56px; gap: 4px; }
+  .tn-trophies i { width: 48px; height: 48px; border-width: 7px; }
+  .tn-trophies b { width: 46px; height: 46px; margin-top: -4px; }
+  .tn-prizes span { font-size: 17px; }
+  .tn-prizes img { width: 28px; height: 28px; }
+  .tn-loot img { width: 38px; height: 38px; }
+  .tn-loot span { font-size: 18px; }
+  .tn-learn { gap: 14px; padding-bottom: 2px; }
+  .tn-learn > small { font-size: 15px; margin-bottom: -12px; }
+  .tn-again { font-size: 17px; }
+  .tn-multi { font-size: 17px; }
+  .tn-score { gap: 6px; }
+  .tn-top { left: 43%; }
+  .tn .tn-pebble { width: 108px; min-height: 48px; }
+  .tn-pebble img { width: 30px; height: 30px; }
+  .tn-pebble .is-mark { width: 22px; height: 22px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tn, .tn * { animation: none !important; transition: none !important; }
+}

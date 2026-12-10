@@ -13,6 +13,10 @@ O jogador é o **Heitor**, 10 anos, **PC** (1280×720 e 1920×1080; não tem cel
 
 Nada sai como rascunho. Cada entrega precisa parecer obra de um estúdio indie obsessivo — o capricho de Celeste, Stardew ou Hades, não o orçamento deles. Excelência aqui é precisão, peso, clareza, suco e consistência com **este** mundo, não cutscene de 40 minutos nem feature nova.
 
+## Padrão de jogo (pai, 10/12/2026)
+
+O Túnel é o piso de tudo que for feito daqui para a frente: cena em vez de página, quadro desenhado em vez de arte esticada, cena própria para cada momento importante, e erro que ensina mostrando em vez de caixa com texto. O melhor, não o mais rápido nem o mais barato. A regra completa está em `docs/PADRAO_DE_JOGO.md`: leia antes de mexer em qualquer tela da criança. Em visual, HUD e animação ela vale sobre o "Kit obrigatório" abaixo, que fica para lista e configuração.
+
 ## O que isto NÃO autoriza
 
 - **Não gerar por gerar.** Não inventa feature, tela, asset, refatoração ou "melhoria" fora do pedido.

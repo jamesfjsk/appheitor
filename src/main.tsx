@@ -2,7 +2,7 @@ import { StrictMode, Suspense, lazy } from 'react';
 import { createRoot } from 'react-dom/client';
 import Teaser from './components/Teaser.tsx';
 import LoadingSpinner from './components/common/LoadingSpinner';
-import { dismissBoot, primeBoot } from './components/common/bootOverlay';
+import { dismissBoot } from './components/common/bootOverlay';
 import './index.css';
 import './styles/miner.css';
 
@@ -51,8 +51,7 @@ window.addEventListener('vite:preloadError', (event) => {
 const root = document.getElementById('root')!;
 const maintenance = maintenanceActive();
 
-if (maintenance) dismissBoot();
-else primeBoot();
+if (maintenance) dismissBoot(true);
 
 createRoot(root).render(
   <StrictMode>

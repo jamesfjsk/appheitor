@@ -12,6 +12,7 @@ const GAME_SOURCES = new Set([
   'merchant_sale',
   'trophy',
   'repair',
+  'tunnel',
 ]);
 
 export function txsLastDays(txs: GoldTransaction[], days: number, nowMs = Date.now()): GoldTransaction[] {
@@ -47,6 +48,7 @@ const SOURCE_LABEL: Record<string, string> = {
   village_shop: 'Loja',
   achievement: 'Conquista',
   english_game: 'Mina',
+  tunnel: 'Túnel',
   trophy: 'Troféu',
   daily_penalty: 'Dia perdido',
   admin_adjustment: 'Ajuste',

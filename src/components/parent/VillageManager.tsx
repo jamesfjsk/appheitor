@@ -40,6 +40,7 @@ const MODULE_HELP: Record<keyof ModuleSettings, string> = {
   bank: 'Cofrinho, juros e metas da criança.',
   interest: 'Bônus de paciência no Cofre (10, 20 ou 30% conforme o nível). Sem teto. Cada aplicar é um montinho; valores 10 a 50.',
   logic: 'Vagoneta da Mina. Aparece na Mina depois do Recado do dia.',
+  tunnel: 'O Túnel: jogo de ação da Mina, com perguntas. Abre depois do Recado do dia; três descidas por dia.',
   lines: 'Reservado para a próxima etapa.',
   dilemmas: 'Reservado para a próxima etapa.',
   mineShift: 'Reservado para a próxima etapa.',

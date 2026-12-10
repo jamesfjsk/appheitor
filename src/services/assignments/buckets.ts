@@ -18,6 +18,7 @@ export const INCOME_GROUP: Record<GoldTransaction['source'], IncomeGroup> = {
   achievement: 'play',
   challenge: 'play',
   book_report: 'play',
+  tunnel: 'play',
   daily_penalty: 'aside',
   goal_interest: 'aside',
   reward_redemption: 'aside',

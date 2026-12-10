@@ -62,8 +62,28 @@ Testados no mesmo dia, com o herói do Túnel: (1) PixelLab `animate-with-text`,
 - **Trocar uma arte travada:** só com o OK do pai, com `--refazer=<arquivo>`.
 - **Retrato do herói** fora da Vila (login, propaganda): `hero.png`. Dentro do jogo, usar `CharacterPreview portrait`, que é o próprio boneco da criança.
 
+### Roupa nova também entra no golpe do Túnel (09/12/2026)
+
+Toda roupa nova (blusa, calça, sapato) precisa da folha do golpe em `public/assets/char/doll/act/`, senão o herói luta sem ela. Passos em `design/tunel-2026-12/`: `node vestir.cjs` (veste as animações `golpe` e `tombo` e baixa o export), descompactar em `export/` e `node montar-golpe.cjs export`. Rosto, cabelo, capa e mochila não são gerados: o jogo usa as folhas travadas, só deslocadas.
+
 ### NPCs da Vila (09/12/2026)
 
 - **Regra:** nunca esticar nem espremer o desenho para fingir movimento. Sentar, andar, acenar e trabalhar são quadros de verdade (`public/assets/char/npc/<npc>.png`, escolhidos por `services/village/npcPose.ts`).
 - **Mesma escala para todos:** altura 74 em `anchors.json`. O herói para ao lado de quem fala, não em cima.
 - **Como foram feitos:** PixelLab `create-character-v3` com o desenho atual como referência (a frente sai idêntica) e animação `pixminimax`. As folhas também estão na trava do `dollLock.json`.
+
+### Abertura do jogo (10/12/2026)
+
+- **O que é:** cena em tela cheia no `index.html`, antes do JavaScript: o herói vai de vagoneta até a vila ao nascer do sol. Estilos em `src/styles/boot.css`; quem liga e desliga é `src/components/common/bootOverlay.ts`.
+- **Arte:** `design/abertura-2026-12/gen.cjs` (gera as peças) e `montar.cjs` (recorta, reduz e emenda as faixas em `public/assets/boot/`). 1 pixel da arte = `var(--px)`.
+- **Movimento:** só `transform` e `opacity`, para não travar enquanto o jogo carrega. As rodas são quadros de verdade.
+- **Herói:** é o da criança. A Vila guarda neste aparelho os 3 quadros de lado (`bootHero.ts`); sem eles, vale `heroi.png`.
+- **Saída:** a Vila tira a abertura quando o fundo e o herói já foram desenhados (limite de 4 s). Na primeira entrada ela dura pelo menos 1,9 s.
+- **Para olhar com calma:** abrir com `?boot=1` deixa a cena parada na tela.
+
+### Efeitos, HUD e acampamento do Túnel (10/12/2026)
+
+- **Pasta:** `design/tunel-2026-12/` (fora do git). Geração por gpt-image-2 em fundo magenta: `fx.cjs` (efeitos, pedras, objetos, terra) e `hud.cjs` (moldura do herói, barras, placa, estrelas, nós, vagão, trilho). O `hud.cjs` manda junto o kit atual (`public/assets/ui/hud/`) como referência de estilo: é isso que faz a peça nova parecer do mesmo jogo.
+- **Montagem:** `montar-fx.cjs` e `montar-hud.cjs` recortam, tiram a franja rosa e reduzem para o tamanho de pixel do jogo, em `public/assets/village/tunnel/fx/` e `hud/`.
+- **No CSS:** 1 pixel da peça = `var(--u)` (2px no computador, menor no celular).
+- **Cenário:** `fundos.cjs` e `acampamento.cjs` (PixelLab `create-image-pixen`, 512x288, chão reto). Gerar de 2 a 3 sementes e escolher olhando.

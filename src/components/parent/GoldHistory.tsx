@@ -141,6 +141,7 @@ const GoldHistory: React.FC = () => {
       late_task: <Target className="w-5 h-5" />,
       book_report: <Star className="w-5 h-5" />,
       assignment: <Star className="w-5 h-5" />,
+      tunnel: <Gamepad2 className="w-5 h-5" />,
     };
 
     return iconMap[transaction.source] || <DollarSign className="w-5 h-5" />;
@@ -194,6 +195,7 @@ const GoldHistory: React.FC = () => {
       late_task: 'Missão recuperada',
       book_report: 'Livro contado ao Sábio',
       assignment: 'Encomendas',
+      tunnel: 'Chefe do Túnel',
     };
 
     return labels[source] || source;

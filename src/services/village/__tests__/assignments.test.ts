@@ -129,7 +129,7 @@ test('id da recorrência igual gera uma vez só, e o domingo é 0', () => {
 
 test('incomeBucket com todas as fontes', () => {
   const life = ['task_completion', 'late_task', 'task_reversal', 'chest', 'streak_chest', 'repair'];
-  const play = ['quiz', 'english_game', 'achievement', 'challenge', 'book_report'];
+  const play = ['quiz', 'english_game', 'achievement', 'challenge', 'book_report', 'tunnel'];
   for (const source of Object.keys(INCOME_GROUP)) {
     const group = incomeBucket(source);
     expect(group).toBe(INCOME_GROUP[source as keyof typeof INCOME_GROUP]);

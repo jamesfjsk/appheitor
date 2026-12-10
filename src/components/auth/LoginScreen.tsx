@@ -7,7 +7,7 @@ import { ReadyBoot } from '../common/useDismissBoot';
 import { useOffline } from '../../contexts/OfflineContext';
 import toast from 'react-hot-toast';
 
-const BANNER = '/assets/english/ui/banner.webp';
+const LOGO = '/assets/boot/logo.webp';
 const MINER = '/assets/char/doll/hero-face.png';
 
 const LoginScreen: React.FC = () => {
@@ -69,19 +69,11 @@ const LoginScreen: React.FC = () => {
   }
 
   return (
-    <div className="mn-page flex items-center justify-center p-4">
+    <div className="mn-page mn-entrada">
       <ReadyBoot />
-      <div className="mc-panel mc-pop rounded-lg overflow-hidden w-full max-w-[440px]">
-        <div className="relative h-[140px] overflow-hidden border-b-4 border-[#17130f]">
-          <img src={BANNER} alt="" className="absolute inset-0 w-full h-full object-cover mc-pixel" draggable={false} />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#2f2a27] via-[#2f2a27]/30 to-transparent" />
-          <div className="absolute inset-x-0 bottom-0 px-4 pb-3">
-            <h1 className="mc-title text-base sm:text-lg">Miner Missions</h1>
-            <p className="text-white/85">Missões do Heitor</p>
-          </div>
-        </div>
-
-        <div className="p-5">
+      <h1><img src={LOGO} alt="Miner Missions" className="mn-entrada-logo" draggable={false} /></h1>
+      <div className="mn-entrada-caixa mc-panel mc-pop">
+        <div className="p-2">
           <div className="mc-lbl flex items-center gap-2 mb-4">
             <span className={`w-2.5 h-2.5 ${isOffline ? 'bg-[#ff7b6b]' : 'bg-[#9be36a]'}`} />
             {isOffline ? <span className="mc-bad">Sem internet</span> : <span className="mc-good">Conectado</span>}
@@ -140,7 +132,7 @@ const LoginScreen: React.FC = () => {
                     <FlashIcon name="gamepad" className="w-6 h-6" />
                   </span>
                   <span>
-                    <span className="block text-lg font-bold">Entrar como conta de teste</span>
+                    <span className="block text-lg font-bold">Conta de teste</span>
                     <span className="block text-sm text-white/85">Só no modo desenvolvimento</span>
                   </span>
                 </button>

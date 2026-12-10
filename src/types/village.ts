@@ -22,6 +22,7 @@ export type ClaimKind =
   | 'trophy'
   | 'merchant'
   | 'milestone'
+  | 'tunnel'
   | 'hint'
   | 'agenda'
   | 'punish'
@@ -169,6 +170,8 @@ export interface ModuleSettings {
   bank: boolean;
   interest: boolean;
   logic: boolean;
+  /** O Túnel: jogo de ação da Mina (docs/JOGO_TUNEL.md). */
+  tunnel: boolean;
   lines: boolean;
   dilemmas: boolean;
   mineShift: boolean;

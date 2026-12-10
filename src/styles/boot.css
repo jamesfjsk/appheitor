@@ -1,256 +1,355 @@
-/* Boot da mina: usado no index.html (antes do JS) e no LoadingSpinner. */
+/* Abertura do jogo: a viagem de vagoneta até a vila (10/12/2026).
+   Usada no index.html antes do JS. Tudo se move só com transform/opacity, para não travar enquanto o
+   jogo carrega. A arte sai de design/abertura-2026-12/montar.cjs; 1 pixel da arte = var(--px). */
 
 .mn-boot {
+  --px: 3px;
+  --foco: 50%;
+  /* altura do trilho até a base da tela (a faixa tem 67; o resto passa da borda) */
+  --chao: calc(56 * var(--px));
   position: fixed;
   inset: 0;
-  z-index: 80;
-  background: #100e0c;
-  color: #f6f2ec;
-  font-family: Fredoka, 'Segoe UI', system-ui, sans-serif;
+  z-index: 9000;
   overflow: hidden;
-  transition: opacity 0.32s ease, visibility 0.32s ease;
+  background: #1b1230;
+  color: #fff4d6;
+  font-family: Fredoka, 'Segoe UI', system-ui, sans-serif;
+  clip-path: circle(150% at var(--foco) 62%);
 }
 
-.mn-boot.is-off {
-  opacity: 0;
-  visibility: hidden;
-  pointer-events: none;
-}
+.mn-boot.is-off { visibility: hidden; pointer-events: none; }
+.mn-boot.is-off * { animation-play-state: paused !important; }
 
-.mn-boot-world {
+.mn-boot i { display: block; font-style: normal; }
+.mn-boot img { user-select: none; max-width: none; }
+
+/* ---- fundo: nascer do sol e a vila ao longe ---- */
+.mn-boot-ceu {
   position: absolute;
   inset: 0;
-  pointer-events: none;
+  background: linear-gradient(180deg, #2a1f5e 0%, #6b3c86 34%, #ef7d5e 58%, #ffc24d 70%, #2b3f52 84%, #14222c 100%);
 }
-
-.mn-boot-cave {
+.mn-boot-fundo {
   position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
+  left: 0;
+  bottom: calc(var(--chao) * 0.42);
+  width: 112%;
+  height: calc(100% - var(--chao) * 0.42);
   object-fit: cover;
-  object-position: center 36%;
-  image-rendering: pixelated;
-  filter: saturate(1.08) contrast(1.08);
+  object-position: 62% 100%;
+  animation: mn-boot-deriva 40s linear infinite alternate;
 }
-
-.mn-boot-vignette {
+.mn-boot-sol {
   position: absolute;
-  inset: 0;
-  background:
-    radial-gradient(ellipse 58% 48% at 50% 36%, transparent 0%, rgba(8, 6, 5, 0.22) 68%, #100e0c 100%),
-    linear-gradient(180deg, rgba(16, 14, 12, 0.18) 0%, transparent 26%, rgba(16, 14, 12, 0.18) 58%, rgba(16, 14, 12, 0.62) 100%);
-}
-
-.mn-boot-glow {
-  position: absolute;
-  top: 18%;
-  width: min(28vw, 220px);
-  height: min(28vw, 220px);
+  left: 18%;
+  bottom: 30%;
+  width: 60vmin;
+  height: 60vmin;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(255, 150, 40, 0.28) 0%, rgba(255, 120, 20, 0.08) 42%, transparent 70%);
-  animation: mn-boot-glow-pulse 3.4s ease-in-out infinite;
+  background: radial-gradient(circle, rgba(255, 226, 130, 0.5) 0%, rgba(255, 170, 70, 0.18) 40%, transparent 68%);
+  animation: mn-boot-sol 5s ease-in-out infinite alternate;
 }
 
-.mn-boot-glow-l { left: 14%; }
-.mn-boot-glow-r { right: 14%; animation-delay: -1.5s; }
+/* ---- faixas que correm ---- */
+.mn-boot-faixa {
+  position: absolute;
+  left: 0;
+  width: calc(100% + var(--volta));
+  background-repeat: repeat-x;
+  background-position: 0 100%;
+  background-size: var(--volta) 100%;
+  image-rendering: pixelated;
+  animation: mn-boot-corre var(--tempo) linear infinite;
+  will-change: transform;
+}
+.mn-boot-longe {
+  --volta: calc(620 * var(--px));
+  --tempo: 30s;
+  bottom: calc(var(--chao) - 22 * var(--px));
+  height: calc(138 * var(--px));
+  background-image: url('/assets/boot/mata-longe.webp');
+}
+.mn-boot-perto {
+  --volta: calc(820 * var(--px));
+  --tempo: 14s;
+  bottom: calc(var(--chao) - 5 * var(--px));
+  height: calc(147 * var(--px));
+  background-image: url('/assets/boot/mata.webp');
+}
+.mn-boot-chao {
+  --volta: calc(380 * var(--px));
+  --tempo: 4.2s;
+  bottom: calc(var(--chao) - 67 * var(--px));
+  height: calc(67 * var(--px));
+  background-image: url('/assets/boot/chao.webp');
+}
+.mn-boot-frente {
+  --volta: calc(1000 * var(--px));
+  --tempo: 7s;
+  bottom: calc(-46 * var(--px));
+  height: calc(129 * var(--px));
+  background-image: url('/assets/boot/frente.webp');
+}
+.mn-boot-terra {
+  position: absolute;
+  inset: auto 0 0;
+  height: calc(var(--chao) * 0.62);
+  background: linear-gradient(180deg, transparent, rgba(18, 9, 16, 0.82) 70%);
+}
 
-.mn-boot-lockup {
+/* ---- a vagoneta ---- */
+.mn-boot-vagao {
   position: absolute;
   left: 50%;
-  top: 54%;
-  transform: translate(-50%, -50%);
-  z-index: 2;
-  width: min(100% - 32px, 400px);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
+  bottom: calc(var(--chao) - 1 * var(--px));
+  width: calc(86 * var(--px));
+  height: calc(56 * var(--px));
+  margin-left: calc(-46 * var(--px));
 }
-
-.mn-boot-hero {
-  position: relative;
-  width: 160px;
-  height: auto;
-  margin-bottom: -8px;
-  z-index: 3;
-  image-rendering: pixelated;
-  animation: mn-boot-hero-bob 1.2s steps(2, end) infinite;
-  filter: drop-shadow(0 8px 0 rgba(0, 0, 0, 0.45));
-}
-
-.mn-boot-plaque {
-  position: relative;
-  width: 100%;
-  padding: 20px 18px 16px;
-  text-align: center;
-  background-color: #2f2a27;
-  background-image:
-    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.025) 0 2px, transparent 2px 8px),
-    repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.07) 0 2px, transparent 2px 8px);
-  border: 4px solid #17130f;
-  box-shadow:
-    inset 4px 4px 0 #4a423c,
-    inset -4px -4px 0 #1e1a17,
-    0 10px 0 #0d0b0a;
-  border-radius: 8px;
-}
-
-.mn-boot-title {
-  font-family: 'Press Start 2P', monospace;
-  font-size: clamp(13px, 3.2vw, 18px);
-  color: #ffd83d;
-  text-shadow: 3px 3px 0 #3f2d00;
-  line-height: 1.45;
-  letter-spacing: 0.5px;
-  white-space: nowrap;
-  margin: 0 0 14px;
-}
-
-.mn-boot-status {
-  font-size: 13px;
-  font-weight: 600;
-  color: #f6f2ec;
-  min-height: 1.35em;
-  margin: 10px 0 0;
-}
-
-.mn-boot-gauge {
-  position: relative;
-  max-width: 300px;
-  margin: 0 auto;
-  padding-top: 28px;
-}
-
-.mn-boot-cart-wrap {
+.mn-boot-caixa {
   position: absolute;
-  top: 0;
+  inset: 0;
+  animation: mn-boot-trepida 0.58s step-end infinite;
+}
+.mn-boot-caixa > .mn-boot-carrinho {
+  position: absolute;
   left: 0;
-  width: 44px;
-  height: 44px;
-  z-index: 2;
-}
-
-.mn-boot-cart {
-  display: block;
-  width: 44px;
-  height: 44px;
+  top: 0;
+  width: calc(86 * var(--px));
+  height: calc(50 * var(--px));
   image-rendering: pixelated;
-  filter: drop-shadow(1px 3px 0 rgba(0, 0, 0, 0.55));
 }
-
-.mn-boot-loot {
+.mn-boot-heroi {
   position: absolute;
-  left: 12px;
-  bottom: 16px;
-  width: 18px;
-  height: 18px;
-  image-rendering: pixelated;
-  animation: mn-boot-bob 0.8s steps(2, end) infinite;
-}
-
-.mn-boot-bar {
-  position: relative;
-  height: 18px;
-  background-color: #2a1c10;
-  border: 3px solid #17130f;
-  box-shadow:
-    inset 2px 2px 0 #5a4030,
-    inset -2px -2px 0 #140e0a,
-    0 3px 0 #0d0b0a;
+  left: calc(-8 * var(--px));
+  top: calc(-61 * var(--px));
+  width: calc(108 * var(--px));
+  height: calc(100 * var(--px));
   overflow: hidden;
 }
+.mn-boot-heroi img {
+  display: block;
+  width: calc(324 * var(--px));
+  height: calc(100 * var(--px));
+  image-rendering: pixelated;
+  animation: mn-boot-respira 4.2s step-end infinite;
+}
+.mn-boot-roda {
+  position: absolute;
+  top: calc(35 * var(--px));
+  width: calc(21 * var(--px));
+  height: calc(21 * var(--px));
+  overflow: hidden;
+}
+.mn-boot-roda::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 400%;
+  background: url('/assets/boot/roda.png') 0 0 / 100% 100% no-repeat;
+  image-rendering: pixelated;
+  animation: mn-boot-roda 0.16s steps(4) infinite;
+}
+.mn-boot-roda-a { left: calc(13 * var(--px)); }
+.mn-boot-roda-b { left: calc(48 * var(--px)); }
+.mn-boot-luz {
+  position: absolute;
+  left: calc(41 * var(--px));
+  top: calc(-11 * var(--px));
+  width: calc(80 * var(--px));
+  height: calc(80 * var(--px));
+  mix-blend-mode: screen;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 176, 60, 0.5) 0%, rgba(230, 110, 20, 0.16) 42%, transparent 68%);
+  animation: mn-boot-luz 1.1s steps(3) infinite alternate;
+}
+.mn-boot-faisca {
+  position: absolute;
+  top: calc(53 * var(--px));
+  width: var(--px);
+  height: var(--px);
+  background: #ffe27a;
+  box-shadow: calc(2 * var(--px)) calc(-1 * var(--px)) 0 #ff9d2e;
+  animation: mn-boot-faisca 0.5s linear infinite;
+}
+.mn-boot-faisca:nth-of-type(1) { left: calc(18 * var(--px)); }
+.mn-boot-faisca:nth-of-type(2) { left: calc(54 * var(--px)); animation-delay: -0.21s; }
+.mn-boot-faisca:nth-of-type(3) { left: calc(16 * var(--px)); animation-delay: -0.34s; animation-duration: 0.62s; }
 
-.mn-boot-bar-fill {
-  height: 100%;
-  background: linear-gradient(180deg, #ffe680 0 35%, #e8b923 35% 72%, #c49212 72% 100%);
+/* ---- logo ---- */
+.mn-boot-logo {
+  position: absolute;
+  left: 50%;
+  top: 4%;
+  width: min(86vw, 55vh, 640px);
+  aspect-ratio: 640 / 402;
+  margin: 0;
+  transform: translateX(-50%);
+}
+.mn-boot-logo > span {
+  position: absolute;
+  inset: 0;
+  animation: mn-boot-logo 0.62s cubic-bezier(0.2, 1.5, 0.4, 1) both;
+}
+.mn-boot-logo img { display: block; width: 100%; height: 100%; filter: drop-shadow(0 8px 0 rgba(26, 12, 34, 0.45)); }
+/* um brilho passa pelas letras */
+.mn-boot-brilho {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  -webkit-mask: url('/assets/boot/logo.webp') center / 100% 100% no-repeat;
+  mask: url('/assets/boot/logo.webp') center / 100% 100% no-repeat;
+}
+.mn-boot-brilho::before {
+  content: '';
+  position: absolute;
+  top: -20%;
+  left: 0;
+  width: 22%;
+  height: 140%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.75) 45%, rgba(255, 255, 255, 0.75) 55%, transparent);
+  transform: translateX(-160%) skewX(-18deg);
+  animation: mn-boot-brilho 3.4s ease-in-out 0.7s infinite;
 }
 
-.mn-boot-bar::after {
+/* ---- andamento: as pedras acendem uma a uma ---- */
+.mn-boot-gemas {
+  position: absolute;
+  left: 50%;
+  bottom: calc(var(--chao) * 0.13);
+  display: flex;
+  gap: 8px;
+  transform: translateX(-50%);
+}
+.mn-boot-gemas i {
+  position: relative;
+  width: 30px;
+  height: 30px;
+  background: url('/assets/ui/hud/pip-empty.png') center / contain no-repeat;
+  image-rendering: pixelated;
+}
+.mn-boot-gemas i::after {
   content: '';
   position: absolute;
   inset: 0;
-  background: repeating-linear-gradient(90deg, transparent 0 10px, rgba(0, 0, 0, 0.5) 10px 12px);
-  pointer-events: none;
+  background: url('/assets/ui/hud/pip-now.png') center / contain no-repeat;
+  image-rendering: pixelated;
+  filter: drop-shadow(0 0 5px rgba(255, 205, 70, 0.9));
+  opacity: 0;
+  animation: mn-boot-gema 0.3s steps(3) var(--d, 0s) forwards;
+}
+.mn-boot-gemas i:nth-child(1) { --d: 0.25s; }
+.mn-boot-gemas i:nth-child(2) { --d: 0.6s; }
+.mn-boot-gemas i:nth-child(3) { --d: 1s; }
+.mn-boot-gemas i:nth-child(4) { --d: 1.6s; }
+.mn-boot-gemas i:nth-child(5) { --d: 2.5s; }
+.mn-boot-gemas i:nth-child(6) { --d: 4s; }
+.mn-boot-gemas i:nth-child(7) { --d: 7s; }
+.mn-boot-gemas i:nth-child(8) { --d: 600s; }
+
+.mn-boot-demora {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(var(--chao) * 0.13 + 38px);
+  margin: 0;
+  text-align: center;
+  font-weight: 600;
+  font-size: 15px;
+  text-shadow: 0 2px 0 #1a0c12;
+  opacity: 0;
+  animation: mn-boot-aparece 0.4s ease 10s forwards;
 }
 
-.mn-boot-fill-wait {
-  width: 42%;
-  animation: mn-boot-fill 2.2s ease-in-out infinite;
-}
+/* ---- chegada: as pedras acendem todas e a cena se fecha em volta do herói, mostrando o jogo ---- */
+.mn-boot.is-chegou { pointer-events: none; animation: mn-boot-fecha 0.5s cubic-bezier(0.45, 0.05, 0.75, 0.65) 0.26s both; }
+.mn-boot.is-chegou .mn-boot-gemas i { --d: 0s !important; }
+.mn-boot.is-chegou .mn-boot-gemas i::after { opacity: 1; animation: none; }
+.mn-boot.is-chegou .mn-boot-demora { display: none; }
 
-.mn-boot.is-preboot .mn-boot-cart-wrap {
-  animation: mn-boot-cart-slide 2.6s ease-in-out infinite alternate;
-}
-
-.mn-boot-tip {
-  margin: 8px auto 0;
-  max-width: 28rem;
-  font-size: 12px;
-  font-weight: 500;
-  line-height: 1.4;
-  color: #a89f97;
-  min-height: 1.7em;
-}
-
-@keyframes mn-boot-bob {
+@keyframes mn-boot-corre { to { transform: translate3d(calc(-1 * var(--volta)), 0, 0); } }
+@keyframes mn-boot-deriva { to { transform: translate3d(-10.7%, 0, 0); } }
+@keyframes mn-boot-sol { from { opacity: 0.65; } to { opacity: 1; } }
+@keyframes mn-boot-luz { from { opacity: 0.7; } to { opacity: 1; } }
+@keyframes mn-boot-roda { to { transform: translate3d(-100%, 0, 0); } }
+@keyframes mn-boot-trepida {
   0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-5px); }
+  12% { transform: translateY(calc(-1 * var(--px))); }
+  30% { transform: translateY(0); }
+}
+@keyframes mn-boot-respira {
+  0% { transform: translateX(0); }
+  18% { transform: translateX(-33.3333%); }
+  36% { transform: translateX(0); }
+  54% { transform: translateX(-33.3333%); }
+  72% { transform: translateX(0); }
+  88% { transform: translateX(-66.6667%); }
+  92% { transform: translateX(0); }
+}
+@keyframes mn-boot-faisca {
+  0% { transform: translate(0, 0); opacity: 1; }
+  100% { transform: translate(calc(-26 * var(--px)), calc(-7 * var(--px))); opacity: 0; }
+}
+@keyframes mn-boot-logo {
+  from { transform: translateY(-46vh); }
+  to { transform: translateY(0); }
+}
+@keyframes mn-boot-brilho {
+  0% { transform: translateX(-160%) skewX(-18deg); }
+  42%, 100% { transform: translateX(560%) skewX(-18deg); }
+}
+@keyframes mn-boot-gema { from { opacity: 0; transform: scale(1.5); } to { opacity: 1; transform: scale(1); } }
+@keyframes mn-boot-aparece { to { opacity: 1; } }
+@keyframes mn-boot-fecha {
+  from { clip-path: circle(112% at var(--foco) 62%); }
+  to { clip-path: circle(0% at var(--foco) 62%); }
 }
 
-@keyframes mn-boot-hero-bob {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-6px); }
+@media (max-width: 640px), (max-height: 720px) {
+  .mn-boot { --px: 2px; }
+  .mn-boot-logo { width: min(86vw, 62vh); }
+  .mn-boot-gemas i { width: 24px; height: 24px; }
+  .mn-boot-gemas { gap: 6px; }
 }
-
-@keyframes mn-boot-fill {
-  0% { width: 14%; }
-  55% { width: 82%; }
-  100% { width: 14%; }
+/* celular em pé: o chão sobe um pouco e a vila fica no centro */
+@media (max-width: 900px) and (orientation: portrait) {
+  .mn-boot-logo { top: 9%; width: min(88vw, 640px); }
+  .mn-boot-fundo { object-position: 66% 100%; }
 }
-
-@keyframes mn-boot-cart-slide {
-  from { left: 0; }
-  to { left: calc(100% - 44px); }
+/* celular deitado: logo de um lado, vagoneta do outro */
+@media (max-height: 480px) {
+  .mn-boot-logo { left: 27%; top: 8%; width: min(46vw, 92vh); }
+  .mn-boot { --foco: 72%; }
+  .mn-boot-vagao { left: 72%; }
+  .mn-boot-gemas { left: 72%; }
 }
-
-@keyframes mn-boot-glow-pulse {
-  0%, 100% { opacity: 0.7; transform: scale(1); }
-  50% { opacity: 1; transform: scale(1.08); }
-}
-
-@media (max-width: 420px) {
-  .mn-boot-lockup {
-    width: min(100% - 24px, 400px);
-    top: auto;
-    bottom: 7%;
-    transform: translateX(-50%);
-  }
-  .mn-boot-hero { width: 160px; margin-bottom: -8px; }
-  .mn-boot-plaque { padding: 18px 14px 14px; }
-  .mn-boot-title { font-size: 14px; }
-  .mn-boot-cave { object-position: center 22%; }
-  .mn-boot-glow { display: none; }
-  .mn-boot-vignette {
-    background:
-      radial-gradient(ellipse 80% 55% at 50% 30%, transparent 0%, rgba(8, 6, 5, 0.12) 72%, #100e0c 100%),
-      linear-gradient(180deg, rgba(16, 14, 12, 0.08) 0%, transparent 24%, transparent 68%, rgba(16, 14, 12, 0.5) 100%);
-  }
-}
-
-@media (max-height: 700px) and (min-width: 421px) {
-  .mn-boot-hero { width: 120px; margin-bottom: -6px; }
-  .mn-boot-plaque { padding: 16px 16px 12px; }
+@media (min-width: 1700px) and (min-height: 960px) {
+  .mn-boot { --px: 4px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .mn-boot { transition: none; }
-  .mn-boot-glow,
-  .mn-boot-hero,
-  .mn-boot-loot,
-  .mn-boot-fill-wait,
-  .mn-boot.is-preboot .mn-boot-cart-wrap {
-    animation: none;
-  }
-  .mn-boot.is-preboot .mn-boot-cart-wrap { left: 42%; }
-  .mn-boot-fill-wait { width: 70%; }
+  .mn-boot *, .mn-boot *::before { animation: none !important; }
+  .mn-boot-faisca, .mn-boot-brilho { display: none !important; }
+  .mn-boot.is-chegou { animation: mn-boot-some 0.2s linear both; }
+  @keyframes mn-boot-some { to { opacity: 0; } }
+}
+
+/* ---- tela de entrar: a mesma cena, parada, com a porta de madeira na frente ---- */
+.mn-page.mn-entrada {
+  position: relative;
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 16px;
+  background: #1b1230 url('/assets/boot/fundo.webp') 62% 100% / cover no-repeat fixed;
+}
+.mn-entrada-logo { display: block; width: min(78vw, 46vh, 420px); height: auto; filter: drop-shadow(0 6px 0 rgba(26, 12, 34, 0.45)); }
+.mn-entrada-caixa { position: relative; width: 100%; max-width: 420px; }
+@media (max-height: 480px) {
+  .mn-page.mn-entrada { flex-direction: row; gap: 24px; }
+  .mn-entrada-logo { width: min(42vw, 80vh); }
 }

@@ -16,6 +16,7 @@ const TX_ICON: Record<string, string> = {
   task_completion: '/assets/english/ui/map.webp',
   quiz: '/assets/english/ui/book.webp',
   english_game: '/assets/english/ui/pickaxe.webp',
+  tunnel: '/assets/english/ui/pickaxe.webp',
   chest: '/assets/english/ui/chest.webp',
   streak_chest: '/assets/english/ui/torch.webp',
   challenge: '/assets/english/ui/star.webp',

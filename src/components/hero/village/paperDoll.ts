@@ -35,7 +35,7 @@ const HAIR_SRC = (HAIR_COLORS.find((h) => h.id === 'castanho') || HAIR_COLORS[1]
 
 const imgCache = new Map<string, Promise<HTMLImageElement>>();
 
-function loadImage(src: string): Promise<HTMLImageElement> {
+export function loadImage(src: string): Promise<HTMLImageElement> {
   const hit = imgCache.get(src);
   if (hit) return hit;
   const p = new Promise<HTMLImageElement>((resolve, reject) => {
@@ -51,7 +51,7 @@ function loadImage(src: string): Promise<HTMLImageElement> {
   return p;
 }
 
-function makeCanvas(w: number, h: number): [HTMLCanvasElement, CanvasRenderingContext2D | null] {
+export function makeCanvas(w: number, h: number): [HTMLCanvasElement, CanvasRenderingContext2D | null] {
   const c = document.createElement('canvas');
   c.width = w;
   c.height = h;
@@ -73,8 +73,17 @@ function swapTones(d: Uint8ClampedArray, from: ReadonlyArray<readonly [number, n
 
 const rampOf = (list: Array<{ id: string; ramp: Ramp | null }>, id: string) => list.find((x) => x.id === id)?.ramp?.map(hexRgb) ?? null;
 
+/** Pinta a pele ou o cabelo da folha com a cor escolhida. */
+export function tintLayer(x: CanvasRenderingContext2D, tint: 'skin' | 'hair', look: DollLook) {
+  const to = tint === 'hair' ? rampOf(HAIR_COLORS, look.hairColor) : rampOf(DOLL_SKINS, look.skin);
+  if (!to) return;
+  const data = x.getImageData(0, 0, x.canvas.width, x.canvas.height);
+  swapTones(data.data, tint === 'hair' ? HAIR_SRC : SKIN_SRC, to);
+  x.putImageData(data, 0, 0);
+}
+
 /** Calça para dentro da bota: some a barra que sobra dos lados do calçado (onde não há perna por baixo). */
-function tuckPants(pants: HTMLCanvasElement, shoes: HTMLCanvasElement, body: HTMLCanvasElement) {
+export function tuckPants(pants: HTMLCanvasElement, shoes: HTMLCanvasElement, body: HTMLCanvasElement) {
   const px = pants.getContext('2d');
   const p = px?.getImageData(0, 0, pants.width, pants.height);
   const s = shoes.getContext('2d')?.getImageData(0, 0, pants.width, pants.height).data;
@@ -113,12 +122,7 @@ async function build(look: DollLook, key: string): Promise<DollModel> {
       const [c, x] = makeCanvas(im.width, im.height);
       if (!x) return;
       x.drawImage(im, 0, 0);
-      if (l.tint) {
-        const data = x.getImageData(0, 0, c.width, c.height);
-        const to = l.tint === 'hair' ? rampOf(HAIR_COLORS, look.hairColor) : rampOf(DOLL_SKINS, look.skin);
-        if (to) swapTones(data.data, l.tint === 'hair' ? HAIR_SRC : SKIN_SRC, to);
-        x.putImageData(data, 0, 0);
-      }
+      if (l.tint) tintLayer(x, l.tint, look);
       art.set(l.src, c);
     })
   );

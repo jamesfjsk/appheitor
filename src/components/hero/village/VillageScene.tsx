@@ -10,6 +10,8 @@ import { quizBlocksDest } from '../../../services/village/quizGate';
 import { DOLL_BODY_H, DOLL_FOOT_Y, dollLookKey, resolveLook, type DollDir } from '../../../config/doll';
 import { NPC_BODY_H, NPC_CELL, NPC_FOOT_Y, npcPose } from '../../../services/village/npcPose';
 import { drawDoll, idleDollCol, loadDoll, walkDollCol, type DollModel } from './paperDoll';
+import { saveBootHero } from '../../common/bootHero';
+import { dismissBoot } from '../../common/bootOverlay';
 import { paintLotRuins, paintRuinedSprite } from './drawDamage';
 import {
   defaultFireflies,
@@ -771,6 +773,8 @@ const VillageScene: React.FC<Props> = ({
   const [anchors, setAnchors] = useState<SceneAnchors>(FALLBACK);
   const [tick, setTick] = useState(0);
   const dollModel = useRef<DollModel | null>(null);
+  const sceneReady = useRef(false);
+  const bootDone = useRef(false);
   /** visual do boneco já assado nas folhas (null = ainda carregando) */
   const dollLoading = useRef<string | null>(null);
   const npcClickAt = useRef(0);
@@ -903,6 +907,12 @@ const VillageScene: React.FC<Props> = ({
         }
       }
 
+      // fundo e herói prontos: a abertura pode sair (a chegada começa no quadro seguinte, já desenhado)
+      if (!bootDone.current && dollModel.current && sceneReady.current) {
+        bootDone.current = true;
+        dismissBoot();
+      }
+
       ctx.clearRect(0, 0, W, H);
 
       const moon = img(MOON, bump);
@@ -912,6 +922,7 @@ const VillageScene: React.FC<Props> = ({
       const torreUp = previewBuildingLevel('torre', buildings.torre || 0) >= 1 || cracks.includes('torre');
       const ground = img(torreUp ? BACKDROP_TORRE : BACKDROP, bump);
       const nightGround = night && ground ? bakeNight(ground) : null;
+      if (ground) sceneReady.current = true;
 
       if (!ground) {
         paintSky(ctx, W, night, hour, elapsed, reducedMotion, moon);
@@ -1208,6 +1219,7 @@ const VillageScene: React.FC<Props> = ({
         void loadDoll(look).then((model) => {
           if (dollLoading.current !== dollKey) return;
           dollModel.current = model;
+          saveBootHero(dollKey, model.sheet);
           bump();
         }).catch(() => {
           if (dollLoading.current === dollKey) dollLoading.current = null;

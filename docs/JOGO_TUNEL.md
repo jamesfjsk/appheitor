@@ -2,6 +2,31 @@
 
 Documento de desenho (fonte de verdade a partir de 19/09/2026). Pedido do pai: "um jogo bem legal, com gráfico, onde para acertar ele precisa fazer as combinações (lógica, inglês); dá para encaixar várias coisas; nossos jogos não têm cara de jogo de verdade". É a porta "jogo" do `docs/MUNDO.md` §5 (Phaser 2D em tela cheia), nasce do motor do Turno na Mina (`src/components/hero/english/mine/engine.ts` e `render.ts`, órfão desde a Etapa 1) e do molde Phaser da Oficina de Redstone (`src/game/`). Regras que não mudam: recompensa só de primeira (decisão 23), o erro ensina, nunca gold, dados item a item, conteúdo das galerias de `docs/MINA_CONTRATOS.md` §8.
 
+## 0. Como o jogo ficou (09/12/2026, vale sobre o resto deste documento)
+
+O pai aprovou a demo e pediu: descida sem fim enquanto tiver vida, níveis, chefe no fim de cada nível com mais acertos para cair, bichos mais resistentes nos níveis difíceis, recorde, e o herói com a picareta e as roupas que o Heitor está usando. O texto abaixo (3 ondas, Phaser, patente) é o desenho original.
+
+- **Nível** = 4 bichos + 1 chefe. Cinco zonas em ciclo: Mina Velha (Toupeira Mineira), Gruta de Cristal (Rainha Aranha), Fenda de Lava (Golem de Lava), Caverna dos Morcegos (Rei Morcego), Toca do Dragão (Dragão de Cristal).
+- **Golpes para cair**: bicho comum 1 no nível 1, 2 a partir do fim do nível 2, 3 a partir do fim do nível 4. Chefe: 2 + nível, até 10.
+- **Vida**: 3 corações, até 5. Erro custa um coração, zera o combo, e o Sábio ensina na própria cena (ver "Lição"); ele quebra a pedra de esmeralda para seguir. A regra errada volta 3 perguntas depois, com outra pergunta.
+- **Força**: 4 acertos seguidos soltam o golpe que vale por dois. Combo multiplica pontos (até x4). Depois do chefe ele escolhe 1 de 3: coração, escudo, golpe duplo, tocha (apaga uma errada), estrela (pontos em dobro).
+- **Prêmio**: só a primeira descida do dia paga (material e até 20 XP). **Cada chefe vencido paga 2 gold, até 10 por dia** (pedido do pai em 10/12, em teste; `BOSS_GOLD` e `BOSS_GOLD_DAY`), nas três descidas e fora do teto dos outros jogos. Até 3 descidas por dia; todas valem recorde. Primeira vez que vence o chefe do nível 5, 15…: esmeralda; 10, 20…: diamante.
+- **Abre** depois do Recado do dia. O pai liga e desliga em Módulos.
+- **Perguntas**: 229 escritas à mão (`src/data/tunnel/`) e 29 moldes de matemática e lógica (`tunnelMath.ts`), com motivo para cada erro. Inglês e matemática saem em dobro. Dificuldade sobe com o nível. Não repetem até girar 140.
+- **Revisão de 10/12/2026 (pai testando)**:
+  - Opções sem número na frente e sem atalho de teclado 1 a 4: numa conta, "1 31" confunde.
+  - **Revanche**: a regra que ele errou volta marcada com um coração; acertando, recupera um (uma vez por nível).
+  - Golpe carregado e Golpe duplo não se gastam em bicho de 1 de vida; esperam um que aguente.
+  - **Placar** (`TunnelHud.tsx`): rosto do herói na moldura com os corações e a energia do golpe duplo; no meio o caminho do nível (quatro nós e o chefe) ou a barra do chefe; à direita os pontos, a coroa do recorde e o multiplicador. O coração parte em dois, a barra de vida escorre, o número corre. Cada peça tem uma dica curta (`data-dica`, `useDica.tsx`).
+  - **Acampamento** (`TunnelHome.tsx`, `scene.camp`): é a entrada e o fim. Ele anda até a porta da mina e entra; na volta chega em cima do vagão de ouro, a placa desce nas correntes, os pontos sobem, até 3 estrelas batem (`runStars`: 40%, 65% e 85% de acerto), os prêmios saltam do vagão. Cada pergunta errada (até 3) vira uma pedra: esmeralda se ele aprendeu, ampulheta se volta.
+  - **Movimento próprio** (`tunnelScene.ts`): golpe duplo, queda do chefe, baú, descida pelo poço, resgate de vagão, Sábio, aprendeu. As tochas da entrada saíram (ninguém entendia).
+  - **Lição** (`TunnelLesson.tsx`, `LessonArt.tsx`, `tunnelViz.ts`): a pedra errada racha e cai, objetos do jogo montam a conta ou a regra, e a certa nasce como esmeralda.
+  - **O Sábio narra a lição** (pedido do pai): `tunnelVoice.ts` transforma a conta em fala, um trecho por momento, e o desenho só segue quando a frase termina. Voz `sabio` da ElevenLabs pela função `openai`, guardada para reuso; cerca de 100 letras (40 créditos) por lição nova. Sem som ou sem resposta em 3 s, vale o tempo de leitura. No inglês ele explica em português e a resposta é dita pela voz em inglês. O botão ao lado dele repete.
+  - Duração medida por simulação (acerto constante): 70% = ~17 perguntas e nível 2; 80% = ~39 e nível 3 a 4; 90% = ~130 e nível 9.
+- **Código**: regras em `services/village/tunnel.ts` e `tunnelQuestions.ts` (puras, testadas), gravação em `services/tunnelService.ts`, cena em canvas 2D (`components/hero/english/tunnel/`), golpe do boneco em `components/hero/village/dollAct.ts`.
+- **Dados**: `village.records.tunnelScore/Depth/Level/Combo`, `village.stats.tunnel*`, `claimed['tunnel:nivel:N']`, `englishSessions` com `game:'tunnel'` e acertos por regra.
+- **Arte**: `public/assets/village/tunnel/mob-*.png`, `zonas/`, `fx/`, `hud/` e `char/doll/act/` (receitas em `docs/ARTE_PIPELINE.md`). As folhas `bat-*`, `spider-*`, `hero-*`, `golem-base` e `mole-boss` da demo não são mais usadas.
+
 ## 1. Sentimento alvo
 
 "Eu desço a mina com a picareta, os bichos vêm, e cada golpe certo é uma resposta certa. Quando erro, apanho, mas a coruja do Sábio me mostra a regra e o bicho volta para eu acertar." Ritmo de jogo de ação, cabeça de aula.

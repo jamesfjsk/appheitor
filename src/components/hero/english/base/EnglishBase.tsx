@@ -33,6 +33,7 @@ import { pickaxeInfo } from '../../../../config/village';
 import { setAppBusy } from '../../../../services/appUpdate';
 
 const CartBench = lazy(() => import('./CartBench'));
+const TunnelGame = lazy(() => import('../tunnel/TunnelGame'));
 
 interface Props {
   onClose: () => void;
@@ -40,7 +41,7 @@ interface Props {
   onOpenLot?: (id: BuildingId) => void;
 }
 
-type View = 'loading' | 'board' | 'contract' | 'redstone' | 'merchant-v2' | 'note-v2';
+type View = 'loading' | 'board' | 'contract' | 'redstone' | 'tunnel' | 'merchant-v2' | 'note-v2';
 
 const BANNER = '/assets/english/ui/banner.webp';
 const TOTAL_CONTRACTS = 5;
@@ -56,6 +57,7 @@ const EnglishBase: React.FC<Props> = ({ onClose, onOpenLot }) => {
   const { progress: userProgress } = useData();
   const { village, modules } = useVillage();
   const cartOn = modules.logic === true; // Vagoneta só com o módulo ligado no painel (18/09)
+  const tunnelOn = modules.tunnel === true;
   const merchantV2 =
     modules.contractsV2 === true ||
     new URLSearchParams(window.location.search).get('contractsV2') === '1';
@@ -68,7 +70,8 @@ const EnglishBase: React.FC<Props> = ({ onClose, onOpenLot }) => {
   const [retry, setRetry] = useState(0);
   const [view, setView] = useState<View>('loading');
   const [active, setActive] = useState<Contract | null>(null);
-  const [backToRedstone, setBackToRedstone] = useState(false);
+  /** Jogo que pediu o Recado: ao terminar, volta para ele. */
+  const [backTo, setBackTo] = useState<'redstone' | 'tunnel' | null>(null);
 
   const soundRef = useRef(isSoundEnabled);
   const audioCtxRef = useRef<AudioContext | null>(null);
@@ -135,7 +138,7 @@ const EnglishBase: React.FC<Props> = ({ onClose, onOpenLot }) => {
   }, [view, base, ready]);
 
   useEffect(() => {
-    const open = view === 'contract' || view === 'merchant-v2' || view === 'note-v2' || view === 'redstone';
+    const open = view === 'contract' || view === 'merchant-v2' || view === 'note-v2' || view === 'redstone' || view === 'tunnel';
     setAppBusy('mine', open);
     return () => setAppBusy('mine', false);
   }, [view]);
@@ -165,22 +168,22 @@ const EnglishBase: React.FC<Props> = ({ onClose, onOpenLot }) => {
 
   const backToBoard = () => {
     setActive(null);
-    if (backToRedstone) {
-      setBackToRedstone(false);
-      setView('redstone');
+    if (backTo) {
+      setBackTo(null);
+      setView(backTo);
       return;
     }
     setView('board');
   };
 
-  const openRecado = () => {
+  const openRecado = (from: 'redstone' | 'tunnel') => {
     playClick();
     const id = plan?.order.find((cid) => plan.contracts[cid]?.type === 'note' && plan.contracts[cid]?.status === 'open');
     if (!id || !plan) {
       setView('board');
       return;
     }
-    setBackToRedstone(true);
+    setBackTo(from);
     setActive(copyContract(plan.contracts[id] as Contract));
     setView(merchantV2 ? 'note-v2' : 'contract');
   };
@@ -252,10 +255,29 @@ const EnglishBase: React.FC<Props> = ({ onClose, onOpenLot }) => {
           claimed={hasClaim(village, claimKey('redstone', today))}
           onQuit={() => {
             playClick();
-            setBackToRedstone(false);
+            setBackTo(null);
             setView('board');
           }}
-          onGoRecado={openRecado}
+          onGoRecado={() => openRecado('redstone')}
+        />
+      </Suspense>
+    );
+  }
+
+  if (childUid && view === 'tunnel' && tunnelOn) {
+    return (
+      <Suspense fallback={<div className="rs-play" />}>
+        <TunnelGame
+          uid={childUid}
+          date={today}
+          village={village}
+          noteDone={noteDoneOf(plan)}
+          onQuit={() => {
+            playClick();
+            setBackTo(null);
+            setView('board');
+          }}
+          onGoRecado={() => openRecado('tunnel')}
         />
       </Suspense>
     );
@@ -321,14 +343,15 @@ const EnglishBase: React.FC<Props> = ({ onClose, onOpenLot }) => {
               onOpen={openContract}
               onRedo={redo}
               onGoVillage={onClose}
-              topLeft={cartOn ? (
+              topLeft={cartOn || tunnelOn ? (
                 <IconTabs
                   size="sm"
                   value="contracts"
-                  onChange={(id) => { if (id === 'redstone') setView('redstone'); }}
+                  onChange={(id) => { if (id === 'redstone' || id === 'tunnel') setView(id); }}
                   tabs={[
                     { id: 'contracts', icon: CONTRACT_ICONS.note, label: 'Contratos de inglês' },
-                    { id: 'redstone', icon: '/assets/english/ui/minecart.webp', label: 'Vagoneta (lógica)' },
+                    ...(tunnelOn ? [{ id: 'tunnel', icon: '/assets/ui/hud/dock-mina.png', label: 'O Túnel' }] : []),
+                    ...(cartOn ? [{ id: 'redstone', icon: '/assets/english/ui/minecart.webp', label: 'Vagoneta (lógica)' }] : []),
                   ]}
                 />
               ) : undefined}

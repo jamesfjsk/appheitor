@@ -9,7 +9,7 @@ import PunishmentModeScreen from './PunishmentModeScreen';
 import DailyQuiz from './DailyQuiz';
 import SurpriseMissionQuiz from './SurpriseMissionQuiz';
 import LoadingSpinner from '../common/LoadingSpinner';
-import { ReadyBoot } from '../common/useDismissBoot';
+import { ReadyBoot, SceneBoot } from '../common/useDismissBoot';
 import VillageHome from './village/VillageHome';
 import Onboarding from './village/Onboarding';
 import LevelUpModal from './village/LevelUpModal';
@@ -32,7 +32,7 @@ const VillageGate: React.FC<{
   const { village } = useVillage();
   const forceOnboard = import.meta.env.DEV && new URLSearchParams(window.location.search).get('onboard') === '1';
   if (!village.onboardedAt || forceOnboard) return <><ReadyBoot /><Onboarding /></>;
-  return <><ReadyBoot /><VillageHome {...props} /></>;
+  return <><SceneBoot /><VillageHome {...props} /></>;
 };
 
 const VillageShell: React.FC<{ children: React.ReactNode }> = ({ children }) => {

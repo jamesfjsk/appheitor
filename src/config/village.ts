@@ -119,6 +119,7 @@ export const DEFAULT_MODULES: ModuleSettings = {
   bank: true,
   interest: true,
   logic: true,
+  tunnel: true,
   lines: false,
   dilemmas: false,
   mineShift: false,
