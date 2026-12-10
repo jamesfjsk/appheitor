@@ -13,6 +13,7 @@ import {
 import { drawDoll, loadDoll, loadImage, walkDollCol, type DollModel } from '../../village/paperDoll';
 import { DOLL_FOOT_Y } from '../../../../config/doll';
 import { NPC_CELL, NPC_FOOT_Y, NPC_WAVE_MS, npcPose } from '../../../../services/village/npcPose';
+import { GOLD as COIN_SRC } from '../../../../config/arte';
 
 const BG_W = 512;
 const BG_H = 288;
@@ -44,7 +45,6 @@ export type TunnelCue =
   | 'hit' | 'charge' | 'special' | 'hurt' | 'shield' | 'land' | 'stomp' | 'boom' | 'chest' | 'open' | 'coins' | 'crack' | 'fall' | 'rail' | 'cart' | 'brake' | 'sage' | 'learned';
 
 const SAGE_SRC = '/assets/char/npc/sabio.png';
-const COIN_SRC = '/assets/village/tunnel/fx/obj-moeda.png';
 const GOLD = ['#ffd34a', '#fff6c8', '#ff9a3a'];
 /** Altura dos pés dele em cima da carga do vagão. */
 const RIDE = 66;

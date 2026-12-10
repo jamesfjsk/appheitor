@@ -11,10 +11,11 @@ import type { BaseDoc } from '../../../types/english';
 import { MATERIALS, MATERIAL_ICONS, MATERIAL_LABELS } from '../../../config/englishBase';
 import { subscribeBase } from '../../../services/englishBaseService';
 import EnglishBase from './base/EnglishBase';
+import { PICARETA, TOCHA } from '../../../config/arte';
 
 const BANNER = '/assets/english/ui/banner.webp';
-const PICKAXE = '/assets/english/ui/pickaxe.webp';
-const TORCH = '/assets/english/ui/torch.webp';
+const PICKAXE = PICARETA;
+const TORCH = TOCHA;
 const MAX_TORCHES = 7;
 
 const EnglishArenaCard: React.FC = () => {

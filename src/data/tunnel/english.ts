@@ -76,17 +76,18 @@ const ING = rows('agora: is + -ing', 1, [
 
 // ---------- a / an ----------
 const TWO = '"Two" é dois, e a palavra teria -s no fim. Aqui é um só.';
-const an = (s: string, d: TunnelDifficulty, next: string, why?: string): Row => [
+const up = (s: string): string => s.charAt(0).toUpperCase() + s.slice(1);
+const an = (s: string, d: TunnelDifficulty, next: string, why?: string, trap?: string): Row => [
   s,
   'an',
-  [['a', why ?? `"${next}" começa com som de vogal. Aí é "an".`], ['two', TWO]],
+  [['a', trap ?? `A é para dog, bat, new. ${up(next)} começa com som de vogal.`], ['two', TWO]],
   why ?? `"${next}" começa com som de vogal: an ${next}.`,
   d,
 ];
-const a = (s: string, d: TunnelDifficulty, next: string, why?: string): Row => [
+const a = (s: string, d: TunnelDifficulty, next: string, why?: string, trap?: string): Row => [
   s,
   'a',
-  [['an', why ?? `"An" é só antes de som de vogal, e "${next}" começa com consoante.`], ['two', TWO]],
+  [['an', trap ?? `A outra linha é apple, egg, old. ${up(next)} começa com som de consoante.`], ['two', TWO]],
   why ?? `"${next}" começa com som de consoante: a ${next}.`,
   d,
 ];
@@ -96,10 +97,10 @@ const ARTICLE = rows('a ou an', 1, [
   an('He eats ___ egg every day.', 1, 'egg'),
   a('There is ___ bat in the cave.', 1, 'bat'),
   an('I need ___ umbrella.', 2, 'umbrella'),
-  an('It is ___ old map.', 2, 'old', 'Quem vem logo depois é "old", com som de vogal: an old map.'),
-  a('It is ___ new orange ball.', 3, 'new', 'Quem vem logo depois é "new", não "orange": a new orange ball.'),
-  an('We wait for ___ hour.', 4, 'hour', 'O H de "hour" não tem som, então começa com som de vogal: an hour.'),
-  a('He has ___ red umbrella.', 3, 'red', 'Quem vem logo depois é "red", não "umbrella": a red umbrella.'),
+  an('It is ___ old map.', 2, 'old', 'Quem vem logo depois é "old", com som de vogal: an old map.', 'A palavra logo depois é old, e old começa com som de vogal.'),
+  a('It is ___ new orange ball.', 3, 'new', 'Quem vem logo depois é "new", não "orange": a new orange ball.', 'A palavra logo depois é new, não orange. New começa com consoante.'),
+  an('We wait for ___ hour.', 4, 'hour', 'O H de "hour" não tem som, então começa com som de vogal: an hour.', 'O H de hour não tem som. Hour começa com som de vogal.'),
+  a('He has ___ red umbrella.', 3, 'red', 'Quem vem logo depois é "red", não "umbrella": a red umbrella.', 'A palavra logo depois é red, não umbrella. Red começa com consoante.'),
   an('The elephant is ___ animal.', 1, 'animal'),
 ]);
 

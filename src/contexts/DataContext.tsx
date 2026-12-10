@@ -17,6 +17,7 @@ import { DEFAULT_ECONOMY, DEFAULT_MODULES, DEFAULT_VILLAGE_SETTINGS } from '../c
 import { computeTaskLoot, xpWithBoots } from '../services/village/loot';
 import { MATERIAL_LABELS } from '../config/englishBase';
 import { dueTasksOn, periodAllowedAt } from '../services/village/schedule';
+import { benchFree } from '../services/testBench';
 import type { EconomySettings, ModuleSettings, Period, VillageSettings } from '../types/village';
 import { bumpChallenge } from '../services/challengesService';
 import { applyWeeklyInterest } from '../services/goalsService';
@@ -333,7 +334,8 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
       const economy = economyRaw as unknown as EconomySettings;
       const villageSet = villageSetRaw as unknown as VillageSettings;
       const modules = modulesRaw as unknown as ModuleSettings;
-      if (!periodAllowedAt(task.period, hour, economy)) {
+      const skipPeriod = benchFree(user?.email);
+      if (!skipPeriod && !periodAllowedAt(task.period, hour, economy)) {
         const abre = task.period === 'afternoon' ? economy.periodStartHours.afternoon : economy.periodStartHours.evening;
         toast.error(`Abre às ${abre}h`);
         throw new Error('PERIOD_LOCKED');
@@ -375,7 +377,7 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
         xpReward,
         goldReward,
         loot.qty > 0 ? loot : undefined,
-        { focus, morningEarly }
+        { focus, morningEarly, skipPeriod }
       );
 
       try {
@@ -497,7 +499,7 @@ export const DataProvider: React.FC<DataProviderProps> = ({ children }) => {
       }
       throw error;
     }
-  }, [childUid, tasks, rewards, progress.totalXP, playLevelUp, checkAchievements, vacationApplyXP, vacationApplyGold, vacationActive, isOffline]);
+  }, [childUid, tasks, rewards, progress.totalXP, playLevelUp, checkAchievements, vacationApplyXP, vacationApplyGold, vacationActive, isOffline, user?.email]);
 
   const completeLateTask = useCallback(async (taskId: string) => {
     if (!childUid) throw new Error('Child UID não definido');

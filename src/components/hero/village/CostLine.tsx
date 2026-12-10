@@ -2,13 +2,14 @@ import React from 'react';
 import type { Material } from '../../../types/english';
 import type { VillageRare } from '../../../types/village';
 import { MATERIAL_ICONS, MATERIAL_LABELS } from '../../../config/englishBase';
+import { DIAMANTE } from '../../../config/arte';
 
 /** Preço em materiais e raros com ícone e quantidade; o que falta fica vermelho com "tem X". */
 
 const MATS: Material[] = ['madeira', 'pedra', 'ferro', 'redstone'];
 const RARE_ICON: Record<keyof VillageRare, string> = {
   esmeralda: '/assets/english/ui/emerald.webp',
-  diamante: '/assets/english/ui/diamond.webp',
+  diamante: DIAMANTE,
 };
 const RARE_LABEL: Record<keyof VillageRare, string> = { esmeralda: 'esmeralda', diamante: 'diamante' };
 

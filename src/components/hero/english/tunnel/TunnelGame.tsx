@@ -10,6 +10,7 @@ import { pickaxeInfo } from '../../../../config/village';
 import { resolveLook } from '../../../../config/doll';
 import type { TunnelQuestion } from '../../../../data/tunnel/types';
 import { useSound } from '../../../../contexts/SoundContext';
+import { useBenchFree } from '../../../../hooks/useTestBench';
 import { audioUrlFor, playText, prefetchAudio, stopAudio } from '../../../../services/englishTts';
 import { PT_SABIO } from '../../../../services/quiz/provaSpeak';
 import { completeTunnel, type TunnelResult } from '../../../../services/tunnelService';
@@ -19,7 +20,7 @@ import {
 } from '../../../../services/village/tunnel';
 import { lessonVoice, type LessonVoice } from '../../../../services/village/tunnelVoice';
 import { vizFor } from '../../../../services/village/tunnelViz';
-import { missed, newDeck, nextQuestion, type TunnelDeck } from '../../../../services/village/tunnelQuestions';
+import { learned, missed, newDeck, nextQuestion, type TunnelDeck } from '../../../../services/village/tunnelQuestions';
 import type { VillageDoc } from '../../../../types/village';
 import { checkLevelUp, emitMinerLevelUp } from '../../../../utils/levelSystem';
 import { TunnelScene } from './tunnelScene';
@@ -31,6 +32,11 @@ import { BossBar, HeroPlate, LevelPath, Life, Score } from './TunnelHud';
 import { Sign, TunnelIntro, TunnelOver } from './TunnelHome';
 import { KIT, PERK, SUBJECT_ICON, SUBJECT_NAME } from './tunnelUi';
 import '../../../../styles/tunnel.css';
+
+import { readFloorMs, type AnswerItem, type Levels } from '../../../../services/answers/answers';
+import { answerSessionId, getLevels, keepAnswers, sendAnswers } from '../../../../services/answers/answerLog';
+import { skillOfRule } from '../../../../services/answers/skills';
+import { CORACAO } from '../../../../config/arte';
 
 type Phase = 'loading' | 'intro' | 'busy' | 'ask' | 'teach' | 'perk' | 'over';
 
@@ -81,6 +87,7 @@ interface Props {
 
 const TunnelGame: React.FC<Props> = ({ uid, date, village, noteDone, onQuit, onGoRecado }) => {
   const { playClick, isSoundEnabled, toggleSound } = useSound();
+  const free = useBenchFree();
   const look = useMemo(() => resolveLook(village.character, village.gear), [village.character, village.gear]);
   const pick = pickaxeInfo(village.gear.pickaxe);
 
@@ -122,6 +129,11 @@ const TunnelGame: React.FC<Props> = ({ uid, date, village, noteDone, onQuit, onG
   /** Encerra já a pausa de leitura (toque ou Enter). */
   const skipRead = useRef<(() => void) | null>(null);
   const startedAt = useRef(0);
+  /** Registro único: o nível dele, as respostas desta descida e a hora em que a pergunta apareceu. */
+  const levelsRef = useRef<Levels | undefined>(undefined);
+  const sessionRef = useRef('');
+  const answersRef = useRef<AnswerItem[]>([]);
+  const askedAt = useRef(0);
   const audioRef = useRef<AudioContext | null>(null);
   const soundOn = useRef(isSoundEnabled);
   const [sfx] = useState(() => createTunnelSfx(() => audioRef.current, () => soundOn.current));
@@ -151,6 +163,14 @@ const TunnelGame: React.FC<Props> = ({ uid, date, village, noteDone, onQuit, onG
     soundOn.current = isSoundEnabled;
     if (!isSoundEnabled) hush();
   }, [isSoundEnabled, hush]);
+
+  useEffect(() => {
+    // o que ficou de uma descida fechada no meio vai agora; depois vem o nível de hoje
+    void sendAnswers(uid, sessionRef.current || undefined)
+      .then(() => getLevels(uid))
+      .then((l) => { levelsRef.current = l; })
+      .catch((e) => console.warn('Túnel: nível', e));
+  }, [uid]);
 
   const unlockAudio = (): void => {
     try {
@@ -219,6 +239,7 @@ const TunnelGame: React.FC<Props> = ({ uid, date, village, noteDone, onQuit, onG
     setHead(sceneRef.current?.foeHead() ?? null);
     if (next.say && soundOn.current) prefetchAudio([next.say]);
     locked.current = false;
+    askedAt.current = performance.now();
     setPhase('ask');
   }, []);
 
@@ -263,8 +284,10 @@ const TunnelGame: React.FC<Props> = ({ uid, date, village, noteDone, onQuit, onG
     await sceneRef.current?.goIn();
     if (!alive.current) return;
     const mem = readMemory(uid);
-    const deck = newDeck((Date.now() ^ (Math.random() * 1e9)) >>> 0, mem.seen, mem.weak);
+    const deck = newDeck((Date.now() ^ (Math.random() * 1e9)) >>> 0, mem.seen, mem.weak, levelsRef.current);
     deckRef.current = deck;
+    sessionRef.current = answerSessionId(uid, 'tunel', date);
+    answersRef.current = [];
     const r = newRun(deck.rng);
     startedAt.current = Date.now();
     ended.current = false;
@@ -285,7 +308,7 @@ const TunnelGame: React.FC<Props> = ({ uid, date, village, noteDone, onQuit, onG
     if (!r) return;
     setSaveError('');
     try {
-      const res = await completeTunnel(uid, date, r, (Date.now() - startedAt.current) / 1000);
+      const res = await completeTunnel(uid, date, r, (Date.now() - startedAt.current) / 1000, free ? { unlimited: true } : undefined);
       if (res.xp > 0) emitMinerLevelUp(checkLevelUp(res.previousXP, res.totalXP));
       if (!alive.current) return;
       setResult(res);
@@ -293,7 +316,7 @@ const TunnelGame: React.FC<Props> = ({ uid, date, village, noteDone, onQuit, onG
       console.error('Túnel: não guardou a descida', e);
       if (alive.current) setSaveError(e instanceof Error ? e.message : 'Não deu para guardar.');
     }
-  }, [uid, date]);
+  }, [uid, date, free]);
 
   const finish = useCallback(async (): Promise<void> => {
     const r = runRef.current;
@@ -307,6 +330,7 @@ const TunnelGame: React.FC<Props> = ({ uid, date, village, noteDone, onQuit, onG
     setHead(null);
     stopAudio();
     if (deckRef.current) writeMemory(uid, deckRef.current, r);
+    void sendAnswers(uid).then(() => getLevels(uid)).then((l) => { levelsRef.current = l; }).catch(() => undefined);
     setMouth(null);
     setQ(null);
     sfx.over();
@@ -330,8 +354,17 @@ const TunnelGame: React.FC<Props> = ({ uid, date, village, noteDone, onQuit, onG
     locked.current = true;
     unlockAudio();
     setChosen(i);
+    const ms = Math.round(performance.now() - askedAt.current);
     const [next, hit] = answer(r, q, i);
     put(next);
+    const left = q.options.length - (dim === null ? 0 : 1);
+    if (ms >= readFloorMs(q.prompt)) learned(deck, q, hit.ok, left, date);
+    const skill = skillOfRule(q.rule);
+    if (skill) {
+      const trap = q.options[i]?.trap;
+      answersRef.current.push({ skill, d: q.d, q: q.prompt, opts: q.options.map((o) => o.text), key: q.answer, pick: i, ok: hit.ok, ms, ...(dim === null ? {} : { left }), ...(hit.ok || !trap ? {} : { trap }) });
+      keepAnswers(uid, sessionRef.current, 'tunel', date, answersRef.current);
+    }
     setPhase('busy');
 
     if (!hit.ok) {
@@ -385,7 +418,7 @@ const TunnelGame: React.FC<Props> = ({ uid, date, village, noteDone, onQuit, onG
   };
 
   /** Quebrou a esmeralda: a luz volta e a luta segue. */
-  const learned = async (): Promise<void> => {
+  const broke = async (): Promise<void> => {
     const r = runRef.current;
     if (!r || phase !== 'teach' || locked.current) return;
     locked.current = true;
@@ -448,7 +481,7 @@ const TunnelGame: React.FC<Props> = ({ uid, date, village, noteDone, onQuit, onG
   // ---------- telas ----------
 
   const used = runsToday(village.stats, date);
-  const left = Math.max(0, RUNS_PER_DAY - used);
+  const left = free ? RUNS_PER_DAY : Math.max(0, RUNS_PER_DAY - used);
   const rec = { score: village.records.tunnelScore || 0, depth: village.records.tunnelDepth || 0 };
   const wrongPick = q && chosen !== null && chosen !== q.answer;
   const trap = wrongPick ? q.options[chosen]?.trap || q.why : '';
@@ -522,7 +555,7 @@ const TunnelGame: React.FC<Props> = ({ uid, date, village, noteDone, onQuit, onG
                   <p data-testid="tunnel-question"><Prompt q={q} filled={chosen === q.answer || (teaching && solved)} fallen={wrongPick ? q.options[chosen]?.text : undefined} /></p>
                 </div>
                 {phase === 'ask' && canHeal(run, q) && (
-                  <span className="tn-back" data-dica="Você errou uma parecida. Acerte esta e ganhe um coração!" data-testid="tunnel-back-heart">+<img src={`${KIT}seal-heart.png`} alt="um coração" draggable={false} /></span>
+                  <span className="tn-back" data-dica="Você errou uma parecida. Acerte esta e ganhe um coração!" data-testid="tunnel-back-heart">+<img src={CORACAO} alt="um coração" draggable={false} /></span>
                 )}
               </div>
               {teaching && voice ? (
@@ -538,7 +571,7 @@ const TunnelGame: React.FC<Props> = ({ uid, date, village, noteDone, onQuit, onG
                     if (b === 'step') setBeat(i);
                   }}
                   onGem={() => setSolved(true)}
-                  onDone={() => void learned()}
+                  onDone={() => void broke()}
                 />
               ) : (
                 <div className={`tn-ops${longOptions ? ' is-long' : ''}${chosen !== null ? ' is-done' : ''}`}>
@@ -574,7 +607,7 @@ const TunnelGame: React.FC<Props> = ({ uid, date, village, noteDone, onQuit, onG
           result={result}
           saveError={saveError}
           toBeat={toBeat}
-          canAgain={Boolean(result && result.runsLeft > 0)}
+          canAgain={Boolean(result && (free || result.runsLeft > 0))}
           cart={home}
           onStar={sfx.star}
           onRecord={() => {

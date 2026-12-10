@@ -2,6 +2,8 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { AnimatePresence } from 'framer-motion';
 import toast from 'react-hot-toast';
 import { useAuth } from '../../contexts/AuthContext';
+import { useBenchFree } from '../../hooks/useTestBench';
+import { TEST_QUIZ_EVENT } from '../../services/testBench';
 import { useData } from '../../contexts/DataContext';
 import { useVillage } from '../../contexts/VillageContext';
 import { useSound } from '../../contexts/SoundContext';
@@ -21,9 +23,9 @@ import { nudgeFor, nudgeIdsInWindow, rememberNudge, resultLine } from '../../ser
 import type { BankAttempt } from '../../services/quiz/bankWrite';
 import { prefetchLesson, prefetchVerdicts, speakProvaLesson, speakProvaVerdict, stopProvaVoice } from '../../services/quiz/provaSpeak';
 import { playText, TTS_SPEED_SLOW } from '../../services/englishTts';
+import { AMPULHETA, CORACAO, ESTRELA, FEITO, GOLD } from '../../config/arte';
 
-const STAR = '/assets/english/ui/star.webp';
-const GOLD = '/assets/english/ui/gold.webp';
+const STAR = ESTRELA;
 
 interface DailyQuizProps {
   onComplete: () => void;
@@ -137,7 +139,7 @@ const SageOnPaper: React.FC<{ kicker?: string; icon?: string; step?: string; rea
       <span className="sr-only">Sábio{step ? `, pergunta ${step}` : ''}</span>
       {kicker && (
         <p className="pq-kicker">
-          {icon && <img src={`${HUD}${icon}.png`} alt="" draggable={false} />}
+          {icon && <img src={icon.startsWith('/') ? icon : `${HUD}${icon}.png`} alt="" draggable={false} />}
           <span>{kicker}</span>
         </p>
       )}
@@ -224,6 +226,7 @@ const ReadWaitButton: React.FC<{
 
 const DailyQuiz: React.FC<DailyQuizProps> = ({ onComplete, onPending, openRequested }) => {
   const { childUid } = useAuth();
+  const free = useBenchFree();
   const { progress } = useData();
   const { economy, modules, village } = useVillage();
   const { playTaskComplete, playLevelUp, playClick, playProvaHit, playProvaMiss, playQuill, setMusicDuck, isSoundEnabled } = useSound();
@@ -369,6 +372,16 @@ const DailyQuiz: React.FC<DailyQuizProps> = ({ onComplete, onPending, openReques
   useEffect(() => {
     if (quizOpensOnRequest(openRequested)) setOpen(true);
   }, [openRequested]);
+
+  useEffect(() => {
+    const close = () => {
+      setOpen(false);
+      setPaid(true);
+      stopProvaVoice();
+    };
+    window.addEventListener(TEST_QUIZ_EVENT, close);
+    return () => window.removeEventListener(TEST_QUIZ_EVENT, close);
+  }, []);
 
   useEffect(() => {
     if (!childUid || !quizDoneToday(quiz, today)) return;
@@ -635,7 +648,7 @@ const DailyQuiz: React.FC<DailyQuizProps> = ({ onComplete, onPending, openReques
   };
 
   useEffect(() => {
-    if (phase !== 'questions' || !question || resumeLine || question.subject !== 'ingles' || !question.audioText) {
+    if (free || phase !== 'questions' || !question || resumeLine || question.subject !== 'ingles' || !question.audioText) {
       setOptionsLocked(false);
       return;
     }
@@ -652,7 +665,7 @@ const DailyQuiz: React.FC<DailyQuizProps> = ({ onComplete, onPending, openReques
       stop = true;
       stopProvaVoice();
     };
-  }, [phase, current, question, resumeLine]);
+  }, [free, phase, current, question, resumeLine]);
 
   useEffect(() => {
     if (phase === 'results' && reflectStarted.current === 0) reflectStarted.current = performance.now();
@@ -665,6 +678,16 @@ const DailyQuiz: React.FC<DailyQuizProps> = ({ onComplete, onPending, openReques
 
   const conclude = async () => {
     if (!quiz || !childUid || paid || saving) return;
+    if (free) {
+      const say = 'Conta de teste. A mesa aceitou.';
+      pendingRef.current = { ok: true, say, source: 'local' };
+      verdictAt.current = 0;
+      readStarted.current = performance.now() - 20000;
+      setJudgeSay(null);
+      setPendingVerdict({ ok: true, say, source: 'local' });
+      setSaving(true);
+      return;
+    }
     const about = {
       prompt: quiz.reflectionPrompt,
       title: quiz.theme.title,
@@ -870,8 +893,8 @@ const DailyQuiz: React.FC<DailyQuizProps> = ({ onComplete, onPending, openReques
     if (a != null) return q.kind === 'dilemma' || a === q.answer ? 'right' : 'wrong';
     return phase === 'questions' && i === current ? 'now' : 'empty';
   });
-  const reflectMin = reflectionMinWords(village.launchedOn, today);
-  const canDeliver = reflectionWordCount(reflection) >= reflectMin;
+  const reflectMin = free ? 0 : reflectionMinWords(village.launchedOn, today);
+  const canDeliver = free || reflectionWordCount(reflection) >= reflectMin;
 
   return (
     <AnimatePresence>
@@ -885,7 +908,7 @@ const DailyQuiz: React.FC<DailyQuizProps> = ({ onComplete, onPending, openReques
                   <>
                     {quiz.completed ? (
                       <>
-                        <SageOnPaper icon="seal-done" kicker={`${quiz.score ?? score} de ${counted.total}`}>
+                        <SageOnPaper icon={FEITO} kicker={`${quiz.score ?? score} de ${counted.total}`}>
                           <h3 className="mn-papiro-title">A prova de hoje fechou</h3>
                         </SageOnPaper>
                         <p>O Sábio já leu.</p>
@@ -936,7 +959,7 @@ const DailyQuiz: React.FC<DailyQuizProps> = ({ onComplete, onPending, openReques
 
                 {phase === 'questions' && question && resumeLine && (
                   <div data-testid="quiz-resume">
-                    <SageOnPaper icon="seal-wait" kicker="Você voltou" step={`${current + 1} de ${quiz.questions.length}`}>
+                    <SageOnPaper icon={AMPULHETA} kicker="Você voltou" step={`${current + 1} de ${quiz.questions.length}`}>
                       <p className="mn-papiro-title">{resumeLine}</p>
                     </SageOnPaper>
                     <p className="mn-papiro-why">As respostas que você já deu continuam valendo.</p>
@@ -953,7 +976,7 @@ const DailyQuiz: React.FC<DailyQuizProps> = ({ onComplete, onPending, openReques
                 {phase === 'questions' && question && !resumeLine && (
                   <>
                     <SageOnPaper
-                      icon={question.kind === 'dilemma' ? 'seal-heart' : question.kind === 'lesson' ? 'subj-tema' : subjectOf(question.subject)[1]}
+                      icon={question.kind === 'dilemma' ? CORACAO : question.kind === 'lesson' ? 'subj-tema' : subjectOf(question.subject)[1]}
                       kicker={question.kind === 'dilemma' ? 'E você?' : question.kind === 'lesson' ? 'Sobre a ideia' : subjectOf(question.subject)[0]}
                       step={`${current + 1} de ${quiz.questions.length}`}
                     >
@@ -1011,7 +1034,7 @@ const DailyQuiz: React.FC<DailyQuizProps> = ({ onComplete, onPending, openReques
                           >
                             <span className="mn-prova-opt-letter">{String.fromCharCode(65 + i)}</span>
                             <span className="pq-opt-text">{option}</span>
-                            {rowClass.includes('is-right') && <img src={`${HUD}seal-done.png`} alt="" className="pq-opt-seal" draggable={false} />}
+                            {rowClass.includes('is-right') && <img src={FEITO} alt="" className="pq-opt-seal" draggable={false} />}
                             {rowClass.includes('is-wrong') && <img src={`${HUD}seal-must.png`} alt="" className="pq-opt-seal" draggable={false} />}
                           </button>
                         );
@@ -1053,7 +1076,7 @@ const DailyQuiz: React.FC<DailyQuizProps> = ({ onComplete, onPending, openReques
                   <>
                     {paid ? (
                       <>
-                        <SageOnPaper icon="seal-star" kicker="Na mesa">
+                        <SageOnPaper icon={ESTRELA} kicker="Na mesa">
                           <p className="mn-papiro-title pq-score">{score} de {counted.total}</p>
                         </SageOnPaper>
                         <div className="pq-loot mc-pop">
@@ -1150,7 +1173,7 @@ const DailyQuiz: React.FC<DailyQuizProps> = ({ onComplete, onPending, openReques
             )}
             {phase === 'lesson' && (
               <ReadWaitButton
-                clock={lessonWait}
+                clock={free ? { p: 1, ready: true, reduced: true } : lessonWait}
                 className="mc-btn-green"
                 onFire={() => {
                   playClick();
@@ -1168,7 +1191,8 @@ const DailyQuiz: React.FC<DailyQuizProps> = ({ onComplete, onPending, openReques
                 min={EXPLAIN_READ_MS.min}
                 max={EXPLAIN_READ_MS.max}
                 active={tryPhase === 'done'}
-                disabled={tryPhase !== 'done' || saving || !voiceDone}
+                disabled={tryPhase !== 'done' || saving || (!free && !voiceDone)}
+                clock={free ? { p: 1, ready: true, reduced: true } : undefined}
                 className="mc-btn-green"
                 onFire={goNext}
               >
@@ -1193,7 +1217,7 @@ const DailyQuiz: React.FC<DailyQuizProps> = ({ onComplete, onPending, openReques
                   className={`mc-btn min-h-[44px] px-6 ${canDeliver ? 'mc-btn-green' : 'mc-btn-stone'}`}
                 >
                   Entregar
-                  <span className="mc-num ml-2" data-testid="reflect-count">{reflectionWordCount(reflection)} / {reflectMin}</span>
+                  <span className="mc-num ml-2" data-testid="reflect-count">{free ? 'livre' : `${reflectionWordCount(reflection)} / ${reflectMin}`}</span>
                 </button>
                 <button type="button" onClick={postpone} className="mc-btn mc-btn-stone min-h-[44px] px-6">
                   Voltar à Vila

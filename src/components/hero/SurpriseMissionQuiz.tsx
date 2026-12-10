@@ -9,9 +9,9 @@ import { useSound } from '../../contexts/SoundContext';
 import { SurpriseMissionQuestion } from '../../types';
 import IconTabs from '../hud/IconTabs';
 
+import { ESTRELA, FEITO, GOLD } from '../../config/arte';
 const EMERALD = '/assets/english/ui/emerald.webp';
-const STAR = '/assets/english/ui/star.webp';
-const GOLD = '/assets/english/ui/gold.webp';
+const STAR = ESTRELA;
 
 interface SurpriseMissionQuizProps {
   isOpen: boolean;
@@ -446,7 +446,7 @@ const SurpriseMissionQuiz: React.FC<SurpriseMissionQuizProps> = ({ isOpen, onClo
                   onChange={(f) => setReviewFilter(f)}
                   tabs={[
                     { id: 'all', icon: '/assets/english/ui/book.webp', label: `Todas (${questions.length})`, count: questions.length },
-                    { id: 'correct', icon: '/assets/ui/hud/seal-done.png', label: `Acertos (${score})`, count: score },
+                    { id: 'correct', icon: FEITO, label: `Acertos (${score})`, count: score },
                     { id: 'wrong', icon: '/assets/ui/hud/seal-must.png', label: `Erros (${total - score})`, count: total - score },
                   ]}
                 />

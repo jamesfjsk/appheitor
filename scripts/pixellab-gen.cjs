@@ -1,16 +1,17 @@
 // Gera a arte do Miner Missions a partir de docs/arte/manifesto.json usando a API do PixelLab.
 // Uso: node scripts/pixellab-gen.cjs [--only <prefixo>] [--force] [--sheet]
-// Regras em docs/ARTE_PIPELINE.md. Chave em .env (PIXELLAB_API_KEY). Nunca roda no navegador.
+// PixelLab v2, com a paleta do jogo e o porteiro (scripts/arte). Regras em docs/PADRAO_DE_ARTE.md e docs/ARTE_PIPELINE.md. Nunca roda no navegador.
 const fs = require('fs');
 const path = require('path');
 const sharp = require('sharp');
 
-const ROOT = path.resolve(__dirname, '..');
-const env = fs.readFileSync(path.join(ROOT, '.env'), 'utf8');
-const KEY = (env.match(/^PIXELLAB_API_KEY=(.+)$/m) || [])[1]?.trim();
-if (!KEY) { console.error('PIXELLAB_API_KEY ausente no .env'); process.exit(1); }
-const API = 'https://api.pixellab.ai/v1';
-const H = { Authorization: 'Bearer ' + KEY, 'Content-Type': 'application/json' };
+const L = require('./arte/lib.cjs');
+const { conferir } = require('./arte/porteiro.cjs');
+
+const ROOT = L.ROOT;
+/** Nomes do manifesto (v1) -> rotas da v2. */
+const ROTA = { 'generate-image-pixflux': '/create-image-pixflux', 'generate-image-bitforge': '/create-image-bitforge' };
+const CLASSE = { character: 'personagem', inpaint: 'personagem', building: 'construcao', item: 'item', pet: 'item' };
 const OUT = path.join(ROOT, 'public/assets/village');
 const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'docs/arte/manifesto.json'), 'utf8'));
 const args = process.argv.slice(2);
@@ -32,12 +33,13 @@ async function generate(item) {
   fs.mkdirSync(path.dirname(file), { recursive: true });
   const body = resolveImages({ ...(manifest.defaults[item.kind] || {}), ...item.body });
   const t0 = Date.now();
-  const r = await fetch(`${API}/${item.endpoint}`, { method: 'POST', headers: H, body: JSON.stringify(body) });
-  const j = await r.json();
-  if (!j.image) return `erro ${r.status} ${JSON.stringify(j).slice(0, 120)}`;
-  let img = sharp(Buffer.from(j.image.base64, 'base64')).png();
-  await img.toFile(file);
-  return `ok ${Date.now() - t0} ms`;
+  let png;
+  try { [png] = await L.pixellabJob(ROTA[item.endpoint] || `/${item.endpoint}`, body); } catch (e) { return `erro ${e.message.slice(0, 200)}`; }
+  const img = L.despeckle(L.toPalette(await L.load(png), L.PADRAO.paleta));
+  const classe = CLASSE[item.kind]; const r = classe ? conferir(img, classe) : { ok: true };
+  // reprovado não entra no jogo: fica ao lado, com outro nome, para alguém olhar
+  await L.save(img, r.ok ? file : file.replace(/[.]png$/, '.REPROVADO.png'));
+  return r.ok ? `ok ${Date.now() - t0} ms` : `reprovado: ${r.erros.join('; ')}`;
 }
 
 async function sheet() {

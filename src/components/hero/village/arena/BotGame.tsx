@@ -15,6 +15,7 @@ import { setAppBusy } from '../../../../services/appUpdate';
 import { writeSavedBotGame as writeSaved, type SavedBotGame } from '../../../../services/arena/botSave';
 import { getTodayBrazil } from '../../../../utils/clock';
 import { MATERIAL_LABELS } from '../../../../config/englishBase';
+import { TROFEU } from '../../../../config/arte';
 
 const HINTS = 3;
 
@@ -256,7 +257,7 @@ const BotGame: React.FC<{
       {outcome && (
         <div className="ar-end" role="dialog" aria-label="Fim da partida" data-testid="chess-end">
           <div className={`ar-end-card is-${outcome.result}`}>
-            <img src={outcome.result === 'win' ? '/assets/english/ui/trophy.webp' : bot.image} alt="" className="ar-end-img mc-pixel" />
+            <img src={outcome.result === 'win' ? TROFEU : bot.image} alt="" className="ar-end-img mc-pixel" />
             <h3 className="mc-title">{outcome.result === 'win' ? 'Vitória!' : outcome.result === 'draw' ? 'Empate' : 'Fim de partida'}</h3>
             <p>{outcome.line}</p>
             {outcome.result === 'win' && pay && (

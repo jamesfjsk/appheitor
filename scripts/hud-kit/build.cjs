@@ -31,7 +31,7 @@ const PIECES = {
   answer: { src: "answer", w: 120 },
   "answer-ok": { src: "answerok", w: 120 },
   "answer-bad": { src: "answerbad", w: 120 },
-  coin: { src: "coin", w: 20 },
+  disco: { src: "coin", w: 20 },
   page: { src: "page", w: 64 },
   rod: { src: "rod", w: 160 },
   // retrato do Sábio no medalhão (rosto pede mais pixels: 1 pixel de arte = 1 px de tela)

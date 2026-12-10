@@ -9,8 +9,9 @@ import { pendingLevelGiftLevels, rareGiftForLevel } from '../../../services/vill
 import { levelGift } from '../../../services/village/levels';
 import { MATERIAL_ICONS, MATERIAL_LABELS } from '../../../config/englishBase';
 import { COSMETIC_BY_ID } from '../../../config/village';
+import { DIAMANTE } from '../../../config/arte';
 
-const DIAMOND = '/assets/english/ui/diamond.webp';
+const DIAMOND = DIAMANTE;
 const PICK: Array<'madeira' | 'pedra' | 'ferro'> = ['madeira', 'pedra', 'ferro'];
 
 const LevelUpModal: React.FC = () => {

@@ -17,9 +17,9 @@ import { dueTasksOn } from '../../services/village/schedule';
 import { useVillage } from '../../contexts/VillageContext';
 import { useClock } from '../../contexts/ClockContext';
 import { rewardState, sortRewards, type RewardState } from '../../utils/rewardShop';
+import { AMPULHETA, CADEADO, ESTRELA, FEITO, GOLD } from '../../config/arte';
 
 const HUD = '/assets/ui/hud';
-const GOLD = '/assets/english/ui/gold.webp';
 
 interface RewardsPanelProps {
   isOpen: boolean;
@@ -91,7 +91,7 @@ const RewardsPanel: React.FC<RewardsPanelProps> = ({ isOpen, onClose, embedded, 
         </div>
       );
     }
-    if (state === 'pending') return <p className="hk-reward-note"><img src={`${HUD}/seal-wait.png`} alt="" />Esperando o pai</p>;
+    if (state === 'pending') return <p className="hk-reward-note"><img src={AMPULHETA} alt="" />Esperando o pai</p>;
     if (state === 'goal') return <p className="hk-reward-note">Só pelo Cofrinho</p>;
     if (state === 'level' || browseOnly) return null;
     return (
@@ -114,7 +114,7 @@ const RewardsPanel: React.FC<RewardsPanelProps> = ({ isOpen, onClose, embedded, 
           <div className="hk-tokens" title={gateOpen ? 'Trocas abertas hoje' : `As trocas abrem com ${minRequired} missões feitas hoje`} aria-label={`${Math.min(doneToday, minRequired)} de ${minRequired} missões para abrir as trocas`} data-testid="rewards-gate">
             {Array.from({ length: minRequired }, (_, i) => (
               <span key={i} className={`hk-token ${i < doneToday ? 'is-lit' : ''}`}>
-                {i < doneToday && <img src={`${HUD}/seal-star.png`} alt="" />}
+                {i < doneToday && <img src={ESTRELA} alt="" />}
               </span>
             ))}
             {gateOpen && <img src={`${HUD}/seal-open.png`} alt="" className="hk-tokens-open" />}
@@ -147,11 +147,11 @@ const RewardsPanel: React.FC<RewardsPanelProps> = ({ isOpen, onClose, embedded, 
                   <img src={rewardIconFor(r)} alt="" draggable={false} className="hk-reward-ico" />
                   {state === 'level' && (
                     <span className="hk-reward-lock" title={`Libera no nível ${r.requiredLevel}`}>
-                      <img src={`${HUD}/seal-lock.png`} alt="" />
+                      <img src={CADEADO} alt="" />
                       <span>Nv {r.requiredLevel}</span>
                     </span>
                   )}
-                  {state === 'pending' && <img src={`${HUD}/seal-wait.png`} alt="" className="hk-reward-corner" />}
+                  {state === 'pending' && <img src={AMPULHETA} alt="" className="hk-reward-corner" />}
                 </div>
                 <p className="hk-reward-name">{r.title}</p>
                 <p className="hk-reward-price"><img src={GOLD} alt="" /><span>{r.costGold || 0}</span></p>
@@ -169,20 +169,20 @@ const RewardsPanel: React.FC<RewardsPanelProps> = ({ isOpen, onClose, embedded, 
 
       {redemptions.length > 0 && (
         <div className="hk-orders">
-          <p className="hk-orders-title"><img src={`${HUD}/seal-wait.png`} alt="" />Pedidos</p>
+          <p className="hk-orders-title"><img src={AMPULHETA} alt="" />Pedidos</p>
           <div className="hk-orders-list">
             {redemptions.slice(0, 8).map((o) => {
               const reward = rewards.find((r) => r.id === o.rewardId);
               const title = reward?.title || o.rewardTitle || '';
               if (!title) return null;
-              const seal = o.status === 'pending' ? 'seal-wait' : o.status === 'rejected' ? 'seal-must' : 'seal-done';
+              const seal = o.status === 'pending' ? AMPULHETA : o.status === 'rejected' ? `${HUD}/seal-must.png` : FEITO;
               const label = o.status === 'pending' ? 'Esperando' : o.status === 'approved' ? 'Aprovado' : o.status === 'rejected' ? 'Recusado' : 'Entregue';
               return (
                 <div key={o.id} className={`hk-order is-${o.status}`} title={`${label} · ${o.createdAt.toLocaleDateString('pt-BR')}`}>
                   <img src={rewardIconFor(reward ?? { title })} alt="" className="hk-order-ico" />
                   <span className="hk-order-name">{title}</span>
                   <span className="hk-order-gold">-{o.costGold}</span>
-                  <img src={`${HUD}/${seal}.png`} alt={label} className="hk-order-seal" />
+                  <img src={seal} alt={label} className="hk-order-seal" />
                 </div>
               );
             })}

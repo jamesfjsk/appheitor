@@ -81,8 +81,12 @@ export function spoken(text: string): string {
 
 const n = (v: number, fem = false): string => inWords(v, fem);
 
-/** Um trecho por momento do desenho; onde não há fala própria, vale a frase do motivo. */
+/**
+ * Um trecho por momento do desenho. Quadro parado (nenhuma etapa) não ganha fala:
+ * a armadilha já disse o erro, e repetir o motivo por cima do desenho não ensina.
+ */
 function steps(q: Pick<TunnelQuestion, 'why' | 'rule'>, viz: TunnelViz | null): string[] {
+  if (viz && viz.steps.length === 0) return [];
   const count = Math.max(1, viz?.steps.length ?? 1);
   const own = viz ? ownWords(q, viz) : null;
   if (own && own.length === count) return own;
@@ -142,17 +146,21 @@ function noLooseEnglish(text: string, right: string): string {
   const at = text.lastIndexOf(': ');
   const tail = at < 0 ? '' : text.slice(at + 2).replace(/[."]/g, '').toLowerCase();
   if (tail && text[at - 1] !== '"' && tail.split(' ').length < 3 && tail.split(' ').includes(word) && at > 20) return `${text.slice(0, at)}.`;
-  for (const end of [` é ${word}.`, ` é "${word}".`]) if (text.toLowerCase().endsWith(end)) return `${text.slice(0, -end.length)} é outra palavra.`;
+  for (const end of [` é ${word}.`, ` é "${word}".`]) {
+    if (!text.toLowerCase().endsWith(end)) continue;
+    const head = text.slice(0, -end.length).replace(/\s+aqui$/i, '').replace(/[,:;]\s*$/, '').trim();
+    if (head.length > 12) return /[.!?]$/.test(head) ? head : `${head}.`;
+  }
   return text;
 }
 
 export function lessonVoice(q: Pick<TunnelQuestion, 'why' | 'rule' | 'options' | 'answer' | 'subject' | 'say'>, chosen: number, viz: TunnelViz | null): LessonVoice {
   const right = q.options[q.answer]?.text ?? '';
   const plain = (t: string): string => (q.subject === 'ingles' ? noLooseEnglish(t, right) : t);
-  const same = (q.options[chosen]?.trap || q.why).includes(q.why);
+  // A tela mostra a armadilha. A voz fala o mesmo texto. "Quase!" no lugar dela deixa ele lendo uma coisa e ouvindo outra.
   const trap = plain(q.options[chosen]?.trap || q.why);
   return {
-    trap: cap(spoken(same ? 'Quase!' : trap)),
+    trap: cap(spoken(trap)),
     steps: steps({ ...q, why: plain(q.why) }, viz).map((s) => cap(s.replace(/\.\.+$/, '.'))),
     end: q.subject === 'ingles' && q.say ? '' : right.length > 40 ? 'É esta aqui!' : `A resposta é: ${spoken(right)}.`,
   };

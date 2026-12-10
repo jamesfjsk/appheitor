@@ -141,6 +141,7 @@ const GoldHistory: React.FC = () => {
       late_task: <Target className="w-5 h-5" />,
       book_report: <Star className="w-5 h-5" />,
       assignment: <Star className="w-5 h-5" />,
+      salary: <Star className="w-5 h-5" />,
       tunnel: <Gamepad2 className="w-5 h-5" />,
     };
 
@@ -195,6 +196,7 @@ const GoldHistory: React.FC = () => {
       late_task: 'Missão recuperada',
       book_report: 'Livro contado ao Sábio',
       assignment: 'Encomendas',
+      salary: 'Salário de Inspetor',
       tunnel: 'Chefe do Túnel',
     };
 
@@ -335,6 +337,7 @@ const GoldHistory: React.FC = () => {
               <option value="level_gift">Presente de nível</option>
               <option value="admin_adjustment">Ajustes Manuais</option>
               <option value="assignment">Encomendas</option>
+              <option value="salary">Salário de Inspetor</option>
             </select>
           </div>
         </div>

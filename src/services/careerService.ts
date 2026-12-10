@@ -6,7 +6,7 @@
 import { doc, getDoc, onSnapshot, serverTimestamp, setDoc, Timestamp, updateDoc } from 'firebase/firestore';
 import { db } from '../config/firebase';
 import { ENGENHEIRO, trainingTemplateId, type CompetencyLevel, type RankId } from '../config/careers';
-import { CREATE_AI, createAiTemplateId, createAiToOpen, parseCreateAiTemplate, type CreateAiLesson } from '../config/createAi';
+import { CREATE_AI, createAiTemplateId, type CreateAiLesson } from '../config/createAi';
 import type { TrainingDef } from '../config/engenheiroTreinos';
 import type { Assignment } from '../types/assignment';
 import { approveAssignment } from './assignmentsService';
@@ -171,20 +171,17 @@ export function activitiesOf(rows: Assignment[]): CareerActivity[] {
 const same = (a: unknown, b: unknown): boolean => JSON.stringify(a) === JSON.stringify(b);
 
 /**
- * Painel do pai: recalcula a carreira e abre os treinos liberados. Idempotente.
- * Devolve o título novo quando houve promoção.
+ * Painel do pai: recalcula a carreira. Idempotente. Devolve o título novo quando houve promoção.
+ * As fichas dos treinos e lições nascem todas na primeira vez: assim o próximo treino abre na bancada quando ele
+ * entrega o anterior, sem esperar o pai abrir o painel (a criança nunca cria documento em assignments).
  */
 export async function syncCareer(uid: string, rows: Assignment[], state: CareerState, today: string): Promise<RankId | null> {
   const snap = careerSnapshot(ENGENHEIRO, activitiesOf(rows), state.manual, state.rank);
   const existing = new Set(rows.map((r) => r.id));
-  for (const n of snap.unlocked) {
+  for (const { n } of ENGENHEIRO.trainings) {
     if (!existing.has(trainingAssignmentId(uid, n))) await ensureTraining(uid, n, today);
   }
-  const approvedAi = rows
-    .filter((r) => r.status === 'approved')
-    .map((r) => parseCreateAiTemplate(r.templateId))
-    .filter((n): n is number => n !== null);
-  for (const n of createAiToOpen(snap.trainingsDone, approvedAi)) {
+  for (const { n } of CREATE_AI) {
     if (!existing.has(createAiAssignmentId(uid, n))) await ensureCreateAi(uid, n, today);
   }
   const rose = rankIndex(snap.rank) > rankIndex(state.rank) ? snap.rank : null;

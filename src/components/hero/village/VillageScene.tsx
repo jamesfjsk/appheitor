@@ -749,10 +749,12 @@ interface Props {
   chestLook?: ChestMapLook;
   /** Carreira começada: o Laboratório ocupa o lote reserva, com o nível do título (1 a 4). 0 = lote vazio. */
   labLevel?: number;
+  /** Objeto que chama em cima do Laboratório: contrato, envelope, pergunta do pai. */
+  labCall?: string | null;
 }
 
 const VillageScene: React.FC<Props> = ({
-  village, buildings, hour, gated, reducedMotion, speech, onClickSpot, onDismissSpeech, frozen = false, houseSmoke = false, buildFx = null, repairFx = null, className = '', date, event = null, chestLook = 'wait', labLevel = 0,
+  village, buildings, hour, gated, reducedMotion, speech, onClickSpot, onDismissSpeech, frozen = false, houseSmoke = false, buildFx = null, repairFx = null, className = '', date, event = null, chestLook = 'wait', labLevel = 0, labCall = null,
 }) => {
   const ref = useRef<HTMLCanvasElement>(null);
   const spots = useRef<Hotspot[]>([]);
@@ -1130,6 +1132,23 @@ const VillageScene: React.FC<Props> = ({
               c.drawImage(labSprite, dx + pulse.shakeX, dy, destW, destH);
             },
           });
+          const callSprite = labCall ? img(labCall, bump) : null;
+          if (callSprite) {
+            layers.push({
+              id: 'lab-call',
+              y: 9999, // por cima de quem passa na frente
+              draw: (c) => {
+                // quica como as placas do Laboratório: quatro alturas, sem esticar
+                const hop = reducedMotion ? 0 : [0, 3, 6, 3][Math.floor(elapsed / 170) % 4]!;
+                const h = 58;
+                const w = Math.round((h * callSprite.naturalWidth) / callSprite.naturalHeight);
+                const cx = Math.round(dx + destW / 2);
+                const top = Math.round(dy - h + 8 - hop);
+                paintGlow(c, cx, top + h / 2, 52, [255, 216, 61], 0.8);
+                c.drawImage(callSprite, Math.round(cx - w / 2), top, w, h);
+              },
+            });
+          }
           return;
         }
         const spotSprite = chestSrc ? img(chestSrc, bump) : null;
@@ -1665,7 +1684,7 @@ const VillageScene: React.FC<Props> = ({
       document.removeEventListener('visibilitychange', onVis);
       io.disconnect();
     };
-  }, [village, buildings, hour, gated, reducedMotion, anchors, speech, tick, houseSmoke, buildFx, repairFx, event, date, chestLook, labLevel]);
+  }, [village, buildings, hour, gated, reducedMotion, anchors, speech, tick, houseSmoke, buildFx, repairFx, event, date, chestLook, labLevel, labCall]);
 
   const sceneXY = (e: React.MouseEvent<HTMLCanvasElement>) => {
     const canvas = ref.current;

@@ -5,11 +5,11 @@ import { useData } from '../../contexts/DataContext';
 import { useAuth } from '../../contexts/AuthContext';
 import { useSound } from '../../contexts/SoundContext';
 import { FirestoreService } from '../../services/firestoreService';
+import { ESTRELA, GOLD } from '../../config/arte';
 
 const BANNER = '/assets/english/ui/banner.webp';
 const CAKE = '/assets/english/ui/base/i_cake.webp';
-const STAR = '/assets/english/ui/star.webp';
-const GOLD = '/assets/english/ui/gold.webp';
+const STAR = ESTRELA;
 
 const FIREWORKS = [
   { left: '8%', top: '12%', color: '#ffd83d', delay: '0ms' },

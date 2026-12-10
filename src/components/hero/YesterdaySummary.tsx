@@ -10,8 +10,9 @@ import { buildingSprite } from '../../config/englishBase';
 import { crackedListSentence, LOT_SCENE_LABEL, visibleCracks } from '../../config/village';
 import { RuinThumb } from './village/drawDamage';
 import type { BuildingId } from '../../types/english';
+import { TROFEU } from '../../config/arte';
 
-const TROPHY = '/assets/english/ui/trophy.webp';
+const TROPHY = TROFEU;
 
 /** Resumo de ontem: dia completo ou lote em ruínas para reerguer hoje. */
 const YesterdaySummary: React.FC<{ compact?: boolean }> = ({ compact = false }) => {

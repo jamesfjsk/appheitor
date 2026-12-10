@@ -19,6 +19,10 @@ import { getAppVersion, touchHealth } from '../../services/observability';
 import { useClock } from '../../contexts/ClockContext';
 import { useSound } from '../../contexts/SoundContext';
 import { useModules } from '../../hooks/useModules';
+import { useBenchFree } from '../../hooks/useTestBench';
+import { TEST_QUIZ_EVENT } from '../../services/testBench';
+import TestBench from './TestBench';
+import InspectorLens from './lab/InspectorLens';
 
 const VillageGate: React.FC<{
   selectedPeriod: 'morning' | 'afternoon' | 'evening';
@@ -61,6 +65,7 @@ const HeroPanel: React.FC = () => {
   const { period: clockPeriod, today: clockToday } = useClock();
   const { setBgmWanted, setMusicDuck } = useSound();
   const modules = useModules();
+  const free = useBenchFree();
   const [selectedPeriod, setSelectedPeriod] = useState<'morning' | 'afternoon' | 'evening'>(clockPeriod);
   const [guidedMode, setGuidedMode] = useState(false);
   const [showSurpriseMission, setShowSurpriseMission] = useState(false);
@@ -105,13 +110,19 @@ const HeroPanel: React.FC = () => {
     setQuizCompleted(true);
   }, [progress.userId]);
 
+  useEffect(() => {
+    const onQuiz = () => markQuizDone();
+    window.addEventListener(TEST_QUIZ_EVENT, onQuiz);
+    return () => window.removeEventListener(TEST_QUIZ_EVENT, onQuiz);
+  }, [markQuizDone]);
+
   if (loading) return <LoadingSpinner size="lg" />;
 
-  const quizLocked = quizLockedFor({
+  const quizLocked = !free && (quizLockedFor({
     quizEnabled: progress.quizEnabled,
     quizRequired: progress.quizRequired,
     completed: quizCompleted,
-  }) || (import.meta.env.DEV && new URLSearchParams(window.location.search).get('quiz') === 'lock');
+  }) || (import.meta.env.DEV && new URLSearchParams(window.location.search).get('quiz') === 'lock'));
 
   return (
     <>
@@ -127,18 +138,20 @@ const HeroPanel: React.FC = () => {
                 onToggleGuidedMode={() => setGuidedMode((v) => !v)}
                 onOpenQuiz={() => setQuizRequestId((n) => n + 1)}
                 quizLocked={quizLocked}
-                punished={isPunished}
+                punished={isPunished && !free}
               />
             </div>
+            <TestBench />
           </div>
           <AfterOnboard>
             <DailyQuiz onComplete={markQuizDone} onPending={markQuizPending} openRequested={quizRequestId} />
             <LevelUpModal />
+            <InspectorLens />
           </AfterOnboard>
         </VillageShell>
       </VillageProvider>
 
-      {isPunished && !punishOpen && (
+      {isPunished && !free && !punishOpen && (
         <button type="button" className="fixed top-24 right-4 z-50 mc-btn mc-btn-stone min-h-[44px] px-3" onClick={() => setPunishOpen(true)}>
           Tarefas da punição
         </button>

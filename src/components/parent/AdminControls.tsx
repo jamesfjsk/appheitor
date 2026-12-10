@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { AlertTriangle, Coins, Zap, ShieldOff } from 'lucide-react';
+import { AlertTriangle, Zap, ShieldOff } from 'lucide-react';
+import { GoldMark } from '../../icons';
 import toast from 'react-hot-toast';
 import { useData } from '../../contexts/DataContext';
 import { useAuth } from '../../contexts/AuthContext';
@@ -124,7 +125,7 @@ const AdminControls: React.FC = () => {
         <form onSubmit={applyAdjustment} className="grid gap-4 sm:grid-cols-[150px_140px_1fr_auto] sm:items-end">
           <div className="flex rounded-lg border border-gray-300 overflow-hidden">
             <button type="button" onClick={() => setCurrency('gold')} className={`flex-1 px-3 py-2 text-sm font-semibold inline-flex items-center justify-center gap-1 ${currency === 'gold' ? 'bg-yellow-400 text-yellow-950' : 'bg-white text-gray-600'}`}>
-              <Coins className="w-4 h-4" /> Gold
+              <GoldMark className="w-4 h-4" /> Gold
             </button>
             <button type="button" onClick={() => setCurrency('xp')} className={`flex-1 px-3 py-2 text-sm font-semibold inline-flex items-center justify-center gap-1 ${currency === 'xp' ? 'bg-blue-500 text-white' : 'bg-white text-gray-600'}`}>
               <Zap className="w-4 h-4" /> XP

@@ -23,6 +23,7 @@ import ItemCard from './ItemCard';
 import CostLine from './CostLine';
 import RewardsPanel from '../RewardsPanel';
 import IconTabs from '../../hud/IconTabs';
+import { DIAMANTE } from '../../../config/arte';
 
 const COMERCIANTE = ISO_NPC.comerciante;
 /** Prateleiras por figura (regra do pai: pouco texto). */
@@ -154,7 +155,7 @@ const Mercado: React.FC<{
                 </span>
               ))}
               <span className="mn-wallet-part" title="Esmeralda"><img src="/assets/english/ui/emerald.webp" alt="" className="mc-pixel" draggable={false} /><span className="mc-num">{village.rare.esmeralda || 0}</span></span>
-              <span className="mn-wallet-part" title="Diamante"><img src="/assets/english/ui/diamond.webp" alt="" className="mc-pixel" draggable={false} /><span className="mc-num">{village.rare.diamante || 0}</span></span>
+              <span className="mn-wallet-part" title="Diamante"><img src={DIAMANTE} alt="" className="mc-pixel" draggable={false} /><span className="mc-num">{village.rare.diamante || 0}</span></span>
             </div>
             <p className="text-sm mc-muted">Toque numa peça para provar.</p>
             <IconTabs size="sm" value={filter} onChange={(id) => { setFilter(id); setCardId(null); }} tabs={FILTERS.map((f) => ({ id: f.id, label: f.label, icon: f.icon }))} />

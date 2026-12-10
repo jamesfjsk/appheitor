@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import { defineConfig, loadEnv, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import { execSync } from 'node:child_process';
+import { labTeste } from './scripts/lab-teste';
 
 function appVersion(): string {
   const day = new Date().toISOString().slice(0, 10);
@@ -38,7 +39,7 @@ export default defineConfig(({ mode }) => {
   const version = appVersion();
   return {
     root,
-    plugins: [react(), versionJsonPlugin(version)],
+    plugins: [react(), versionJsonPlugin(version), labTeste(root)],
     optimizeDeps: {
       include: ['phaser', 'chess.js', 'js-chess-engine'],
       exclude: ['lucide-react'],

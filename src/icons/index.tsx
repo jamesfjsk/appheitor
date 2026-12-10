@@ -311,6 +311,11 @@ export function CheckMark({ className = 'w-3 h-3' }: { className?: string }) {
   );
 }
 
+/** A moeda do gold, no lugar de qualquer ícone de dinheiro. */
+export function GoldMark({ className = 'w-5 h-5' }: { className?: string }) {
+  return <img src={emojiSrc('gold')} alt="" draggable={false} className={`inline-block ${className}`} />;
+}
+
 export function FlashIcon({ name, className = 'w-5 h-5' }: IconProps) {
   if (name === 'logout') {
     return <CartoonIcon name="logout" className={className} />;

@@ -2,6 +2,7 @@
 // design/tunel-2026-12/montar-hud.cjs (hud/) e montar-fx.cjs (fx/).
 import type { TunnelQuestion } from '../../../../data/tunnel/types';
 import type { PerkId } from '../../../../services/village/tunnel';
+import { CORACAO, DIAMANTE, ESTRELA, TOCHA } from '../../../../config/arte';
 
 export const KIT = '/assets/ui/hud/';
 export const THUD = '/assets/village/tunnel/hud/';
@@ -17,14 +18,14 @@ export const SUBJECT_NAME: Record<TunnelQuestion['subject'], string> = { matemat
 
 /** Sem ícone próprio: usa a picareta dele. */
 export const PERK: Record<PerkId, { name: string; what: string; icon: string | null }> = {
-  coracao: { name: 'Coração', what: 'Mais um coração', icon: `${KIT}seal-heart.png` },
+  coracao: { name: 'Coração', what: 'Mais um coração', icon: CORACAO },
   escudo: { name: 'Escudo', what: 'Segura o próximo erro', icon: '/assets/village/tunnel/escudo.png' },
   martelo: { name: 'Golpe duplo', what: 'Seus próximos 3 golpes valem por dois', icon: null },
-  lanterna: { name: 'Tocha', what: 'Apaga uma opção errada em 4 perguntas', icon: '/assets/english/ui/torch.webp' },
-  dobro: { name: 'Estrela', what: 'Pontos em dobro no próximo nível', icon: `${KIT}seal-star.png` },
+  lanterna: { name: 'Tocha', what: 'Apaga uma opção errada em 4 perguntas', icon: TOCHA },
+  dobro: { name: 'Estrela', what: 'Pontos em dobro no próximo nível', icon: ESTRELA },
 };
 
-export const RARE_ICON = { esmeralda: '/assets/english/ui/emerald.webp', diamante: '/assets/english/ui/diamond.webp' } as const;
+export const RARE_ICON = { esmeralda: '/assets/english/ui/emerald.webp', diamante: DIAMANTE } as const;
 
 /** Onde entra a resposta: na lacuna, no "?" da conta ou da sequência, ou no fim (depois do = numa conta). */
 export function fillParts(prompt: string): [string, string] {

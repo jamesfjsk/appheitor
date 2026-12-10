@@ -14,6 +14,7 @@ import { thingSrc } from './LessonArt';
 import { Rich } from './Rich';
 import { useCount } from './TunnelHud';
 import { KIT, RARE_ICON, SUBJECT_ICON, THUD, fillParts } from './tunnelUi';
+import { AMPULHETA, ESTRELA, FEITO } from '../../../../config/arte';
 
 export const Sign: React.FC<{ children: React.ReactNode }> = ({ children }) => (
   <div className="tn-sign">
@@ -135,7 +136,7 @@ export const TunnelOver: React.FC<OverProps> = ({ run, result, saveError, toBeat
     if (result.gold > 0) loot.push({ key: 'gold', icon: thingSrc('moeda'), text: `+${result.gold}`, cls: 'is-gold', dica: `Gold dos chefes: ${BOSS_GOLD} por chefe vencido.` });
     for (const [m, n] of Object.entries(result.materials)) loot.push({ key: m, icon: MATERIAL_ICONS[m as Material], text: `+${n}`, dica: 'Material para a Ferraria e o Mercado.' });
     result.rares.forEach((r, i) => loot.push({ key: `${r}${i}`, icon: RARE_ICON[r], text: '+1', cls: 'is-rare', dica: r === 'diamante' ? 'Diamante: raro!' : 'Esmeralda: raro!' }));
-    if (result.xp > 0) loot.push({ key: 'xp', icon: `${KIT}seal-star.png`, text: `+${result.xp} XP`, cls: 'is-xp', dica: 'Experiência para subir de nível.' });
+    if (result.xp > 0) loot.push({ key: 'xp', icon: ESTRELA, text: `+${result.xp} XP`, cls: 'is-xp', dica: 'Experiência para subir de nível.' });
   }
 
   const misses = lastMisses(run.log, 3).map((m) => ({ ...m, got: run.log.lastIndexOf(m) < run.log.map((x) => x.rule === m.rule && x.ok).lastIndexOf(true) }));
@@ -164,7 +165,7 @@ export const TunnelOver: React.FC<OverProps> = ({ run, result, saveError, toBeat
           {[0, 1, 2].map((i) => (
             <span key={i}>
               <img src={`${THUD}estrela-vazia.png`} alt="" draggable={false} />
-              {i < stars && <img src={`${THUD}estrela.png`} alt="" className="is-won" draggable={false} />}
+              {i < stars && <img src={ESTRELA} alt="" className="is-won" draggable={false} />}
             </span>
           ))}
         </div>
@@ -211,7 +212,7 @@ export const TunnelOver: React.FC<OverProps> = ({ run, result, saveError, toBeat
                   }}
                 >
                   <img src={SUBJECT_ICON[m.subject]} alt="" draggable={false} />
-                  <img src={`${KIT}${m.got ? 'seal-done' : 'seal-wait'}.png`} alt="" className="is-mark" draggable={false} />
+                  <img src={m.got ? FEITO : AMPULHETA} alt="" className="is-mark" draggable={false} />
                 </button>
               ))}
             </div>

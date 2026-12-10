@@ -5,12 +5,13 @@ import TaskItem from './TaskItem';
 import { useClock } from '../../contexts/ClockContext';
 import { extraVisibleOn } from '../../services/village/schedule';
 import IconTabs from '../hud/IconTabs';
+import { TROFEU } from '../../config/arte';
 
 const MAP = '/assets/english/ui/map.webp';
 const SUN = '/assets/english/ui/sun.webp';
 const SUNSET = '/assets/english/ui/sunset.webp';
 const MOON = '/assets/english/ui/moon.webp';
-const TROPHY = '/assets/english/ui/trophy.webp';
+const TROPHY = TROFEU;
 
 const isTaskAvailableToday = (task: Task, weekday: number): boolean => {
   switch (task.frequency) {

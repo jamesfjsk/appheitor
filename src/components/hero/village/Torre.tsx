@@ -21,14 +21,15 @@ import { NPC_LABEL } from '../../../config/village';
 import { buildLine, VILLAGE_LINES } from '../../../data/villageLines';
 import ChildSheet from './ChildSheet';
 import IconTabs from '../../hud/IconTabs';
+import { CORACAO, DIAMANTE, ESTRELA, GOLD, PICARETA, RELOGIO, TOCHA, TROFEU } from '../../../config/arte';
 
 type Tab = 'conquistas' | 'vida' | 'recordes' | 'trofeus' | 'mapa' | 'historias';
 
 const TAB_ICON: Record<Tab, string> = {
-  vida: '/assets/ui/hud/seal-heart.png',
+  vida: CORACAO,
   conquistas: '/assets/ui/hud/tab-conquistas.png',
   recordes: '/assets/ui/hud/tab-recordes.png',
-  trofeus: '/assets/ui/hud/tab-trofeus.png',
+  trofeus: TROFEU,
   mapa: '/assets/english/ui/map.webp',
   historias: '/assets/english/ui/book.webp',
 };
@@ -51,14 +52,14 @@ const CATS_VIDA: Array<[string, string]> = [
 const CAT_ICON: Record<string, string> = {
   rotina: '/assets/english/ui/sun.webp',
   biblioteca: '/assets/english/ui/book.webp',
-  agenda: '/assets/english/ui/clock.webp',
+  agenda: RELOGIO,
   bau: '/assets/english/ui/chest.webp',
-  mina: '/assets/english/ui/pickaxe.webp',
+  mina: PICARETA,
   ferraria: '/assets/ui/hud/tab-forjar.png',
   obras: '/assets/ui/hud/tab-obras.png',
-  banco: '/assets/english/ui/gold.webp',
-  amizade: '/assets/ui/hud/seal-heart.png',
-  temporada: '/assets/english/ui/trophy.webp',
+  banco: GOLD,
+  amizade: CORACAO,
+  temporada: TROFEU,
   segredos: '/assets/english/ui/creeper.webp',
 };
 const CATS_JOGO: Array<[string, string]> = [
@@ -72,23 +73,23 @@ const CATS_JOGO: Array<[string, string]> = [
 
 const PIXEL: Record<string, string> = {
   map: '/assets/english/ui/map.webp',
-  torch: '/assets/english/ui/torch.webp',
+  torch: TOCHA,
   sun: '/assets/english/ui/sun.webp',
-  clock: '/assets/english/ui/clock.webp',
+  clock: RELOGIO,
   forge: '/assets/english/ui/crafting.webp',
   home: '/assets/char/doll/hero-face.png',
-  pickaxe: '/assets/english/ui/pickaxe.webp',
+  pickaxe: PICARETA,
   helmet: '/assets/english/ui/base/i_helmet.webp',
   book: '/assets/english/ui/book.webp',
   chest: '/assets/english/ui/chest.webp',
-  star: '/assets/english/ui/star.webp',
-  trophy: '/assets/english/ui/trophy.webp',
-  gold: '/assets/english/ui/gold.webp',
-  heart: '/assets/english/ui/star.webp',
+  star: ESTRELA,
+  trophy: TROFEU,
+  gold: GOLD,
+  heart: ESTRELA,
   emerald: '/assets/english/ui/emerald.webp',
-  diamond: '/assets/english/ui/diamond.webp',
+  diamond: DIAMANTE,
   moon: '/assets/english/ui/moon.webp',
-  crown: '/assets/english/ui/trophy.webp',
+  crown: TROFEU,
 };
 
 const TIER_FRAME: Record<GameAchievement['tier'], ItemRarity> = {
@@ -99,7 +100,7 @@ const TIER_FRAME: Record<GameAchievement['tier'], ItemRarity> = {
 };
 
 function achIcon(icon: string): string {
-  return PIXEL[icon] || '/assets/english/ui/star.webp';
+  return PIXEL[icon] || ESTRELA;
 }
 
 function shortDay(iso: string): string {

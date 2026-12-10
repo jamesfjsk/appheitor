@@ -23,33 +23,33 @@ const MAS = rows('mas ou mais', 1, [
 ]);
 
 // ---------- escrita ----------
-/** `own` = motivo só daquele erro, quando a regra da palavra não explica o que ele fez. */
-const spell = (s: string, right: string, wrong: [string, string], why: string, d: 1 | 2 | 3 | 4 = 1, own: Record<string, string> = {}): Row =>
-  [s, right, wrong.map((w) => [w, own[w] ?? `Quase! ${why}`] as [string, string]), why, d];
+/** Cada grafia errada tem a frase do erro dela. Sem "Quase!" no lugar. */
+const spell = (s: string, right: string, wrong: [[string, string], [string, string]], why: string, d: 1 | 2 | 3 | 4 = 1): Row =>
+  [s, right, wrong, why, d];
 const ORTO = rows('como se escreve', 1, [
-  spell('O ___ fez um ninho na árvore.', 'pássaro', ['pásaro', 'páçaro'], 'Entre duas vogais, o som forte de S se escreve com SS: pássaro.'),
-  spell('A ___ comeu as folhas mais altas.', 'girafa', ['jirafa', 'guirafa'], 'Antes de E e I, o G já tem som de J: girafa, gelo.', 1, { guirafa: 'GUI tem o som de "guitarra". Para o som de "gi" é só G: girafa.' }),
-  spell('Guardei o lanche na ___.', 'mochila', ['moxila', 'mossila'], 'Mochila se escreve com CH, como "chave" e "chuva".'),
-  spell('Dormi abraçado no ___.', 'travesseiro', ['traveseiro', 'travisseiro'], 'Entre duas vogais, o som forte de S se escreve com SS: travesseiro.', 2, { travisseiro: 'A gente fala com I, mas escreve com E: travesseiro.' }),
-  spell('Fiz uma ___ sobre morcegos.', 'pesquisa', ['pesquiza', 'pisquisa'], 'S entre duas vogais tem som de Z: pesquisa, casa, mesa.', 2, { pisquisa: 'A gente fala com I, mas escreve com E: pesquisa.' }),
-  spell('O mineiro cavou com a ___.', 'enxada', ['enchada', 'ensada'], 'Depois de EN, quase sempre vem X: enxada, enxame, enxugar.', 3, { ensada: 'Assim teria som de S, como "ensino". O som de CH aqui se escreve com X: enxada.' }),
-  spell('A ___ foi longa, dormi no carro.', 'viagem', ['viajem', 'viaje'], 'O passeio é "viagem", com G. Com J é só o verbo: "que eles viajem".', 4, { viaje: '"Viaje" é do verbo: "quero que ele viaje". O passeio é a viagem.' }),
-  spell('A ___ dela é enorme: ajuda todo mundo.', 'gentileza', ['gentilesa', 'jentileza'], 'Nome que vem de um jeito de ser termina em -EZA: gentil, gentileza.', 3, { jentileza: 'A palavra vem de "gentil", com G: gentileza.' }),
-  spell('Nadamos a tarde inteira na ___.', 'piscina', ['picina', 'pissina'], 'Piscina tem SC, como "nascer" e "crescer".', 2),
-  spell('Bebi leite na ___.', 'tigela', ['tijela', 'tiguela'], 'Antes de E e I, o G já tem som de J: tigela, gelo.', 3, { tiguela: 'GUE tem o som de "guerra". Para o som de "ge" é só G: tigela.' }),
-  spell('O lutador fez um ___ difícil.', 'exercício', ['ezercício', 'exersício'], 'Exercício tem X com som de Z e depois C: e-xer-cí-cio.', 3),
-  spell('O bolo leva duas xícaras de ___.', 'açúcar', ['assúcar', 'açucar'], 'Açúcar tem Ç e acento no U.', 2),
-  spell('Hoje bateu uma ___ de levantar.', 'preguiça', ['preguissa', 'priguiça'], 'Preguiça termina em -iça, como "justiça".', 2, { priguiça: 'A gente fala com I, mas escreve com E: preguiça.' }),
-  spell('O chocolate está bem ___.', 'quente', ['quenti', 'qente'], 'A gente fala "quenti", mas no fim se escreve com E: quente.', 1, { qente: 'O Q nunca anda sozinho: depois dele vem sempre o U: quente.' }),
-  spell('O time jogou ___ bem ontem.', 'muito', ['muinto', 'mutio'], 'O som parece ter N, mas não se escreve: muito.', 1, { mutio: 'As letras trocaram de lugar. Fale devagar: mui-to.' }),
-  spell('O sol vai ___ às seis horas.', 'nascer', ['nacer', 'nasser'], 'Nascer se escreve com SC, como "crescer" e "descer".', 2),
+  spell('O ___ fez um ninho na árvore.', 'pássaro', [['pásaro', 'Faltou um S. Entre duas vogais, o som forte de S se escreve com SS: pássaro.'], ['páçaro', 'Ç não faz esse som aqui. Entre duas vogais, o S forte se escreve com SS: pássaro.']], 'Entre duas vogais, o som forte de S se escreve com SS: pássaro.'),
+  spell('A ___ comeu as folhas mais altas.', 'girafa', [['jirafa', 'Antes de I, o G já tem som de J. Não precisa trocar por J: girafa.'], ['guirafa', 'GUI tem o som de "guitarra". Para o som de "gi" é só G: girafa.']], 'Antes de E e I, o G já tem som de J: girafa, gelo.'),
+  spell('Guardei o lanche na ___.', 'mochila', [['moxila', 'X não é o som de CH aqui. Mochila se escreve como "chave": mochila.'], ['mossila', 'SS não é o som de CH. Mochila se escreve como "chuva": mochila.']], 'Mochila se escreve com CH, como "chave" e "chuva".'),
+  spell('Dormi abraçado no ___.', 'travesseiro', [['traveseiro', 'Faltou um S. Entre duas vogais, o som forte de S se escreve com SS: travesseiro.'], ['travisseiro', 'A gente fala com I, mas escreve com E: travesseiro.']], 'Entre duas vogais, o som forte de S se escreve com SS: travesseiro.', 2),
+  spell('Fiz uma ___ sobre morcegos.', 'pesquisa', [['pesquiza', 'Z não entra aqui. S entre duas vogais já tem som de Z: pesquisa.'], ['pisquisa', 'A gente fala com I, mas escreve com E: pesquisa.']], 'S entre duas vogais tem som de Z: pesquisa, casa, mesa.', 2),
+  spell('O mineiro cavou com a ___.', 'enxada', [['enchada', 'CH depois de EN quase não aparece. O som de CH aqui se escreve com X: enxada.'], ['ensada', 'Assim teria som de S, como "ensino". O som de CH aqui se escreve com X: enxada.']], 'Depois de EN, quase sempre vem X: enxada, enxame, enxugar.', 3),
+  spell('A ___ foi longa, dormi no carro.', 'viagem', [['viajem', 'Com J é o verbo: "que eles viajem". O passeio é a viagem, com G.'], ['viaje', '"Viaje" é do verbo: "quero que ele viaje". O passeio é a viagem.']], 'O passeio é "viagem", com G. Com J é só o verbo: "que eles viajem".', 4),
+  spell('A ___ dela é enorme: ajuda todo mundo.', 'gentileza', [['gentilesa', 'S não fecha essa palavra. Nome de um jeito de ser termina em -EZA: gentileza.'], ['jentileza', 'A palavra vem de "gentil", com G: gentileza.']], 'Nome que vem de um jeito de ser termina em -EZA: gentil, gentileza.', 3),
+  spell('Nadamos a tarde inteira na ___.', 'piscina', [['picina', 'Faltou o S. Piscina tem SC, como "nascer".'], ['pissina', 'SS não é o caso. Piscina tem SC, como "crescer".']], 'Piscina tem SC, como "nascer" e "crescer".', 2),
+  spell('Bebi leite na ___.', 'tigela', [['tijela', 'Antes de E, o G já tem som de J. Não precisa trocar por J: tigela.'], ['tiguela', 'GUE tem o som de "guerra". Para o som de "ge" é só G: tigela.']], 'Antes de E e I, o G já tem som de J: tigela, gelo.', 3),
+  spell('O lutador fez um ___ difícil.', 'exercício', [['ezercício', 'No começo é X, com som de Z, não Z: exercício.'], ['exersício', 'Depois do X vem C, não S: e-xer-cí-cio.']], 'Exercício tem X com som de Z e depois C: e-xer-cí-cio.', 3),
+  spell('O bolo leva duas xícaras de ___.', 'açúcar', [['assúcar', 'SS não leva acento. Açúcar começa com Ç e tem acento no U.'], ['açucar', 'Faltou o acento no U. Açúcar tem Ç e acento: açúcar.']], 'Açúcar tem Ç e acento no U.', 2),
+  spell('Hoje bateu uma ___ de levantar.', 'preguiça', [['preguissa', 'SS não fecha essa palavra. Preguiça termina em -iça, como "justiça".'], ['priguiça', 'A gente fala com I, mas escreve com E: preguiça.']], 'Preguiça termina em -iça, como "justiça".', 2),
+  spell('O chocolate está bem ___.', 'quente', [['quenti', 'A gente fala "quenti", mas no fim se escreve com E: quente.'], ['qente', 'O Q nunca anda sozinho: depois dele vem sempre o U: quente.']], 'A gente fala "quenti", mas no fim se escreve com E: quente.'),
+  spell('O time jogou ___ bem ontem.', 'muito', [['muinto', 'O N não se escreve. O som parece ter N, mas a palavra é muito.'], ['mutio', 'As letras trocaram de lugar. Fale devagar: mui-to.']], 'O som parece ter N, mas não se escreve: muito.'),
+  spell('O sol vai ___ às seis horas.', 'nascer', [['nacer', 'Faltou o S. Nascer se escreve com SC, como "crescer".'], ['nasser', 'SS não é o caso. Nascer se escreve com SC, como "descer".']], 'Nascer se escreve com SC, como "crescer" e "descer".', 2),
 ]);
 
 // ---------- por que / porque ----------
 const PQ = rows('por que ou porque', 3, [
   ['___ você chegou tarde?', 'Por que', [['Porque', '"Porque" junto é resposta. Aqui é pergunta: por que, separado.'], ['Porquê', '"Porquê" com acento é nome: "o porquê". Na pergunta é por que.']], 'Pergunta: "por que", separado.'],
   ['Cheguei tarde ___ choveu.', 'porque', [['por que', '"Por que" separado é de pergunta. Aqui é a resposta: porque.'], ['por quê', '"Por quê" vem no fim da pergunta. Aqui é a resposta: porque.']], 'Resposta: "porque", junto.'],
-  ['Você está rindo ___?', 'por quê', [['porque', '"Porque" junto é resposta. No fim da pergunta é por quê.'], ['por que', 'Quase! Encostado no ponto de interrogação ele ganha acento: por quê.']], 'No fim da pergunta, ganha acento: "por quê".', 4],
+  ['Você está rindo ___?', 'por quê', [['porque', '"Porque" junto é resposta. No fim da pergunta é por quê.'], ['por que', 'Encostado no ponto de interrogação ele ganha acento: por quê.']], 'No fim da pergunta, ganha acento: "por quê".', 4],
   ['Não sei o ___ da briga.', 'porquê', [['por que', 'Depois de "o" ele vira nome: o porquê, junto e com acento.'], ['porque', 'Depois de "o" ele vira nome e ganha acento: o porquê.']], 'Com "o" na frente vira nome: "o porquê".', 5],
   ['O bicho fugiu ___ teve medo da luz.', 'porque', [['por que', '"Por que" separado é de pergunta. Aqui explica: porque.'], ['porquê', '"Porquê" com acento é nome: "o porquê". Aqui explica: porque.']], 'Explica o motivo: "porque", junto.'],
 ]);
@@ -60,9 +60,9 @@ const CONC = rows('combinar o verbo', 2, [
   ['Os mineiros ___ cedo ontem.', 'chegaram', [['chegou', '"Chegou" é para um. São vários mineiros: chegaram.'], ['chegarão', '"Chegarão" ainda vai acontecer. A frase diz ontem: chegaram.']], 'São vários, e foi ontem: chegaram.', 2],
   ['Nós ___ ao mercado ontem.', 'fomos', [['foi', '"Foi" combina com "a gente". Com "nós" é fomos.'], ['vamos', '"Vamos" ainda vai acontecer. A frase diz ontem: fomos.']], 'Com "nós", ontem: fomos.', 1],
   ['A gente ___ jogar bola agora.', 'vai', [['vamos', '"Vamos" combina com "nós". Com "a gente" é vai.'], ['vão', '"Vão" combina com "eles". Com "a gente" é vai.']], '"A gente" combina como "ele": a gente vai.', 2],
-  ['As pedras ___ do teto.', 'caíram', [['caiu', '"Caiu" é para uma. São várias pedras: caíram.'], ['cairão', '"Cairão" ainda vai acontecer. Para o que já foi: caíram.']], 'São várias e já aconteceu: caíram.', 3],
+  ['Ontem as pedras ___ do teto.', 'caíram', [['caiu', '"Caiu" é para uma. São várias pedras: caíram.'], ['cairão', '"Cairão" ainda vai acontecer. A frase diz ontem: caíram.']], 'São várias, e foi ontem: caíram.', 3],
   ['Eu e meu pai ___ um bolo.', 'fizemos', [['fiz', '"Fiz" é só eu. Eu e meu pai somos nós: fizemos.'], ['fizeram', '"Fizeram" é eles. Como eu também fiz, é nós: fizemos.']], 'Eu + outra pessoa = nós: fizemos.', 3],
-  ['O cardume ___ para o fundo.', 'nadou', [['nadaram', 'São muitos peixes, mas "cardume" é uma palavra só: nadou.'], ['nadarão', 'São muitos peixes, mas "cardume" é uma palavra só: nadou.']], '"Cardume" é uma palavra só: nadou.', 4],
+  ['Ontem o cardume ___ para o fundo.', 'nadou', [['nadaram', 'São muitos peixes, mas "cardume" é uma palavra só: nadou.'], ['nadarão', '"Nadarão" ainda vai acontecer. A frase diz ontem: nadou.']], 'São muitos peixes, mas "cardume" é uma só, e foi ontem: nadou.', 4],
 ]);
 
 // ---------- -ram / -rão ----------
@@ -105,16 +105,16 @@ const AO = rows('plural de -ão', 3, [
 AO[1].wrong[1][1] = '"Mães" são as mamães. Mais de uma mão: mãos.';
 
 // ---------- sentido na frase ----------
-const sin = (s: string, right: string, wrong: [string, string], why: string, d: 1 | 2 | 3 | 4 = 2): Row => [s, right, wrong.map((w) => [w, `Leia de novo trocando a palavra por "${w}": muda o que a frase conta. ${why}`] as [string, string]), why, d];
+const sin = (s: string, right: string, wrong: [[string, string], [string, string]], why: string, d: 1 | 2 | 3 | 4 = 2): Row => [s, right, wrong, why, d];
 const SIN = rows('o que a palavra quer dizer', 2, [
-  sin('"O caminho era estreito: só passava um por vez." Estreito é…', 'apertado', ['comprido', 'escuro'], 'Só passava um por vez, então era apertado.'),
-  sin('"O golem ficou furioso e bateu o pé." Furioso é…', 'muito bravo', ['muito triste', 'muito cansado'], 'Quem bate o pé assim está muito bravo.', 1),
-  sin('"Essa flor é rara: só achei uma em dez anos." Rara é…', 'difícil de achar', ['muito bonita', 'muito pequena'], 'Só uma em dez anos: difícil de achar.'),
-  sin('"Ele foi generoso e dividiu o lanche." Generoso é quem…', 'gosta de dividir', ['tem muita fome', 'come depressa'], 'Ele dividiu o lanche: é quem gosta de dividir.'),
-  sin('"A ponte era frágil e balançava com o vento." Frágil é…', 'fácil de quebrar', ['muito alta', 'bem comprida'], 'Balança até com o vento: é fácil de quebrar.'),
-  sin('"O macaco, ágil, pulou de galho em galho." Ágil é…', 'rápido e leve', ['faminto', 'distraído'], 'Pular de galho em galho pede um corpo rápido e leve.', 3),
-  sin('"Ela hesitou antes de pular." Hesitar é…', 'parar em dúvida', ['correr mais', 'gritar alto'], 'Antes de pular ela parou, em dúvida.', 4),
-  sin('"A água estava turva, não dava para ver o fundo." Turva é…', 'suja, sem clareza', ['muito gelada', 'bem funda'], 'Não dava para ver o fundo: a água não estava clara.', 4),
+  sin('"O caminho era estreito: só passava um por vez." Estreito é…', 'apertado', [['comprido', '"Comprido" fala do tamanho. A frase diz que só cabia um.'], ['escuro', '"Escuro" é falta de luz. A frase diz que só cabia um.']], 'Só passava um por vez, então era apertado.'),
+  sin('"O golem ficou furioso e bateu o pé." Furioso é…', 'muito bravo', [['muito triste', 'Bater o pé não é tristeza. É raiva.'], ['muito cansado', 'Cansaço não faz bater o pé. É raiva.']], 'Quem bate o pé assim está muito bravo.', 1),
+  sin('"Essa flor é rara: só achei uma em dez anos." Rara é…', 'difícil de achar', [['muito bonita', '"Bonita" não entra na conta. Uma em dez anos é difícil de encontrar.'], ['muito pequena', '"Pequena" é o tamanho. Uma em dez anos é difícil de encontrar.']], 'Só uma em dez anos: difícil de achar.'),
+  sin('"Ele foi generoso e dividiu o lanche." Generoso é quem…', 'gosta de dividir', [['tem muita fome', 'Quem tem fome guarda o lanche. Ele deu o dele.'], ['come depressa', 'Comer depressa não é dar o lanche para os outros.']], 'Ele dividiu o lanche: é quem gosta de dividir.'),
+  sin('"A ponte era frágil e balançava com o vento." Frágil é…', 'fácil de quebrar', [['muito alta', 'Altura não faz a ponte balançar. Ela quebra fácil.'], ['bem comprida', 'O comprimento não faz a ponte balançar no vento.']], 'Balança até com o vento: é fácil de quebrar.'),
+  sin('"O macaco, ágil, pulou de galho em galho." Ágil é…', 'rápido e leve', [['faminto', 'Fome não ajuda a acertar o galho. O corpo precisa ser rápido e leve.'], ['distraído', 'Quem está distraído erra o galho. O pulo pede um corpo rápido e leve.']], 'Pular de galho em galho pede um corpo rápido e leve.', 3),
+  sin('"Ela hesitou antes de pular." Hesitar é…', 'parar em dúvida', [['correr mais', 'Ela parou antes do pulo. Não saiu correndo.'], ['gritar alto', 'A frase não fala de grito. Ela parou sem decidir.']], 'Antes de pular ela parou, em dúvida.', 4),
+  sin('"A água estava turva, não dava para ver o fundo." Turva é…', 'suja, sem clareza', [['muito gelada', 'Água gelada ainda pode ser clara. Aqui o fundo sumiu.'], ['bem funda', 'O fundo some pela sujeira, não por ser fundo.']], 'Não dava para ver o fundo: a água não estava clara.', 4),
 ]);
 
 // ---------- ler o que não está escrito ----------

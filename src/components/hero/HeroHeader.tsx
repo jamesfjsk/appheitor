@@ -12,10 +12,10 @@ import { UserProgress } from '../../types';
 import { useSound } from '../../contexts/SoundContext';
 import { useClock } from '../../contexts/ClockContext';
 import { calculateLevelSystem } from '../../utils/levelSystem';
+import { GOLD, TOCHA } from '../../config/arte';
 
 const HUD = '/assets/ui/hud';
-const TORCH = '/assets/english/ui/torch.webp';
-const GOLD = '/assets/english/ui/gold.webp';
+const TORCH = TOCHA;
 const SUN = '/assets/english/ui/sun.webp';
 const SUNSET = '/assets/english/ui/sunset.webp';
 const MOON = '/assets/english/ui/moon.webp';

@@ -1,6 +1,6 @@
 # Nível por criança
 
-Plano de 10/12/2026. Pedido do pai: em pouco tempo de jogo ter o perfil completo do nível de cada criança, testar esse nível sempre, manter o desafio na medida e usar a IA para o conteúdo não acabar nem se repetir. Completa `docs/AVALIACAO_MENSAL.md` (a Expedição) e `docs/APRENDER_A_APRENDER.md` (escada de ajuda e Estante única). **Nada daqui está no código ainda.**
+Plano de 10/12/2026. Pedido do pai: em pouco tempo de jogo ter o perfil completo do nível de cada criança, testar esse nível sempre, manter o desafio na medida e usar a IA para o conteúdo não acabar nem se repetir. Completa `docs/AVALIACAO_MENSAL.md` (a Expedição) e `docs/APRENDER_A_APRENDER.md` (escada de ajuda e Estante única). **No código, ainda sem publicar:** só o registro único de respostas (`src/services/answers/`, coleção `answerLog`), ligado ao Túnel e à prova. O cálculo do nível ainda não existe.
 
 ## 1. O que existe hoje
 

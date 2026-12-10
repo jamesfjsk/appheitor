@@ -54,8 +54,8 @@ import {
 } from '../../../services/bookService';
 import { speakProvaVerdict, stopProvaVoice } from '../../../services/quiz/provaSpeak';
 import ChildSheet from './ChildSheet';
+import { GOLD } from '../../../config/arte';
 
-const GOLD = '/assets/english/ui/gold.webp';
 const SPINE_COLORS = ['#7a4a2b', '#2f5d8a', '#8a2f3c', '#3d6b3a', '#6b4a8a', '#8a6b2f', '#2f7a7a', '#5a5a5a'];
 const FACES: Array<{ label: (typeof LIKED_LABELS)[number]; glyph: string }> = [
   { label: 'Não gostei', glyph: '😕' },

@@ -59,8 +59,8 @@ export function vizFor(q: Pick<TunnelQuestion, 'viz' | 'rule' | 'prompt' | 'opti
     case 'palavras de pergunta':
       return pairs([['lugar', 'where'], ['pessoa', 'who'], ['tempo', 'when'], ['coisa', 'what'], ['motivo', 'why'], ['idade, jeito', 'how'], ['quantos', 'many']].filter(([, b]) => b !== 'many' || right === 'many').slice(-6) as Pair[], right);
     case 'agora: is + -ing': {
-      const third = wrong.find((w) => w.endsWith('s')) ?? wrong[0] ?? '';
-      return { k: 'pairs', rows: [['todo dia', third], ['agora', right]], hit: 1, steps: [] };
+      const base = wrong.find((w) => !w.endsWith('ing') && !w.endsWith('s')) ?? wrong[0] ?? '';
+      return { k: 'pairs', rows: [['sem o -ing', base], ['agora', right]], hit: 1, steps: [] };
     }
     case 'todo dia: he plays':
       return { k: 'pairs', rows: [['I · you · we · they', wrong[0] && q.options.find((o) => o.trap?.startsWith('Com he'))?.text || wrong[0] || ''], ['he · she · it', right]], hit: 1, steps: [] };

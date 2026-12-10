@@ -12,12 +12,13 @@ import { occurrencesBetween } from '../../services/village/agenda';
 import { getTodayBrazil } from '../../utils/clock';
 import { format, startOfMonth, endOfMonth, eachDayOfInterval, getDay, addMonths, subMonths } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
+import { ESTRELA, RELOGIO, TOCHA } from '../../config/arte';
 
-const CLOCK = '/assets/english/ui/clock.webp';
-const TORCH = '/assets/english/ui/torch.webp';
+const CLOCK = RELOGIO;
+const TORCH = TOCHA;
 const MAP = '/assets/english/ui/map.webp';
 const BOOK = '/assets/english/ui/book.webp';
-const STAR = '/assets/english/ui/star.webp';
+const STAR = ESTRELA;
 const SWORD = '/assets/english/ui/sword.webp';
 const APPLE = '/assets/english/ui/apple.webp';
 

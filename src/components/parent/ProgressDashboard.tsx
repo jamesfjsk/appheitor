@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { motion } from 'framer-motion';
-import { TrendingUp, Target, Award, Calendar, Gift, Clock, CheckCircle, AlertTriangle, Coins } from 'lucide-react';
+import { TrendingUp, Target, Award, Calendar, Gift, Clock, CheckCircle, AlertTriangle } from 'lucide-react';
+import { GoldMark } from '../../icons';
 import { Task, UserProgress } from '../../types';
 import { useData } from '../../contexts/DataContext';
 import { useAuth } from '../../contexts/AuthContext';
@@ -107,7 +108,7 @@ const ProgressDashboard: React.FC<ProgressDashboardProps> = ({ tasks, progress }
     {
       title: 'Gold Disponível',
       value: progress.availableGold || 0,
-      icon: Coins,
+      icon: GoldMark,
       color: 'bg-amber-500',
       change: `${progress.totalGoldEarned || 0} ganhos no total`
     },

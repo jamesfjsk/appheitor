@@ -2,8 +2,9 @@ import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Play, Pause, RotateCcw, X, Settings } from 'lucide-react';
 import { useSound } from '../../contexts/SoundContext';
+import { RELOGIO } from '../../config/arte';
 
-const CLOCK = '/assets/english/ui/clock.webp';
+const CLOCK = RELOGIO;
 
 interface FlashTimerProps {
   isOpen: boolean;

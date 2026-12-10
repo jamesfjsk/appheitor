@@ -1,0 +1,180 @@
+{
+  "modelos": {
+    "openai": "gpt-image-2.6-sunburst",
+    "qualidade": "high"
+  },
+  "paleta": [
+    "#060606",
+    "#1e120e",
+    "#26221e",
+    "#362e3a",
+    "#464242",
+    "#66626a",
+    "#8a8686",
+    "#aeaeb2",
+    "#d2d2d6",
+    "#eaf6f6",
+    "#4a8a7e",
+    "#5ef2f2",
+    "#16426a",
+    "#2a5a86",
+    "#2676b2",
+    "#5e829a",
+    "#82a2b2",
+    "#42b2ee",
+    "#5ec6ee",
+    "#aad2ea",
+    "#0e2646",
+    "#26267a",
+    "#4e42ae",
+    "#2e56be",
+    "#120a1a",
+    "#4e3a56",
+    "#562e6e",
+    "#76429a",
+    "#923ed6",
+    "#2e162a",
+    "#96566e",
+    "#ea5aca",
+    "#feaee6",
+    "#3e1a1a",
+    "#62322e",
+    "#76221e",
+    "#a83418",
+    "#aa3226",
+    "#b73a1b",
+    "#b83b1c",
+    "#d63e3a",
+    "#e68a76",
+    "#422a16",
+    "#5b250a",
+    "#5a361a",
+    "#764222",
+    "#7a5626",
+    "#8e4e2e",
+    "#966226",
+    "#ba6e3e",
+    "#d26b33",
+    "#ea6e32",
+    "#d68e2a",
+    "#f6b696",
+    "#624b21",
+    "#5e5646",
+    "#655b41",
+    "#787051",
+    "#7e7256",
+    "#9e7a46",
+    "#a27a35",
+    "#8b8460",
+    "#b67e2a",
+    "#a29276",
+    "#bd8b42",
+    "#a8997a",
+    "#c69348",
+    "#c69652",
+    "#ce9b4f",
+    "#bfac8d",
+    "#c2b692",
+    "#eaae2a",
+    "#eaba6a",
+    "#f2d28e",
+    "#f6d646",
+    "#eeeac6",
+    "#323a22",
+    "#1a461a",
+    "#2a5e22",
+    "#4e5622",
+    "#3e7626",
+    "#447917",
+    "#66762e",
+    "#55881c",
+    "#568e2e",
+    "#5f9121",
+    "#699b26",
+    "#72a232",
+    "#8e9a4a",
+    "#7aa92f",
+    "#82ba3a",
+    "#a6c256",
+    "#d6e69a",
+    "#0e2a16",
+    "#164a3e",
+    "#266a5a"
+  ],
+  "estilo": "Authentic hand-placed 16-bit pixel art, crisp square pixels on one uniform grid, dark outline, flat clean color clusters with 3 to 4 tones per material, light from the top left. No blur, no anti-aliasing, no gradients, no glow, no text, no watermark.",
+  "classes": {
+    "personagem": {
+      "tamanhos": [
+        [
+          64,
+          64
+        ],
+        [
+          92,
+          92
+        ],
+        [
+          108,
+          108
+        ]
+      ],
+      "maxCores": 64,
+      "fundo": "transparente"
+    },
+    "construcao": {
+      "tamanhos": [
+        [
+          96,
+          96
+        ],
+        [
+          128,
+          128
+        ]
+      ],
+      "maxCores": 64,
+      "fundo": "transparente"
+    },
+    "item": {
+      "tamanhos": [
+        [
+          32,
+          32
+        ],
+        [
+          48,
+          48
+        ],
+        [
+          64,
+          64
+        ]
+      ],
+      "maxCores": 32,
+      "fundo": "transparente"
+    },
+    "hud": {
+      "maxCores": 64,
+      "fundo": "transparente"
+    },
+    "cenario": {
+      "tamanhos": [
+        [
+          1280,
+          640
+        ],
+        [
+          512,
+          288
+        ]
+      ],
+      "maxCores": 96,
+      "fundo": "cheio",
+      "ruidoMax": 0.08
+    }
+  },
+  "limites": {
+    "pecasSoltas": 0,
+    "ruidoMax": 0.16
+  }
+}

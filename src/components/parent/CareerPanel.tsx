@@ -1,5 +1,5 @@
 // Painel do pai: carreira Engenheiro da Vila (CONTRATOS_E_CARREIRAS.md §12). Tailwind branco e azul.
-// A aprovação dos treinos é na aba Encomendas (Conferir). O CareerSync abre os treinos seguintes.
+// A aprovação dos treinos é na aba Encomendas (Conferir). Os treinos já nascem todos: entregar um abre o próximo na bancada dele, sem esperar a aprovação.
 import React, { useEffect, useRef, useState } from 'react';
 import toast from 'react-hot-toast';
 import { useAuth } from '../../contexts/AuthContext';
@@ -32,7 +32,7 @@ const STATUS_NAME: Record<string, string> = {
   approved: 'feito',
 };
 
-/** Fica montado no painel: depois de cada aprovação, recalcula a carreira e abre o treino seguinte. */
+/** Fica montado no painel: depois de cada aprovação, recalcula a carreira. */
 export const CareerSync: React.FC = () => {
   const { childUid } = useAuth();
   const [career, setCareer] = useState<CareerState | null>(null);
@@ -88,8 +88,8 @@ const CareerPanel: React.FC = () => {
       <div className="bg-white rounded-2xl border border-gray-200 p-6 space-y-3">
         <h3 className="text-lg font-bold text-gray-900">Engenheiro da Vila</h3>
         <p className="text-sm text-gray-600">
-          A carreira do micro:bit. Ao começar, nasce o Laboratório no lote ao lado do Sábio e abre o treino 1. Cada treino que você
-          aprovar (aba Encomendas) libera os próximos. Treino paga XP e 1 redstone, nunca gold.
+          A carreira do micro:bit. Ao começar, nasce o Laboratório no lote ao lado do Sábio e abre o treino 1. Cada treino que ele
+          entregar abre o próximo, e você aprova na aba Encomendas. Treino paga XP e 1 redstone, nunca gold.
         </p>
         <button
           type="button"

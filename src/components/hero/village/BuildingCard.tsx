@@ -71,7 +71,8 @@ const BuildingCard: React.FC<Props> = ({
   const sealed = maxLive <= 0;
   const atCap = !sealed && level >= maxLive;
   const stageHold = atCap && maxLive < BUILDING_MAX_LEVEL;
-  const stageLine = 'Ainda em obra.';
+  // obra de um nível só já está pronta: dizer "ainda em obra" fazia parecer que ela não abre
+  const finished = stageHold && maxLive <= 1;
   const cracked = visibleCracks(village.cracks).includes(id);
 
   const actionLabel = level === 0 ? 'Construir' : `Melhorar · nível ${info.nextLevel}`;
@@ -84,11 +85,7 @@ const BuildingCard: React.FC<Props> = ({
           ? 'Precisa do Armazém nível 1'
           : 'Precisa de Fornalha e Armazém nível 1'
       : null;
-  const btnLabel = stageHold
-    ? 'Ainda em obra'
-    : atCap
-      ? 'Nível máximo'
-      : lockLabel || actionLabel;
+  const btnLabel = lockLabel || actionLabel;
 
   const build = async () => {
     if (!childUid || !info.ok || cracked) return;
@@ -324,17 +321,12 @@ const BuildingCard: React.FC<Props> = ({
           </section>
           )}
 
-          <section>
-            <p className="mc-lbl mb-1">{sealed || stageHold ? 'Quando abre' : level <= 0 ? 'Quando construir' : 'Próximo nível'}</p>
+          {!finished && <section>
+            <p className="mc-lbl mb-1">{sealed ? 'Quando abre' : level <= 0 ? 'Quando construir' : 'Próximo nível'}</p>
             {sealed ? (
               <p className="text-sm">{lockLabel?.startsWith('Precisa') ? lockLabel : 'Ainda em obra.'}</p>
             ) : stageHold ? (
-              <div className="space-y-2">
-                <p className="text-sm">{stageLine}</p>
-                <button type="button" disabled className="mc-btn mc-btn-dark w-full min-h-[48px] px-4 font-bold">
-                  {btnLabel}
-                </button>
-              </div>
+              <p className="text-sm">O nível {maxLive + 1} ainda não chegou.</p>
             ) : atCap ? (
               <p className="text-sm">Nível máximo.</p>
             ) : (
@@ -371,7 +363,7 @@ const BuildingCard: React.FC<Props> = ({
                 </div>
               </div>
             )}
-          </section>
+          </section>}
 
           {id === 'fornalha' && (
             <>

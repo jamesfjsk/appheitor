@@ -20,6 +20,7 @@ import {
 } from '../../../../config/englishBase';
 import { buildXp } from '../../../../config/englishRewards';
 import { baseLevelOf, canBuild } from '../../../../services/englishBaseService';
+import { TOCHA } from '../../../../config/arte';
 
 interface Props {
   base: BaseDoc;
@@ -30,7 +31,7 @@ interface Props {
   onOpenBoard: () => void;
 }
 
-const TORCH_ICON = '/assets/english/ui/torch.webp';
+const TORCH_ICON = TOCHA;
 const MAX_TORCHES = 14;
 
 /** Subida em 3 quadros (steps) da construção recém-erguida; index.css não é tocado aqui */

@@ -135,7 +135,7 @@ test('incomeBucket com todas as fontes', () => {
     expect(group).toBe(INCOME_GROUP[source as keyof typeof INCOME_GROUP]);
     if (life.includes(source)) expect(group).toBe('life');
     else if (play.includes(source)) expect(group).toBe('play');
-    else if (source === 'assignment') expect(group).toBe('assignment');
+    else if (source === 'assignment' || source === 'salary') expect(group).toBe('assignment');
     else expect(group).toBe('aside');
   }
   expect(incomeBucket('assignment')).toBe('assignment');

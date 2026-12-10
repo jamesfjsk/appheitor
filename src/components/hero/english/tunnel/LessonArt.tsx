@@ -4,11 +4,12 @@
 // TunnelLesson. `step` = momento da conta; `done` = a resposta já pode aparecer.
 // ========================================
 
+import { DIAMANTE, GOLD as GOLD_SRC } from '../../../../config/arte';
 import React from 'react';
 import type { TunnelViz } from '../../../../data/tunnel/types';
 
 const OBJ = '/assets/village/tunnel/fx/obj-';
-export const thingSrc = (name: string): string => `${OBJ}${name}.png`;
+export const thingSrc = (name: string): string => (name === 'moeda' ? GOLD_SRC : name === 'gema' ? DIAMANTE : `${OBJ}${name}.png`);
 
 const GOLD = '#ffd83d';
 const GREEN = '#8ff07a';

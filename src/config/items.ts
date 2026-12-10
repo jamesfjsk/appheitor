@@ -11,6 +11,7 @@ import {
   cosmeticHasSprite,
 } from './village';
 import { MATERIAL_ICONS, MATERIAL_LABELS } from './englishBase';
+import { DIAMANTE } from './arte';
 
 /** Raridade: nome, cor (moldura, nome no tooltip) e ordem. Uma tabela só para Mercado, Ferraria, Mochila e Torre. */
 export const RARITY: Record<ItemRarity, { label: string; color: string; glow: string; order: number }> = {
@@ -149,7 +150,7 @@ export const ITEMS: Item[] = [
     id: 'diamante',
     name: 'Diamante',
     kind: 'rare',
-    icon: '/assets/english/ui/diamond.webp',
+    icon: DIAMANTE,
     rarity: 'lendario',
     description: 'Raro de marco: patentes e Baú das tochas.',
     source: 'patente',

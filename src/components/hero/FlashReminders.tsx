@@ -2,8 +2,9 @@ import React, { useState } from 'react';
 import { FlashReminder } from '../../types';
 import { useData } from '../../contexts/DataContext';
 import { useSound } from '../../contexts/SoundContext';
+import { TOCHA } from '../../config/arte';
 
-const TORCH = '/assets/english/ui/torch.webp';
+const TORCH = TOCHA;
 
 const COLOR_BAR: Record<FlashReminder['color'], string> = {
   red: '#ff7b6b',

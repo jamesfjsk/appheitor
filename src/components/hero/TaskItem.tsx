@@ -8,13 +8,15 @@ import { useClock } from '../../contexts/ClockContext';
 import { useData } from '../../contexts/DataContext';
 import { useVacation } from '../../contexts/VacationContext';
 import { periodAllowedAt } from '../../services/village/schedule';
+import { useBenchFree } from '../../hooks/useTestBench';
 import { computeTaskLoot, xpWithBoots } from '../../services/village/loot';
 import { MATERIAL_ICONS, MATERIAL_LABELS } from '../../config/englishBase';
 import { getTodayBrazil } from '../../utils/clock';
 import type { Period } from '../../types/village';
 import toast from 'react-hot-toast';
+import { RELOGIO } from '../../config/arte';
 
-const CLOCK = '/assets/english/ui/clock.webp';
+const CLOCK = RELOGIO;
 const BED = '/assets/english/ui/bed.webp';
 const APPLE = '/assets/english/ui/apple.webp';
 const BOOK = '/assets/english/ui/book.webp';
@@ -118,7 +120,8 @@ const TaskItem: React.FC<TaskItemProps> = ({ task, onComplete, guidedMode = fals
   const { tasks } = useData();
   const { hour: hourBrazil, minute, today } = useClock();
   const { applyXP: vacationApplyXP, applyGold: vacationApplyGold } = useVacation();
-  const periodOpen = periodAllowedAt(task.period, hourBrazil, economy);
+  const free = useBenchFree();
+  const periodOpen = free || periodAllowedAt(task.period, hourBrazil, economy);
   const abreHora = task.period === 'afternoon'
     ? economy.periodStartHours.afternoon
     : task.period === 'evening'

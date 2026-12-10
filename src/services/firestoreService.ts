@@ -488,7 +488,7 @@ export class FirestoreService {
     xpReward: number,
     goldReward: number,
     loot?: { material: Material; qty: number },
-    opts?: { late?: boolean; focus?: boolean; morningEarly?: boolean }
+    opts?: { late?: boolean; focus?: boolean; morningEarly?: boolean; skipPeriod?: boolean }
   ): Promise<{ xp: number; gold: number; loot?: { material: Material; qty: number } }> {
     try {
       const today = getTodayBrazil();
@@ -541,7 +541,7 @@ export class FirestoreService {
           : completionRef;
         if (!late && taskData.lastCompletedDate === today) throw new Error('Task already completed today');
         if (late && taskData.lastCompletedDate === date) throw new Error('Task already completed today');
-        if (!late && !periodAllowedAt(taskData.period || 'morning', hour, economy)) {
+        if (!late && !opts?.skipPeriod && !periodAllowedAt(taskData.period || 'morning', hour, economy)) {
           throw new Error('PERIOD_LOCKED');
         }
 

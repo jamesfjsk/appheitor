@@ -30,6 +30,7 @@ import BlockMemory from './BlockMemory';
 import CreeperQuiz from './CreeperQuiz';
 import CraftingWords from './CraftingWords';
 import MineRush from './mine/MineRush';
+import { PICARETA } from '../../../config/arte';
 
 interface Props {
   isOpen: boolean;
@@ -46,7 +47,7 @@ export const UI = {
   creeper: '/assets/english/ui/creeper.webp',
   crafting: '/assets/english/ui/crafting.webp',
   book: '/assets/english/ui/book.webp',
-  pickaxe: '/assets/english/ui/pickaxe.webp',
+  pickaxe: PICARETA,
   chest: '/assets/english/ui/chest.webp',
 } as const;
 

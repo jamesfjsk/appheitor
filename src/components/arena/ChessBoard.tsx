@@ -4,6 +4,7 @@
 import React, { useMemo, useState } from 'react';
 import { Chess, type Square } from 'chess.js';
 import { PIECE_NAME, pieceImage, type PieceType, type Side } from '../../services/arena/chessGame';
+import { DIAMANTE } from '../../config/arte';
 
 const FILES = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'];
 const PROMOS: PieceType[] = ['q', 'r', 'b', 'n'];
@@ -118,7 +119,7 @@ const ChessBoard: React.FC<{
                     draggable={false}
                   />
                 )}
-                {marks?.includes(sq) && <img src="/assets/english/ui/diamond.webp" alt="" className="ch-mark" draggable={false} />}
+                {marks?.includes(sq) && <img src={DIAMANTE} alt="" className="ch-mark" draggable={false} />}
                 {targets.has(sq) && <span className={targets.get(sq) ? 'ch-take' : 'ch-dot'} aria-hidden />}
               </button>
             );

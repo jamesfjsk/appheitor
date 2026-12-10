@@ -89,7 +89,8 @@ const EncomendasConferir: React.FC<{
   })), week);
   const cap = weeklyCapGold(dayGold, economy.assignmentWeeklyCapDays);
   const pending = rows.filter((row) => row.status === 'submitted');
-  const onBoard = rows.filter((row) => BOARD_STATUS.has(row.status));
+  // treino do Laboratório não tem prazo nem sai do quadro: ele mora na bancada
+  const onBoard = rows.filter((row) => row.kind !== 'training' && BOARD_STATUS.has(row.status));
   const month = today.slice(0, 7);
   const overMonth = rows.reduce((sum, row) => sum + row.reviews.filter((review) => review.overCap && review.at.slice(0, 7) === month).length, 0);
   const current = pending.find((row) => row.id === open) || null;
@@ -183,7 +184,7 @@ const EncomendasConferir: React.FC<{
                     <p key={line}>{proof.proof.checklist?.[i] ? 'Marcou' : 'Não marcou'} · {line}</p>
                   ))}
                   {proof.proof.answers?.map((item) => (
-                    <p key={item.q}><span className="font-medium">{item.q}</span> {item.a}</p>
+                    <p key={item.q}><span className="font-medium">{item.q}</span> {item.a.startsWith('https://makecode.') ? <a href={item.a} target="_blank" rel="noopener noreferrer" className="break-all text-blue-700 underline">{item.a}</a> : item.a}</p>
                   ))}
                   {proof.proof.note && <p>{proof.proof.note}</p>}
                   {proof.whatWentWrong && <p>Deu problema antes de funcionar.</p>}

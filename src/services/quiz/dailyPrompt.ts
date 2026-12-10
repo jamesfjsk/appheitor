@@ -31,10 +31,10 @@ const MATH_MOLDS = [
   {
     id: 'M3',
     question: 'O treino começou às 14h40 e durou 1h35. A que horas terminou?',
-    options: ['16h15', '15h75', '15h15', '17h15'],
+    options: ['16h15', '15h15', '15h40', '17h15'],
     answer: '16h15',
     why: 'Terminou às 16h15 porque 14h40 mais 1 hora dá 15h40, e mais 35 minutos passa das 16h e fecha 16h15.',
-    trap: 'Quem marca 15h75 somou 40 mais 35 minutos e esqueceu que 60 minutos já viram mais uma hora no relógio.',
+    trap: 'Quem marca 15h15 somou 40 mais 35, viu que passa de 60, mas esqueceu de subir a hora.',
   },
   {
     id: 'M4',

@@ -13,8 +13,8 @@ import { crackedSentence } from '../../../config/village';
 import ChildSheet from './ChildSheet';
 import Extrato from './Extrato';
 import IconTabs from '../../hud/IconTabs';
+import { AMPULHETA, GOLD } from '../../../config/arte';
 
-const GOLD = '/assets/english/ui/gold.webp';
 const CHEST = '/assets/english/ui/chest.webp';
 const AMOUNTS = [10, 20, 30, 40, 50];
 const WEEKS = [1, 2, 4] as const;
@@ -283,7 +283,7 @@ const Cofrinho: React.FC<{
           tabs={[
             { id: 'cofrinho', icon: CHEST, label: 'Cofrinho' },
             { id: 'extrato', icon: '/assets/english/ui/book.webp', label: 'Extrato' },
-            { id: 'paciencia', icon: '/assets/ui/hud/seal-wait.png', label: 'Paciência' },
+            { id: 'paciencia', icon: AMPULHETA, label: 'Paciência' },
           ]}
         />
       )}

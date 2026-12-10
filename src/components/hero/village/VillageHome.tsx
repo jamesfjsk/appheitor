@@ -10,6 +10,7 @@ import { houseSprite, kidName, villageLabel, visibleCracks, crackedListSentence 
 import { BUILDING_BY_ID, MATERIAL_ICONS, MATERIAL_LABELS } from '../../../config/englishBase';
 import { dueTasksOn, periodAllowedAt } from '../../../services/village/schedule';
 import { chestAllowed, chestMapLook, chestWaitCopy, warehouseHoldsChest } from '../../../services/village/chest';
+import { useBenchFree } from '../../../hooks/useTestBench';
 import { liveBuildingLevel } from '../../../services/village/repair';
 import { noticesForNow, habitTipForNow, pickLine } from '../../../services/village/notices';
 import { orderFatherNotices } from '../../../services/assignments/placa';
@@ -40,7 +41,10 @@ import EnglishBase from '../english/base/EnglishBase';
 import Torre from './Torre';
 import Laboratorio from './Laboratorio';
 import { subscribeCareer, type CareerState } from '../../../services/careerService';
+import { labCall } from '../../../services/village/cases';
+import { useInspector } from '../lab/useInspector';
 import Conversa from './Conversa';
+import { GOLD, RELOGIO, TOCHA } from '../../../config/arte';
 // A Arena (xadrez) só carrega quando ele abre
 const ArenaScene = React.lazy(() => import('./arena/ArenaScene'));
 import { subscribeChat, subscribeChatMeta, type ChatMeta } from '../../../services/familyChatService';
@@ -63,11 +67,11 @@ import { furnaceOpensForge, type ForgeTab } from '../../../services/village/furn
 const LETTER = '/assets/english/ui/base/c_letter.webp';
 const BOOK = '/assets/english/ui/book.webp';
 const CHEST = '/assets/english/ui/chest.webp';
-const CLOCK = '/assets/english/ui/clock.webp';
+const CLOCK = RELOGIO;
 const SUN = '/assets/english/ui/sun.webp';
 const CREEPER = '/assets/english/ui/creeper.webp';
 const CAKE = '/assets/english/ui/base/i_cake.webp';
-const TORCH = '/assets/english/ui/torch.webp';
+const TORCH = TOCHA;
 
 function MailNote({
   icon,
@@ -96,14 +100,14 @@ function MailNote({
 }
 
 function noticeLook(key: string, kind: string): { icon: string; kicker: string } {
-  if (key.startsWith('father:asg')) return { icon: '/assets/english/ui/gold.webp', kicker: 'Encomenda' };
+  if (key.startsWith('father:asg')) return { icon: GOLD, kicker: 'Encomenda' };
   if (kind === 'father') return { icon: LETTER, kicker: 'Papai' };
   if (key.includes(':chest:')) return { icon: CHEST, kicker: 'Baú do Dia' };
   if (key.includes(':quiz:')) return { icon: BOOK, kicker: 'Prova' };
   if (key.includes(':sage:')) return { icon: BOOK, kicker: 'Sábio' };
   if (key.includes(':birthday:')) return { icon: CAKE, kicker: 'Aniversário' };
   if (key.includes(':pause:') || key.includes(':vacation:')) return { icon: SUN, kicker: 'Folga' };
-  if (key.includes(':gold:')) return { icon: '/assets/english/ui/gold.webp', kicker: 'Gold' };
+  if (key.includes(':gold:')) return { icon: GOLD, kicker: 'Gold' };
   if (key.includes(':agenda:')) return { icon: CLOCK, kicker: 'Hoje' };
   if (key.includes(':ruin:')) return { icon: '/assets/english/ui/crafting.webp', kicker: 'Obra' };
   return { icon: TORCH, kicker: 'Placa' };
@@ -137,7 +141,9 @@ const VillageHome: React.FC<Props> = ({
   const { hour, today, now, driftMs } = useClock();
   const { isPunished } = usePunishment();
   const { isActive: vacationOn, config: vacation } = useVacation();
-  const lockedShop = punished || isPunished;
+  const free = useBenchFree();
+  const playHour = free ? 23 : hour;
+  const lockedShop = !free && (punished || isPunished);
   const driftLine = clockDriftWarning(driftMs);
   const [district, setDistrict] = useState<District>(null);
   const [packTab, setPackTab] = useState<PackTab>('ficha');
@@ -161,6 +167,8 @@ const VillageHome: React.FC<Props> = ({
   const [agendaFlash, setAgendaFlash] = useState<string | null>(null);
   const { childUid } = useAuth();
   const [career, setCareer] = useState<CareerState | null>(null);
+  const job = useInspector();
+  const inspector = Boolean(job.state);
 
   useEffect(() => {
     if (!childUid) return;
@@ -369,7 +377,7 @@ const VillageHome: React.FC<Props> = ({
   const broken = (bid: string) => cracks.includes(bid);
   const liveBau = liveBuildingLevel(buildings, village.cracks, 'bau');
   const gate = chestAllowed({
-    hourBrazil: hour, settings: economy, due: due.length, done, village, date: today, bauLevel: liveBau,
+    hourBrazil: playHour, settings: economy, due: due.length, done, village, date: today, bauLevel: liveBau,
   });
   const chestLook = chestMapLook({
     bauLevel: liveBau,
@@ -545,13 +553,13 @@ const VillageHome: React.FC<Props> = ({
       return;
     }
     if (id === 'reserva') {
-      if (career) { setDistrict('lab'); return; }
+      if (career || inspector) { setDistrict('lab'); return; }
       toast('Esse lote espera outra obra.');
       return;
     }
     // broken() deriva de village.cracks, já na lista
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [buildings, hour, lockedShop, onOpenQuiz, playClick, quizGate, village.cracks, village.npcs, village.fullDays, village.claimed, today, childUid, due, done, minerLevel, pauseDays.dates, now.weekday, yesterdayCtx, quizLocked, nightClosed, liveBau, career]); // broken() usa village.cracks
+  }, [buildings, hour, lockedShop, onOpenQuiz, playClick, quizGate, village.cracks, village.npcs, village.fullDays, village.claimed, today, childUid, due, done, minerLevel, pauseDays.dates, now.weekday, yesterdayCtx, quizLocked, nightClosed, liveBau, career, inspector]); // broken() usa village.cracks
 
   useEffect(() => {
     if (!buildFx) return;
@@ -752,7 +760,8 @@ const VillageHome: React.FC<Props> = ({
           date={today}
           event={sceneEvent}
           chestLook={chestLook}
-          labLevel={career ? labLevelOf(career.rank) : 0}
+          labLevel={career ? labLevelOf(career.rank) : inspector ? 1 : 0}
+          labCall={labCall(job.state, job.cases, job.claimed, today)}
         />
         {speech && (
           <button type="button" className="mc-btn mc-btn-wood min-h-[44px] px-3 mn-speech-next" onClick={dismissSpeech}>Continuar</button>
@@ -768,7 +777,7 @@ const VillageHome: React.FC<Props> = ({
             return !(full?.status === 'done' && full.lastCompletedDate === today);
           });
           const full = next ? tasks.find((x) => x.id === next.id) : undefined;
-          const open = full ? periodAllowedAt(full.period, hour, economy) : false;
+          const open = full ? (free || periodAllowedAt(full.period, hour, economy)) : false;
           const abre = full?.period === 'afternoon' ? economy.periodStartHours.afternoon : economy.periodStartHours.evening;
           const allDone = due.length > 0 && done >= due.length;
           const pct = due.length ? Math.round((done / due.length) * 100) : 0;
@@ -821,7 +830,7 @@ const VillageHome: React.FC<Props> = ({
               ? `Baú: ${economy.dailyChestGold[0]} + ${village.fullDays} tochas = ${Math.min(economy.dailyChestGold[1], economy.dailyChestGold[0] + village.fullDays)} gold`
               : gate.reason === 'warehouse' ? 'Baú: construa o Armazém'
                 : gate.reason === 'already' ? 'O Baú de hoje já foi aberto'
-                  : (chestWaitCopy({ due: due.length, done, hourBrazil: hour, chestOpenHour: economy.chestOpenHour }) || 'O Baú ainda está fechado.');
+                  : (chestWaitCopy({ due: due.length, done, hourBrazil: playHour, chestOpenHour: economy.chestOpenHour }) || 'O Baú ainda está fechado.');
             return (
               <button
                 type="button"

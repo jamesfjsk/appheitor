@@ -10,32 +10,33 @@ import { sourceLabel } from '../../../services/village/balance';
 import { sinceLaunch } from '../../../services/village/income';
 import { VILLAGE_LINES } from '../../../data/villageLines';
 import type { GoldTransaction } from '../../../types';
+import { ESTRELA, GOLD, PICARETA, TOCHA, TROFEU } from '../../../config/arte';
 
-const GOLD = '/assets/english/ui/gold.webp';
 const TX_ICON: Record<string, string> = {
   task_completion: '/assets/english/ui/map.webp',
   quiz: '/assets/english/ui/book.webp',
-  english_game: '/assets/english/ui/pickaxe.webp',
-  tunnel: '/assets/english/ui/pickaxe.webp',
+  english_game: PICARETA,
+  tunnel: PICARETA,
   chest: '/assets/english/ui/chest.webp',
-  streak_chest: '/assets/english/ui/torch.webp',
-  challenge: '/assets/english/ui/star.webp',
-  merchant_sale: '/assets/english/ui/gold.webp',
+  streak_chest: TOCHA,
+  challenge: ESTRELA,
+  merchant_sale: GOLD,
   goal_deposit: '/assets/english/ui/chest.webp',
-  goal_withdraw: '/assets/english/ui/gold.webp',
-  goal_interest: '/assets/english/ui/star.webp',
-  goal_achieved: '/assets/english/ui/trophy.webp',
+  goal_withdraw: GOLD,
+  goal_interest: ESTRELA,
+  goal_achieved: TROFEU,
   repair: '/assets/english/ui/crafting.webp',
   reward_redemption: '/assets/english/ui/chest.webp',
   village_shop: '/assets/char/doll/hero-face.png',
   shop: '/assets/char/doll/hero-face.png',
-  achievement: '/assets/english/ui/star.webp',
-  trophy: '/assets/english/ui/trophy.webp',
-  daily_penalty: '/assets/english/ui/torch.webp',
-  admin_adjustment: '/assets/english/ui/gold.webp',
+  achievement: ESTRELA,
+  trophy: TROFEU,
+  daily_penalty: TOCHA,
+  admin_adjustment: GOLD,
   task_reversal: '/assets/english/ui/map.webp',
-  level_gift: '/assets/english/ui/star.webp',
+  level_gift: ESTRELA,
   assignment: '/assets/english/ui/map.webp',
+  salary: '/assets/village/lab/envelope-aberto.png',
 };
 
 function groupWeek(lines: GoldTransaction[]): GoldTransaction[] {
@@ -163,7 +164,7 @@ const Extrato: React.FC<{ onClose?: () => void; embedded?: boolean; monthly?: bo
               </span>
             </div>
             <div className="mc-chip">
-              <img src="/assets/english/ui/star.webp" alt="" className="mc-pixel" draggable={false} />
+              <img src={ESTRELA} alt="" className="mc-pixel" draggable={false} />
               <span>
                 <span className="mc-num" style={{ fontSize: 14 }}>{here.interest}</span>
                 <span className="mc-chip-l">rendeu</span>

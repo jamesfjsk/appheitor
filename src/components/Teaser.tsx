@@ -1,3 +1,4 @@
+import { DIAMANTE, PICARETA, TOCHA } from '../config/arte';
 import React, { useEffect, useRef, useState } from 'react';
 import ComicBackdrop from './common/ComicBackdrop';
 import { createTeaserMusic, type TeaserMusic } from './teaserMusic';
@@ -199,11 +200,11 @@ const Teaser: React.FC = () => {
               className="mc-btn mc-btn-dark absolute top-3 right-3 z-10 flex items-center gap-2 text-xs"
               style={{ minHeight: 44, padding: '0 14px' }}
             >
-              <img src={`${UI}/${music ? 'torch' : 'moon'}.webp`} alt="" className="w-5 h-5 mc-pixel" draggable={false} />
+              <img src={music ? TOCHA : `${UI}/moon.webp`} alt="" className="w-5 h-5 mc-pixel" draggable={false} />
               {music ? 'Som ligado' : 'Ligar som'}
             </button>
             <div className="absolute inset-x-0 bottom-0 px-5 pb-4 flex items-end gap-3">
-              <img src={`${UI}/pickaxe.webp`} alt="" className="w-14 h-14 sm:w-16 sm:h-16 mc-pixel" draggable={false} />
+              <img src={PICARETA} alt="" className="w-14 h-14 sm:w-16 sm:h-16 mc-pixel" draggable={false} />
               <div>
                 <p className="mc-lbl text-white/80">Flash Missions, nova versão</p>
                 <h1 className="mc-title text-base sm:text-xl mt-1">Miner Missions</h1>
@@ -252,7 +253,7 @@ const Teaser: React.FC = () => {
                 className={`relative mx-auto mt-3 block w-32 h-32 mc-slot rounded ${shake ? 'mc-shake' : ''} ${broken ? 'mc-pop' : ''}`}
               >
                 {broken ? (
-                  <img src={`${UI}/diamond.webp`} alt="" className="w-20 h-20 mx-auto mc-pixel" draggable={false} />
+                  <img src={DIAMANTE} alt="" className="w-20 h-20 mx-auto mc-pixel" draggable={false} />
                 ) : (
                   <>
                     <img src={`${UI}/base/mat_pedra.webp`} alt="" className="w-24 h-24 mx-auto mc-pixel" draggable={false} style={{ filter: `brightness(${1 - crack * 0.35})` }} />

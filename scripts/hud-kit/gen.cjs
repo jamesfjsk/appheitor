@@ -1,10 +1,8 @@
-// Gera as peças do kit A (HUD) com gpt-image-2, usando a imagem aprovada pelo pai (estilo A, 08/12/2026) como referência.
+// Gera as peças do kit A (HUD) com o modelo de scripts/arte/padrao.json, usando a imagem aprovada pelo pai (estilo A, 08/12/2026) como referência.
 // Uso: node scripts/hud-kit/gen.cjs .env design/hud-2026-12/raw/ref-estilo-a.png design/hud-2026-12/raw [peça,peça]
-// O modelo não faz fundo transparente: pede magenta chapado, e build.cjs recorta.
+// Pede magenta chapado e opaco, e build.cjs recorta.
 const fs = require('fs'); const path = require('path');
-const env = fs.readFileSync(process.argv[2], 'utf8');
-// OPENAI_API_KEY (só scripts); a VITE_ antiga ainda serve até ser apagada do .env (auditoria, seção 8).
-const key = (env.match(/^OPENAI_API_KEY=(\S+)/m) || env.match(/^VITE_OPENAI_API_KEY=(\S+)/m) || [])[1];
+const { openaiEdit } = require('../arte/lib.cjs'); // lê a chave do .env da raiz (o 1º argumento continua só por compatibilidade)
 const REF = process.argv[3]; const OUT = process.argv[4]; const only = (process.argv[5] || '').split(',').filter(Boolean);
 const STYLE = `The reference image is the approved game HUD style: cozy warm oak wood with iron rivets and brass corners, cream parchment, leafy green and gold accents, crisp premium pixel art with a clear dark outline and consistent chunky pixel size. Produce ONE isolated UI asset in EXACTLY this style and palette, seen perfectly flat and front-on (no perspective, no tilt, no shadow outside the shape), centered, filling most of the canvas, on a perfectly flat, solid pure magenta background (#FF00FF) with no gradient, no texture and no shadow; the magenta must not appear inside the asset. No text, no letters, no numbers, no watermark.`;
 const JOBS = {
@@ -51,14 +49,8 @@ const JOBS = {
 };
 async function gen(id) {
   const [size, desc] = JOBS[id];
-  const fd = new FormData();
-  fd.append('model', 'gpt-image-2');
-  fd.append('image[]', new Blob([fs.readFileSync(REF)], { type: 'image/png' }), 'ref.png');
-  fd.append('prompt', `${STYLE}\n${desc}`);
-  fd.append('size', size); fd.append('quality', 'high'); fd.append('n', '1');
-  const r = await fetch('https://api.openai.com/v1/images/edits', { method: 'POST', headers: { Authorization: `Bearer ${key}` }, body: fd });
-  const j = await r.json().catch(() => ({}));
-  if (r.ok && j.data?.[0]?.b64_json) { fs.writeFileSync(path.join(OUT, `${id}.png`), Buffer.from(j.data[0].b64_json, 'base64')); console.log(id, 'ok'); }
-  else console.log(id, r.status, JSON.stringify(j.error || j).slice(0, 300));
+  try { const { png } = await openaiEdit({ prompt: `${STYLE}
+${desc}`, refs: [fs.readFileSync(REF)], size, background: 'opaque' }); fs.writeFileSync(path.join(OUT, `${id}.png`), png); console.log(id, 'ok'); }
+  catch (e) { console.log(id, e.message); }
 }
 (async () => { await Promise.all(Object.keys(JOBS).filter((k) => !only.length || only.includes(k)).map(gen)); })();

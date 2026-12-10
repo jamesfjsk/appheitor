@@ -13,6 +13,7 @@ export const INCOME_GROUP: Record<GoldTransaction['source'], IncomeGroup> = {
   streak_chest: 'life',
   repair: 'life',
   assignment: 'assignment',
+  salary: 'assignment',
   quiz: 'play',
   english_game: 'play',
   achievement: 'play',

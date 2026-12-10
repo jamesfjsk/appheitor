@@ -50,6 +50,7 @@ import {
 import { mixSeed, seedFromString, seededShuffle } from '../../../../services/english/shuffle';
 import type { MineSfx } from '../mine/sfx';
 import type { CompleteReward } from './ContractResult';
+import { ESTRELA, GOLD } from '../../../../config/arte';
 
 type MerchantC = Extract<Contract, { type: 'merchant' }>;
 
@@ -954,8 +955,7 @@ const MerchantDelivery: React.FC<Props> = ({ uid, date, contract, sfx, onDone, o
   );
 };
 
-const GOLD_ICON = '/assets/english/ui/gold.webp';
-const XP_ICON = '/assets/english/ui/star.webp';
+const XP_ICON = ESTRELA;
 
 const PlacedItem: React.FC<{ placement: MerchantPlacement; slot: StageSlot; stack: number; under?: boolean }> = ({
   placement,
@@ -1015,7 +1015,7 @@ const Finale: React.FC<{
               )}
               {reward.gold > 0 && (
                 <span className="mc-chip">
-                  <img src={GOLD_ICON} alt="" className="mc-pixel" draggable={false} />
+                  <img src={GOLD} alt="" className="mc-pixel" draggable={false} />
                   <b className="mc-num">{reward.gold}</b>
                   gold
                 </span>

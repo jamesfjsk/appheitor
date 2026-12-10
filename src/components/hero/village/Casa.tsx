@@ -21,14 +21,14 @@ import { subscribePlan } from '../../../services/englishBaseService';
 import { FirestoreService } from '../../../services/firestoreService';
 import { getDailyQuiz } from '../../../services/dailyQuizService';
 import { hasClaim, claimKey } from '../../../services/village/claims';
+import { GOLD, TOCHA } from '../../../config/arte';
 
 const MOON = '/assets/english/ui/moon.webp';
 const PAPER = '/assets/english/ui/map.webp';
 const LANTERN = '/assets/village/items/lantern.png';
 const CHEST = '/assets/village/items/chest_daily.png';
-const TORCH = '/assets/english/ui/torch.webp';
+const TORCH = TOCHA;
 const BOOK = '/assets/english/ui/book.webp';
-const GOLD = '/assets/english/ui/gold.webp';
 const MOOD = {
   bom: '/assets/village/ui/mood-bom.png',
   normal: '/assets/village/ui/mood-normal.png',

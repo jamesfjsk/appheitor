@@ -1,418 +1,263 @@
-// Laboratório: a casa da carreira Engenheiro da Vila (CONTRATOS_E_CARREIRAS.md §5.2, §11.5 e §11.6).
-// Treinos liberados aos poucos; pistas em degraus, grátis; "Mostrar ao pai" entrega o treino.
-import React, { useEffect, useMemo, useState } from 'react';
-import toast from 'react-hot-toast';
-import ChildSheet from './ChildSheet';
-import CreateAiTrail from './CreateAiTrail';
+// Laboratório: uma sala de verdade. O herói dele anda até a estação e a câmera chega perto (docs/LABORATORIO.md).
+// Mural de casos (Inspetor), bancada (micro:bit), máquina (CreateAI) e armário (títulos, projetos e cofre do salário).
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { DOLL_FOOT_Y, DOLL_H, DOLL_W, dollLookKey, resolveLook } from '../../../config/doll';
+import { INSPECTOR_RANKS, LAB_ART } from '../../../config/inspetor';
+import { ENGENHEIRO } from '../../../config/careers';
 import { useAuth } from '../../../contexts/AuthContext';
+import { useClock } from '../../../contexts/ClockContext';
 import { useSound } from '../../../contexts/SoundContext';
-import { ENGENHEIRO, MAKECODE_URL, METODO_PASSOS, TRAINING_KIT_PAGES, TRAINING_TUTORIALS, TRAINING_VIDEOS, VIDEO_LANG_LINE, tutorialUrl, videoEmbedUrl, type CompetencyLevel, type VideoLang } from '../../../config/careers';
-import { setAppBusy } from '../../../services/appUpdate';
-import type { TrainingDef } from '../../../config/engenheiroTreinos';
+import { useVillage } from '../../../contexts/VillageContext';
+import { subscribeAssignments } from '../../../services/assignmentsService';
+import { subscribeCareer, type CareerState } from '../../../services/careerService';
+import { contractKey, lensKey, markSeen, openedEnvelopes, rankSeenKey, shippedSeenKey } from '../../../services/casesService';
+import { rankIndex } from '../../../services/village/career';
+import { paydayFor, readyEnvelopes, roundDone, roundKey } from '../../../services/village/cases';
+import { openTrainings } from '../../../services/village/labTrail';
 import type { Assignment } from '../../../types/assignment';
-import { subscribeAssignments, submitAssignment } from '../../../services/assignmentsService';
-import { activitiesOf, subscribeCareer, type CareerState } from '../../../services/careerService';
-import { countersOf, meets, nextRank, requirementLine } from '../../../services/village/career';
-import type { Proof } from '../../../types/proof';
-import IconTabs from '../../hud/IconTabs';
+import '../../../styles/lab.css';
+import Bench from '../lab/Bench';
+import Cabinet from '../lab/Cabinet';
+import Payday from '../lab/Payday';
+import CaseWall from '../lab/CaseWall';
+import { labSfx } from '../lab/labSfx';
+import Machine from '../lab/Machine';
+import { CasePhoto } from '../lab/Polaroid';
+import { Contract, LensGift, Promotion, Shipped } from '../lab/Scenes';
+import { useInspector } from '../lab/useInspector';
+import { drawDoll, idleDollCol, loadDoll, walkDollCol, type DollModel } from './paperDoll';
 
-type Tab = 'treinos' | 'createai' | 'competencias' | 'ferramentas';
+type Station = 'mural' | 'bancada' | 'maquina' | 'armario';
 
-const TRAIN_GROUPS: Array<{ title: string; from: number; to: number }> = [
-  { title: 'Primeiro dia', from: 1, to: 3 },
-  { title: 'Na bancada', from: 4, to: 11 },
-  { title: 'Um problema de verdade', from: 12, to: 14 },
-];
+/** Tudo em fração do desenho da sala (1536 x 1024). `x`: onde ele para; `eye`: para onde a câmera vai. */
+const ROOM: Record<Station, { label: string; x: number; eye: [number, number]; box: [number, number, number, number]; bg: string }> = {
+  mural: { label: 'Mural', x: 0.165, eye: [0.165, 0.43], box: [0.02, 0.26, 0.28, 0.36], bg: 'mural' },
+  bancada: { label: 'Bancada', x: 0.435, eye: [0.45, 0.4], box: [0.315, 0.26, 0.275, 0.56], bg: 'planta' },
+  maquina: { label: 'Máquina', x: 0.685, eye: [0.686, 0.4], box: [0.595, 0.2, 0.185, 0.62], bg: 'maquina' },
+  armario: { label: 'Armário', x: 0.87, eye: [0.885, 0.55], box: [0.79, 0.27, 0.2, 0.55], bg: 'estante' },
+};
+const ORDER: Station[] = ['mural', 'bancada', 'maquina', 'armario'];
+const FEET = 0.885;
 
-const RANK_NAME: Record<string, string> = { aprendiz: 'Aprendiz', tecnico: 'Técnico', engenheiro: 'Engenheiro', inventor: 'Inventor' };
-const LEVEL_NAME: Record<string, string> = { domina: 'Já domina', praticando: 'Praticando' };
-const SEEN_KEY = (uid: string, rank: string) => `mm_lab_celebrated_${uid}_${rank}`;
-
-const Dot: React.FC<{ level?: CompetencyLevel }> = ({ level }) => (
-  <span
-    aria-hidden
-    className="inline-block shrink-0 rounded-full"
-    style={{
-      width: 14,
-      height: 14,
-      border: '2px solid #3f8f1f',
-      background: level === 'domina' ? '#3f8f1f' : level === 'praticando' ? 'linear-gradient(90deg, #3f8f1f 50%, transparent 50%)' : 'transparent',
-    }}
-  />
-);
-
-const unlockedBy = (n: number): number | null => ENGENHEIRO.trainings.find((t) => t.unlocks.includes(n))?.n ?? null;
+interface Stage { w: number; h: number; top: number; vw: number }
+const stageNow = (): Stage => {
+  const h = Math.max(innerHeight, innerWidth / 1.5);
+  return { w: Math.round(h * 1.5), h: Math.round(h), top: Math.round(-(h - innerHeight) * 0.62), vw: innerWidth };
+};
 
 const Laboratorio: React.FC<{ onClose: () => void }> = ({ onClose }) => {
-  const { childUid } = useAuth();
-  const { playClick, playTaskComplete, playError } = useSound();
+  const { childUid, user } = useAuth();
+  const { village } = useVillage();
+  const { today } = useClock();
+  const { isSoundEnabled: snd, toggleSound } = useSound();
+  const { state, cases, signed, claimed } = useInspector();
   const [career, setCareer] = useState<CareerState | null>(null);
   const [rows, setRows] = useState<Assignment[]>([]);
-  const [tab, setTab] = useState<Tab>('treinos');
-  const [openN, setOpenN] = useState<number | null>(null);
-  const [hints, setHints] = useState(0);
-  const [metodo, setMetodo] = useState(false);
-  const [learned, setLearned] = useState('');
-  const [busy, setBusy] = useState(false);
-  const [party, setParty] = useState<string | null>(null);
-  const [video, setVideo] = useState<{ id: string; title: string; lang: VideoLang } | null>(null);
-
-  // Vídeo aberto conta como ocupado: a versão nova não recarrega a página no meio dele
-  useEffect(() => {
-    setAppBusy('lab-video', Boolean(video));
-    return () => setAppBusy('lab-video', false);
-  }, [video]);
+  const [at, setAt] = useState<Station | null>(null);
+  const [zoom, setZoom] = useState<Station | null>(null);
+  const [pay, setPay] = useState<string | null>(null);
+  const [later, setLater] = useState(false);
+  const [seen, setSeen] = useState<string[]>([]);
+  const [stage, setStage] = useState(stageNow);
+  const reduced = useMemo(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches, []);
 
   useEffect(() => {
-    if (!childUid) return;
+    const f = (): void => setStage(stageNow());
+    window.addEventListener('resize', f);
+    return () => window.removeEventListener('resize', f);
+  }, []);
+  useEffect(() => {
+    if (!childUid) return undefined;
     const a = subscribeCareer(childUid, setCareer);
     const b = subscribeAssignments(childUid, setRows);
     return () => { a(); b(); };
   }, [childUid]);
 
+  // ---------- o herói anda pela sala ----------
+  const look = resolveLook(village.character, village.gear);
+  const key = dollLookKey(look);
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const world = useRef<HTMLDivElement>(null);
+  const me = useRef({ x: 0.31, to: 0.31, left: false, goal: null as Station | null, keys: 0, step: 0 });
+  const size = useRef(stage);
+  size.current = stage;
+  const arrive = useRef<(s: Station) => void>(() => undefined);
+  const texel = Math.max(2, Math.round(stage.h * 0.0043));
+  const stopped = Boolean(at || zoom);
+
   useEffect(() => {
-    if (!childUid || !career?.celebrate) return;
-    try {
-      if (localStorage.getItem(SEEN_KEY(childUid, career.celebrate))) return;
-    } catch { /* aba privada */ }
-    setParty(career.celebrate);
-  }, [childUid, career?.celebrate]);
+    let model: DollModel | null = null;
+    let raf = 0;
+    let last = performance.now();
+    let live = true;
+    void loadDoll(look).then((m) => { if (live) model = m; });
+    const tick = (t: number): void => {
+      raf = requestAnimationFrame(tick);
+      const dt = Math.min(50, t - last);
+      last = t;
+      const m = me.current;
+      const s = size.current;
+      const c = canvas.current;
+      const w = world.current;
+      if (!c || !w) return;
+      if (m.keys && !stopped) { m.goal = null; m.to = Math.min(0.96, Math.max(0.04, m.x + m.keys * 0.03)); }
+      const gap = m.to - m.x;
+      const walking = !stopped && Math.abs(gap) > 0.002;
+      if (walking) {
+        m.left = gap < 0;
+        m.x += Math.sign(gap) * Math.min(Math.abs(gap), (dt / 1000) * 0.36);
+        const before = Math.floor(m.step);
+        m.step += dt / 85;
+        if (Math.floor(m.step) !== before && Math.floor(m.step) % 4 === 1) labSfx(snd, 'passo');
+      } else if (m.goal && !stopped) {
+        const g = m.goal;
+        m.goal = null;
+        arrive.current(g);
+      }
+      // em tela estreita a câmera segue o herói
+      w.style.left = `${s.w > s.vw ? -Math.round(Math.min(s.w - s.vw, Math.max(0, m.x * s.w - s.vw / 2))) : Math.round((s.vw - s.w) / 2)}px`;
+      c.style.left = `${Math.round(m.x * s.w - c.width / 2)}px`;
+      const x = c.getContext('2d');
+      if (!x || !model) return;
+      x.clearRect(0, 0, c.width, c.height);
+      drawDoll(x, model, walking ? 'east' : stopped ? 'north' : 'south', walking ? walkDollCol(m.step) : idleDollCol(t, reduced), c.width / 2, DOLL_FOOT_Y * texel, texel, DOLL_FOOT_Y, walking && m.left);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => { live = false; cancelAnimationFrame(raf); };
+    // a chave resume o visual inteiro
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key, stopped, texel, snd, reduced]);
 
-  const byN = useMemo(() => {
-    const out: Record<number, Assignment> = {};
-    for (const r of rows) {
-      const m = /^eng-(\d+)$/.exec(r.templateId || '');
-      if (r.careerId === 'engenheiro' && r.kind === 'training' && m) out[Number(m[1])] = r;
-    }
-    return out;
-  }, [rows]);
+  const enter = useCallback((s: Station): void => {
+    setZoom(s);
+    window.setTimeout(() => { setAt(s); setZoom(null); }, reduced ? 0 : 420);
+  }, [reduced]);
+  arrive.current = enter;
+  const walkTo = (s: Station): void => {
+    if (stopped) return;
+    const m = me.current;
+    m.to = ROOM[s].x;
+    m.goal = s;
+    if (reduced) m.x = m.to;
+  };
+  const back = useCallback((): void => { labSfx(snd, 'papel'); setAt(null); }, [snd]);
 
-  if (!career) {
-    return (
-      <ChildSheet onClose={onClose} title="Laboratório" wide="md">
-        <p className="p-4 text-sm">O Laboratório abre quando o seu pai começar a carreira de Engenheiro da Vila.</p>
-      </ChildSheet>
+  useEffect(() => {
+    const k = (e: KeyboardEvent): void => {
+      const el = e.target instanceof HTMLElement ? e.target : null;
+      if (el && /INPUT|TEXTAREA/.test(el.tagName)) return;
+      const down = e.type === 'keydown';
+      const m = me.current;
+      if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+        m.keys = down ? (e.key === 'ArrowLeft' ? -1 : 1) : 0;
+        if (!down) m.to = m.x;
+      } else if (down && e.key === 'Escape') {
+        if (at) back(); else onClose();
+      } else if (down && !stopped && (e.key === 'ArrowUp' || e.key === 'Enter') && el?.tagName !== 'BUTTON') {
+        const near = ORDER.find((s) => (s !== 'mural' || state) && Math.abs(ROOM[s].x - m.x) < 0.09);
+        if (near) enter(near);
+      } else return;
+      e.stopPropagation();
+    };
+    window.addEventListener('keydown', k);
+    window.addEventListener('keyup', k);
+    return () => { window.removeEventListener('keydown', k); window.removeEventListener('keyup', k); };
+  }, [at, back, enter, onClose, stopped, state]);
+
+  // ---------- o que cada estação mostra de longe ----------
+  const ready = state ? readyEnvelopes(state.envelopes, openedEnvelopes(claimed), today) : [];
+  const saving = state?.envelopes[paydayFor(today)];
+  const trainings = rows.filter((r) => /^eng-\d+$/.test(r.templateId ?? ''));
+  const sent = trainings.filter((r) => r.status === 'submitted' || r.status === 'approved').map((r) => Number(r.templateId!.slice(4)));
+  const nextT = career ? openTrainings(ENGENHEIRO.trainings, sent).find((n) => !sent.includes(n)) : undefined;
+  const call: Partial<Record<Station, string>> = {};
+  if (cases.some((c) => c.status === 'pergunta')) call.mural = '/assets/ui/hud/btn-conversa.png';
+  else if (state && signed && !roundDone(cases, today) && !claimed[roundKey(today)]) call.mural = `${LAB_ART}caderno.png`;
+  if (rows.some((r) => r.kind === 'training' && r.status === 'needs_changes')) call.bancada = `${LAB_ART}conserto.png`;
+  if (ready.length) call.armario = `${LAB_ART}envelope.png`;
+  const recent = [...cases].reverse().slice(0, 6);
+
+  // ---------- momentos ----------
+  const mark = (k: string): void => { setSeen((s) => [...s, k]); if (childUid) void markSeen(childUid, k).catch(() => undefined); };
+  const isSeen = (k: string): boolean => seen.includes(k) || Boolean(claimed[k]);
+  const rose = state && state.rank !== 'observador' && !isSeen(rankSeenKey(state.rank)) ? INSPECTOR_RANKS.find((r) => r.id === state.rank) : undefined;
+  const shipped = cases.find((c) => c.status === 'entrou' && !isSeen(shippedSeenKey(c.id)));
+  const engSeen = childUid && career?.celebrate && career.celebrate !== 'aprendiz' ? `mm_lab_celebrated_${childUid}_${career.celebrate}` : '';
+  const engRose = engSeen && !seen.includes(engSeen) && !localStorage.getItem(engSeen) ? ENGENHEIRO.ranks.find((r) => r.id === career?.celebrate) : undefined;
+
+  let scene: React.ReactNode = null;
+  if (state && !signed && !later && childUid) {
+    scene = <Contract name={user?.displayName?.split(' ')[0] ?? 'Minerador'} onLater={() => setLater(true)} onSign={() => markSeen(childUid, contractKey)} />;
+  } else if (state && signed && !isSeen(lensKey) && !cases.some((c) => c.by === 'child')) {
+    scene = <LensGift onDone={() => mark(lensKey)} />;
+  } else if (pay && state?.envelopes[pay] && childUid) {
+    scene = <Payday uid={childUid} payday={pay} env={state.envelopes[pay]!} cases={cases} onDone={() => setPay(null)} />;
+  } else if (!stopped && shipped) {
+    scene = <Shipped key={shipped.id} c={shipped} onDone={() => mark(shippedSeenKey(shipped.id))} />;
+  } else if (!stopped && rose) {
+    scene = <Promotion badge={rose.badge} title={`Agora você é ${rose.name}!`} line={`Seu salário subiu para ${rose.salary} gold por semana.`} onDone={() => mark(rankSeenKey(rose.id))} />;
+  } else if (!stopped && engRose) {
+    scene = (
+      <Promotion
+        badge={`/assets/village/buildings/laboratorio-${rankIndex(engRose.id) + 1}.png`} title={`Agora você é ${engRose.name} da Vila!`} line="O Laboratório cresceu."
+        onDone={() => { try { localStorage.setItem(engSeen, '1'); } catch { /* aba privada */ } setSeen((s) => [...s, engSeen]); }}
+      />
     );
   }
 
-  const rank = career.rank;
-  const next = nextRank(ENGENHEIRO, rank);
-  const counters = countersOf(activitiesOf(rows));
-  const openT: TrainingDef | null = openN ? ENGENHEIRO.trainings.find((t) => t.n === openN) ?? null : null;
-  const openRow = openN ? byN[openN] : undefined;
-  const hasMetodo = career.tools.includes('metodo');
-
-  const closeParty = () => {
-    if (childUid && party) {
-      try { localStorage.setItem(SEEN_KEY(childUid, party), '1'); } catch { /* aba privada */ }
-    }
-    setParty(null);
-  };
-
-  const openTraining = (n: number) => {
-    playClick();
-    setOpenN(n);
-    setVideo(null);
-    setHints(0);
-    setMetodo(false);
-    setLearned('');
-  };
-
-  const deliver = () => {
-    if (!openT || !openRow) return;
-    const asks = openT.deliveryQuestion;
-    if (asks && learned.trim().length < 3) {
-      playError();
-      toast('Escreve a resposta antes de mostrar ao pai.');
-      return;
-    }
-    setBusy(true);
-    const note = learned.trim();
-    const proof: Proof = asks
-      ? { kinds: ['inPerson', 'questions'], answers: [{ q: asks, a: note }] }
-      : { kinds: ['inPerson'], ...(note ? { note } : {}) };
-    void submitAssignment(openRow.id, proof, { hintsUsed: hints })
-      .then(() => {
-        playTaskComplete();
-        toast.success('Agora mostre ao seu pai funcionando. Ele aprova no painel.');
-      })
-      .catch((e: unknown) => {
-        playError();
-        toast.error(e instanceof Error ? e.message : 'Não deu para entregar agora.');
-      })
-      .finally(() => setBusy(false));
-  };
-
-  const tabs = (
-    <IconTabs
-      className="px-3 pt-1"
-      value={tab}
-      onChange={(id) => { setTab(id); setOpenN(null); setVideo(null); }}
-      tabs={[
-        { id: 'treinos', icon: '/assets/ui/hud/tab-treinos.png', label: 'Treinos' },
-        { id: 'createai', icon: '/assets/ui/hud/tab-createai.png', label: 'CreateAI' },
-        { id: 'competencias', icon: '/assets/ui/hud/tab-recordes.png', label: 'Competências' },
-        { id: 'ferramentas', icon: '/assets/ui/hud/tab-ferramentas.png', label: 'Ferramentas' },
-      ]}
-    />
-  );
-
+  const eye = ROOM[zoom ?? at ?? 'bancada'].eye;
+  const pct = (v: number): string => `${v * 100}%`;
   return (
-    <ChildSheet
-      onClose={onClose}
-      wide="lg"
-      title={(
-        <span className="flex items-center gap-2 min-w-0">
-          <img src={`/assets/village/buildings/laboratorio-${Math.min(4, ['aprendiz', 'tecnico', 'engenheiro', 'inventor'].indexOf(rank) + 1)}.png`} alt="" className="w-8 h-8 mc-pixel" draggable={false} />
-          Engenheiro da Vila · {RANK_NAME[rank]}
-        </span>
-      )}
-      tabs={tabs}
-    >
-      <div className="p-3 space-y-3" data-testid="laboratorio">
-        {party && (
-          <div className="mc-inv p-3 text-center space-y-2" data-testid="lab-promocao">
-            <p className="mc-title text-sm">Você agora é {RANK_NAME[party]} da Vila.</p>
-            <p className="text-sm">O Laboratório cresceu. O Ferreiro diz: o circuito novo já está de pé.</p>
-            <button type="button" className="mc-btn mc-btn-green min-h-[44px] px-6" onClick={() => { playClick(); closeParty(); }}>Continuar</button>
-          </div>
-        )}
-
-        {tab === 'treinos' && !openT && (
-          <div className="space-y-1">
-            <div className="mc-inv p-2 text-sm" data-testid="lab-como">
-              <p className="mc-lbl">Como funciona</p>
-              <ol className="list-decimal pl-5 space-y-0.5">
-                <li>Abra o treino liberado e leia o objetivo.</li>
-                <li>Abra o MakeCode e siga os passos. Alguns treinos têm um tutorial guiado, que mostra cada bloco.</li>
-                <li>Travou? Veja uma pista de cada vez.</li>
-                <li>Funcionou? Aperte "Mostrar ao pai" e mostre a ele. Quando ele aprovar, o próximo treino abre.</li>
-              </ol>
-              <p className="mt-1">A aba CreateAI ensina a placa a reconhecer o seu gesto. Ela abre depois do dado.</p>
-            </div>
-            {TRAIN_GROUPS.map((group) => (
-              <div key={group.title} className="space-y-1 pt-1">
-                <p className="mc-lbl px-1">{group.title}</p>
-                {ENGENHEIRO.trainings.filter((t) => t.n >= group.from && t.n <= group.to).map((t) => {
-                  const row = byN[t.n];
-                  const st = row?.status;
-                  const by = unlockedBy(t.n);
-                  const label = st === 'approved' ? 'Feito'
-                    : st === 'submitted' ? 'Esperando o pai'
-                      : st === 'needs_changes' ? 'Ajustar'
-                        : row ? 'Abrir'
-                          : by ? `O pai ainda não viu o treino ${by}` : 'Ainda fechado';
-                  const can = Boolean(row);
-                  return (
-                    <button
-                      key={t.n}
-                      type="button"
-                      disabled={!can}
-                      onClick={() => openTraining(t.n)}
-                      className={`mc-row rounded px-2 py-2 w-full flex items-center gap-2 text-left min-h-[44px] ${can ? '' : 'opacity-50'}`}
-                      data-testid={`lab-treino-${t.n}`}
-                    >
-                      <span className="mc-num shrink-0 w-7 text-center">{t.n}</span>
-                      <span className="text-sm font-bold flex-1 min-w-0">{t.title}</span>
-                      <span className={`text-xs shrink-0 text-right max-w-[11rem] ${st === 'approved' ? 'mc-good' : st === 'needs_changes' ? 'mc-warn' : 'mc-muted'}`}>{label}</span>
-                    </button>
-                  );
-                })}
-              </div>
-            ))}
-          </div>
-        )}
-
-        {tab === 'treinos' && openT && (
-          <div className="space-y-3" data-testid="lab-treino-aberto">
-            <button type="button" className="mc-btn mc-btn-dark min-h-[40px] px-3" onClick={() => { playClick(); setOpenN(null); setVideo(null); }}>Voltar aos treinos</button>
-            <div>
-              <p className="mc-title text-sm">Treino {openT.n}: {openT.title}</p>
-              <p className="text-sm mt-1 flex flex-wrap items-center gap-2">
-                <span>{openT.time}</span>
-                <span className="mc-num">{openT.xp} XP</span>
-                <span className="inline-flex items-center gap-1">
-                  <img src="/assets/english/ui/base/mat_redstone.webp" alt="" width={24} height={24} className="mc-pixel" draggable={false} />
-                  <span className="mc-num">1</span>
-                </span>
-              </p>
-            </div>
-            {openT.objective && <p className="text-sm"><strong>Objetivo:</strong> {openT.objective}</p>}
-            {openT.uses && <p className="text-sm"><strong>Vai usar:</strong> {openT.uses}</p>}
-            {openT.problem && <p className="text-sm"><strong>O problema:</strong> {openT.problem}</p>}
-            {openT.idea && <p className="text-sm"><strong>A ideia:</strong> {openT.idea}</p>}
-            {openT.how && <p className="text-sm"><strong>Como é:</strong> {openT.how}</p>}
-            {openT.before && <p className="text-sm"><strong>Antes:</strong> {openT.before}</p>}
-            {openT.choose && (
-              <div className="text-sm">
-                <strong>Escolha um:</strong>
-                <ul className="list-disc pl-5">{openT.choose.map((c) => <li key={c}>{c}</li>)}</ul>
-              </div>
-            )}
-            {openT.steps.length > 0 && (
-              <div className="mc-inv p-2 text-sm">
-                <p className="mc-lbl">Passos</p>
-                <ol className="list-decimal pl-5 space-y-1">{openT.steps.map((s) => <li key={s}>{s}</li>)}</ol>
-                <div className="flex flex-wrap items-center gap-2 mt-2">
-                  {TRAINING_TUTORIALS[openT.n] && (
-                    <a href={tutorialUrl(TRAINING_TUTORIALS[openT.n].path)} target="_blank" rel="noopener noreferrer" className="mc-btn mc-btn-green inline-flex items-center min-h-[40px] px-3" data-testid="lab-tutorial">
-                      Tutorial guiado
-                    </a>
-                  )}
-                  <a href={MAKECODE_URL} target="_blank" rel="noopener noreferrer" className="mc-btn mc-btn-stone inline-flex items-center min-h-[40px] px-3">Abrir o MakeCode</a>
-                </div>
-                {TRAINING_TUTORIALS[openT.n] && (
-                  <p className="text-xs mc-muted mt-1">
-                    {TRAINING_TUTORIALS[openT.n].pt
-                      ? 'O tutorial guiado mostra cada bloco, em português.'
-                      : 'O tutorial guiado está em inglês, mas a animação mostra cada bloco.'}
-                  </p>
-                )}
-              </div>
-            )}
-            {TRAINING_VIDEOS[openT.n] && (
-              <div className="mc-inv p-2 text-sm" data-testid="lab-videos">
-                <p className="mc-lbl">Vídeos</p>
-                {video && (
-                  <div className="space-y-2 mb-2" data-testid="lab-player">
-                    <p className="font-bold">{video.title}</p>
-                    <div className="relative w-full overflow-hidden rounded bg-black" style={{ paddingTop: '56.25%' }}>
-                      <iframe
-                        key={video.id}
-                        className="absolute inset-0 h-full w-full"
-                        src={videoEmbedUrl(video.id, video.lang)}
-                        title={video.title}
-                        allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; fullscreen"
-                        allowFullScreen
-                        referrerPolicy="strict-origin-when-cross-origin"
-                      />
-                    </div>
-                    <button type="button" className="mc-btn mc-btn-dark min-h-[40px] px-3" onClick={() => { playClick(); setVideo(null); }}>Fechar o vídeo</button>
-                    <p className="text-xs mc-muted">Se o vídeo não aparecer, este computador está bloqueando. Avise o seu pai.</p>
-                  </div>
-                )}
-                <div className="space-y-1">
-                  {TRAINING_VIDEOS[openT.n].map((v) => (
-                    <button
-                      key={v.id}
-                      type="button"
-                      onClick={() => { playClick(); setVideo({ id: v.id, title: v.title, lang: v.lang }); }}
-                      className={`mc-row rounded px-2 py-2 w-full flex items-center gap-2 min-h-[44px] text-left ${video?.id === v.id ? 'mc-slot-selected' : ''}`}
-                      data-testid={`lab-video-${v.id}`}
-                    >
-                      <span className="flex-1 min-w-0">
-                        <span className="block font-bold truncate">{v.title}</span>
-                        <span className="block text-xs mc-muted">{v.minutes} · {VIDEO_LANG_LINE[v.lang]}</span>
-                      </span>
-                      <span className="text-xs shrink-0">{video?.id === v.id ? 'Tocando' : 'Assistir'}</span>
-                    </button>
-                  ))}
-                </div>
-                {TRAINING_VIDEOS[openT.n].some((v) => v.lang === 'dublado') && (
-                  <p className="text-xs mc-muted mt-1">Se o dublado vier em inglês: engrenagem do vídeo, "Faixa de áudio", Português.</p>
-                )}
-              </div>
-            )}
-            {TRAINING_KIT_PAGES[openT.n] && (
-              <div className="mc-inv p-2 text-sm" data-testid="lab-pdf">
-                <p className="mc-lbl">No PDF do kit</p>
-                <ul className="space-y-0.5">
-                  {TRAINING_KIT_PAGES[openT.n].map((k) => (
-                    <li key={k.label}>{k.label}, página {k.page}</li>
-                  ))}
-                </ul>
-                {TRAINING_KIT_PAGES[openT.n].filter((k) => k.note).map((k) => <p key={`n-${k.label}`} className="text-xs mc-muted mt-1">{k.note}</p>)}
-                {career.kitPdfUrl && (
-                  <a href={career.kitPdfUrl} target="_blank" rel="noopener noreferrer" className="mc-btn mc-btn-stone inline-flex items-center min-h-[40px] px-3 mt-2">Abrir o PDF do kit</a>
-                )}
-              </div>
-            )}
-            <div className="mc-inv p-2 text-sm">
-              <p className="mc-lbl">Funciona quando</p>
-              {openT.worksWhen.length === 1 ? <p>{openT.worksWhen[0]}</p> : <ul className="list-disc pl-5">{openT.worksWhen.map((w) => <li key={w}>{w}</li>)}</ul>}
-            </div>
-
-            <div className="mc-inv p-2 text-sm space-y-1">
-              <p className="mc-lbl">Pistas</p>
-              {openT.hints.length === 0 && <p>{openT.hintsNote || 'Sem pista neste treino.'}</p>}
-              {openT.hints.slice(0, hints).map((h, i) => <p key={h}><strong>{i + 1}.</strong> {h}</p>)}
-              {hints < openT.hints.length && (
-                <button type="button" className="mc-btn mc-btn-stone min-h-[40px] px-3" onClick={() => { playClick(); setHints((v) => v + 1); }}>
-                  {hints === 0 ? 'Ver a primeira pista' : 'Ver a próxima pista'}
-                </button>
-              )}
-              {hasMetodo && (
-                <div className="pt-1">
-                  <button type="button" className="mc-btn mc-btn-dark min-h-[40px] px-3" onClick={() => { playClick(); setMetodo((v) => !v); }}>Não funcionou?</button>
-                  {metodo && (
-                    <ol className="list-decimal pl-5 mt-2 space-y-0.5" data-testid="lab-metodo">{METODO_PASSOS.map((s) => <li key={s}>{s}</li>)}</ol>
-                  )}
-                </div>
-              )}
-            </div>
-
-            {openRow?.status === 'needs_changes' && (
-              <p className="text-sm mc-warn">Seu pai pediu: {[...openRow.reviews].reverse().find((r) => r.verdict === 'needs_changes')?.note || 'um ajuste'}.</p>
-            )}
-            {(openRow?.status === 'available' || openRow?.status === 'needs_changes') && (
-              <div className="mc-inv p-2 space-y-2">
-                <p className="text-sm">{openT.deliveryQuestion || 'O que você aprendeu? (se quiser)'}</p>
-                <textarea className="mc-input w-full text-sm" rows={2} value={learned} onChange={(e) => setLearned(e.target.value)} maxLength={300} />
-                <button type="button" disabled={busy} className="mc-btn mc-btn-green min-h-[44px] px-6" onClick={deliver} data-testid="lab-mostrar">
-                  Mostrar ao pai
-                </button>
-              </div>
-            )}
-            {openRow?.status === 'submitted' && <p className="text-sm">Entregue. Agora mostre ao seu pai funcionando: ele aprova no painel.</p>}
-            {openRow?.status === 'approved' && <p className="text-sm mc-good">Feito. O pai viu funcionar.</p>}
-          </div>
-        )}
-
-        {tab === 'createai' && (
-          <CreateAiTrail rows={rows} movementReady={career.trainingsDone.includes(5)} />
-        )}
-
-        {tab === 'competencias' && (
-          <div className="space-y-3">
-            <div className="mc-inv p-2 space-y-1">
-              {ENGENHEIRO.competencies.map((c) => {
-                const level = career.competencies[c.id];
-                return (
-                  <div key={c.id} className="mc-row rounded px-2 py-1 flex items-center gap-2">
-                    <Dot level={level} />
-                    <span className="text-sm flex-1">{c.name}</span>
-                    <span className="text-xs mc-muted">{level ? LEVEL_NAME[level] : 'Ainda não explorou'}</span>
-                  </div>
-                );
-              })}
-            </div>
-            {next && (
-              <div className="mc-inv p-2 space-y-1" data-testid="lab-proximo">
-                <p className="mc-lbl">Próximo título: {next.name}</p>
-                {next.requirements.map((r) => {
-                  const ok = meets(r, career.competencies, counters);
-                  return (
-                    <div key={requirementLine(ENGENHEIRO, r)} className="flex items-center gap-2 text-sm">
-                      <Dot level={ok ? 'domina' : undefined} />
-                      <span className={ok ? 'mc-good' : ''}>{requirementLine(ENGENHEIRO, r)}</span>
-                    </div>
-                  );
-                })}
-              </div>
-            )}
-          </div>
-        )}
-
-        {tab === 'ferramentas' && (
-          <div className="mc-inv p-2 text-sm space-y-2">
-            <p className="mc-lbl">Método do Engenheiro</p>
-            {hasMetodo
-              ? <ol className="list-decimal pl-5 space-y-0.5">{METODO_PASSOS.map((s) => <li key={s}>{s}</li>)}</ol>
-              : <p>Abre quando o pai aprovar o treino 7, o primeiro circuito.</p>}
-          </div>
-        )}
+    <div className="lb lb-room" data-testid="laboratorio">
+      <div
+        ref={world}
+        className={`lb-sala${zoom ? ' is-zoom' : ''}`}
+        style={{ width: stage.w, height: stage.h, top: stage.top, transformOrigin: `${pct(eye[0])} ${pct(eye[1])}`, visibility: at ? 'hidden' : undefined }}
+        onPointerDown={(e) => {
+          if (stopped || (e.target as Element).closest('button')) return;
+          const r = e.currentTarget.getBoundingClientRect();
+          me.current.goal = null;
+          me.current.to = Math.min(0.96, Math.max(0.04, (e.clientX - r.left) / r.width));
+        }}
+      >
+        <i className="lb-lampada" style={{ left: '17.2%', top: '30%' }} />
+        <i className="lb-lampada is-b" style={{ left: '27.6%', top: '13.5%' }} />
+        <i className="lb-lampada is-c" style={{ left: '76.2%', top: '21%' }} />
+        <i className="lb-radar" />
+        <i className="lb-led" style={{ left: '40.6%', top: '57.4%' }} /><i className="lb-led is-b" style={{ left: '43.9%', top: '57.6%' }} /><i className="lb-led is-c" style={{ left: '45.6%', top: '57.6%' }} />
+        {state && <div className="lb-mini-mural">{recent.map((c, i) => <CasePhoto key={c.id} c={c} tilt={[-5, 3, -2, 4, -4, 2][i]} />)}</div>}
+        {nextT && <img className="lb-mini-planta" src={`${LAB_ART}t${nextT}.png`} alt="" draggable={false} />}
+        {state && <div className="lb-mini-estante">{INSPECTOR_RANKS.slice(0, INSPECTOR_RANKS.findIndex((r) => r.id === state.rank) + 1).map((r) => <img key={r.id} src={r.badge} alt="" draggable={false} />)}</div>}
+        <div className="lb-mini-feitos">{trainings.filter((r) => r.status === 'approved').slice(0, 8).map((r) => <img key={r.id} src={`${LAB_ART}t${r.templateId!.slice(4)}.png`} alt="" draggable={false} />)}</div>
+        {state && (ready.length > 0 || saving) && <img className={`lb-mini-envelope${ready.length ? ' is-pronto' : ''}`} src={`${LAB_ART}envelope.png`} alt="" draggable={false} />}
+        {ORDER.filter((s) => s !== 'mural' || state).map((s) => {
+          const [left, top, width, height] = ROOM[s].box;
+          return (
+            <button key={s} type="button" className="lb-estacao" style={{ left: pct(left), top: pct(top), width: pct(width), height: pct(height) }} onClick={() => walkTo(s)} data-testid={`lab-${s}`}>
+              <b>{ROOM[s].label}</b>
+              {call[s] && <img className="lb-chama" src={call[s]} alt="" draggable={false} />}
+            </button>
+          );
+        })}
+        <canvas ref={canvas} className="lb-heroi" width={DOLL_W * texel} height={DOLL_H * texel} style={{ top: Math.round(FEET * stage.h - DOLL_FOOT_Y * texel) }} aria-hidden />
       </div>
-    </ChildSheet>
+
+      {at && (
+        <div className={`lb-perto is-${ROOM[at].bg}`}>
+          {at === 'mural' && childUid && <CaseWall uid={childUid} cases={cases} claimed={claimed} today={today} onBack={back} />}
+          {at === 'bancada' && <Bench uid={childUid} career={career} rows={rows} onBack={back} />}
+          {at === 'maquina' && <Machine rows={rows} onBack={back} />}
+          {at === 'armario' && <Cabinet career={career} rows={rows} state={state} cases={cases} ready={ready} today={today} paying={!!pay} onOpenSafe={() => setPay(ready[0] ?? null)} onBack={back} />}
+        </div>
+      )}
+      {scene}
+      {!at && !scene && (
+        <>
+          <button type="button" className="lb-som" aria-label={snd ? 'Desligar o som' : 'Ligar o som'} aria-pressed={snd} onClick={toggleSound}><img src={`/assets/ui/hud/${snd ? 'btn-som' : 'btn-mudo'}.png`} alt="" draggable={false} /></button>
+          <button type="button" className="lb-sair" aria-label="Sair do Laboratório" onClick={onClose} data-testid="lab-quit"><img src="/assets/ui/hud/btn-sair.png" alt="" draggable={false} /></button>
+        </>
+      )}
+    </div>
   );
 };
 

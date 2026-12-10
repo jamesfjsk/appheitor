@@ -1,10 +1,10 @@
 import React from 'react';
 import { motion } from 'framer-motion';
 import { useVacation } from '../../contexts/VacationContext';
+import { ESTRELA, GOLD } from '../../config/arte';
 
 const SUN = '/assets/english/ui/sun.webp';
-const STAR = '/assets/english/ui/star.webp';
-const GOLD = '/assets/english/ui/gold.webp';
+const STAR = ESTRELA;
 
 const formatBrazilianDate = (iso: string | null): string => {
   if (!iso) return '';

@@ -71,7 +71,7 @@ Nada muda nas missões. Treino e encomenda são entidades do mesmo motor (`assig
 | Laboratório | construção `laboratorio` no lote `reserva` | a casa da carreira |
 | Entregar / Entrega aprovada / Ainda não está pronto | status `submitted` / `approved` / `needs_changes` | |
 
-Sem "salário", "chefe", "funcionário", "expediente" ou "produtividade". Nada de "você abandonou".
+Sem "salário", "chefe", "funcionário", "expediente" ou "produtividade". Nada de "você abandonou". **Exceção (10/12/2026, pedido do pai):** o Inspetor da Vila tem salário e o título Inspetor-chefe (`docs/LABORATORIO.md`).
 
 ## 4. Economia
 

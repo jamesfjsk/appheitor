@@ -81,6 +81,16 @@ Toda roupa nova (blusa, calça, sapato) precisa da folha do golpe em `public/ass
 - **Saída:** a Vila tira a abertura quando o fundo e o herói já foram desenhados (limite de 4 s). Na primeira entrada ela dura pelo menos 1,9 s.
 - **Para olhar com calma:** abrir com `?boot=1` deixa a cena parada na tela.
 
+### Objeto que se mexe: cofre e envelope do Laboratório (10/12/2026)
+
+1. Desenhar as **poses-chave a partir da mesma peça aprovada** (gpt-image, "keep everything exactly the same, change only this"), nunca uma a partir da outra.
+2. Alinhar e **travar o que não se mexe**: tudo fora da parte móvel vem da imagem original, pixel a pixel.
+3. Intermediários só entre duas poses vizinhas. Se a forma muda muito, desenhar mais uma pose-chave.
+4. Juntar numa folha só, com um tempo por quadro (`Sheet.tsx`: `rows`, `seq`, `loop`).
+5. Olhar a folha inteira quadro a quadro antes de pôr no jogo.
+
+Peça solta nova já nasce com fundo transparente (`background: 'transparent'`), sem recorte de fundo rosa.
+
 ### Efeitos, HUD e acampamento do Túnel (10/12/2026)
 
 - **Pasta:** `design/tunel-2026-12/` (fora do git). Geração por gpt-image-2 em fundo magenta: `fx.cjs` (efeitos, pedras, objetos, terra) e `hud.cjs` (moldura do herói, barras, placa, estrelas, nós, vagão, trilho). O `hud.cjs` manda junto o kit atual (`public/assets/ui/hud/`) como referência de estilo: é isso que faz a peça nova parecer do mesmo jogo.

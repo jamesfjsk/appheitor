@@ -1,3 +1,4 @@
+import { GOLD } from '../../config/arte';
 import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { X, Save, Clock, Zap, Calendar, Type, FileText } from 'lucide-react';
@@ -253,7 +254,7 @@ const TaskForm: React.FC<TaskFormProps> = ({ task, onClose, isOpen }) => {
             {/* Gold Reward */}
             <div>
               <label className="flex items-center space-x-2 text-sm font-medium text-gray-700 mb-2">
-                <span className="w-4 h-4 text-yellow-500">🪙</span>
+                <img src={GOLD} alt="" className="w-5 h-5" />
                 <span>Gold (Moedas) *</span>
               </label>
               <input

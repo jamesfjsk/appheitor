@@ -43,6 +43,7 @@ O destino é um sistema educativo em formato de jogo que dê para vender. Este �
 
 ## 5. Arte e som
 
+- **A mesma coisa tem sempre o mesmo desenho**, em qualquer tela: gold, estrela, cadeado, troféu. Os oficiais estão em `docs/DICIONARIO_VISUAL.md`; confira antes de criar um ícone.
 - Arte gerada por IA a partir de uma referência do próprio jogo, com a mesma paleta, contorno e tamanho de pixel. Receitas em `docs/ARTE_PIPELINE.md`.
 - Rosto, corpo e cabelos aprovados são **travados** (`src/config/dollLock.json`). O herói da cena é sempre o da criança, com as roupas e a picareta dela.
 - Cada ação tem som próprio, e o som combina com o peso dela.

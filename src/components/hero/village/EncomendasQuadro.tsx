@@ -33,10 +33,10 @@ import {
 } from '../../../services/assignments/voice';
 import { addDays, nowBrazil, weekdayOf } from '../../../utils/clock';
 import ProofSheet from '../proof/ProofSheet';
+import { ESTRELA, GOLD, RELOGIO } from '../../../config/arte';
 
-const GOLD = '/assets/english/ui/gold.webp';
-const STAR = '/assets/english/ui/star.webp';
-const CLOCK = '/assets/english/ui/clock.webp';
+const STAR = ESTRELA;
+const CLOCK = RELOGIO;
 
 function lead(line: string): string {
   const text = line.trim();

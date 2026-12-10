@@ -23,8 +23,9 @@ import {
 } from '../../../../services/village/cart';
 import { checkLevelUp, emitMinerLevelUp } from '../../../../utils/levelSystem';
 import { useSound } from '../../../../contexts/SoundContext';
+import { TOCHA } from '../../../../config/arte';
 
-const TORCH = '/assets/english/ui/torch.webp';
+const TORCH = TOCHA;
 const CHEST = '/assets/english/ui/chest.webp';
 const IRON = '/assets/english/ui/base/mat_ferro.webp';
 const CAVE = '/assets/english/ui/cart/tunnel.png';

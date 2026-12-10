@@ -23,6 +23,7 @@ import type {
   VillageSettings,
 } from '../types/village';
 import { buildingSprite as baseBuildingSprite } from './englishBase';
+import { PICARETA, RELOGIO } from './arte';
 
 export const CATALOG_VERSION = 1;
 
@@ -522,7 +523,7 @@ export const GEAR_SPRITE: Record<string, string> = {
   pickaxe_stone: '/assets/village/items/pickaxe-pedra.png?v=3',
   pickaxe_iron: '/assets/village/items/pickaxe-ferro.png?v=3',
   pickaxe_gold: '/assets/village/items/pickaxe-ouro.png?v=3',
-  pickaxe_diamond: '/assets/village/items/diamond-pickaxe.png',
+  pickaxe_diamond: PICARETA,
   boots: '/assets/village/items/boots.png',
   helmet: '/assets/village/items/iron-helmet.png',
   lamp: '/assets/village/items/lantern.png',
@@ -576,7 +577,7 @@ export const DISTRICT_ICONS: Record<string, string> = {
   tower: '/assets/village/buildings/torre-1.png',
   bank: '/assets/village/buildings/cofre-1.png',
   pack: '/assets/village/items/mochila.png',
-  agenda: '/assets/english/ui/clock.webp',
+  agenda: RELOGIO,
   house: '/assets/village/buildings/casa-1.png',
   chest: '/assets/village/items/chest_daily.png',
   arena: '/assets/village/buildings/arena-1.png',

@@ -55,6 +55,7 @@ const SOURCE_LABEL: Record<string, string> = {
   task_reversal: 'Missão desfeita',
   level_gift: 'Presente de nível',
   assignment: 'Encomendas',
+  salary: 'Salário',
 };
 
 export function sourceLabel(source: string): string {

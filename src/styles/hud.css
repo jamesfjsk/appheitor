@@ -807,7 +807,7 @@ button.hk-plaque:hover { filter: brightness(1.12); }
 .mn-page .mn-prova-opt-letter {
   flex: 0 0 40px; width: 40px; height: 42px; margin: 0;
   display: inline-flex; align-items: center; justify-content: center;
-  background: url('/assets/ui/hud/coin.png') center / 40px 42px no-repeat; image-rendering: pixelated;
+  background: url('/assets/ui/hud/disco.png') center / 40px 42px no-repeat; image-rendering: pixelated;
   font-family: var(--mc-pixel); font-size: 14px; line-height: 1; color: #5a3608; text-shadow: 0 1px 0 #ffe9a6;
 }
 .mn-page .mn-prova-opt.is-right .mn-prova-opt-letter,
@@ -849,7 +849,7 @@ button.hk-plaque:hover { filter: brightness(1.12); }
 .mn-page .mn-wood-head h2.mc-title,
 .hk-title {
   display: inline-flex; align-items: center; gap: 8px;
-  max-width: 100%; height: 38px; margin: 0 0 0 -22px; padding: 2px 0 0;
+  max-width: calc(100% + 22px); height: 38px; margin: 0 0 0 -22px; padding: 2px 0 0;
   border-style: solid; border-color: transparent; border-width: 0 64px;
   border-image: url('/assets/ui/hud/title.png') 0 32 fill / 0 64px / 0 stretch;
   image-rendering: pixelated;
@@ -871,7 +871,15 @@ button.hk-plaque:hover { filter: brightness(1.12); }
   .mn-page .mn-casa-hero > .mn-casa-window,
   .mn-page .mn-casa-welcome { display: none !important; }
   .mn-page .mn-casa-hero > .min-w-0 { flex: 1 1 auto; }
-  .mn-page .mn-wood-head h2.mc-title, .hk-title { font-size: 9px !important; height: 30px; border-width: 0 32px; border-image-width: 0 32px; margin-left: -8px; }
+  .mn-page .mn-wood-head h2.mc-title, .hk-title { font-size: 9px !important; height: 30px; border-width: 0 32px; border-image-width: 0 32px; margin-left: -8px; max-width: calc(100% + 8px); }
+  /* cartão de obra: no celular o retrato encolhe para o nome caber inteiro na placa */
+  .mn-page .mn-obra-hero, .mn-obra-hero { gap: 8px; padding-left: 10px; padding-right: 10px; }
+  .mn-obra-hero > div { gap: 8px; }
+  .mn-obra-hero .mn-obra-portrait { width: 64px; height: 64px; }
+}
+@media (max-width: 380px) {
+  .mn-obra-hero .mn-obra-portrait { width: 56px; height: 56px; }
+  .mn-obra-hero .hk-title { font-size: 8px !important; }
 }
 
 /* Mochila: o nome da peça aparece no slot escolhido ou ao passar o mouse */
@@ -944,3 +952,7 @@ button.hk-plaque:hover { filter: brightness(1.12); }
   .mn-page .md-tray { border-width: 7px; border-image-width: 7px; }
   .mn-page .md-bar { border-width: 6px 9px; border-image-width: 12px; }
 }
+
+/* desenhos oficiais (src/config/arte.ts): são maiores que o lugar onde aparecem, e o aparelho reduz suave para não comer o contorno */
+img[src^='/assets/ui/oficial/'] { object-fit: contain; }
+img[src^='/assets/ui/oficial/']:not([src$='coracao.png'], [src$='raio.png']) { image-rendering: auto !important; }

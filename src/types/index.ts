@@ -415,7 +415,8 @@ export interface GoldTransaction {
     | 'trophy'
     | 'late_task'
     | 'assignment'
-    | 'tunnel';
+    | 'tunnel'
+    | 'salary';
   description: string; // Human-readable description
   relatedId?: string; // Task ID, Reward ID, Achievement ID, etc.
   relatedTitle?: string; // Title of related item for quick reference

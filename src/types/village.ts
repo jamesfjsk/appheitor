@@ -32,7 +32,8 @@ export type ClaimKind =
   | 'friend'
   | 'redstone'
   | 'assignment'
-  | 'xadrez';
+  | 'xadrez'
+  | 'inspetor';
 export type NoticeType = 'compromisso' | 'regra' | 'viagem' | 'visita' | 'recado';
 export type HabitId = 'agua' | 'postura' | 'alongar' | 'tela' | 'arrumar' | 'sono' | 'gentileza';
 

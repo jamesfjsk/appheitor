@@ -8,7 +8,8 @@ import React, { useEffect, useRef, useState } from 'react';
 import type { VillageDoc } from '../../../../types/village';
 import { MAX_HEARTS, MOBS_PER_LEVEL, SPECIAL_AT, scoreMulti, zoneOf, type TunnelRun } from '../../../../services/village/tunnel';
 import CharacterPreview from '../../village/CharacterPreview';
-import { KIT, PERK, THUD } from './tunnelUi';
+import { PERK, THUD } from './tunnelUi';
+import { CORACAO, RAIO } from '../../../../config/arte';
 
 /** O número corre até o valor novo em vez de trocar de uma vez. */
 export function useCount(value: number, ms = 450, from = value): number {
@@ -57,7 +58,7 @@ const Heart: React.FC<{ full: boolean }> = ({ full }) => {
     if (was.current && !full) setBroke((n) => n + 1);
     was.current = full;
   }, [full]);
-  const src = `${KIT}seal-heart.png`;
+  const src = CORACAO;
   return (
     <span className={`tn-heart${full ? '' : ' is-off'}`}>
       <img key={String(full)} src={src} alt="" draggable={false} />
@@ -91,7 +92,7 @@ export const HeroPlate: React.FC<{ run: TunnelRun; village: VillageDoc; pick: st
         {run.shield && <img src="/assets/village/tunnel/escudo.png" alt="Escudo" data-dica="Escudo: segura o próximo erro." className="is-shield" draggable={false} />}
       </div>
       <div className={`tn-charge${charged ? ' is-full' : ''}`} data-dica={charged ? 'Golpe duplo pronto! Vale por dois golpes.' : `Golpe duplo: acerte ${SPECIAL_AT} seguidas e bata por dois.`}>
-        <img src={`${THUD}raio.png`} alt="" draggable={false} />
+        <img src={RAIO} alt="" draggable={false} />
         <div className="tn-energy">{Array.from({ length: SPECIAL_AT }, (_, i) => <i key={i} className={i < run.charge || charged ? 'is-on' : ''} />)}</div>
       </div>
       <div className="tn-chips">

@@ -4,6 +4,7 @@
 // Os caminhos de imagem apontam para public/ e foram conferidos no disco.
 // ========================================
 
+import { RELOGIO } from './arte';
 import type {
   BaseDoc,
   BuildingId,
@@ -456,7 +457,7 @@ export const MERCHANT_ITEMS: MerchantItemDef[] = [
   item('banana', 'bananas', 'banana', 'bananas', 'f', '/assets/village/merchant/item-banana.png'),
   item('orange', 'oranges', 'laranja', 'laranjas', 'f', '/assets/village/merchant/item-orange.png'),
   item('map', 'maps', 'mapa', 'mapas', 'm', '/assets/village/merchant/item-map.png'),
-  item('clock', 'clocks', 'relógio', 'relógios', 'm', '/assets/village/merchant/item-clock.png'),
+  item('clock', 'clocks', 'relógio', 'relógios', 'm', RELOGIO),
   item('bucket', 'buckets', 'balde', 'baldes', 'm', '/assets/village/merchant/item-bucket.png'),
   item('bone', 'bones', 'osso', 'ossos', 'm', '/assets/village/merchant/item-bone.png'),
   item('cake', 'cakes', 'bolo', 'bolos', 'm', '/assets/village/merchant/item-cake.png'),

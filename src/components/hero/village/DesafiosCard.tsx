@@ -5,6 +5,7 @@ import { addDays, getTodayBrazil } from '../../../utils/clock';
 import type { ChallengeDoc } from '../../../types/village';
 import { challengeState } from '../../../services/village/challenges';
 import { subscribeChallenges } from '../../../services/challengesService';
+import { TROFEU } from '../../../config/arte';
 
 const WEEKDAYS = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
 
@@ -53,7 +54,7 @@ const DesafiosCard: React.FC<{ onClose?: () => void; embedded?: boolean }> = ({ 
     return (
       <section className="mn-placa p-3 mt-3">
         <h2 className="mc-h mb-2">
-          <img src="/assets/english/ui/trophy.webp" alt="" className="mc-pixel" draggable={false} />
+          <img src={TROFEU} alt="" className="mc-pixel" draggable={false} />
           Desafios
         </h2>
         {body}

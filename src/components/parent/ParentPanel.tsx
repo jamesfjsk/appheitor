@@ -32,6 +32,7 @@ import WeeklyReport from './WeeklyReport';
 import CharactersPanel from './CharactersPanel';
 import EncomendasPanel from './EncomendasPanel';
 import CareerPanel, { CareerSync } from './CareerPanel';
+import InspectorPanel from './InspectorPanel';
 import ChatPanel from './ChatPanel';
 // A Arena (xadrez) só carrega quando a aba abre
 const ArenaPanel = React.lazy(() => import('./ArenaPanel'));
@@ -40,7 +41,7 @@ import { useChatUnread } from './useChatUnread';
 type TabType =
   | 'dashboard' | 'village' | 'tasks' | 'rewards' | 'reminders' | 'surprise' | 'quiz'
   | 'english' | 'birthday' | 'notifications' | 'history' | 'rewardsHistory' | 'notes' | 'system'
-  | 'goals' | 'challenges' | 'balanca' | 'agenda' | 'characters' | 'books' | 'encomendas' | 'career' | 'chat' | 'arena';
+  | 'goals' | 'challenges' | 'balanca' | 'agenda' | 'characters' | 'books' | 'encomendas' | 'career' | 'inspector' | 'chat' | 'arena';
 
 const GROUPS: Array<{ id: string; label: string; tabs: Array<{ id: TabType; label: string; icon: string }> }> = [
   {
@@ -62,6 +63,7 @@ const GROUPS: Array<{ id: string; label: string; tabs: Array<{ id: TabType; labe
       { id: 'tasks', label: 'Missões', icon: 'notes' },
       { id: 'encomendas', label: 'Encomendas', icon: 'notes' },
       { id: 'career', label: 'Carreira', icon: 'trophy' },
+      { id: 'inspector', label: 'Inspetor', icon: 'target' },
       { id: 'arena', label: 'Arena', icon: 'gamepad' },
       { id: 'surprise', label: 'Missão surpresa', icon: 'target' },
       { id: 'agenda', label: 'Agenda', icon: 'notes' },
@@ -151,6 +153,7 @@ const ParentPanel: React.FC = () => {
           {activeTab === 'tasks' && <TaskManager tasks={tasks} />}
           {activeTab === 'encomendas' && <EncomendasPanel />}
           {activeTab === 'career' && <CareerPanel />}
+          {activeTab === 'inspector' && <InspectorPanel />}
           {activeTab === 'chat' && <ChatPanel />}
           {activeTab === 'arena' && (
             <React.Suspense fallback={<p className="text-sm text-gray-500">Carregando…</p>}>

@@ -440,6 +440,31 @@ service cloud.firestore {
       allow read, write: if isAdmin();
     }
 
+    // Casos do Inspetor da Vila (docs/LABORATORIO.md): a criança relata e completa enquanto o pai não avaliou.
+    // Avaliar, pagar, guardar e marcar que entrou no jogo é do pai.
+    match /cases/{id} {
+      allow get, list: if signedIn() && (isAdmin() || resource == null || resource.data.userId == request.auth.uid);
+      allow create: if isAdmin() || (
+        signedIn()
+        && request.resource.data.userId == request.auth.uid
+        && request.resource.data.by == 'child'
+        && request.resource.data.status == 'enviado'
+        && request.resource.data.clues is map
+        && request.resource.data.keys().hasOnly(['v', 'userId', 'kind', 'clues', 'repeats', 'round', 'where', 'status', 'by', 'createdOn', 'createdAt', 'updatedAt'])
+      );
+      allow update: if isAdmin() || (
+        signedIn()
+        && resource.data.userId == request.auth.uid
+        && resource.data.status in ['enviado', 'pergunta']
+        && request.resource.data.status == 'enviado'
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['clues', 'talk', 'status', 'sentOn', 'updatedAt'])
+        // o dia do envio só muda uma vez, e só no caso que o pai abriu
+        && (!('sentOn' in request.resource.data.diff(resource.data).affectedKeys()) || (resource.data.by == 'admin' && !('sentOn' in resource.data)))
+        && request.resource.data.get('talk', []).size() == resource.data.get('talk', []).size()
+      );
+      allow delete: if isAdmin();
+    }
+
     // carreira: a criança lê; título e competências só mudam pela aprovação do pai
     match /careers/{uid} {
       allow get: if signedIn() && (isAdmin() || uid == request.auth.uid);
@@ -614,6 +639,16 @@ service cloud.firestore {
       ));
       allow update: if isAdmin() || (signedIn() && resource.data.userId == request.auth.uid
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['progress', 'completedAt', 'extendedDays', 'endsOn', 'updatedAt']));
+      allow delete: if isAdmin();
+    }
+
+    // Registro único de resposta (docs/NIVEL_POR_CRIANCA.md): a criança só acrescenta; ninguém reescreve a história
+    match /answerLog/{id} {
+      allow get, list: if signedIn() && (isAdmin() || resource == null || resource.data.userId == request.auth.uid);
+      allow create: if signedIn() && request.resource.data.userId == request.auth.uid
+        && request.resource.data.keys().hasAll(['v', 'userId', 'game', 'date', 'items'])
+        && request.resource.data.items.size() <= 400;
+      allow update: if false;
       allow delete: if isAdmin();
     }
 

@@ -1,3 +1,8 @@
+import { CADEADO, DIAMANTE, ESTRELA, FEITO, GOLD, RELOGIO, TROFEU } from '../config/arte';
+
+/** Chaves que têm desenho oficial: nada de emoji para elas. */
+const OFICIAIS: Record<string, string> = { gold: GOLD, star: ESTRELA, gem: DIAMANTE, lock: CADEADO, trophy: TROFEU, clock: RELOGIO, check: FEITO };
+
 export const KEY_TO_EMOJI: Record<string, string> = {
   bolt: '⚡',
   spark: '🌟',
@@ -78,5 +83,5 @@ export const KEY_TO_EMOJI: Record<string, string> = {
 };
 
 export function emojiSrc(key: string) {
-  return `/emoji/${key}.svg`;
+  return OFICIAIS[key] ?? `/emoji/${key}.svg`;
 }

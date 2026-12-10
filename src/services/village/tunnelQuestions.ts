@@ -8,6 +8,7 @@ import { TUNNEL_PORTUGUES } from '../../data/tunnel/portugues';
 import { TUNNEL_WORLD } from '../../data/tunnel/mundo';
 import type { TunnelDifficulty, TunnelQuestion, TunnelSeed, TunnelSubject } from '../../data/tunnel/types';
 import { TUNNEL_MOLDS, type Rng } from './tunnelMath';
+import { START, comfort, learn, type Levels, type LevelState } from '../answers/answers';
 
 export const TUNNEL_SEEDS: TunnelSeed[] = [...TUNNEL_ENGLISH, ...TUNNEL_PORTUGUES, ...TUNNEL_WORLD];
 /** Inglês aparece em dobro: é onde ele mais precisa. */
@@ -25,6 +26,8 @@ export interface TunnelDeck {
   asked: number;
   /** Regras em que ele erra mais (de descidas anteriores): entram primeiro. */
   weak: string[];
+  /** Nível dele em cada matéria; muda a cada resposta, já nesta descida. */
+  levels: Partial<Record<TunnelSubject, LevelState>>;
 }
 
 export function mulberry(seed: number): Rng {
@@ -38,8 +41,8 @@ export function mulberry(seed: number): Rng {
   };
 }
 
-export function newDeck(seed: number, seen: Iterable<string> = [], weak: string[] = []): TunnelDeck {
-  return { rng: mulberry(seed), seen: new Set(seen), bag: [], due: [], asked: 0, weak: [...weak] };
+export function newDeck(seed: number, seen: Iterable<string> = [], weak: string[] = [], levels?: Levels): TunnelDeck {
+  return { rng: mulberry(seed), seen: new Set(seen), bag: [], due: [], asked: 0, weak: [...weak], levels: { ...(levels?.areas ?? {}) } };
 }
 
 function shuffle<T>(r: Rng, list: T[]): T[] {
@@ -51,11 +54,22 @@ function shuffle<T>(r: Rng, list: T[]): T[] {
   return a;
 }
 
-/** Dificuldade que o nível pede; o chefe puxa um degrau. Quase sempre no alvo, às vezes um degrau antes. */
-export function difficultyFor(level: number, boss: boolean, r: number): TunnelDifficulty {
-  const base = 1 + (Math.max(1, level) - 1) / 1.6;
-  const d = Math.round(base + (boss ? 0.6 : 0) - (r < 0.35 ? 1 : 0));
+/** Uma em cada tantas perguntas testa um degrau acima: é assim que o nível dele é conferido sempre. */
+export const PROBE_RATE = 0.15;
+
+/**
+ * Dificuldade da próxima pergunta, pelo nível DELE naquela matéria (docs/NIVEL_POR_CRIANCA.md §5):
+ * o alvo é ele acertar perto de 3 em cada 4. Descer puxa um pouco, o chefe também.
+ */
+export function difficultyFor(state: LevelState | undefined, level: number, boss: boolean, r: number): TunnelDifficulty {
+  const deep = Math.min(0.75, (Math.max(1, level) - 1) * 0.15);
+  const d = Math.round(comfort(state) + deep + (boss ? 0.4 : 0) + (r < PROBE_RATE ? 1 : 0));
   return Math.max(1, Math.min(5, d)) as TunnelDifficulty;
+}
+
+/** Resposta pensada ensina o nível na hora: a primeira descida já se ajusta enquanto ele joga. */
+export function learned(deck: TunnelDeck, q: TunnelQuestion, ok: boolean, left: number, today: string): void {
+  deck.levels[q.subject] = learn(deck.levels[q.subject] ?? START, { d: q.d, ok, opts: [], left }, today);
 }
 
 export function finish(seed: TunnelSeed, r: Rng): TunnelQuestion {
@@ -116,9 +130,9 @@ export function nextQuestion(deck: TunnelDeck, level: number, boss: boolean): Tu
   }
 
   if (!seed) {
-    const d = difficultyFor(level, boss, deck.rng());
     if (!deck.bag.length) deck.bag = shuffle(deck.rng, BAG);
     const subject = deck.bag.pop()!;
+    const d = difficultyFor(deck.levels[subject], level, boss, deck.rng());
     // no alvo; sem nada novo ali, um degrau para o lado; por fim, qualquer matéria
     for (let gap = 0; gap <= 4 && !seed; gap++) seed = pickByRule(deck, candidates(deck, (x) => x.subject === subject && Math.abs(x.d - d) === gap));
     for (let gap = 0; gap <= 4 && !seed; gap++) seed = pickByRule(deck, candidates(deck, (x) => Math.abs(x.d - d) === gap));

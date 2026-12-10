@@ -13,9 +13,9 @@ import { REWARDED_OTHER_SLOTS } from '../../../../config/englishRewards';
 import { challengeIdOf, sharedSlotsLeft } from '../../../../services/english/rewardSlots';
 import { visibleCracks } from '../../../../config/village';
 import { useVillage } from '../../../../contexts/VillageContext';
+import { ESTRELA, FEITO, GOLD } from '../../../../config/arte';
 
 const HUD = '/assets/ui/hud';
-const GOLD = '/assets/english/ui/gold.webp';
 
 interface Props {
   plan: DailyPlan;
@@ -101,18 +101,18 @@ const ContractBoard: React.FC<Props> = ({ plan, base, onOpen, onRedo, onGoVillag
           <div className="hk-note-loot" aria-label={rewarded ? 'material, XP e gold' : 'só material'}>
             <img src={MATERIAL_ICONS[c.material]} alt={MATERIAL_LABELS[c.material]} />
             {rewarded && <img src={GOLD} alt="gold" />}
-            {rewarded && <img src={`${HUD}/seal-star.png`} alt="XP" />}
+            {rewarded && <img src={ESTRELA} alt="XP" />}
           </div>
         )}
 
         {done && result && (
           <div className="hk-note-loot is-earned" data-testid={`done-${c.type}`}>
             {result.materialEarned > 0 && <span><img src={MATERIAL_ICONS[c.material]} alt="" />+{result.materialEarned}</span>}
-            {result.xp > 0 && <span><img src={`${HUD}/seal-star.png`} alt="" />+{result.xp}</span>}
+            {result.xp > 0 && <span><img src={ESTRELA} alt="" />+{result.xp}</span>}
             {result.gold > 0 && <span><img src={GOLD} alt="" />+{result.gold}</span>}
           </div>
         )}
-        {done && <img src={`${HUD}/seal-done.png`} alt="Feito" className="hk-note-stamp" />}
+        {done && <img src={FEITO} alt="Feito" className="hk-note-stamp" />}
 
         {done && canRedo(c) && (
           <button onClick={() => void redo(id)} disabled={redoing !== null} className="mc-btn mc-btn-wood hk-note-go" data-testid={`redo-${c.type}`}>
@@ -137,7 +137,7 @@ const ContractBoard: React.FC<Props> = ({ plan, base, onOpen, onRedo, onGoVillag
         <div className="hk-tokens" title={`${doneCount} de ${plan.order.length} feitos hoje`} aria-label={`${doneCount} de ${plan.order.length} feitos hoje`}>
           {plan.order.map((id, i) => (
             <span key={id} className={`hk-token ${i < doneCount ? 'is-lit' : ''}`}>
-              {i < doneCount && <img src={`${HUD}/seal-done.png`} alt="" />}
+              {i < doneCount && <img src={FEITO} alt="" />}
             </span>
           ))}
         </div>
@@ -169,7 +169,7 @@ const ContractBoard: React.FC<Props> = ({ plan, base, onOpen, onRedo, onGoVillag
 
       {doneCount >= plan.order.length && plan.order.length > 0 && (
         <div className="hk-board-end">
-          <img src={`${HUD}/seal-done.png`} alt="" />
+          <img src={FEITO} alt="" />
           <p>Tudo feito! Os materiais estão na Vila.</p>
           {onGoVillage && (
             <button type="button" onClick={onGoVillage} className="mc-btn mc-btn-gold px-5 min-h-[48px]">

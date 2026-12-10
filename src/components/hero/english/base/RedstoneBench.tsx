@@ -30,8 +30,9 @@ import { checkLevelUp, emitMinerLevelUp } from '../../../../utils/levelSystem';
 import { useSound } from '../../../../contexts/SoundContext';
 import { benchSceneOf, createRedstoneGame } from '../../../../game/redstone/createGame';
 import { createRedstoneSfx } from './redstoneSfx';
+import { TOCHA } from '../../../../config/arte';
 
-const TORCH = '/assets/english/ui/torch.webp';
+const TORCH = TOCHA;
 const WIN_MS = 1200;
 const FAIL_MS = 1600;
 const HOW_NAME: Record<string, string> = {

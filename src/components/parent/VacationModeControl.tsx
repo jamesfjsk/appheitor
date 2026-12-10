@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
-import { Sun, Save, Zap, Coins, Calendar } from 'lucide-react';
+import { Sun, Save, Zap, Calendar } from 'lucide-react';
+import { GoldMark } from '../../icons';
 import toast from 'react-hot-toast';
 import { useVacation } from '../../contexts/VacationContext';
 
@@ -200,7 +201,7 @@ const VacationModeControl: React.FC = () => {
               </div>
               <div>
                 <label className="block text-xs font-medium text-gray-700 mb-1 flex items-center gap-1">
-                  <Coins className="w-3 h-3 text-yellow-500" /> Gold das missões vale
+                  <GoldMark className="w-3 h-3 text-yellow-500" /> Gold das missões vale
                 </label>
                 <input
                   type="number"

@@ -4,10 +4,11 @@ import { UserProgress } from '../../types';
 import { calculateLevelSystem, checkLevelUp } from '../../utils/levelSystem';
 import { FirestoreService } from '../../services/firestoreService';
 import { getTodayBrazil } from '../../utils/timezone';
+import { DIAMANTE, ESTRELA } from '../../config/arte';
 
-const STAR = '/assets/english/ui/star.webp';
+const STAR = ESTRELA;
 const MAP = '/assets/english/ui/map.webp';
-const DIAMOND = '/assets/english/ui/diamond.webp';
+const DIAMOND = DIAMANTE;
 
 interface ProgressBarProps {
   progress: UserProgress;

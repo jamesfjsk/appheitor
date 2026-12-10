@@ -541,6 +541,15 @@ export async function completeDailyQuiz(userId: string, date: string, result: {
     console.warn('stats prova', e);
   }
   try {
+    // registro único (docs/NIVEL_POR_CRIANCA.md): na ordem em que as opções apareceram
+    const { answerSessionId, keepAnswers, sendAnswers } = await import('./answers/answerLog');
+    const { quizAnswers } = await import('./answers/fromQuiz');
+    keepAnswers(userId, answerSessionId(userId, 'prova', date, 'dia'), 'prova', date, quizAnswers(date, arrangeQuizOptions(questions, ref.id), result.answers, timings, attempts));
+    await sendAnswers(userId);
+  } catch (e) {
+    console.warn('registro da prova', e);
+  }
+  try {
     const { saveQuizProfile } = await import('./learningService');
     await saveQuizProfile(userId, date);
   } catch (e) {

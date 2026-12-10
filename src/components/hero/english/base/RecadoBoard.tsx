@@ -37,6 +37,7 @@ import { CONTRACT_LABELS, MATERIAL_ICONS } from '../../../../config/englishBase'
 import type { BaseDoc, BuildingId, Contract, ContractOutcome, NoteInfo, NoteJudgement } from '../../../../types/english';
 import type { MineSfx } from '../mine/sfx';
 import type { CompleteReward } from './ContractResult';
+import { ESTRELA, FEITO, GOLD } from '../../../../config/arte';
 
 type NoteC = Extract<Contract, { type: 'note' }>;
 
@@ -56,8 +57,7 @@ type Phase = 'write' | 'judging' | 'judged' | 'saving' | 'finale' | 'failed';
 type Beat = 'miss' | 'ok' | null;
 
 const WAGON = '/assets/english/ui/cart/wagon.png';
-const GOLD_ICON = '/assets/english/ui/gold.webp';
-const XP_ICON = '/assets/english/ui/star.webp';
+const XP_ICON = ESTRELA;
 const BACKDROP = '/assets/village/scenes/comerciante/backdrop.png';
 const OLHEIRO = '/assets/village/npc/olheiro-iso.png';
 const PCT = (n: number, total: number): string => `${(n / total) * 100}%`;
@@ -488,7 +488,7 @@ const RecadoBoard: React.FC<Props> = ({ uid, date, contract, level, base, sfx, o
                         <ul className="nb-chips" data-testid="recado-pegs">
                           {pegList.map((p) => (
                             <li key={p.pt} className={`nb-chip ${p.ok ? 'is-on' : 'is-off'}`} title={p.pt} aria-label={`${p.pt}: ${p.ok ? 'certo' : 'falta'}`}>
-                              <img src={`/assets/ui/hud/${p.ok ? 'seal-done' : 'seal-must'}.png`} alt="" draggable={false} />
+                              <img src={p.ok ? FEITO : '/assets/ui/hud/seal-must.png'} alt="" draggable={false} />
                               <span>{p.en}</span>
                             </li>
                           ))}
@@ -729,7 +729,7 @@ const Finale: React.FC<{
               )}
               {reward.gold > 0 && (
                 <span className="mc-chip">
-                  <img src={GOLD_ICON} alt="" className="mc-pixel" draggable={false} />
+                  <img src={GOLD} alt="" className="mc-pixel" draggable={false} />
                   <b className="mc-num">{reward.gold}</b>
                   gold
                 </span>

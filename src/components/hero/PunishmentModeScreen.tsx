@@ -6,9 +6,10 @@ import { FirestoreService } from '../../services/firestoreService';
 import LoadingSpinner from '../common/LoadingSpinner';
 import { ReadyBoot } from '../common/useDismissBoot';
 import { PunishmentTaskCompletion, Task } from '../../types';
+import { RELOGIO } from '../../config/arte';
 
 const CREEPER = '/assets/english/ui/creeper.webp';
-const CLOCK = '/assets/english/ui/clock.webp';
+const CLOCK = RELOGIO;
 const MAP = '/assets/english/ui/map.webp';
 
 const PunishmentModeScreen: React.FC<{ onClose?: () => void }> = ({ onClose }) => {
