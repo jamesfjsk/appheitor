@@ -36,6 +36,9 @@ const VIDEO_FAZ = { title: 'Conectar, gravar e treinar', id: 'yWl3WxDE6QI', minu
 /** O dado (treino 5) é a porta: ele já viu a placa sentir o chacoalho. */
 export const CREATE_AI_GATE = 5;
 
+/** O desenho de cada lição: dois gestos, duas mãos que se confundem, mão em repouso, placa sem cabo. */
+export const createAiIcon = (n: number): string => `/assets/village/lab/${{ 1: 'gestos', 2: 'ia3', 3: 'parado', 4: 'ia4' }[n] ?? 'ia1'}.png`;
+
 export const createAiTemplateId = (n: number): string => `cai-${n}`;
 
 export function parseCreateAiTemplate(templateId: string | undefined): number | null {

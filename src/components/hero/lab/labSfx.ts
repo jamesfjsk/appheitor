@@ -29,6 +29,12 @@ const SFX = {
   moeda: (c: AudioContext, t: number, i = 0) => sfxTone(c, 1700 + (i % 4) * 190, t, 0.09, 0.045, { type: 'triangle', lp: 5000 }),
   ligar: (c: AudioContext, t: number) => { sfxWood(c, t, 0.12, 1900, 0.04); sfxTone(c, N.G5, t + 0.03, 0.2, 0.06, { type: 'triangle', lp: 3000 }); },
   titulo: (c: AudioContext, t: number) => [N.G4, N.B4, N.D5, N.G5, N.E5, N.G5].forEach((f, i) => sfxTone(c, f, t + i * 0.11, i === 5 ? 0.5 : 0.18, 0.12, { type: 'triangle', lp: 2500 })),
+  /** Duas luvas de couro se batendo: estalo curto e abafado. */
+  palma: (c: AudioContext, t: number) => { sfxWood(c, t, 0.26, 1250, 0.05); sfxWood(c, t + 0.008, 0.16, 2700, 0.03); sfxThump(c, t, 0.16); },
+  /** A máquina reconheceu. */
+  achou: (c: AudioContext, t: number) => [N.D5, N.G5].forEach((f, i) => sfxTone(c, f, t + i * 0.07, 0.2, 0.07, { type: 'triangle', lp: 3000 })),
+  /** A máquina liga: chave, zumbido subindo e três luzes. */
+  maquina: (c: AudioContext, t: number) => { sfxThump(c, t, 0.4); sfxWood(c, t, 0.2, 700, 0.06); sfxTone(c, 55, t + 0.1, 1.5, 0.09, { endFreq: 196, lp: 700, atk: 0.3 }); [N.G4, N.B4, N.D5, N.G5].forEach((f, i) => sfxTone(c, f, t + 1.1 + i * 0.12, 0.35, 0.08, { type: 'triangle', lp: 3200 })); },
   passo: (c: AudioContext, t: number) => sfxWood(c, t, 0.05, 420, 0.05),
 } as const;
 

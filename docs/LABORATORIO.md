@@ -12,8 +12,8 @@ Uma sala de verdade: o herói anda (toque ou setas) até a estação e a câmera
 |---|---|---|
 | Mural | os casos do Inspetor, cada um uma foto pregada, e a ronda da semana | `CaseWall.tsx`, `CaseBuilder.tsx` |
 | Bancada | os 14 treinos num mapa desenhado na planta | `Bench.tsx`, `StepReader.tsx` |
-| Máquina | as 4 lições de inteligência artificial | `Machine.tsx` |
-| Armário | títulos, projetos que funcionaram e o cofre do salário | `Cabinet.tsx`, `Payday.tsx` |
+| Máquina | a mão com a placa faz o gesto e a máquina reconhece; as 4 lições de inteligência artificial | `Machine.tsx`, `MachineGlass.tsx` |
+| Armário | uma prateleira para cada trabalho (títulos e projetos) e o cofre do salário | `Cabinet.tsx`, `Payday.tsx` |
 
 Na Vila, **um objeto só** quica sobre o prédio, o mais importante agora (`labCall` em `cases.ts`): contrato, envelope, ideia que entrou no jogo, título novo, pergunta do pai.
 
@@ -62,24 +62,39 @@ Doze inspeções dirigidas, uma por semana, sem repetir até passar por todas. C
 
 `careers/{uid}.inspetor`: contrato, título e envelopes (`round`: gold da ronda; `weeks`: semanas com salário já pago); só o pai escreve. No caso que o pai abriu, `sentOn` guarda o dia em que a criança respondeu. `village.claimed['inspetor:*']`: o que ela já assinou, viu e abriu. O pagamento é `goldTransactions/salario_{uid}_{sábado}`, que impede pagar duas vezes.
 
-## Bancada e máquina
+## Bancada
 
 Cada treino: objetivo, **previsão** (o que você acha que vai acontecer?), montagem passo a passo, conferência em luzes, **melhoria** e entrega ao pai. As camadas de previsão e melhoria estão em `src/config/engenheiroCamadas.ts`. O treino seguinte abre quando ela **entrega** o anterior, sem esperar a aprovação (`labTrail.ts`).
+
+## Máquina
+
+Arrastar a mão acena, tocar bate palma (setas e espaço também). O movimento vira onda na hora, e a máquina compara com os exemplos guardados e mostra a aposta em barra. A conta está em `src/services/village/gestureMachine.ts`, sem tela, com teste próprio.
+
+- **Cada lição entregue ensina algo a ela**: a 1 dá aceno e palma; a 2 deixa a aposta mais firme; a 3 dá o "parado"; a 4 acende coração ou nota na placa. Antes da 1, ela vê a onda e não sabe o nome de nada.
+- **Desligada**, mostra a corrente de treinos até o dado (`CREATE_AI_GATE`); tocar no próximo leva à Bancada. A cena de ligar acontece uma vez (`mm_lab_maquina_{uid}`, neste aparelho).
+- O movimento é julgado inteiro: o fim de um aceno não conta como palma.
+
+## Armário
+
+- Com contrato de Inspetor: em cima, as 4 medalhas e o selo das ideias que entraram no jogo; embaixo, os projetos na tábua e as casas do Engenheiro. Sem contrato: casas em cima, projetos embaixo.
+- O que já ganhou fica aceso, **a próxima conquista é a maior e brilha**, as distantes são sombra. O que falta aparece em ícones na placa; tocar num deles diz o nome.
+- Os projetos vão em páginas ("+N"): no celular, 4 por fila.
 
 ## Testar os dois lados: painel Teste
 
 No desenvolvimento, com a conta de teste, o painel **Teste** tem a parte **Laboratório**. "Testar o Inspetor" contrata e liga um banco de mentira, só para o Laboratório e só neste navegador. O código do jogo e do painel do pai é o de verdade.
 
-- **Painel do pai** abre por cima do jogo. **+3 casos** e **Pai aprova tudo** adiantam o trabalho. **Chegou sábado** passa uma semana inteira e libera o envelope. **Recomeçar** zera. **Desligar** volta ao banco da conta de teste.
+- **Painel do pai** abre por cima do jogo. **+3 casos** e **Pai aprova tudo** adiantam o trabalho. **Treinos prontos** entrega e aprova em três toques: até o dado (a Máquina liga), as 4 lições dela e o resto. **Chegou sábado** passa uma semana inteira e libera o envelope. **Recomeçar** zera. **Desligar** volta ao banco da conta de teste.
 - O salário aberto no cofre entra no gold da conta de teste.
+- Só uma aba do jogo por vez: duas abas gravam no mesmo banco de mentira e uma desfaz a outra.
 - Enquanto está ligado, as Encomendas também vêm do banco de mentira.
 
 Código em `src/dev/` e `scripts/lab-teste.ts` (troca os imports no servidor de desenvolvimento; o build não leva nada). Ele não confere as regras do Firestore: antes de publicar, `firestore.rules` precisa subir com `cases` e `answerLog`.
 
 ## Arte
 
-Peças em `public/assets/village/lab/`, geradas a partir de peças do próprio jogo (`docs/ARTE_PIPELINE.md`). Ícones repetidos vêm de `src/config/arte.ts`. O cofre e o envelope são folhas de quadros desenhados (`Sheet.tsx`).
+Peças em `public/assets/village/lab/`, geradas a partir de peças do próprio jogo (`docs/ARTE_PIPELINE.md`). Ícones repetidos vêm de `src/config/arte.ts`. O cofre e o envelope são folhas de quadros desenhados (`Sheet.tsx`), e a mão da Máquina também (`mao.png`: 11 quadros de 208x128, balanço, coração, nota e palma). A tábua dos projetos é a frente da própria estante, recortada.
 
 ## Testes
 
-`cases.test.ts`, `labTrail.test.ts`, `arteUnica.test.ts`.
+`cases.test.ts`, `labTrail.test.ts`, `gestureMachine.test.ts`, `arteUnica.test.ts`.

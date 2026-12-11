@@ -246,7 +246,7 @@ const Laboratorio: React.FC<{ onClose: () => void }> = ({ onClose }) => {
         <div className={`lb-perto is-${ROOM[at].bg}`}>
           {at === 'mural' && childUid && <CaseWall uid={childUid} cases={cases} claimed={claimed} today={today} onBack={back} />}
           {at === 'bancada' && <Bench uid={childUid} career={career} rows={rows} onBack={back} />}
-          {at === 'maquina' && <Machine rows={rows} onBack={back} />}
+          {at === 'maquina' && <Machine uid={childUid} rows={rows} onBench={() => enter('bancada')} onBack={back} />}
           {at === 'armario' && <Cabinet career={career} rows={rows} state={state} cases={cases} ready={ready} today={today} paying={!!pay} onOpenSafe={() => setPay(ready[0] ?? null)} onBack={back} />}
         </div>
       )}

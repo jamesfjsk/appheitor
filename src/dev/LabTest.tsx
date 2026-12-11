@@ -8,7 +8,7 @@ import EncomendasConferir from '../components/parent/EncomendasConferir';
 import InspectorPanel from '../components/parent/InspectorPanel';
 import { approveAssignment, subscribeAssignments } from '../services/assignmentsService';
 import { approveCase, hireInspector } from '../services/casesService';
-import { startCareer } from '../services/careerService';
+import { createAiAssignmentId, startCareer, trainingAssignmentId } from '../services/careerService';
 import { grantTestGold } from '../services/testBenchActions';
 import { strength, type Envelopes, type Grade, type VillageCase } from '../services/village/cases';
 import type { Assignment } from '../types/assignment';
@@ -67,6 +67,26 @@ async function approveAll(uid: string): Promise<string> {
   for (const id of work) await approveAssignment(uid, id, { sawItWorking: true });
   const n = cases.length + work.length;
   return n ? `${n} ${n === 1 ? 'aprovado' : 'aprovados'}.` : 'Nada esperando.';
+}
+
+/** Entrega e aprova de uma vez: primeiro até o dado (a Máquina liga), depois as lições dela, depois o resto. */
+async function doTrainings(uid: string): Promise<string> {
+  const eng = (n: number): string => trainingAssignmentId(uid, n);
+  const turns: Array<[string[], string]> = [
+    [[1, 2, 3, 5].map(eng), 'Dado pronto. A Máquina ligou.'],
+    [[1, 2, 3, 4].map((n) => createAiAssignmentId(uid, n)), 'As 4 lições da Máquina estão prontas.'],
+    [[4, 6, 7, 8, 9, 10, 11, 12, 13, 14].map(eng), 'Todos os treinos prontos. Veja o Armário.'],
+  ];
+  for (const [ids, said] of turns) {
+    const b = bank();
+    const left = ids.filter((id) => b[`assignments/${id}`] && b[`assignments/${id}`]!.status !== 'approved');
+    if (!left.length) continue;
+    left.forEach((id) => { b[`assignments/${id}`]!.status = 'submitted'; });
+    saveBank(b);
+    for (const id of left) await approveAssignment(uid, id, { sawItWorking: true });
+    return said;
+  }
+  return 'Todos os treinos já estão prontos.';
 }
 
 const Father: React.FC<{ uid: string; onBack: () => void }> = ({ uid, onBack }) => {
@@ -136,6 +156,7 @@ const LabTest: React.FC<{ uid: string; email: string | null | undefined; closed?
           {btn('Painel do pai', 'pai', () => setFather(true), 'mc-btn-green')}
           {btn('+3 casos', 'casos', run(() => samples(uid)))}
           {btn('Pai aprova tudo', 'aprova', run(() => approveAll(uid)))}
+          {btn('Treinos prontos', 'treinos', run(() => doTrainings(uid)))}
           {btn('Chegou sábado', 'sabado', run(() => saturday(uid)))}
           {btn('Recomeçar', 'zera', run(start))}
           {btn('Desligar', 'desliga', run(() => { setLab(false); setOn(false); return 'O Laboratório voltou ao banco da conta de teste.'; }))}
