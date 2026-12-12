@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { X } from 'lucide-react';
+import { ACHADO_ON, BAU_NAME } from '../../../config/achado';
 import toast from 'react-hot-toast';
 import {
   BUILDING_BY_ID,
@@ -82,8 +83,8 @@ const BuildingCard: React.FC<Props> = ({
       ? id === 'cerca'
         ? 'Precisa da Fornalha nível 1'
         : id === 'cofre'
-          ? 'Precisa do Armazém nível 1'
-          : 'Precisa de Fornalha e Armazém nível 1'
+          ? `Precisa do ${BAU_NAME} nível 1`
+          : `Precisa de Fornalha e ${BAU_NAME} nível 1`
       : null;
   const btnLabel = lockLabel || actionLabel;
 
@@ -232,15 +233,15 @@ const BuildingCard: React.FC<Props> = ({
                     : `${doneToday}/${due.length} missões hoje`}
               </p>
             </section>
-            {id === 'mesa' && (
+            {id === (ACHADO_ON ? 'bau' : 'mesa') && (
               <button
                 type="button"
-                disabled={quizDone}
-                className={`mc-btn w-full min-h-[48px] font-bold ${quizDone ? 'mc-btn-stone' : 'mc-btn-green'}`}
-                onClick={() => { if (quizDone) return; playClick(); onOpenQuiz(); }}
+                disabled={quizDone && !ACHADO_ON}
+                className={`mc-btn w-full min-h-[48px] font-bold ${quizDone && !ACHADO_ON ? 'mc-btn-stone' : 'mc-btn-green'}`}
+                onClick={() => { if (quizDone && !ACHADO_ON) return; playClick(); onOpenQuiz(); }}
                 data-testid="building-quiz"
               >
-                {quizDone ? 'Prova de hoje feita' : 'Prova do dia'}
+                {ACHADO_ON ? (quizDone ? 'Entrar no Museu' : 'Achado do dia') : quizDone ? 'Prova de hoje feita' : 'Prova do dia'}
               </button>
             )}
           </div>
@@ -389,9 +390,15 @@ const BuildingCard: React.FC<Props> = ({
             </button>
           )}
 
+          {id === 'bau' && ACHADO_ON && (
+            <button type="button" className="mc-btn mc-btn-green w-full min-h-[48px] font-bold" onClick={() => { playClick(); onOpenQuiz(); }} data-testid="building-museum">
+              Entrar no Museu
+            </button>
+          )}
+
           {id === 'mesa' && (
             <>
-              {level < 1 && (
+              {level < 1 && !ACHADO_ON && (
                 <p className="text-sm mc-muted">
                   {quizDone
                     ? 'A prova de hoje já foi feita.'
@@ -400,15 +407,17 @@ const BuildingCard: React.FC<Props> = ({
                       : 'A prova do dia está pendente.'}
                 </p>
               )}
-              <button
-                type="button"
-                disabled={quizDone}
-                className={`mc-btn w-full min-h-[48px] font-bold ${quizDone ? 'mc-btn-stone' : 'mc-btn-green'}`}
-                onClick={() => { if (quizDone) return; playClick(); onOpenQuiz(); }}
-                data-testid="building-quiz"
-              >
-                {quizDone ? 'Prova de hoje feita' : 'Prova do dia'}
-              </button>
+              {!ACHADO_ON && (
+                <button
+                  type="button"
+                  disabled={quizDone}
+                  className={`mc-btn w-full min-h-[48px] font-bold ${quizDone ? 'mc-btn-stone' : 'mc-btn-green'}`}
+                  onClick={() => { if (quizDone) return; playClick(); onOpenQuiz(); }}
+                  data-testid="building-quiz"
+                >
+                  {quizDone ? 'Prova de hoje feita' : 'Prova do dia'}
+                </button>
+              )}
               <button
                 type="button"
                 disabled={level < 1}

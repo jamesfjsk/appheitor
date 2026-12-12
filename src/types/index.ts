@@ -128,6 +128,8 @@ export interface DailyQuiz {
   resumes?: number;
   resumeLog?: { at: string; question: number }[];
   completedAt?: Date;
+  /** O dia foi Achado do Dia, não prova (docs/ACHADO_DO_DIA.md): o documento inteiro, já lido. */
+  achado?: import('../services/achado/record').AchadoDay;
 }
 
 // ========================================

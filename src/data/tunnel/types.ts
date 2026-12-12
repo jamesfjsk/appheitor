@@ -4,6 +4,8 @@ export type TunnelDifficulty = 1 | 2 | 3 | 4 | 5;
 
 /** Objeto do mundo que conta a história da conta (assets/village/tunnel/fx/obj-*.png). */
 export type TunnelThing = 'gema' | 'ouro' | 'moeda' | 'pedra' | 'tocha';
+/** Desenho de um achado (assets/village/achado/obj/*.png), para a conta usar o que está na cena. */
+export type FindThing = `obj:${string}`;
 
 /**
  * A lição desenhada: o que aparece na terra quando ele erra. Cada item de `steps` é um momento da
@@ -11,7 +13,7 @@ export type TunnelThing = 'gema' | 'ouro' | 'moeda' | 'pedra' | 'tocha';
  */
 export type TunnelViz =
   /** Fileiras iguais. `extra` chega depois (ou vai embora, com `leave`); `mark` = fileiras que contam; `first` = as que já existem no começo. */
-  | { k: 'grid'; steps: string[]; thing: TunnelThing; rows: number; cols: number; extra?: number; leave?: boolean; mark?: number; first?: number }
+  | { k: 'grid'; steps: string[]; thing: TunnelThing | FindThing; rows: number; cols: number; extra?: number; extraThing?: FindThing; leave?: boolean; mark?: number; first?: number }
   /** Uma barra em pedaços: o que é do caminho, o que sai e o que é a resposta. */
   | { k: 'bar'; steps: string[]; parts: Array<{ label: string; size: number; tone: 'base' | 'out' | 'win' }> }
   | { k: 'crates'; steps: string[]; full: number; per: number; rest: number }

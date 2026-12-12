@@ -1,3 +1,4 @@
+import { ACHADO_ON } from '../../config/achado';
 import type { DialogueEntry } from '../../services/village/dialogue';
 import { e, isMorning, isAfternoon, isEvening, isWeekend, dayComplete, nothingYet, oneLeft, quizPending, lv, daysBetween, minerBand } from './helpers';
 
@@ -31,7 +32,7 @@ const DAY: DialogueEntry[] = [
   e(N, 's_day_pause1', ['Dia de folga. Até o campo precisa descansar para dar boa colheita.', 'Hoje, nada de missão.'], (c) => Boolean(c.pause), { priority: 45 }),
   e(N, 's_day_punish1', ['Mercado fechado por hoje. Não é o fim de nada.', 'Amanhã a porta abre como sempre. A Biblioteca já está aberta.'], (c) => Boolean(c.punish), { priority: 48 }),
   e(N, 's_day_wknd1', ['Fim de semana. O tempo passa igual, mas a gente sente diferente. Curioso, não?'], isWeekend, { priority: 15 }),
-  e(N, 's_day_quiz1', ['A prova de hoje ainda espera. Oito perguntas, e nenhuma é pegadinha.'], quizPending, { priority: 14 }),
+  e(N, 's_day_quiz1', [ACHADO_ON ? 'Tem uma caixa na porta do Museu. Ouvi algo se mexer lá dentro.' : 'A prova de hoje ainda espera. Oito perguntas, e nenhuma é pegadinha.'], quizPending, { priority: 14 }),
   e(N, 's_day_none1', ['Nada feito ainda hoje. Sem problema: todo caminho começa parado.', 'Qual missão é a mais fácil? Começa por ela.'], nothingYet, { priority: 16 }),
   e(N, 's_day_one1', ['Falta uma. A última costuma ser a que a gente mais lembra depois.'], oneLeft, { priority: 35 }),
 ];
@@ -43,7 +44,7 @@ const PROG: DialogueEntry[] = [
   e(N, 's_prog_lv20', ['Nível 20. Metade de 40, o dobro de 10.', 'Os números são simples; o caminho até eles, não.'], minerBand(20, 30), { once: true, priority: 30 }),
   e(N, 's_prog_lv30', ['Nível 30. Poucos chegam aqui, e nenhum chega por acaso.', 'O que te trouxe até aqui?'], minerBand(30, 40), { once: true, priority: 30 }),
   e(N, 's_prog_lv40', ['Nível 40. Eu já não tenho muito a te ensinar.', 'Talvez agora seja você quem me ensina.'], minerBand(40), { once: true, priority: 30 }),
-  e(N, 's_prog_mesa1', ['A Biblioteca abriu. Um livro é uma conversa com alguém que não está aqui.', 'A prova do dia mora nela.'], (c) => lv(c, 'mesa') >= 1, { once: true, priority: 30 }),
+  e(N, 's_prog_mesa1', ['A Biblioteca abriu. Um livro é uma conversa com alguém que não está aqui.', ACHADO_ON ? 'Conte para mim o que você anda lendo.' : 'A prova do dia mora nela.'], (c) => lv(c, 'mesa') >= 1, { once: true, priority: 30 }),
   e(N, 's_prog_fornalha1', ['A Fornalha acesa. Fogo controlado foi a primeira grande invenção humana.', 'A sua já rende mais material.'], (c) => lv(c, 'fornalha') >= 1, { once: true, priority: 30 }),
   e(N, 's_prog_torre1', ['A Torre de pé. Lá de cima dá para ver o que você já fez.', 'Sobe de vez em quando.'], (c) => lv(c, 'torre') >= 1, { once: true, priority: 30 }),
   e(N, 's_prog_cofre1', ['O Cofre existe. Guardar é uma forma de esperar.', 'E esperar bem é uma arte.'], (c) => lv(c, 'cofre') >= 1, { once: true, priority: 30 }),
@@ -61,7 +62,7 @@ const FRIEND: DialogueEntry[] = [
   e(N, 's_friend_t2_1', ['Colega. Sabe por que eu leio tanto? Porque cada livro é uma vida a mais.'], () => true, { tier: 2, priority: 20 }),
   e(N, 's_friend_t2_2', ['Já conversamos bastante. O que você acha que existia antes das estrelas?'], () => true, { tier: 2, priority: 20 }),
   e(N, 's_friend_t3_1', ['Amigo. Eu não uso essa palavra à toa.', 'Amigo é quem faz a pergunta difícil e fica para ouvir.'], () => true, { tier: 3, priority: 20 }),
-  e(N, 's_friend_t3_2', ['Entre amigos dá para dizer: eu também erro na prova às vezes.', 'Só não conto para o Ferreiro.'], () => true, { tier: 3, priority: 20 }),
+  e(N, 's_friend_t3_2', [ACHADO_ON ? 'Entre amigos dá para dizer: eu também erro o palpite às vezes.' : 'Entre amigos dá para dizer: eu também erro na prova às vezes.', 'Só não conto para o Ferreiro.'], () => true, { tier: 3, priority: 20 }),
   e(N, 's_friend_t4_1', ['Parceiro. Você e eu já pensamos em muita coisa juntos.', 'Qual foi a pergunta mais difícil até agora?'], () => true, { tier: 4, priority: 20 }),
   e(N, 's_friend_t4_2', ['Parceiro, uma confissão: a Biblioteca era minha.', 'Agora é nossa.'], () => true, { tier: 4, priority: 20 }),
   e(N, 's_friend_t5_1', ['Lenda da Vila. Eu já vi muita gente passar por aqui.', 'Ninguém ficou tanto quanto você.'], () => true, { tier: 5, priority: 20 }),

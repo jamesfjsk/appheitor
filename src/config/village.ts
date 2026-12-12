@@ -3,6 +3,7 @@
 // Módulo puro.
 // ========================================
 
+import { ACHADO_ON, BAU_NAME } from './achado';
 import type { BuildingId, Material } from '../types/english';
 import { DOLL_ICON, DOLL_PIECE_BY_ID } from './doll';
 import type {
@@ -251,7 +252,7 @@ export const GEAR: GearDef[] = [
     slot: 'lamp',
     level: 1,
     label: 'Lanterna',
-    effect: 'Mostra contratos e prova de amanhã; 1 dica grátis por dia',
+    effect: ACHADO_ON ? 'Mostra os contratos de amanhã; 1 dica grátis por dia' : 'Mostra contratos e prova de amanhã; 1 dica grátis por dia',
     cost: { redstone: 8, ferro: 4 },
     rare: {},
     minLevel: 15,
@@ -699,7 +700,7 @@ export const DISTRICT_LABELS: Record<string, string> = {
 /** Nome na cena: o mesmo da antiga grade, no lugar certo. */
 export const LOT_SCENE_LABEL: Record<string, string> = {
   fornalha: 'Fornalha',
-  bau: 'Armazém',
+  bau: BAU_NAME,
   cerca: 'Cerca',
   torre: 'Torre',
   mesa: 'Biblioteca',

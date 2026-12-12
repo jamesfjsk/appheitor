@@ -11,6 +11,9 @@ import { DAILY_QUIZ_QUESTIONS } from '../../config/rules';
 import { isAIConfigured } from '../../services/aiQuiz';
 import { getLearning, loadQuizBankRows } from '../../services/learningService';
 import type { LearningProfile } from '../../services/quiz/profile';
+import { ACHADO_ON } from '../../config/achado';
+import { FINDS } from '../../data/achados';
+import AchadoDayCard from './AchadoDayCard';
 
 const DailyQuizManager: React.FC = () => {
   const { childUid } = useAuth();
@@ -86,6 +89,17 @@ const DailyQuizManager: React.FC = () => {
   };
 
   const QuizCard = ({ label, date, quiz }: { label: string; date: string; quiz: DailyQuiz | null }) => {
+    // dia de Achado: o painel mostra o que aconteceu e nunca gera prova por cima
+    if (quiz?.achado) return <AchadoDayCard label={label} date={date} day={quiz.achado} resumeLog={quiz.resumeLog} />;
+    if (ACHADO_ON && !quiz?.completed) {
+      return (
+        <div className="bg-white rounded-2xl border border-gray-200 p-5">
+          <p className="text-xs font-semibold uppercase tracking-wide text-gray-400">{label} · {date.split('-').reverse().join('/')}</p>
+          <h3 className="text-lg font-bold text-gray-900">Achado: ainda não abriu</h3>
+          <p className="text-sm text-gray-500">O achado do dia é escolhido quando ele abre a caixa no Museu.</p>
+        </div>
+      );
+    }
     const hasQuestions = Boolean(quiz && quiz.questions.length > 0);
     const isPreview = preview === date;
     return (
@@ -211,7 +225,7 @@ const DailyQuizManager: React.FC = () => {
       ) : (
         <div className="grid gap-4 md:grid-cols-2">
           <QuizCard label="Hoje" date={today} quiz={todayQuiz} />
-          <QuizCard label="Amanhã" date={tomorrow} quiz={tomorrowQuiz} />
+          {!ACHADO_ON && <QuizCard label="Amanhã" date={tomorrow} quiz={tomorrowQuiz} />}
         </div>
       )}
 
@@ -225,7 +239,7 @@ const DailyQuizManager: React.FC = () => {
               <li key={q.id} className="py-3 flex flex-wrap items-start gap-3">
                 <span className="w-24 text-sm text-gray-500">{q.date.split('-').reverse().join('/')}</span>
                 <div className="flex-1 min-w-0">
-                  <p className="font-semibold text-gray-900">{q.theme.title || 'Prova do dia'}</p>
+                  <p className="font-semibold text-gray-900">{q.achado ? `Achado: ${FINDS.find((x) => x.id === q.achado!.find)?.name ?? q.achado.find}` : q.theme.title || 'Prova do dia'}</p>
                   {q.reflection && <p className="text-sm text-gray-600 italic">"{q.reflection}"</p>}
                 </div>
                 <span className={`text-sm font-semibold ${q.completed ? 'text-green-700' : 'text-gray-400'}`}>

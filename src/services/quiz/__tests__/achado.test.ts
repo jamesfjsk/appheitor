@@ -1,0 +1,156 @@
+// Achado do Dia: conteúdo e montagem do dia (docs/ACHADO_DO_DIA.md).
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
+import { FINDS } from '../../../data/achados';
+import type { FindAsk } from '../../../data/achados/types';
+import { answerItem, buildDay, dialTrap, isRight, payOf, trapOf, withoutAnswer, type Reply } from '../../achado/session';
+import { nextVisit, pickFind, visitOf, visitsOf } from '../../achado/museum';
+import { revOf } from '../../achado/record';
+import { applyAnswers, checkAnswers, emptyLevels, START, type Levels } from '../../answers/answers';
+import { TUNNEL_MOLDS } from '../../village/tunnelMath';
+import { SKILLS } from '../../answers/skills';
+import { expect, run, test } from '../../english/__tests__/harness';
+
+const PUB = join(process.cwd(), 'public', 'assets', 'village', 'achado');
+const SIGNS = ['=', '→', '≠', '+', 'heroi'];
+const obj = (id: string): void => {
+  if (!SIGNS.includes(id) && !existsSync(join(PUB, 'obj', `${id}.png`))) throw new Error(`falta o desenho obj/${id}.png`);
+};
+// cada visita é um dia inteiro: a 1ª e os outros ângulos passam pelas mesmas conferências
+const finds = FINDS.flatMap((f) => Array.from({ length: visitsOf(f) }, (_, n) => visitOf(f, n)));
+const asks = finds.flatMap((f) => f.beats.flatMap((b) => (typeof b.ask === 'string' ? [] : b.ask.map((a) => [f, a] as const))));
+const rightOf = (a: FindAsk): Reply => (a.k === 'escolha' ? a.right.text : a.k === 'lacuna' ? a.right : a.k === 'rodas' ? a.value : a.items.map((x) => x.text));
+
+test('cada achado tem 8 passos, peça, troféu e um palpite certo', () => {
+  for (const f of finds) {
+    expect(f.beats).toHaveLength(8);
+    for (const file of [`${f.id}.webp`, `trofeu-${f.id}.png`]) if (!existsSync(join(PUB, 'pecas', file))) throw new Error(`${f.id}: falta ${file}`);
+    f.mystery.options.forEach((o) => obj(o.art));
+    expect(Boolean(f.mystery.options[f.mystery.right])).toBe(true);
+    // a abertura zero é a dica e a última descobre tudo
+    if (f.place === 'sitio') expect(f.spots).toHaveLength(9);
+  }
+});
+
+test('o nome da peça só aparece no fim (na 1ª visita; depois ele já sabe)', () => {
+  for (const f of FINDS) {
+    const early = JSON.stringify([f.mystery, f.beats]).toLowerCase();
+    // "saturno-anel" é nome de arquivo de desenho, ele não lê
+    if (new RegExp(`${f.name.toLowerCase()}(?!-)`).test(early)) throw new Error(`${f.id}: o nome escapou antes da hora`);
+  }
+});
+
+test('a lição do primeiro erro não mostra nem diz a resposta', () => {
+  for (const [f, a] of asks) {
+    if (a.k !== 'escolha') continue;
+    const line = (a.teach.hint ?? a.teach.text).toLowerCase();
+    if (line.includes(a.right.text.toLowerCase())) throw new Error(`${f.id}: a lição diz "${a.right.text}"`);
+    // o desenho da resposta vai na sombra; nas placas erradas ele não aparece
+    for (const w of a.wrong) if (a.right.art && a.right.art !== a.art && a.k === 'escolha' && w.show?.includes(a.right.art) && a.right.art !== 'luneta') throw new Error(`${f.id}: "${w.text}" mostra a resposta`);
+  }
+});
+
+test('toda pergunta tem habilidade de verdade, opções diferentes e explicação para cada erro', () => {
+  for (const [f, a] of asks) {
+    const where = `${f.id}: ${a.ask}`;
+    if (!SKILLS[a.skill]) throw new Error(`${where}: habilidade ${a.skill} não existe`);
+    if ('art' in a && a.art) obj(a.art);
+    if (a.k === 'escolha' || a.k === 'lacuna') {
+      const names = [rightOf(a) as string, ...a.wrong.map((w) => w.text)];
+      if (new Set(names).size !== names.length) throw new Error(`${where}: opção repetida`);
+      if (a.wrong.some((w) => w.trap.length < 12)) throw new Error(`${where}: erro sem explicação`);
+    }
+    if (a.k === 'escolha') {
+      [a.right.art, ...a.wrong.flatMap((w) => [w.art, ...(w.show ?? [])]), ...a.teach.art].forEach((x) => x && obj(x));
+      if (!a.viz && !a.teach.art.length) throw new Error(`${where}: a lição não tem desenho`);
+    }
+    if (a.k === 'lacuna') expect(a.text.split('___')).toHaveLength(2);
+    if (a.k === 'ordem') { a.items.forEach((x) => obj(x.art)); expect(a.spans).toHaveLength(a.items.length - 1); }
+    if (a.k === 'rodas') {
+      if (a.value < 1 || a.value > 99) throw new Error(`${where}: ${a.value} não cabe nas rodas`);
+      if (a.show.k === 'caixas') expect(Math.ceil(a.show.total / a.show.per)).toBe(a.value);
+      if (a.traps?.[a.value]) throw new Error(`${where}: a certa está marcada como erro`);
+      for (let n = 0; n < 100; n++) if (n !== a.value && !dialTrap(a, n)) throw new Error(`${where}: ${n} sem explicação`);
+    }
+  }
+});
+
+test('200 dias por achado: sempre 8 perguntas jogáveis, com desenho na lição', () => {
+  const kid = (th: number): Levels => ({ ...emptyLevels(), areas: Object.fromEntries(['matematica', 'ingles', 'portugues', 'mundo', 'leitura', 'logica'].map((a) => [a, { ...START, th, n: 30 }])) });
+  const kids = [undefined, kid(1.2), kid(2.6), kid(4.4)];
+  for (const f of finds) for (let seed = 1; seed <= 200; seed++) {
+    const steps = buildDay(f, seed, { levels: kids[seed % 4], weak: seed % 2 ? [TUNNEL_MOLDS[seed % TUNNEL_MOLDS.length]!.rule] : [] });
+    expect(steps).toHaveLength(8);
+    for (const s of steps) {
+      const right = rightOf(s.ask);
+      const where = `${f.id} #${seed}: ${s.ask.ask}`;
+      if (!isRight(s.ask, right)) throw new Error(`${where}: a certa não passa`);
+      if (s.ask.k === 'ordem' && isRight(s.ask, s.options)) throw new Error(`${where}: já sai na ordem`);
+      if (s.ask.k === 'escolha' && s.from === 'sonda' && !s.ask.viz) throw new Error(`${where}: sonda sem desenho`);
+      for (const t of s.ask.k === 'escolha' || s.ask.k === 'lacuna' ? s.options : []) if (t !== right && !trapOf(s.ask, t)) throw new Error(`${where}: "${t}" sem explicação`);
+    }
+    const day = applyAnswers(emptyLevels(), checkAnswers(steps.map((s, i) => answerItem(s, rightOf(s.ask), 6000 + i * 700, false))), '2026-12-11');
+    for (const [area, l] of Object.entries(day.areas)) if (!Number.isFinite(l.th) || !l.n) throw new Error(`${f.id} #${seed}: nível de ${area} quebrou`);
+  }
+});
+
+test('cada visita é outro dia: outro mistério, outras perguntas, outra placa', () => {
+  for (const f of FINDS) {
+    const all = Array.from({ length: visitsOf(f) }, (_, n) => visitOf(f, n));
+    expect(new Set(all.map((v) => v.mystery.ask)).size).toBe(all.length);
+    expect(new Set(all.map((v) => v.plaque.ask)).size).toBe(all.length);
+    const written = all.map((v) => v.beats.flatMap((b) => (typeof b.ask === 'string' ? [] : b.ask.map((a) => a.ask + (a.k === 'lacuna' ? a.text : '')))));
+    for (let i = 0; i < written.length; i++) for (let j = 0; j < i; j++) {
+      const same = written[i]!.filter((q) => written[j]!.includes(q));
+      if (same.length) throw new Error(`${f.id}: a visita ${i + 1} repete "${same[0]}" da visita ${j + 1}`);
+    }
+    // a arte é a mesma: só o que a visita escreve muda
+    for (const v of all) { expect(v.id).toBe(f.id); expect(v.place).toBe(f.place); expect(v.name).toBe(f.name); }
+    if (f.place === 'sitio') for (const v of all) expect(v.spots).toHaveLength(9);
+  }
+});
+
+test('a visita de hoje: depois de cada vez terminada vem a próxima, e o ciclo recomeça', () => {
+  const trex = FINDS.find((f) => f.id === 'trex')!;
+  const done = (days: Array<[string, number]>) => days.map(([date, visit]) => ({ find: 'trex', date, text: '', visit }));
+  const two = { ...trex, visits: [trex.visits![0]!, { ...trex.visits![0]!, angle: 'outro' }] };
+  expect(nextVisit(two, done([]), '2026-12-13')).toBe(0);
+  // o dia de hoje não conta: ainda é a mesma visita
+  expect(nextVisit(two, done([['2026-12-13', 0]]), '2026-12-13')).toBe(0);
+  expect(nextVisit(two, done([['2026-12-01', 0]]), '2026-12-22')).toBe(1);
+  expect(nextVisit(two, done([['2026-12-01', 0], ['2026-12-22', 1]]), '2027-01-15')).toBe(2);
+  expect(nextVisit(two, done([['2026-12-01', 0], ['2026-12-22', 1], ['2027-01-15', 2]]), '2027-02-08')).toBe(0);
+  // visita escrita depois entra na próxima volta, sem esperar o ciclo
+  const late = { ...trex, visits: [] };
+  const old = done([['2026-12-01', 0], ['2026-12-22', 0]]);
+  expect(nextVisit(late, old, '2027-01-15')).toBe(0);
+  expect(nextVisit(two, old, '2027-01-15')).toBe(1);
+  // a 1ª visita é o achado de sempre: o registro dos dias antigos continua batendo
+  const first: Partial<typeof trex> = { ...trex };
+  delete first.visits;
+  expect(revOf(visitOf(trex, 0))).toBe(revOf(first as typeof trex));
+  expect(visitOf(trex, visitsOf(trex)).mystery.ask).toBe(trex.mystery.ask);
+  if (visitsOf(trex) > 1) expect(visitOf(trex, 1).mystery.ask === trex.mystery.ask).toBe(false);
+  // vistos os 20, volta o que faz mais tempo
+  const entries = FINDS.map((f, i) => ({ find: f.id, date: `2026-11-${String(i + 1).padStart(2, '0')}`, text: '' }));
+  expect(pickFind(FINDS, entries, '2026-12-13')!.id).toBe(FINDS[0]!.id);
+});
+
+test('a lição da conta para antes do resultado', () => {
+  expect(withoutAnswer('Depois, some oito. Dá vinte e quatro.', '24')).toBe('Depois, some oito. Dá quanto?');
+  expect(withoutAnswer('Agora faça para cinco: cinco vezes quatro dá vinte.', '20')).toBe('Agora faça para cinco: cinco vezes quatro dá quanto?');
+  expect(withoutAnswer('A multiplicação vem primeiro: quatro vezes quatro dá dezesseis.', '24')).toBe('A multiplicação vem primeiro: quatro vezes quatro dá dezesseis.');
+  // vinte não é pedaço de vinte e quatro
+  expect(withoutAnswer('Dá vinte e quatro.', '20')).toBe('Dá vinte e quatro.');
+});
+
+test('prêmio: de primeira paga tudo; consertou depois, metade do XP e sem gold', () => {
+  const pays = payOf([{ ok: true }, { ok: false }, { ok: true }], 1, 6);
+  expect(pays).toEqual([{ gold: 1, xp: 6 }, { gold: 0, xp: 3 }, { gold: 1, xp: 6 }]);
+  // um dia perfeito paga igual à prova de antes
+  const perfect = payOf(Array.from({ length: 8 }, () => ({ ok: true })), 1, 6);
+  expect(perfect.reduce((a, p) => a + p.gold, 0)).toBe(8);
+  expect(perfect.reduce((a, p) => a + p.xp, 0)).toBe(48);
+});
+
+run();

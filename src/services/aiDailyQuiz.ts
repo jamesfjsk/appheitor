@@ -552,6 +552,8 @@ export async function judgeReflection(input: {
   forceOffline?: boolean;
   /** O Sábio já pediu uma vez para ligar com o tema. Só vale quando a IA não responde. */
   offtopicAsked?: boolean;
+  /** Outro modelo (o Achado usa um melhor). Sem ele, segue o padrão de antes, como na prova antiga. */
+  model?: string;
 }): Promise<ReflectionJudge> {
   const about = { prompt: input.prompt, title: input.title, lesson: input.lesson };
   const localSay = reflectionLocalSay(input.text, about);
@@ -586,6 +588,8 @@ Responda SOMENTE JSON: {"ok": true ou false, "say": "frase curta"}`;
     const raw = await callOpenAI(system, user, 180, {
       signal: controller.signal,
       temperature: 0.2,
+      // Modelo que pensa: pouco, e com o mesmo teto de espera do Sábio (senão o app esperaria até 5 minutos).
+      ...(input.model ? { model: input.model, effort: 'low' as const, timeoutMs: JUDGE_TIMEOUT_MS } : {}),
     });
     const rec = raw && typeof raw === 'object' ? (raw as Record<string, unknown>) : null;
     const parsed = parseSageSay(rec);

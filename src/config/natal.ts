@@ -19,7 +19,7 @@ export const natalArt = (name: string): string => `${BASE}${name}.png${V}`;
 
 /** Construções com versão de Natal (design/natal-2026-12/exportar.cjs). */
 const PREDIOS: Record<string, number> = {
-  casa: 3, fornalha: 3, bau: 3, cofre: 3, mesa: 3, torre: 3, laboratorio: 4, campinho: 3, mercado: 1, agenda: 1, arena: 1,
+  casa: 3, fornalha: 3, bau: 3, museu: 3, cofre: 3, mesa: 3, torre: 3, laboratorio: 4, campinho: 3, mercado: 1, agenda: 1, arena: 1,
 };
 /** A folha de Natal tem folga em volta por causa da neve: a peça ocupa 300 de 340. */
 export const NATAL_FOLGA = 340 / 300;

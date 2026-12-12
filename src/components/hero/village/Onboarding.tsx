@@ -1,3 +1,4 @@
+import { ACHADO_ON } from '../../../config/achado';
 import React, { useState } from 'react';
 import toast from 'react-hot-toast';
 import { DEFAULT_CHARACTER } from '../../../config/village';
@@ -11,6 +12,7 @@ import LookPicker from './LookPicker';
 const SAGE = '/assets/village/npc/sabio-iso.png';
 const HOUSE = '/assets/village/buildings/casa-1.png';
 const LIB = '/assets/village/buildings/mesa-1.png';
+const MUSEUM = '/assets/village/buildings/museu-1.png';
 const MINE = '/assets/village/buildings/fornalha-1.png';
 const CHEST = '/assets/village/items/chest_daily.png';
 const PLACA = '/assets/village/buildings/placa-vila.png';
@@ -18,10 +20,10 @@ const PLACA = '/assets/village/buildings/placa-vila.png';
 const SAGE_STEPS = [
   { title: 'A Vila', text: 'A Vila abre tocando. Cada lugar faz uma coisa. Toque para descobrir.', icon: PLACA },
   { title: 'A Casa', text: 'A Casa guarda as missões: manhã, tarde e noite. Cada missão feita paga ouro e material.', icon: HOUSE },
-  { title: 'A Biblioteca', text: 'A Biblioteca tem a prova do dia. Sem ela, a Mina, o Mercado e a Ferraria ficam com cadeado.', icon: LIB },
+  ACHADO_ON ? { title: 'O Museu', text: 'Todo dia chega um achado no Museu. Sem ele, a Mina, o Mercado e a Ferraria ficam com cadeado.', icon: MUSEUM } : { title: 'A Biblioteca', text: 'A Biblioteca tem a prova do dia. Sem ela, a Mina, o Mercado e a Ferraria ficam com cadeado.', icon: LIB },
   { title: 'A Mina', text: 'A Mina é onde você trabalha em inglês e ganha material para as obras.', icon: MINE },
   { title: 'O Baú do Dia', text: 'Às 18h, com tudo feito, o Baú do Dia abre. Antes de dormir, feche o dia na Casa.', icon: CHEST },
-] as const;
+];
 
 const Onboarding: React.FC = () => {
   const { completeOnboarding } = useVillage();

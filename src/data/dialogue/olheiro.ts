@@ -1,3 +1,4 @@
+import { ACHADO_ON } from '../../config/achado';
 import type { DialogueEntry } from '../../services/village/dialogue';
 import { e, isMorning, isAfternoon, isEvening, isWeekend, dayComplete, nothingYet, oneLeft, quizPending, lv, daysBetween, minerBand } from './helpers';
 
@@ -30,7 +31,7 @@ const DAY: DialogueEntry[] = [
   e(N, 'o_day_miss2', ['Ontem escapou uma. Até o melhor centroavante perde gol feito.', 'Ele volta e faz o próximo.'], (c) => c.yesterday.missed, { priority: 50 }),
   e(N, 'o_day_pause1', ['Folga. Descanso faz parte do treino. Músculo cresce quando para.', 'Hoje, banco de reservas com orgulho.'], (c) => Boolean(c.pause), { priority: 45 }),
   e(N, 'o_day_wknd1', ['Fim de semana. Dia de jogo lá fora. Aqui dentro, o mesmo esforço vale.'], isWeekend, { priority: 15 }),
-  e(N, 'o_day_quiz1', ['A prova ainda não foi. Oito perguntas. Encara como uma cobrança de pênalti.'], quizPending, { priority: 14 }),
+  e(N, 'o_day_quiz1', [ACHADO_ON ? 'Tem achado esperando no Museu. Entra em campo com calma e olha cada pista.' : 'A prova ainda não foi. Oito perguntas. Encara como uma cobrança de pênalti.'], quizPending, { priority: 14 }),
   e(N, 'o_day_none1', ['Nada ainda hoje. Sem problema, o jogo começa no apito, não no relógio.', 'Apita você.'], nothingYet, { priority: 16 }),
   e(N, 'o_day_one1', ['Falta uma. Um a zero para você no fim do jogo. Segura o resultado.'], oneLeft, { priority: 35 }),
   e(N, 'o_day_ycomp1', ['Ontem foi dia inteiro. Jogador que repete o bom jogo vira titular.', 'Hoje é a segunda partida.'], (c) => c.yesterday.complete, { priority: 18 }),
@@ -46,7 +47,7 @@ const PROG: DialogueEntry[] = [
   e(N, 'o_prog_torre1', ['A Torre de pé. Todo clube tem sala de troféus.', 'A sua começou hoje.'], (c) => lv(c, 'torre') >= 1, { once: true, priority: 30 }),
   e(N, 'o_prog_torre2', ['Torre nível 2: agora tem Recordes.', 'Recorde é para quebrar. O seu próprio, principalmente.'], (c) => lv(c, 'torre') >= 2, { once: true, priority: 30 }),
   e(N, 'o_prog_cerca1', ['A Cerca protege a tocha uma vez por mês.', 'É a defesa do time. Sem defesa, o ataque não ganha nada.'], (c) => lv(c, 'cerca') >= 1, { once: true, priority: 30 }),
-  e(N, 'o_prog_bau1', ['Armazém construído. Vestiário organizado, time concentrado.'], (c) => lv(c, 'bau') >= 1, { once: true, priority: 30 }),
+  e(N, 'o_prog_bau1', [ACHADO_ON ? 'Museu de pé. É a sala de troféus do time.' : 'Armazém construído. Vestiário organizado, time concentrado.'], (c) => lv(c, 'bau') >= 1, { once: true, priority: 30 }),
   e(N, 'o_prog_days3', ['Três tochas seguidas. Três jogos sem perder. Isso já é sequência.'], (c) => daysBetween(c, 3, 6), { priority: 30 }),
   e(N, 'o_prog_days7', ['Sete tochas. Uma semana invicta.', 'Sabe o que eu vejo? Um jogador em quem dá para confiar.'], (c) => daysBetween(c, 7, 20), { priority: 30 }),
   e(N, 'o_prog_days21', ['Vinte e uma tochas. Três semanas sem perder.', 'Isso não é talento. É melhor que talento: é hábito.'], (c) => daysBetween(c, 21, 49), { priority: 30 }),

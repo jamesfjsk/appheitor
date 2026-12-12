@@ -9,19 +9,23 @@ import React from 'react';
 import type { TunnelViz } from '../../../../data/tunnel/types';
 
 const OBJ = '/assets/village/tunnel/fx/obj-';
-export const thingSrc = (name: string): string => (name === 'moeda' ? GOLD_SRC : name === 'gema' ? DIAMANTE : `${OBJ}${name}.png`);
+export const thingSrc = (name: string): string => (name.startsWith('obj:') ? `/assets/village/achado/obj/${name.slice(4)}.png` : name === 'moeda' ? GOLD_SRC : name === 'gema' ? DIAMANTE : `${OBJ}${name}.png`);
 
 const GOLD = '#ffd83d';
 const GREEN = '#8ff07a';
 const RED = '#ff8a78';
 const SAND = '#e8d3a8';
 
+/** Resposta que ainda não pode aparecer: onde ela estaria escrita, fica um "?". */
+const Veil = React.createContext<string | undefined>(undefined);
+
 interface TProps { x: number; y: number; size: number; color?: string; anchor?: 'start' | 'middle' | 'end'; delay?: number; cls?: string; children: React.ReactNode }
-const T: React.FC<TProps> = ({ x, y, size, color = '#fff', anchor = 'middle', delay = 0, cls = 'tv-in', children }) => (
-  <text x={x} y={y} fontSize={size} fill={color} textAnchor={anchor} strokeWidth={Math.max(3, size * 0.24)} className={`tv-t ${cls}`} style={{ animationDelay: `${delay}ms` }}>
-    {children}
-  </text>
-);
+const T: React.FC<TProps> = ({ x, y, size, color = '#fff', anchor = 'middle', delay = 0, cls = 'tv-in', children }) => {
+  const veil = React.useContext(Veil);
+  return <text x={x} y={y} fontSize={size} fill={color} textAnchor={anchor} strokeWidth={Math.max(3, size * 0.24)} className={`tv-t ${cls}`} style={{ animationDelay: `${delay}ms` }}>
+    {veil !== undefined && String(children) === veil ? '?' : children}
+  </text>;
+};
 /** Pedaço de pedra de verdade (a mesma das respostas), tingido: nada de cor lisa. */
 const Stone: React.FC<{ x: number; y: number; w: number; h: number; tint: string; cls?: string; style?: React.CSSProperties; delay?: number }> = ({ x, y, w, h, tint, cls = '', style, delay = 0 }) => (
   <g className={cls} style={{ animationDelay: `${delay}ms` }}>
@@ -73,7 +77,7 @@ const Grid = ({ viz, w, h, step }: Props & { viz: Extract<TunnelViz, { k: 'grid'
     <>
       {out}
       {show && Array.from({ length: extra }, (_, i) => (
-        <O key={`e${i}${gone}`} name="ouro" x={ex + Math.floor(i / rows) * cell} y={y0 + (i % rows) * cell} s={cell} delay={i * 70} cls={gone ? 'tv-leave' : leave ? 'tv-pop' : 'tv-fly'} />
+        <O key={`e${i}${gone}`} name={viz.extraThing ?? 'ouro'} x={ex + Math.floor(i / rows) * cell} y={y0 + (i % rows) * cell} s={cell} delay={i * 70} cls={gone ? 'tv-leave' : leave ? 'tv-pop' : 'tv-fly'} />
       ))}
     </>
   );
@@ -267,6 +271,7 @@ const Pillars = ({ viz, w, h, step, done }: Props & { viz: Extract<TunnelViz, { 
 };
 
 const Stack = ({ viz, w, h, step }: Props & { viz: Extract<TunnelViz, { k: 'stack' }> }): React.ReactElement => {
+  const veil = React.useContext(Veil);
   const size = Math.min(44, h / 3.7);
   const cw = size * 0.72;
   const n = Math.max(viz.a.length, viz.b.length, viz.sum.length);
@@ -281,7 +286,7 @@ const Stack = ({ viz, w, h, step }: Props & { viz: Extract<TunnelViz, { k: 'stac
       {line(viz.b, y1 + size * 1.1, '#fff', 320)}
       <T x={right - n * cw - cw * 0.5} y={y1 + size * 1.1} size={size} color={SAND} delay={320}>+</T>
       <path d={`M${right - (n + 1) * cw} ${y1 + size * 1.35} L${right + 6} ${y1 + size * 1.35}`} pathLength={1} className="tv-arc" stroke={SAND} style={{ animationDelay: '700ms' }} />
-      {step >= 1 && line(viz.sum, y1 + size * 2.35, GREEN, 0)}
+      {step >= 1 && line(veil === viz.sum ? viz.sum.replace(/\d/g, '?') : viz.sum, y1 + size * 2.35, GREEN, 0)}
     </>
   );
 };
@@ -412,6 +417,7 @@ const Place = ({ viz, w, h }: Props & { viz: Extract<TunnelViz, { k: 'place' }> 
 };
 
 const Letters = ({ viz, w, h }: Props & { viz: Extract<TunnelViz, { k: 'letters' }> }): React.ReactElement => {
+  const veiled = React.useContext(Veil) !== undefined;
   const size = Math.min(76, h * 0.5, (w - 10) / (viz.word.length * 0.74));
   const cw = size * 0.74;
   const x0 = (w - cw * viz.word.length) / 2 + cw / 2;
@@ -420,7 +426,7 @@ const Letters = ({ viz, w, h }: Props & { viz: Extract<TunnelViz, { k: 'letters'
     <>
       {[...viz.word].map((ch, i) => {
         const hot = i >= viz.from && i < viz.to;
-        return <T key={i} x={x0 + i * cw} y={y} size={hot ? size * 1.14 : size} color={hot ? GOLD : '#fff'} delay={hot ? 700 + (i - viz.from) * 160 : i * 60} cls={hot ? 'tv-drop' : 'tv-in'}>{ch}</T>;
+        return <T key={i} x={x0 + i * cw} y={y} size={hot ? size * 1.14 : size} color={hot ? GOLD : '#fff'} delay={hot ? 700 + (i - viz.from) * 160 : i * 60} cls={hot ? 'tv-drop' : 'tv-in'}>{hot && veiled ? '?' : ch}</T>;
       })}
     </>
   );
@@ -443,7 +449,7 @@ export function stepMs(viz: TunnelViz, step: number): number {
   }
 }
 
-const LessonArt: React.FC<Props> = (p) => {
+const LessonArt: React.FC<Props & { veil?: string }> = ({ veil, ...p }) => {
   const Art = ART[p.viz.k] as React.FC<Props>;
   return (
     <svg width={p.w} height={p.h} viewBox={`0 0 ${p.w} ${p.h}`} aria-hidden="true" className="tv">
@@ -452,7 +458,7 @@ const LessonArt: React.FC<Props> = (p) => {
           <svg width="120" height="40" viewBox="32 15 60 20" preserveAspectRatio="none"><image href="/assets/village/tunnel/fx/pedra-normal.png" width="120" height="44" style={{ imageRendering: 'pixelated' }} /></svg>
         </pattern>
       </defs>
-      <Art {...p} />
+      <Veil.Provider value={veil}><Art {...p} /></Veil.Provider>
     </svg>
   );
 };

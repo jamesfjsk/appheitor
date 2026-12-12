@@ -13,6 +13,7 @@ import { sendPush, tokensOf } from './push';
 import { LINK, REGION, TELEGRAM_BOT_TOKEN, childName, tg, type Link } from './telegramApi';
 import { onChessCommand } from './arena';
 import { dailyReportText } from './report';
+import { weekReportText } from './week';
 import { nowBrazil } from './clock';
 
 const MAX_TEXT = 1000;
@@ -120,6 +121,11 @@ async function onTelegramMessage(token: string, msg: TgMessage | undefined): Pro
   // Resumo do dia dele, quando o pai pede (report.ts)
   if (/^\/?resumo$/i.test((msg.text ?? '').trim())) {
     await say((await dailyReportText(uid, nowBrazil().date)).text);
+    return;
+  }
+  // Resumo dos últimos 7 dias: acertos por matéria, o que melhorou, as placas e os ajustes (week.ts)
+  if (/^\/?semana$/i.test((msg.text ?? '').trim())) {
+    await say(await weekReportText(uid, nowBrazil().date));
     return;
   }
   // Xadrez com o pai pelo Telegram: 'lance e4', 'xadrez', 'novoxadrez' (arena.ts)

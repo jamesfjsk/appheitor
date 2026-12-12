@@ -1,3 +1,5 @@
+import { ACHADO_ON } from '../config/achado';
+
 export const VILLAGE_LINES = {
   sabio: [
     { id: 's1', text: 'Antes de minerar, o livro do dia.' },
@@ -28,7 +30,7 @@ const BUILD_LINES: Record<string, [string, string, string]> = {
     'Queima madeira, sai redstone. Cuida do fogo.',
   ],
   bau: [
-    'Armazém de pé. Guarda o que for seu.',
+    ACHADO_ON ? 'Museu de pé. O que você descobrir mora aqui.' : 'Armazém de pé. Guarda o que for seu.',
     'Baú do Dia rende mais material.',
     'Esmeralda mais cedo. Não espalha as coisas.',
   ],
@@ -133,7 +135,7 @@ export const SAGE_REPLIES: string[] = [
   'Se o recado fala de tela ou de sono, começa cedo. Não deixa pra noite.',
   'Ler o que você escreveu me deu uma ideia. Quer ouvir depois do turno?',
   'Recado anotado. Se for difícil, corta pela metade. Que metade fica?',
-  'A prova de ontem fechou. O plano abriu. Qual dos dois você olha primeiro?',
+  ACHADO_ON ? 'O achado de ontem já está na estante. O plano abriu. Qual dos dois você olha primeiro?' : 'A prova de ontem fechou. O plano abriu. Qual dos dois você olha primeiro?',
   'Escreveu, dormiu, acordou. Agora faz. Precisa de lembrete no meio do dia?',
   'Não precisa acertar de primeira. Precisa tentar hoje. Vai?',
   'Sua ideia de ontem está aqui, inteira. Qual palavra dela é a mais importante?',

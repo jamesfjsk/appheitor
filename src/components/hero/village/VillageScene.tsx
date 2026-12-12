@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import type { BuildingId } from '../../../types/english';
 import { buildingSprite, CHEST_DAILY, CHEST_DAILY_OPEN, crackedLabel, houseSprite, NPC_SHEET, LOT_SCENE_LABEL, NPC_LABEL, SCENE_PROPS, kidName, previewBuildingLevel, visibleCracks, type SceneProp } from '../../../config/village';
 import type { NpcId, VillageDoc, VillageSceneEvent } from '../../../types/village';
@@ -6,6 +6,7 @@ import type { ChestMapLook } from '../../../services/village/chest';
 import { npcTarget, lookFacing, npcWalk, npcRoutine, heroClickPlan, heroGroundPlan, heroWalkAlong, heroShouldOpen, arrivePulse, inVillageWater, nearestWalkPoint, DEFAULT_WALK_GRAPH, HERO_ARRIVE_HOLD_MS, HERO_WALK_PX_PER_FRAME, type WalkGraph } from '../../../services/village/npcBehavior';
 import { buildingLevelSum, villageGrowthStage } from '../../../services/village/season';
 import { isNightHour } from '../../../utils/clock';
+import { ACHADO_ON, DAY_CALL, DAY_NAME, MUSEUM_STAND, MUSEUM_W } from '../../../config/achado';
 import { quizBlocksDest } from '../../../services/village/quizGate';
 import { DOLL_BODY_H, DOLL_FOOT_Y, dollLookKey, resolveLook, type DollDir } from '../../../config/doll';
 import { NPC_BODY_H, NPC_CELL, NPC_FOOT_Y, npcPose } from '../../../services/village/npcPose';
@@ -417,8 +418,28 @@ function nightOf(hour: number) {
   return isNightHour(hour);
 }
 
+const FIND_CRATE = '/assets/village/achado/caixa-vila.png';
+
+/** A caixa do achado na porta do Museu: de tempos em tempos algo se mexe lá dentro e ela dá um pulinho. */
+function paintFindCrate(c: CanvasRenderingContext2D, crate: HTMLImageElement, cx: number, foot: number, night: boolean, now: number) {
+  const t = now % 2600;
+  const hop = now && t < 420 ? Math.round(Math.abs(Math.sin((t / 210) * Math.PI)) * 3) : 0;
+  const x = Math.round(cx - crate.naturalWidth / 2);
+  c.save();
+  c.globalAlpha = 0.28;
+  c.fillStyle = '#000';
+  c.beginPath();
+  c.ellipse(Math.round(cx), foot - 1, crate.naturalWidth / 2, 3, 0, 0, Math.PI * 2);
+  c.fill();
+  c.restore();
+  paintGlow(c, cx, foot - 12, 24, [255, 200, 90], (night ? 0.4 : 0.22) + (now ? Math.sin(now / 420) * 0.06 : 0));
+  c.drawImage(crate, x, foot - crate.naturalHeight - hop);
+}
+
 function gateName(id: string, gated: boolean, fallback: string) {
-  return gated && quizBlocksDest(id) ? 'Faça a prova do dia' : fallback;
+  // o Museu é onde o achado do dia espera: nunca aparece trancado
+  if (ACHADO_ON && id === 'build:bau') return fallback;
+  return gated && quizBlocksDest(id) ? DAY_CALL : fallback;
 }
 
 function isSkyPixel(r: number, g: number, b: number, y: number) {
@@ -789,10 +810,12 @@ interface Props {
   labCall?: string | null;
   /** Missões do dia, para a árvore de Natal. Nulo enquanto carrega. */
   missoes?: { done: number; due: number } | null;
+  /** O achado de hoje ainda espera: a caixa dele fica na porta do Museu. */
+  findWaiting?: boolean;
 }
 
 const VillageScene: React.FC<Props> = ({
-  village, buildings, hour, gated, reducedMotion, speech, onClickSpot, onDismissSpeech, frozen = false, houseSmoke = false, buildFx = null, repairFx = null, className = '', date, event = null, chestLook = 'wait', labLevel = 0, labCall = null, missoes = null,
+  village, buildings, hour, gated, reducedMotion, speech, onClickSpot, onDismissSpeech, frozen = false, houseSmoke = false, buildFx = null, repairFx = null, className = '', date, event = null, chestLook = 'wait', labLevel = 0, labCall = null, missoes = null, findWaiting = false,
 }) => {
   const natal = isNatal(date);
   const arvore = useRef<ArvoreState | null>(null);
@@ -1014,9 +1037,10 @@ const VillageScene: React.FC<Props> = ({
         const src = buildingSprite(bid, visualLevel);
         const festa = natal && !empty ? natalBuilding(src) : null;
         const sprite = img(festa ? festa.art : src, bump);
-        const luzes = festa && night && !cracked && !gated ? img(festa.luz, bump) : null;
+        const museum = ACHADO_ON && lot.id === 'bau';
+        const luzes = festa && night && !cracked && (!gated || museum) ? img(festa.luz, bump) : null;
         const kind = lot.id === 'campinho' ? 'campinho' : 'lot';
-        const plain = spriteBox(lot, empty, kind);
+        const plain = spriteBox(museum && !empty ? { ...lot, destW: MUSEUM_W[Math.min(3, visualLevel)] } : lot, empty, kind);
         const { destW, destH, dx, dy } = festa ? natalBox(plain) : plain;
         const name = cracked ? crackedLabel(lot.id) : LOT_SCENE_LABEL[lot.id];
         const skipSprite = skipLotSprite(lot.id, empty);
@@ -1032,7 +1056,8 @@ const VillageScene: React.FC<Props> = ({
             h: destH,
             label: gateName(lotId, gated, name),
             sprite,
-            pixel: Boolean(sprite),
+            // a caixa na frente também abre: sem o teste de pixel enquanto ela espera
+            pixel: Boolean(sprite) && !(museum && findWaiting),
             hover: 'building',
             door: lot.door,
           };
@@ -1067,7 +1092,7 @@ const VillageScene: React.FC<Props> = ({
             }
             const shaking = cracked && !repairing && !reducedMotion && now < crackShakeUntil.current;
             const shakeX = (shaking ? Math.sin(now / 38) * 2 : 0) + pulse.shakeX;
-            const gateLot = gated && !reserved && quizBlocksDest(lotId);
+            const gateLot = gated && !reserved && !museum && quizBlocksDest(lotId);
             if (empty && lot.id !== 'torre') {
               paintEmptyLot(c, lot.x + pulse.shakeX, lot.y, lot.w, lot.h, night, lot.id === 'mesa' ? '#e8b923' : '#7ecb4a');
             } else if (cracked && heal < 1) {
@@ -1090,6 +1115,10 @@ const VillageScene: React.FC<Props> = ({
             if (gateLot && lot.id !== 'cerca') {
               const onPad = empty || skipSprite;
               paintGateLock(c, onPad ? lot.x + lot.w / 2 : ox + dw / 2, onPad ? lot.y + 8 : oy + 2);
+            }
+            if (museum && findWaiting) {
+              const crate = img(FIND_CRATE, bump);
+              if (crate) paintFindCrate(c, crate, lot.x + lot.w / 2 + (empty ? 0 : Math.round(destW * 0.26)), lot.y + lot.h + (empty ? -4 : 12), night, reducedMotion ? 0 : now);
             }
           },
         });
@@ -1251,7 +1280,7 @@ const VillageScene: React.FC<Props> = ({
               paintEmptyLot(c, ox, box.y, box.w, box.h, night, '#7ecb4a');
             }
             if (id === 'mine' && gated && quizBlocksDest(id)) {
-              paintClosedSign(c, box.x + box.w / 2, box.y + Math.round(box.h * 0.78), 'Prova');
+              paintClosedSign(c, box.x + box.w / 2, box.y + Math.round(box.h * 0.78), DAY_NAME);
             }
           },
         });
@@ -1894,7 +1923,7 @@ const VillageScene: React.FC<Props> = ({
       document.removeEventListener('visibilitychange', onVis);
       io.disconnect();
     };
-  }, [village, buildings, hour, gated, reducedMotion, anchors, speech, tick, houseSmoke, buildFx, repairFx, event, date, chestLook, labLevel, labCall, frozen, natal, missoesDone, missoesDue, isSoundEnabled]);
+  }, [village, buildings, hour, gated, reducedMotion, anchors, speech, tick, houseSmoke, buildFx, repairFx, event, date, chestLook, labLevel, labCall, frozen, natal, missoesDone, missoesDue, findWaiting, isSoundEnabled]);
 
   const sceneXY = (e: React.MouseEvent<HTMLCanvasElement>) => {
     const canvas = ref.current;
@@ -1914,7 +1943,11 @@ const VillageScene: React.FC<Props> = ({
     };
   };
 
-  const walkGraph = anchors.walk || DEFAULT_WALK_GRAPH;
+  const walkGraph = useMemo(() => {
+    const base = anchors.walk || DEFAULT_WALK_GRAPH;
+    // no Museu ele para ao lado da entrada: na volta, o prédio continua inteiro para tocar de novo
+    return ACHADO_ON ? { ...base, nodes: { ...base.nodes, warehouse: MUSEUM_STAND } } : base;
+  }, [anchors.walk]);
 
   const startHeroWalk = (
     plan: { to: { x: number; y: number }; points: Array<{ x: number; y: number }>; durationMs: number; shakeId: string | null; immediate: boolean },

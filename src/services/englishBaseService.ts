@@ -8,6 +8,7 @@
 // ========================================
 
 import { arrayUnion, collection, doc, getDoc, onSnapshot, runTransaction, serverTimestamp, setDoc, updateDoc } from 'firebase/firestore';
+import { BAU_NAME } from '../config/achado';
 import { db } from '../config/firebase';
 import type { BaseDoc, BuildingId, Contract, ContractOutcome, ContractResult, DailyPlan, ForgeContent, ForgeItem, Material, MaterialCount, PlanSource, ScaffoldStage } from '../types/english';
 import { BUILDINGS, MATERIALS, baseLevel, buildingCost, buildingOpensLater, canAfford, initialBaseDoc, isBuildingUnlocked, keepDoneContracts, missingMaterials } from '../config/englishBase';
@@ -830,10 +831,10 @@ function levelPrereq(base: BaseDoc, nextLevel: number, id: BuildingId): string |
     return null;
   }
   if (nextLevel >= 2 && (base.buildings.fornalha < 1 || base.buildings.bau < 1 || base.buildings.cerca < 1)) {
-    return 'Precisa da Fornalha, do Armazém e da Cerca no nível 1';
+    return `Precisa da Fornalha, do ${BAU_NAME} e da Cerca no nível 1`;
   }
   if (nextLevel >= 3 && (base.buildings.fornalha < 2 || base.buildings.bau < 2 || base.buildings.cerca < 2)) {
-    return 'Precisa da Fornalha, do Armazém e da Cerca no nível 2';
+    return `Precisa da Fornalha, do ${BAU_NAME} e da Cerca no nível 2`;
   }
   return null;
 }
@@ -877,9 +878,9 @@ export async function buildUpgrade(uid: string, buildingId: BuildingId): Promise
     const check = canBuild(base, buildingId, multiplier);
     if (check.later) throw new Error(/^Precisa/.test(check.later) ? `${check.later}.` : 'Ainda em obra.');
     if (!check.unlocked) {
-      if (buildingId === 'cofre') throw new Error('Construa o Armazém primeiro.');
+      if (buildingId === 'cofre') throw new Error(`Construa o ${BAU_NAME} primeiro.`);
       if (buildingId === 'cerca') throw new Error('Construa a Fornalha primeiro.');
-      throw new Error('Essa construção ainda está bloqueada: suba a Fornalha e o Armazém ao nível 1 primeiro.');
+      throw new Error(`Essa construção ainda está bloqueada: suba a Fornalha e o ${BAU_NAME} ao nível 1 primeiro.`);
     }
     const cost = nextCost(buildingId, check.nextLevel, multiplier);
     if (!cost) throw new Error('Essa construção já está no nível máximo.');

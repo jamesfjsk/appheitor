@@ -1,3 +1,4 @@
+import { ACHADO_ON } from '../config/achado';
 import type { GameAchievement, GameAchievementReward, AchievementTier } from '../types/village';
 
 /**
@@ -117,9 +118,9 @@ export const GAME_ACHIEVEMENTS: GameAchievement[] = [
   a('cart_20', 'mina', 'ouro', 'Mestre da vagoneta', 'Vinte dias com vagoneta.', 'forge', 'redstoneDone', 20),
   a('cart_perfect_15', 'mina', 'exclusiva', 'Sem tombar', 'Quinze dias 3 de 3.', 'forge', 'redstonePerfect', 15),
 
-  a('primeira_prova', 'biblioteca', 'bronze', 'Primeira prova', 'Fez a prova do dia.', 'book', 'quizzesDone', 1),
-  ...trio('nota_maxima', 'biblioteca', 'Nota máxima', 'Provas 8 de 8', 'star', 'quizPerfect', [1, 10, 50]),
-  ...trio('constancia', 'biblioteca', 'Constância', 'Provas seguidas', 'book', 'quizStreak', [7, 30, 100]),
+  a('primeira_prova', 'biblioteca', 'bronze', ACHADO_ON ? 'Primeiro achado' : 'Primeira prova', ACHADO_ON ? 'Trouxe a primeira peça para o Museu.' : 'Fez a prova do dia.', 'book', 'quizzesDone', 1),
+  ...trio('nota_maxima', 'biblioteca', ACHADO_ON ? 'Olho de águia' : 'Nota máxima', ACHADO_ON ? 'Achados com tudo certo de primeira' : 'Provas 8 de 8', 'star', 'quizPerfect', [1, 10, 50]),
+  ...trio('constancia', 'biblioteca', 'Constância', ACHADO_ON ? 'Achados seguidos' : 'Provas seguidas', 'book', 'quizStreak', [7, 30, 100]),
   ...trio('pensador', 'biblioteca', 'Pensador', 'Reflexões escritas', 'book', 'reflections', [10, 50, 200]),
   a('primeiro_livro', 'biblioteca', 'bronze', 'Primeiro livro', 'Contou um livro ao Sábio.', 'book', 'booksRead', 1),
   a('cinco_livros', 'biblioteca', 'prata', 'Cinco livros', 'Cinco livros na estante.', 'book', 'booksRead', 5),

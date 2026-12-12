@@ -30,6 +30,7 @@ import { letterLevelOf } from './english/letterLevel';
 import { studyUnit } from './english/review';
 import type { BaseDoc } from '../types/english';
 import { unitById } from '../config/englishUnits';
+import { readDay } from './achado/record';
 
 export type { QuizAbout, QuizTiming };
 export { payThenComplete, answersStash, shouldOpenReflection, completeQuizWrite } from './quiz/closeQuiz';
@@ -156,8 +157,10 @@ function fromDoc(id: string, data: Record<string, unknown>): StoredDailyQuiz | n
   const questions = arrangeQuizOptions(Array.isArray(data.questions) ? (data.questions as DailyQuizQuestion[]) : [], id);
   const theme = data.theme as DailyQuizTheme | undefined;
   const attempts = readAttempts(data.attempts);
+  const achado = readDay(data);
   // documentos antigos (só resultado, sem prova) também são aceitos
   return {
+    ...(achado ? { achado } : {}),
     id,
     userId: String(data.userId ?? ''),
     date: String(data.date ?? ''),
@@ -225,6 +228,8 @@ const inFlight = new Map<string, Promise<StoredDailyQuiz>>();
 export async function ensureDailyQuiz(userId: string, date: string, today: string, count = DAILY_QUIZ_QUESTIONS): Promise<StoredDailyQuiz> {
   const key = dailyQuizId(userId, date);
   const existing = await getDailyQuiz(userId, date);
+  // dia de Achado do Dia: a prova nunca é gerada por cima (uma versão antiga do jogo aberta em outro aparelho)
+  if (existing?.achado) return existing;
   if (existing && existing.questions.length > 0) return existing;
   if (existing?.completed) return existing; // registro antigo só de resultado: não regenerar
 
@@ -250,6 +255,7 @@ export async function ensureDailyQuiz(userId: string, date: string, today: strin
 export async function regenerateDailyQuiz(userId: string, date: string, today: string, count = DAILY_QUIZ_QUESTIONS): Promise<StoredDailyQuiz> {
   const existing = await getDailyQuiz(userId, date);
   if (existing?.completed) throw new Error('Prova já concluída, não dá para regenerar.');
+  if (existing?.achado) throw new Error('Este dia é Achado do Dia: não há prova para gerar.');
   const version = await generationVersion(userId);
   return buildAndSave(userId, date, today, count, version);
 }
@@ -511,12 +517,35 @@ export async function completeDailyQuiz(userId: string, date: string, result: {
     batch.set(doc(db, 'quizBank', item.id), { ...item.data, createdAt: serverTimestamp() });
   }
   await batch.commit();
+  await afterDayDone(userId, date, result.score, result.totalQuestions);
   try {
-    await bumpChallenge(userId, 'quiz_correct', result.score);
+    // registro único (docs/NIVEL_POR_CRIANCA.md): na ordem em que as opções apareceram
+    const { answerSessionId, keepAnswers, sendAnswers } = await import('./answers/answerLog');
+    const { quizAnswers } = await import('./answers/fromQuiz');
+    keepAnswers(userId, answerSessionId(userId, 'prova', date, 'dia'), 'prova', date, quizAnswers(date, arrangeQuizOptions(questions, ref.id), result.answers, timings, attempts));
+    await sendAnswers(userId);
+  } catch (e) {
+    console.warn('registro da prova', e);
+  }
+  try {
+    const { saveQuizProfile } = await import('./learningService');
+    await saveQuizProfile(userId, date);
+  } catch (e) {
+    console.warn('perfil da prova', e);
+  }
+}
+
+/**
+ * O que o dia feito solta na Vila, seja prova ou Achado: desafio, esmeralda dos 8 de 8, sequência e
+ * amizade do Sábio. Cada parte que falha só avisa: o dia já está gravado e pago.
+ */
+export async function afterDayDone(userId: string, date: string, score: number, totalQuestions: number): Promise<void> {
+  try {
+    await bumpChallenge(userId, 'quiz_correct', score);
   } catch (e) {
     console.warn('desafio quiz_correct', e);
   }
-  if (perfectQuiz(result.score, result.totalQuestions)) {
+  if (perfectQuiz(score, totalQuestions)) {
     try {
       const { grantRare } = await import('./villageService');
       const { claimKey } = await import('./village/claims');
@@ -534,27 +563,12 @@ export async function completeDailyQuiz(userId: string, date: string, result: {
     const vSnap = await getDoc(doc(db, 'village', userId));
     const prevStreak = Number(vSnap.data()?.stats?.quizStreak) || 0;
     const deltas: Record<string, number> = { quizzesDone: 1 };
-    if (result.score >= 6) deltas.quizScore = result.score;
-    if (perfectQuiz(result.score, result.totalQuestions)) deltas.quizPerfect = 1;
+    if (score >= 6) deltas.quizScore = score;
+    if (perfectQuiz(score, totalQuestions)) deltas.quizPerfect = 1;
     await bumpVillage(userId, { ...deltas, reflections: 1 }, { set: { quizStreak: nextQuizStreak(prevStreak, yesterday?.completed === true, skipped) } });
     await bumpFriend(userId, 'sabio', 2);
   } catch (e) {
     console.warn('stats prova', e);
-  }
-  try {
-    // registro único (docs/NIVEL_POR_CRIANCA.md): na ordem em que as opções apareceram
-    const { answerSessionId, keepAnswers, sendAnswers } = await import('./answers/answerLog');
-    const { quizAnswers } = await import('./answers/fromQuiz');
-    keepAnswers(userId, answerSessionId(userId, 'prova', date, 'dia'), 'prova', date, quizAnswers(date, arrangeQuizOptions(questions, ref.id), result.answers, timings, attempts));
-    await sendAnswers(userId);
-  } catch (e) {
-    console.warn('registro da prova', e);
-  }
-  try {
-    const { saveQuizProfile } = await import('./learningService');
-    await saveQuizProfile(userId, date);
-  } catch (e) {
-    console.warn('perfil da prova', e);
   }
 }
 

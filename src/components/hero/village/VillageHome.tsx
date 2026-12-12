@@ -62,6 +62,7 @@ import type { DollSlot } from './CharacterEditor';
 import type { BuildingId } from '../../../types/english';
 import type { Period } from '../../../types/village';
 import { getLevelFromXP } from '../../../utils/levelSystem';
+import { ACHADO_ON, DAY_CALL, DAY_NAME } from '../../../config/achado';
 import { quizBlocksDest, quizGateActive } from '../../../services/village/quizGate';
 import { furnaceOpensForge, type ForgeTab } from '../../../services/village/furnace';
 
@@ -104,7 +105,7 @@ function noticeLook(key: string, kind: string): { icon: string; kicker: string }
   if (key.startsWith('father:asg')) return { icon: GOLD, kicker: 'Encomenda' };
   if (kind === 'father') return { icon: LETTER, kicker: 'Papai' };
   if (key.includes(':chest:')) return { icon: CHEST, kicker: 'Baú do Dia' };
-  if (key.includes(':quiz:')) return { icon: BOOK, kicker: 'Prova' };
+  if (key.includes(':quiz:')) return { icon: BOOK, kicker: DAY_NAME };
   if (key.includes(':sage:')) return { icon: BOOK, kicker: 'Sábio' };
   if (key.includes(':birthday:')) return { icon: CAKE, kicker: 'Aniversário' };
   if (key.includes(':pause:') || key.includes(':vacation:')) return { icon: SUN, kicker: 'Folga' };
@@ -129,12 +130,14 @@ interface Props {
   onToggleGuidedMode: () => void;
   onOpenQuiz: () => void;
   quizLocked: boolean;
+  /** A caixa do achado de hoje espera na porta do Museu, mesmo quando o dia não é obrigatório. */
+  findWaiting?: boolean;
   punished?: boolean;
 }
 
 const VillageHome: React.FC<Props> = ({
   selectedPeriod, onPeriodChange, guidedMode, onToggleGuidedMode,
-  onOpenQuiz, quizLocked, punished = false,
+  onOpenQuiz, quizLocked, findWaiting = false, punished = false,
 }) => {
   const { village, materials, buildings, economy, pauseDays, notices, ackNotice } = useVillage();
   const { tasks, progress, flashReminders, loading: dataLoading } = useData();
@@ -478,7 +481,7 @@ const VillageHome: React.FC<Props> = ({
       return;
     }
     if (lockedShop && shopBlocksDest(id)) {
-      toast.error('Em punição: Mercado, Baú e Loja fechados. Prova e Mina continuam abertas.');
+      toast.error(ACHADO_ON ? 'Em punição: Mercado, Baú e Loja fechados. Achado e Mina continuam abertos.' : 'Em punição: Mercado, Baú e Loja fechados. Prova e Mina continuam abertas.');
       return;
     }
     if (nightClosed && (id === 'market' || id === 'chest' || id === 'chest_streak')) {
@@ -544,6 +547,10 @@ const VillageHome: React.FC<Props> = ({
     }
     if (id.startsWith('build:')) {
       const bid = id.slice('build:'.length);
+      if (bid === 'bau' && ACHADO_ON && lv('bau') >= 1 && !broken('bau')) {
+        onOpenQuiz();
+        return;
+      }
       if (bid === 'fornalha' && furnaceOpensForge(lv('fornalha'), broken('fornalha'))) {
         setForgeTab('fire');
         setLot(null);
@@ -764,6 +771,7 @@ const VillageHome: React.FC<Props> = ({
           labLevel={career ? labLevelOf(career.rank) : inspector ? 1 : 0}
           labCall={labCall(job.state, job.cases, job.claimed, today)}
           missoes={dataLoading ? null : { done, due: due.length }}
+          findWaiting={findWaiting}
         />
         {speech && (
           <button type="button" className="mc-btn mc-btn-wood min-h-[44px] px-3 mn-speech-next" onClick={dismissSpeech}>Continuar</button>
@@ -809,7 +817,7 @@ const VillageHome: React.FC<Props> = ({
                 ? district === 'house'
                 : district === id;
             const locked = quizGate && quizBlocksDest(id);
-            const tip = locked ? `${label}: faça a prova do dia` : label;
+            const tip = locked ? `${label}: ${DAY_CALL.toLowerCase()}` : label;
             return (
               <button
                 key={label}

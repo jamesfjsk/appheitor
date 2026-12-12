@@ -26,12 +26,39 @@ export async function dailyReportText(uid: string, date: string): Promise<{ text
   const lines: string[] = [`Resumo de ${name}, ${wd} ${d}/${m}`];
 
   const quiz = (await db.doc(`dailyQuizzes/${uid}_${date}`).get()).data();
-  const total = Array.isArray(quiz?.questions) ? quiz!.questions.length : 0;
   const quizDone = Boolean(quiz?.completed);
+  if (quiz?.kind === 'achado') {
+    // Achado do Dia (o lugar da prova desde a troca): a peça, as certas de primeira e a placa dele
+    const total = Array.isArray(quiz.plan) ? quiz.plan.length : 8;
+    const items = Array.isArray(quiz.items) ? quiz.items.length : 0;
+    const quizOpened = typeof quiz.guess === 'number';
+    if (quizDone) {
+      lines.push(`Achado: ${quiz.name ?? quiz.find}${quiz.angle ? ` (${quiz.angle})` : ''}, ${num(quiz.score)} de ${total} certas de primeira.`);
+      if (typeof quiz.reflection === 'string' && quiz.reflection) lines.push(`Placa: "${quiz.reflection}"`);
+    } else if (quizOpened) lines.push(items >= total ? 'Achado: respondeu as perguntas e parou na placa.' : `Achado: abriu e parou na pergunta ${items + 1} de ${total}.`);
+    else lines.push('Achado: ainda não abriu. (A Mina só abre depois dele.)');
+    if (num(quiz.resumes)) lines.push(`Saiu do achado e voltou ${num(quiz.resumes)}x; o que já tinha respondido ficou valendo.`);
+    return finishReport(uid, date, lines, quizDone, quizOpened);
+  }
+  const total = Array.isArray(quiz?.questions) ? quiz!.questions.length : 0;
   const quizOpened = Array.isArray(quiz?.answers) && quiz!.answers.length > 0;
+  // o documento do Achado só nasce quando ele abre a caixa: dia sem prova de verdade, depois da troca, é dia de Achado
+  if (!total && !quizDone) {
+    const era = await db.collection('dailyQuizzes').where('userId', '==', uid).where('kind', '==', 'achado').limit(1).get();
+    if (!era.empty) {
+      lines.push('Achado: ainda não abriu. (A Mina só abre depois dele.)');
+      return finishReport(uid, date, lines, false, false);
+    }
+  }
   if (quizDone) lines.push(`Prova: feita, ${num(quiz?.score)} de ${total} certas.`);
   else if (quizOpened) lines.push(`Prova: começou e parou na pergunta ${(quiz?.answers as unknown[]).length + 1} de ${total}.`);
   else lines.push('Prova: ainda não fez. (A Mina só abre depois dela.)');
+  return finishReport(uid, date, lines, quizDone, quizOpened);
+}
+
+/** O resto do dia: missões, Mina, xadrez, conversa, gold e o que espera pelo pai. */
+async function finishReport(uid: string, date: string, lines: string[], quizDone: boolean, quizOpened: boolean): Promise<{ text: string; quizDone: boolean; quizOpened: boolean }> {
+  const db = getFirestore();
 
   const tasks = await rowsOf('taskCompletions', uid, date);
   const titles = [...new Set(tasks.map((t) => String(t.taskTitle ?? '')).filter(Boolean))];
@@ -116,11 +143,12 @@ export const quizNudge = onSchedule(
   async () => {
     const link = await readLink();
     if (!link?.childUid || !link.parentChatId) return;
-    const { quizDone, quizOpened } = await dailyReportText(link.childUid, nowBrazil().date);
+    const { text, quizDone, quizOpened } = await dailyReportText(link.childUid, nowBrazil().date);
     if (quizDone) return;
     const name = await childName(link.childUid);
+    const day = text.includes('\nAchado:') ? 'o achado' : 'a prova';
     await sendToFather(quizOpened
-      ? `${name} começou a prova de hoje e parou no meio. Um oi seu costuma ajudar.`
-      : `${name} ainda não fez a prova de hoje. Um oi seu costuma ajudar. (Mande "resumo" para ver o dia dele.)`);
+      ? `${name} começou ${day} de hoje e parou no meio. Um oi seu costuma ajudar.`
+      : `${name} ainda não fez ${day} de hoje. Um oi seu costuma ajudar. (Mande "resumo" para ver o dia dele.)`);
   },
 );

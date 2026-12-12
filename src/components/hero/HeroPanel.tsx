@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { AnimatePresence } from 'framer-motion';
+import { ACHADO_ON } from '../../config/achado';
 import ComicBackdrop from '../common/ComicBackdrop';
 import { useData } from '../../contexts/DataContext';
 import { useNotifications } from '../../contexts/NotificationContext';
@@ -24,6 +25,12 @@ import { TEST_QUIZ_EVENT } from '../../services/testBench';
 import TestBench from './TestBench';
 import InspectorLens from './lab/InspectorLens';
 
+/** Ensaio do Achado do Dia (?achado=trex). Some do jogo publicado. */
+const FindPreview = import.meta.env.DEV && new URLSearchParams(window.location.search).has('achado') ? React.lazy(() => import('./achado/FindPreview')) : null;
+
+/** O Museu no lugar da prova (config/achado.ts). Desligado, nem é baixado. */
+const Museum = ACHADO_ON ? React.lazy(() => import('./achado/Museum')) : null;
+
 const VillageGate: React.FC<{
   selectedPeriod: 'morning' | 'afternoon' | 'evening';
   onPeriodChange: (p: 'morning' | 'afternoon' | 'evening') => void;
@@ -31,6 +38,7 @@ const VillageGate: React.FC<{
   onToggleGuidedMode: () => void;
   onOpenQuiz: () => void;
   quizLocked: boolean;
+  findWaiting?: boolean;
   punished?: boolean;
 }> = (props) => {
   const { village } = useVillage();
@@ -95,18 +103,20 @@ const HeroPanel: React.FC = () => {
   useEffect(() => {
     if (!progress.userId) return;
     const quizKey = `quiz_completed_${progress.userId}_${getTodayBrazil()}`;
-    setQuizCompleted(Boolean(localStorage.getItem(quizKey)));
+    // com o museu ligado, quem sabe do dia é ele
+    if (!ACHADO_ON) setQuizCompleted(Boolean(localStorage.getItem(quizKey)));
   }, [progress.userId, clockToday]);
 
   const markQuizPending = useCallback(() => {
     if (!progress.userId) return;
-    localStorage.removeItem(`quiz_completed_${progress.userId}_${getTodayBrazil()}`);
+    // no ensaio do museu a marca da prova de verdade fica como está
+    if (!ACHADO_ON) localStorage.removeItem(`quiz_completed_${progress.userId}_${getTodayBrazil()}`);
     setQuizCompleted(false);
   }, [progress.userId]);
 
   const markQuizDone = useCallback(() => {
     if (!progress.userId) return;
-    localStorage.setItem(`quiz_completed_${progress.userId}_${getTodayBrazil()}`, '1');
+    if (!ACHADO_ON) localStorage.setItem(`quiz_completed_${progress.userId}_${getTodayBrazil()}`, '1');
     setQuizCompleted(true);
   }, [progress.userId]);
 
@@ -138,15 +148,19 @@ const HeroPanel: React.FC = () => {
                 onToggleGuidedMode={() => setGuidedMode((v) => !v)}
                 onOpenQuiz={() => setQuizRequestId((n) => n + 1)}
                 quizLocked={quizLocked}
+                findWaiting={ACHADO_ON && !quizCompleted && progress.quizEnabled !== false}
                 punished={isPunished && !free}
               />
             </div>
             <TestBench />
           </div>
           <AfterOnboard>
-            <DailyQuiz onComplete={markQuizDone} onPending={markQuizPending} openRequested={quizRequestId} />
+            {Museum
+              ? <React.Suspense fallback={null}><Museum onComplete={markQuizDone} onPending={markQuizPending} openRequested={quizRequestId} /></React.Suspense>
+              : <DailyQuiz onComplete={markQuizDone} onPending={markQuizPending} openRequested={quizRequestId} />}
             <LevelUpModal />
             <InspectorLens />
+            {FindPreview && <React.Suspense fallback={null}><FindPreview /></React.Suspense>}
           </AfterOnboard>
         </VillageShell>
       </VillageProvider>

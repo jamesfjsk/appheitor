@@ -14,6 +14,7 @@ import {
   where,
   writeBatch,
 } from 'firebase/firestore';
+import { BAU_NAME } from '../config/achado';
 import { db } from '../config/firebase';
 import type { BuildingId, Material } from '../types/english';
 import type {
@@ -525,7 +526,7 @@ export async function openDailyChest(uid: string, date: string): Promise<ReturnT
     if (!gate.ok) {
       if (gate.reason === 'warehouse') {
         if (isBroken(village.cracks, 'bau')) throw ruinUseError('bau');
-        throw new Error('Construa o Armazém para guardar o Baú do Dia');
+        throw new Error(`Construa o ${BAU_NAME} para guardar o Baú do Dia`);
       }
       if (gate.reason === 'already') throw new Error('O Baú do Dia já foi aberto');
       if (gate.reason === 'hour') throw new Error(`Abre às ${economy.chestOpenHour}h`);

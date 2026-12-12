@@ -1,3 +1,4 @@
+import { ACHADO_ON } from '../../config/achado';
 import type { DialogueEntry } from '../../services/village/dialogue';
 import { e, isMorning, isAfternoon, isEvening, isWeekend, dayComplete, nothingYet, oneLeft, quizPending, lv, daysBetween, minerBand } from './helpers';
 
@@ -10,7 +11,7 @@ const N = 'comerciante';
 const FIRST: DialogueEntry[] = [
   e(N, 'c_first_build', ['Construiu! Gastou material, mas gastou certo.', 'Eu quase chorei vendo a pedra ir embora. Quase.'], (c) => c.firstTime.has('build'), { once: true, priority: 80 }),
   e(N, 'c_first_craft', ['Uma ferramenta feita em casa. Sabe quanto eu cobraria por essa? Muito.', 'E você fez de graça. Esperto.'], (c) => c.firstTime.has('craft'), { once: true, priority: 80 }),
-  e(N, 'c_first_quiz8', ['Todas certas na prova. Isso não se compra, eu já tentei.', 'Fica com o troco.'], (c) => c.firstTime.has('quiz8'), { once: true, priority: 80 }),
+  e(N, 'c_first_quiz8', [ACHADO_ON ? 'Todas de primeira no achado. Isso não se compra, eu já tentei.' : 'Todas certas na prova. Isso não se compra, eu já tentei.', 'Fica com o troco.'], (c) => c.firstTime.has('quiz8'), { once: true, priority: 80 }),
   e(N, 'c_first_chest', ['Seu primeiro Baú do Dia. Abriu sozinho, sem chave e sem taxa.', 'Aproveita, que aqui na barraca nada é assim.'], (c) => c.firstTime.has('chest'), { once: true, priority: 80 }),
   e(N, 'c_first_buy', ['Sua primeira compra! Fico feliz. O gold, nem tanto.', 'Brincadeira. Gold bem gasto volta em alegria.'], (c) => c.firstTime.has('buy'), { once: true, priority: 80 }),
   e(N, 'c_first_goal', ['Uma meta no Cofrinho? Guardar em vez de gastar? Comigo aqui do lado?', 'Tá bom, admito: foi bem pensado.'], (c) => c.firstTime.has('goal'), { once: true, priority: 80 }),
@@ -30,7 +31,7 @@ const DAY: DialogueEntry[] = [
   e(N, 'c_day_miss2', ['Uma missão escapou ontem. Eu já perdi uma carga inteira num rio.', 'A gente seca e segue.'], (c) => c.yesterday.missed, { priority: 50 }),
   e(N, 'c_day_pause1', ['Folga! Barraca fechada, eu deitado na rede.', 'Nem pedra eu vendo hoje. E olha que eu vendo sempre.'], (c) => Boolean(c.pause), { priority: 45 }),
   e(N, 'c_day_wknd1', ['Fim de semana. Movimento fraco, preço firme.', 'Se aparecer pedra, eu topo.'], isWeekend, { priority: 15 }),
-  e(N, 'c_day_quiz1', ['A prova do Sábio ainda está lá. É a única coisa de graça nessa Vila.', 'Aproveita antes que eu convença ele a cobrar.'], quizPending, { priority: 14 }),
+  e(N, 'c_day_quiz1', [ACHADO_ON ? 'A caixa do Museu ainda está lá. É a única coisa de graça nessa Vila.' : 'A prova do Sábio ainda está lá. É a única coisa de graça nessa Vila.', 'Aproveita antes que eu convença ele a cobrar.'], quizPending, { priority: 14 }),
   e(N, 'c_day_none1', ['Meio-dia e nada no quadro? O estoque não se enche sozinho.', 'Uma missãozinha e o dia destrava.'], nothingYet, { priority: 16 }),
   e(N, 'c_day_one1', ['Falta uma. Uma só. É como faltar uma moeda para fechar a conta.', 'Eu odeio quando falta uma moeda.'], oneLeft, { priority: 35 }),
   e(N, 'c_day_ycomp1', ['Ontem você fechou tudo. O estoque do dia entrou certinho.', 'Se fosse assim sempre, eu teria que aumentar a barraca.'], (c) => c.yesterday.complete, { priority: 18 }),
@@ -44,7 +45,7 @@ const PROG: DialogueEntry[] = [
   e(N, 'c_prog_lv30', ['Nível 30. Se você abrisse uma barraca, eu ficaria preocupado.', 'Não abre, por favor.'], minerBand(30, 40), { once: true, priority: 30 }),
   e(N, 'c_prog_lv40', ['Nível 40. Já vi muito minerador passar por aqui. Nenhum chegou tão longe.', 'Estou até pensando em dar desconto. Pensando.'], minerBand(40), { once: true, priority: 30 }),
   e(N, 'c_prog_mercado1', ['A barraca de pé! Toldo novo, balcão firme.', 'Agora sim: Prêmios, Loja e eu. Bem-vindo ao comércio.'], (c) => lv(c, 'mercado') >= 1, { once: true, priority: 30 }),
-  e(N, 'c_prog_bau1', ['Armazém construído. Agora dá para ver o que você tem.', 'E o que você tem, eu sei contar de longe.'], (c) => lv(c, 'bau') >= 1, { once: true, priority: 30 }),
+  e(N, 'c_prog_bau1', ACHADO_ON ? ['Um Museu! Agora dá para ver o que você descobriu.', 'Peça rara eu reconheço de longe.'] : ['Armazém construído. Agora dá para ver o que você tem.', 'E o que você tem, eu sei contar de longe.'], (c) => lv(c, 'bau') >= 1, { once: true, priority: 30 }),
   e(N, 'c_prog_cofre1', ['O Cofre. Gold guardado rende bônus de paciência.', 'Rende sem trabalhar. Eu devia ter inventado isso.'], (c) => lv(c, 'cofre') >= 1, { once: true, priority: 30 }),
   e(N, 'c_prog_fornalha2', ['Fornalha nível 2: a Fundição abriu. Troca três por um.', 'Três por um! É quase o meu preço.'], (c) => lv(c, 'fornalha') >= 2, { once: true, priority: 30 }),
   e(N, 'c_prog_days3', ['Três tochas. Três dias sem furo. Comércio gosta de gente assim.'], (c) => daysBetween(c, 3, 6), { priority: 30 }),

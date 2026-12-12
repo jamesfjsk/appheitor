@@ -1,3 +1,4 @@
+import { ACHADO_ON } from '../../../config/achado';
 import React, { useEffect, useMemo, useState } from 'react';
 import toast from 'react-hot-toast';
 import { useVillage } from '../../../contexts/VillageContext';
@@ -185,7 +186,7 @@ const Torre: React.FC<{ onClose: () => void }> = ({ onClose }) => {
   const trophyNight = (weekdayOf(today) === 6 && hour >= 18) || weekdayOf(today) === 0;
   const look = VILLAGE_LINES.olheiro.find((l) => l.id === 'o3')?.text || buildLine('torre', Math.max(1, torreLevel));
   const intro = shownTab === 'vida'
-    ? 'O que você faz de verdade: missões, prova, livros, agenda e o Baú. Estas pagam gold.'
+    ? ACHADO_ON ? 'O que você faz de verdade: missões, achados, livros, agenda e o Baú. Estas pagam gold.' : 'O que você faz de verdade: missões, prova, livros, agenda e o Baú. Estas pagam gold.'
     : look;
 
   return (
@@ -305,7 +306,7 @@ const Torre: React.FC<{ onClose: () => void }> = ({ onClose }) => {
           <div className="mc-inv space-y-2">
             <p className="text-sm">Numa semana você juntou <span className="mc-num" style={{ fontSize: 12 }}>{village.records.weekGold || 0}</span> gold.</p>
             <p className="text-sm">Tochas seguidas: <span className="mc-num" style={{ fontSize: 12 }}>{village.stats.fullDaysBest || 0}</span>.</p>
-            <p className="text-sm">Melhor prova: <span className="mc-num" style={{ fontSize: 12 }}>{village.records.quizBest || 0}</span>.</p>
+            <p className="text-sm">{ACHADO_ON ? 'Mais acertos de primeira num achado' : 'Melhor prova'}: <span className="mc-num" style={{ fontSize: 12 }}>{village.records.quizBest || 0}</span>.</p>
           </div>
         )}
         {shownTab === 'trofeus' && (

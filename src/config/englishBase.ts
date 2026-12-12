@@ -4,6 +4,7 @@
 // Os caminhos de imagem apontam para public/ e foram conferidos no disco.
 // ========================================
 
+import { ACHADO_ON, BAU_NAME } from './achado';
 import { RELOGIO } from './arte';
 import type {
   BaseDoc,
@@ -108,16 +109,16 @@ export const BUILDINGS: BuildingDef[] = [
   },
   {
     id: 'bau',
-    label: 'Armazém',
-    labelEn: 'Storage',
-    description: 'O armazém da Vila.',
+    label: BAU_NAME,
+    labelEn: ACHADO_ON ? 'Museum' : 'Storage',
+    description: ACHADO_ON ? 'A casa das peças que você descobre.' : 'O armazém da Vila.',
     effects: [
-      'Guarda o Baú do Dia e libera Torre e Biblioteca.',
+      ACHADO_ON ? 'Guarda suas peças e o Baú do Dia. Libera Torre e Biblioteca.' : 'Guarda o Baú do Dia e libera Torre e Biblioteca.',
       'O Baú do Dia dá +1 material.',
       'A esmeralda do Baú do Dia vem a cada 2 dias completos.',
     ],
-    effect: 'Guarda o Baú do Dia e libera Torre e Biblioteca.',
-    icon: '/assets/village/buildings/bau-1.png',
+    effect: ACHADO_ON ? 'Guarda suas peças e o Baú do Dia. Libera Torre e Biblioteca.' : 'Guarda o Baú do Dia e libera Torre e Biblioteca.',
+    icon: ACHADO_ON ? '/assets/village/buildings/museu-1.png' : '/assets/village/buildings/bau-1.png',
     costs: [cost(2, 0, 1, 0), cost(2, 1, 1, 1), cost(3, 2, 2, 1)],
     requiresCore: false,
   },
@@ -155,10 +156,10 @@ export const BUILDINGS: BuildingDef[] = [
     id: 'mesa',
     label: 'Biblioteca',
     labelEn: 'Library',
-    description: 'A casa do Sábio e da prova do dia.',
+    description: ACHADO_ON ? 'A casa do Sábio e dos livros.' : 'A casa do Sábio e da prova do dia.',
     effects: [
       'Você conta ao Sábio os livros que termina.',
-      'Você vê como vai em cada matéria e a prova revisita um erro antigo.',
+      ACHADO_ON ? 'Você vê como vai em cada matéria e o achado traz de volta um erro antigo.' : 'Você vê como vai em cada matéria e a prova revisita um erro antigo.',
       'Você vê o erro antigo ao lado do acerto de hoje.',
     ],
     effect: 'Você conta ao Sábio os livros que termina.',
@@ -291,6 +292,7 @@ export const BUILDING_PLACA = '/assets/village/buildings/placa.png';
 
 export function buildingSprite(id: BuildingId, level: number): string {
   if (level <= 0) return BUILDING_PLACA;
+  if (id === 'bau' && ACHADO_ON) return `/assets/village/buildings/museu-${Math.min(3, level)}.png?v=1`;
   const v = id === 'cerca' ? 'cerh3' : 'arena7';
   return `/assets/village/buildings/${id}-${level}.png?v=${v}`;
 }

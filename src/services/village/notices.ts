@@ -1,3 +1,4 @@
+import { ACHADO_ON } from '../../config/achado';
 import type { BoardItem, HabitDef, LineDef, NoticeContext, Period } from '../../types/village';
 import { HABIT_BY_ID } from '../../config/village';
 import { claimKey } from './claims';
@@ -39,7 +40,7 @@ export function noticesForNow(ctx: NoticeContext, date: string, hour: number): B
   };
 
   if (hour >= 21) {
-    if (ctx.tomorrowQuizTitle) auto('amanha', `Amanhã: prova sobre ${ctx.tomorrowQuizTitle}`);
+    if (ctx.tomorrowQuizTitle && !ACHADO_ON) auto('amanha', `Amanhã: prova sobre ${ctx.tomorrowQuizTitle}`);
     return items.slice(0, MAX_BOARD);
   }
 
@@ -61,7 +62,8 @@ export function noticesForNow(ctx: NoticeContext, date: string, hour: number): B
     auto('gold', `Faltam ${lack} gold para '${ctx.nearestReward.title}'${ritmo ? `: ${ritmo}` : ''}`);
   }
 
-  if (ctx.tomorrowQuizTitle && hour >= 18) {
+  // o achado de amanhã é surpresa
+  if (ctx.tomorrowQuizTitle && !ACHADO_ON && hour >= 18) {
     auto('quiz', `Amanhã: prova sobre ${ctx.tomorrowQuizTitle}`);
   }
 

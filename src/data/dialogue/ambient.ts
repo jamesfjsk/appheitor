@@ -1,3 +1,4 @@
+import { ACHADO_ON } from '../../config/achado';
 import type { NpcId } from '../../types/village';
 
 /**
@@ -22,7 +23,7 @@ export const AMBIENT_LINES: AmbientLine[] = [
   // Sábio
   a('sabio', 'amb_s_01', 'Hm. O vento mudou. Amanhã chove ou eu me engano.', 'afternoon'),
   a('sabio', 'amb_s_02', 'Quem lê um pouco todo dia lê um livro por mês. Fiz a conta.', 'any'),
-  a('sabio', 'amb_s_03', 'A prova está na Biblioteca. Ela não foge, mas também não se faz sozinha.', 'any', 'quizPending'),
+  a('sabio', 'amb_s_03', ACHADO_ON ? 'Chegou caixa no Museu. Ela não foge, mas também não se abre sozinha.' : 'A prova está na Biblioteca. Ela não foge, mas também não se faz sozinha.', 'any', 'quizPending'),
   a('sabio', 'amb_s_04', 'Bom dia, Vila. Bom dia, montanha.', 'morning'),
   a('sabio', 'amb_s_05', 'As estrelas já estavam aí antes de qualquer minerador.', 'night'),
   a('sabio', 'amb_s_06', 'Pitágoras contava tudo. Eu conto as tochas.', 'any'),
@@ -53,12 +54,12 @@ export const AMBIENT_LINES: AmbientLine[] = [
   a('comerciante', 'amb_c_09', 'O Ferreiro me deve um prego desde a semana passada.', 'any'),
   a('comerciante', 'amb_c_10', 'Sol quente. Água da barraca é de graça hoje. Só hoje.', 'afternoon'),
   a('comerciante', 'amb_c_11', 'Dez pedra por dois gold. É promoção, não é caridade.', 'any'),
-  a('comerciante', 'amb_c_12', 'Prova feita, Mina aberta, Mercado feliz.', 'any', 'dayComplete'),
+  a('comerciante', 'amb_c_12', ACHADO_ON ? 'Achado na estante, Mina aberta, Mercado feliz.' : 'Prova feita, Mina aberta, Mercado feliz.', 'any', 'dayComplete'),
   a('comerciante', 'amb_c_13', 'O Baú das seis abriu. Se sobrar madeira, você sabe onde me achar.', 'any', 'chestReady'),
   a('comerciante', 'amb_c_14', 'Chuva é ruim para o toldo e boa para a pedra. Vai entender.', 'any', 'rain'),
   a('comerciante', 'amb_c_15', 'Noite. Vou contar as moedas. Não olha.', 'night'),
   a('comerciante', 'amb_c_16', 'Prêmio de verdade custa dias de trabalho. É assim que vale.', 'any'),
-  a('comerciante', 'amb_c_17', 'A prova primeiro, freguês. Com o cadeado eu não vendo nem ar.', 'any', 'quizPending'),
+  a('comerciante', 'amb_c_17', ACHADO_ON ? 'O achado primeiro, freguês. Com o cadeado eu não vendo nem ar.' : 'A prova primeiro, freguês. Com o cadeado eu não vendo nem ar.', 'any', 'quizPending'),
   a('comerciante', 'amb_c_18', 'Já vendi uma tocha para o Olheiro. Ele usou de lanterna. Funcionou.', 'any'),
   a('comerciante', 'amb_c_19', 'Barriga cheia, barraca arrumada. Ordem certa.', 'morning'),
   a('comerciante', 'amb_c_20', 'Sabe o que é raro? Esmeralda. E cliente que não pechincha.', 'any'),
@@ -80,7 +81,7 @@ export const AMBIENT_LINES: AmbientLine[] = [
   a('ferreiro', 'amb_f_14', 'Dia completo. Chaminé acesa. Bom.', 'any', 'dayComplete'),
   a('ferreiro', 'amb_f_15', 'Baú aberto. Pega o que é seu.', 'any', 'chestReady'),
   a('ferreiro', 'amb_f_16', 'Capacete protege a cabeça. E a semana.', 'any'),
-  a('ferreiro', 'amb_f_17', 'Prova. Depois a Mina. Ordem.', 'any', 'quizPending'),
+  a('ferreiro', 'amb_f_17', ACHADO_ON ? 'Achado. Depois a Mina. Ordem.' : 'Prova. Depois a Mina. Ordem.', 'any', 'quizPending'),
   a('ferreiro', 'amb_f_18', 'Martelo pesado, braço forte. Um faz o outro.', 'any'),
   a('ferreiro', 'amb_f_19', 'Costas retas. Sempre.', 'any'),
   a('ferreiro', 'amb_f_20', 'Amanhã tem mais ferro. Sempre tem.', 'night'),
@@ -98,7 +99,7 @@ export const AMBIENT_LINES: AmbientLine[] = [
   a('olheiro', 'amb_o_10', 'Noite no torreão. Melhor lugar para ver a Vila dormir.', 'night'),
   a('olheiro', 'amb_o_11', 'O Baú abriu. Vai buscar o prêmio da partida.', 'any', 'chestReady'),
   a('olheiro', 'amb_o_12', 'Chuva. Campo molhado, bola rápida.', 'any', 'rain'),
-  a('olheiro', 'amb_o_13', 'Prova pendente é pênalti a cobrar. Cobra logo.', 'any', 'quizPending'),
+  a('olheiro', 'amb_o_13', ACHADO_ON ? 'Caixa fechada é pênalti a cobrar. Cobra logo.' : 'Prova pendente é pênalti a cobrar. Cobra logo.', 'any', 'quizPending'),
   a('olheiro', 'amb_o_14', 'Goleiro grita em inglês na Arena. Prepara o ouvido.', 'any'),
   a('olheiro', 'amb_o_15', 'Quem chega cedo no treino escolhe o time.', 'morning'),
   a('olheiro', 'amb_o_16', 'Time bom não se gaba. Só joga.', 'any'),

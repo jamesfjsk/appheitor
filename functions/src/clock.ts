@@ -20,3 +20,10 @@ export function nowBrazil(instantMs = Date.now()): { date: string; hour: number;
   if (hour === 24) hour = 0;
   return { date: `${bag.year}-${pad(Number(bag.month))}-${pad(Number(bag.day))}`, hour, minute: Number(bag.minute) };
 }
+
+/** Dia do calendário somado de n dias (AAAA-MM-DD), sem fuso: só a data. */
+export function addDays(date: string, n: number): string {
+  const [y, m, d] = date.split('-').map(Number);
+  const t = new Date(Date.UTC(y!, m! - 1, d! + n));
+  return `${t.getUTCFullYear()}-${pad(t.getUTCMonth() + 1)}-${pad(t.getUTCDate())}`;
+}

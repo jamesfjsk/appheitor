@@ -52,6 +52,7 @@ import {
   subscribeBookReports,
   subscribeBooks,
 } from '../../../services/bookService';
+import { ACHADO_ON } from '../../../config/achado';
 import { speakProvaVerdict, stopProvaVoice } from '../../../services/quiz/provaSpeak';
 import ChildSheet from './ChildSheet';
 import { GOLD } from '../../../config/arte';
@@ -698,7 +699,7 @@ const EstanteDoSabio: React.FC<Props> = ({ onClose, quizLocked }) => {
               <SageHead kicker="A estante" />
               <p className="mn-papiro-why">
                 {quizLocked
-                  ? 'Primeiro a prova de hoje. Depois a gente fala de livros.'
+                  ? ACHADO_ON ? 'Primeiro o achado de hoje. Depois a gente fala de livros.' : 'Primeiro a prova de hoje. Depois a gente fala de livros.'
                   : dayUsed
                     ? 'Hoje eu já ouvi um livro. Amanhã conto com outro.'
                     : 'Terminou um livro? Me conta como se eu nunca tivesse ouvido falar dele.'}

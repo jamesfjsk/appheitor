@@ -5,7 +5,7 @@
 
 import { SKILLS, type SkillArea } from './skills';
 
-export type AnswerGame = 'tunel' | 'prova' | 'mina' | 'laboratorio';
+export type AnswerGame = 'tunel' | 'prova' | 'mina' | 'laboratorio' | 'achado';
 /** Por que a resposta não vale como prova de que ele sabe. */
 export type InvalidWhy = 'rapida' | 'mesma-posicao' | 'ajuda';
 
@@ -30,6 +30,8 @@ export interface AnswerItem {
   second?: boolean;
   /** A armadilha em que caiu, quando o jogo sabe dizer. */
   trap?: string;
+  /** De onde veio a pergunta, quando o jogo guarda o conteúdo (Achado: achado#passo:origem@versão). */
+  ref?: string;
 }
 
 export interface CheckedItem extends AnswerItem {

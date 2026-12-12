@@ -1,3 +1,5 @@
+import { ACHADO_ON, DAY_NAME } from '../../../config/achado';
+import { readRehearsal } from '../../../services/achado/rehearsal';
 import React, { useEffect, useState } from 'react';
 import { X } from 'lucide-react';
 import toast from 'react-hot-toast';
@@ -109,10 +111,12 @@ const Casa: React.FC<{
       setGoldToday(sum);
     }).catch(() => undefined);
     void getDailyQuiz(childUid, today).then((q) => {
-      if (q?.completed) setQuizLine(`acertou ${q.score ?? 0} de ${q.totalQuestions || q.questions.length || 0}`);
+      // o achado não mostra nota: só se já abriu a caixa de hoje
+      if (ACHADO_ON) setQuizLine(q?.completed || readRehearsal(childUid).some((e) => e.date === today && e.completed) ? 'feito' : 'ainda não fez');
+      else if (q?.completed) setQuizLine(`acertou ${q.score ?? 0} de ${q.totalQuestions || q.questions.length || 0}`);
       else setQuizLine('ainda não fez');
     }).catch(() => undefined);
-    void getDailyQuiz(childUid, addDays(today, 1)).then((q) => {
+    if (!ACHADO_ON) void getDailyQuiz(childUid, addDays(today, 1)).then((q) => {
       setTomorrowTheme(q?.theme?.title || '');
     }).catch(() => undefined);
     return subscribePlan(childUid, today, (p) => {
@@ -244,7 +248,7 @@ const Casa: React.FC<{
             </div>
             <div className="mc-row rounded p-2 flex items-center gap-2">
               <img src={BOOK} alt="" className="w-6 h-6 mc-pixel" draggable={false} />
-              <span className="text-sm">Prova: {quizLine}</span>
+              <span className="text-sm">{DAY_NAME}: {quizLine}</span>
             </div>
             <div className="mc-row rounded p-2 flex items-center gap-2">
               <span className="text-sm">Mina: {mineToday}</span>

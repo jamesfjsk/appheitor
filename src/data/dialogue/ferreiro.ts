@@ -1,3 +1,4 @@
+import { ACHADO_ON } from '../../config/achado';
 import type { DialogueEntry } from '../../services/village/dialogue';
 import { e, isMorning, isAfternoon, isEvening, isWeekend, dayComplete, nothingYet, oneLeft, quizPending, lv, daysBetween, minerBand } from './helpers';
 
@@ -30,7 +31,7 @@ const DAY: DialogueEntry[] = [
   e(N, 'f_day_pause1', ['Folga. Forja fria.', 'Até o fogo descansa.'], (c) => Boolean(c.pause), { priority: 45 }),
   e(N, 'f_day_punish1', ['Loja fechada hoje.', 'Martelo não sabe disso. Trabalha igual.'], (c) => Boolean(c.punish), { priority: 48 }),
   e(N, 'f_day_wknd1', ['Fim de semana. Forja não sabe que dia é.', 'Eu sei. Vai com calma.'], isWeekend, { priority: 15 }),
-  e(N, 'f_day_quiz1', ['Prova ainda aberta.', 'Vai lá. Volta depois.'], quizPending, { priority: 14 }),
+  e(N, 'f_day_quiz1', [ACHADO_ON ? 'Caixa no Museu. Fechada ainda.' : 'Prova ainda aberta.', 'Vai lá. Volta depois.'], quizPending, { priority: 14 }),
   e(N, 'f_day_none1', ['Nada feito ainda.', 'Uma só. A primeira martelada é a mais dura.'], nothingYet, { priority: 16 }),
   e(N, 'f_day_one1', ['Falta uma.', 'A última batida fecha a peça.'], oneLeft, { priority: 35 }),
 ];
