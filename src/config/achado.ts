@@ -1,22 +1,22 @@
 // Achado do Dia no lugar da prova, e o Museu no lugar do Armazém (docs/ACHADO_DO_DIA.md).
-// Enquanto o pai não libera a troca, só liga no computador de quem desenvolve, com ?museu=1. No jogo publicado é sempre falso.
+// Ligado para todos desde 12/12/2026, com o OK do pai. No computador de quem desenvolve, ?prova mostra a prova antiga
+// para comparar.
 
 const asked = (): boolean => {
-  if (!import.meta.env?.DEV || typeof window === 'undefined') return false;
-  return new URLSearchParams(window.location.search).has('museu');
+  if (!import.meta.env?.DEV || typeof window === 'undefined') return true;
+  return !new URLSearchParams(window.location.search).has('prova');
 };
 
 export const ACHADO_ON: boolean = asked();
 
 /**
- * Onde o dia fica: no banco, sempre, a não ser no ensaio. Ensaio é só no computador de quem desenvolve, com
- * ?museu=1 (ou qualquer valor que não seja "banco"): o dia fica neste navegador e nada é pago. Com ?museu=banco
- * o ensaio usa o banco de verdade, com pagamento: só na conta de teste e com o OK do pai.
+ * Onde o dia fica: no banco, sempre, a não ser no ensaio. No computador de quem desenvolve é sempre ensaio: o dia
+ * fica neste navegador e nada é pago. Com ?museu=banco o ensaio usa o banco de verdade, com pagamento: só na conta
+ * de teste e com o OK do pai.
  */
 const rehearsing = (): boolean => {
   if (!import.meta.env?.DEV || typeof window === 'undefined') return false;
-  const v = new URLSearchParams(window.location.search).get('museu');
-  return v !== null && v !== 'banco';
+  return new URLSearchParams(window.location.search).get('museu') !== 'banco';
 };
 export const ACHADO_BANK: boolean = ACHADO_ON && !rehearsing();
 

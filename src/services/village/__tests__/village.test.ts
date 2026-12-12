@@ -390,7 +390,8 @@ test('noticesForNow e habitsForNow e pickLine sem repetir 14 dias', () => {
   // Baú já aberto hoje: o recado some mesmo que a conta do dia tenha mudado depois (pai editou missões, 22/09)
   expect(noticesForNow({ ...ctx, chestOpened: true }, '2026-09-15', 19).some((i) => i.text.includes('Baú do Dia'))).toBe(false);
   const night = noticesForNow(ctx, '2026-09-15', 22);
-  expect(night.some((i) => i.text.startsWith('Amanhã:'))).toBe(true);
+  // com o Achado ligado o de amanhã é surpresa: a placa não avisa o tema
+  expect(night.some((i) => i.text.startsWith('Amanhã:'))).toBe(false);
   expect(night.some((i) => i.text.includes('Baú'))).toBe(false);
 
   const morningHabits = defaultHabitsForNow('2026-09-16', 9);
@@ -428,7 +429,7 @@ test('casa cresce por temporada e os ícones da grade não se repetem', () => {
   expect(SCENE_PROPS.map((p) => p.id).sort()).toEqual(['pack']);
   expect(LOT_SCENE_LABEL.fornalha).toBe('Fornalha');
   expect(crackedLabel('fornalha')).toBe('Fornalha em ruínas');
-  expect(crackedLabel('bau')).toBe('Armazém em ruínas');
+  expect(crackedLabel('bau')).toBe('Museu em ruínas');
   expect(crackedSentence('fornalha')).toBe('A Fornalha caiu.');
   expect(crackedSentence('cofre')).toBe('O Cofre caiu.');
   expect(crackedListSentence(['fornalha', 'bau'])).toBe('2 obras cairam.');

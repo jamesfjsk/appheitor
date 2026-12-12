@@ -24,7 +24,7 @@ test('capítulo 4 do Sábio é o livro e tem fonte', () => {
   const livro = NPC_QUESTS.sabio.find((c) => c.chapter === 4);
   const todas = NPC_QUESTS.sabio.find((c) => c.chapter === 3);
   expect(todas?.title).toBe('Todas');
-  expect(todas?.ask).toBe('Acerte todas as perguntas da prova');
+  expect(todas?.ask).toBe('Acerte tudo de primeira num achado');
   expect(todas?.stat).toBe('quizPerfect');
   expect(livro?.title).toBe('Livro');
   expect(livro?.ask).toBe('Conte um livro para o Sábio');

@@ -117,9 +117,9 @@ Combinado com o pai: 10 temas, ele joga duas semanas, e só então o resto.
 4. Painel do pai: nível, regras que voltam, aviso de resposta com pressa e de texto curto.
 5. Os outros lugares: ruínas, oficina de invenções, laboratório de misturas e fogueira do Sábio. O mesmo tema volta com outro ângulo, e a peça do museu ganha mais uma parte.
 
-## Museu na Vila (aprovado pelo pai em 11/12/2026, pronto só no ensaio)
+## Museu na Vila (aprovado pelo pai em 11/12/2026, publicado em 12/12/2026)
 
-O Museu ocupa o lugar do Armazém. Tudo depende de `ACHADO_ON` (`src/config/achado.ts`), que só liga em desenvolvimento com `?museu` no endereço; no jogo publicado a Vila continua com o Armazém e a prova.
+O Museu ocupa o lugar do Armazém. Tudo depende de `ACHADO_ON` (`src/config/achado.ts`), ligado para todos desde 12/12/2026 com o OK do pai. No computador de quem desenvolve, o Museu roda em ensaio (nada grava nem paga); `?museu=banco` usa o banco (só na conta de teste) e `?prova` mostra a prova antiga para comparar.
 
 - **Na Vila:** a caixa do dia espera na porta, com a fachada colorida enquanto o resto está trancado. Tocar no prédio, na Mina trancada ou no Sábio abre o saguão.
 - **Saguão:** ele corta a corda com a picareta, a tampa abre e a luz voa até a porta do lugar do dia. Só abre porta de lugar que já tem peça; as outras tremem.
@@ -131,4 +131,4 @@ O Museu ocupa o lugar do Armazém. Tudo depende de `ACHADO_ON` (`src/config/acha
 - **Meia-noite:** o achado vale para o dia em que a caixa foi aberta.
 - **Dia desligado pelo pai** (`quizEnabled` falso): não chega caixa, e o museu continua aberto para rever as peças.
 - `design/prova-2026-12/prova-revisao.cjs <tela>` refaz no navegador as falhas que a revisão de 11/12/2026 achou.
-- Na hora da troca de verdade: `ACHADO_ON` ligado para todos (fora do ensaio, `ACHADO_BANK` já é sempre o banco), `DailyQuiz` fora do `HeroPanel` e o deploy das functions (resumo do Achado e "semana"). Publicar antes, sozinha, a trava de `ensureDailyQuiz`: assim uma versão antiga aberta em outro aparelho nunca gera prova por cima de um dia de Achado.
+- **A troca (12/12/2026, OK do pai):** primeiro subiu o Achado inteiro desligado, com a trava de `ensureDailyQuiz` (uma versão antiga aberta em outro aparelho nunca gera prova por cima de um dia de Achado); depois o deploy das functions (resumo do Achado e "semana"); por fim `ACHADO_ON` ligado. Com ele ligado, o `HeroPanel` mostra o Museu no lugar da `DailyQuiz`. Publicado só o Achado: o Baú do Dia de 3 cadeados, o Recado, o Dilema e os contratos da Mina continuavam esperando o pai jogar.

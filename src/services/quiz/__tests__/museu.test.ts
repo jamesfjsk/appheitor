@@ -11,9 +11,9 @@ const FOUR = [f('a', 'sitio'), f('b', 'sitio'), f('c', 'observatorio'), f('d', '
 const e = (find: string, date: string, text = 'placa'): MuseumEntry => ({ find, date, text });
 const idOf = (entries: MuseumEntry[], today: string): string | undefined => pickFind(FOUR, entries, today)?.id;
 
-test('fora do computador de quem desenvolve o museu fica desligado', () => {
-  expect(ACHADO_ON).toBe(false);
-  expect(BAU_NAME).toBe('Armazém');
+test('no jogo publicado o museu fica ligado (OK do pai, 12/12/2026)', () => {
+  expect(ACHADO_ON).toBe(true);
+  expect(BAU_NAME).toBe('Museu');
 });
 
 test('o lugar muda de um dia para o outro e nada repete antes de ver tudo', () => {
