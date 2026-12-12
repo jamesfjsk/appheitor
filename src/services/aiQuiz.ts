@@ -119,6 +119,10 @@ export interface CallOpenAIOptions {
   timeoutMs?: number;
   /** Devolve { json, usage } em vez do JSON puro (contabilidade de tokens) */
   withUsage?: true;
+  /** JSON Schema da resposta: a IA devolve exatamente esse formato (todas as empresas). */
+  schema?: Record<string, unknown>;
+  /** Quanto pensa, nos modelos que pensam (GPT-5.6, Claude). Sem ele, o padrão de cada modelo. */
+  effort?: 'low' | 'medium' | 'high';
 }
 
 const isAbortSignal = (v: unknown): v is AbortSignal => typeof AbortSignal !== 'undefined' && v instanceof AbortSignal;
@@ -128,13 +132,18 @@ export function callOpenAI(system: string, user: string, maxTokens: number, opts
 export function callOpenAI(system: string, user: string, maxTokens: number, opts?: AbortSignal | CallOpenAIOptions): Promise<unknown>;
 export async function callOpenAI(system: string, user: string, maxTokens: number, opts?: AbortSignal | CallOpenAIOptions): Promise<unknown> {
   const options: CallOpenAIOptions = isAbortSignal(opts) ? { signal: opts } : opts ?? {};
-  const openai = httpsCallable(functions, 'openai', options.timeoutMs ? { timeout: options.timeoutMs } : undefined);
+  // Os modelos que pensam (GPT-5.6, Claude) podem passar dos 70 s padrão do app; o servidor corta aos 300 s.
+  const pensa = /^(gpt-5|claude-)/.test(options.model ?? '');
+  const timeoutMs = options.timeoutMs ?? (pensa ? 310_000 : undefined);
+  const openai = httpsCallable(functions, 'openai', timeoutMs ? { timeout: timeoutMs } : undefined);
   const payload = {
     kind: 'chat' as const,
     model: options.model ?? MODEL,
     input: { system, user, maxTokens },
     temperature: options.temperature ?? 0.9,
     withUsage: Boolean(options.withUsage),
+    ...(options.schema ? { schema: options.schema } : {}),
+    ...(options.effort ? { effort: options.effort } : {}),
   };
   const result = await openai(payload);
   const data = result.data as { json?: unknown; usage?: OpenAIUsage };

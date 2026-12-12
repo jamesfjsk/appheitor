@@ -6,6 +6,7 @@ import { onSchedule } from 'firebase-functions/v2/scheduler';
 import { defineSecret } from 'firebase-functions/params';
 import { createHash } from 'crypto';
 import { AI_MONTHLY_USD_CAP, estimateMonthUsd } from './aiPrices';
+import { chat, ChatError, CHAT_MODELS, type Effort, type UsageByModel } from './aiChat';
 import { nowBrazil } from './clock';
 import { blockEleven, blockMsFor, elevenBlocked, elevenCacheKey, ElevenError, elevenSynthQueued, ELEVEN_MODEL, roleOf, speedTagOf } from './eleven';
 import { sendPush, tokensOf } from './push';
@@ -18,8 +19,10 @@ initializeApp();
 const db = getFirestore();
 const OPENAI_API_KEY = defineSecret('OPENAI_API_KEY');
 const ELEVENLABS_API_KEY = defineSecret('ELEVENLABS_API_KEY');
+const ANTHROPIC_API_KEY = defineSecret('ANTHROPIC_API_KEY');
 const REGION = 'southamerica-east1';
-const CHAT_MODELS = new Set(['gpt-4o-mini', 'gpt-4o', 'gpt-4.1-mini']);
+const EFFORTS = new Set<Effort>(['low', 'medium', 'high']);
+const SCHEMA_MAX_CHARS = 20_000;
 const TTS_MODELS = new Set(['gpt-4o-mini-tts']);
 const TTS_MAX_CHARS = 300;
 const CHAT_MAX_TOKENS = 6000;
@@ -35,7 +38,20 @@ type Payload = {
   lang?: string;
   /** Papel da voz na dublagem: sabio, comerciante, narradora (o inglês é sempre en). */
   role?: string;
+  /** JSON Schema da resposta (opcional): a IA devolve exatamente esse formato. */
+  schema?: Record<string, unknown>;
+  /** Quanto o modelo pensa (só nos que pensam): low, medium ou high. */
+  effort?: string;
 };
+
+/** Conta os tokens. Uma falha do banco aqui não derruba a resposta da IA, que já foi paga. */
+async function bumpTokens(usage: UsageByModel): Promise<void> {
+  try {
+    for (const [m, u] of Object.entries(usage)) if (u.in || u.out) await bumpUsage(m, 0, u.in, u.out);
+  } catch (e) {
+    console.error('aiUsage: falha ao contar tokens', usage, e);
+  }
+}
 
 const TTS_INSTRUCTIONS =
   'fale devagar e com clareza, tom acolhedor, para uma criança de 10 anos aprendendo inglês, pausa curta entre as palavras';
@@ -127,7 +143,8 @@ async function bumpUsage(model: string, calls: number, inputTokens = 0, outputTo
     inputTokens: FieldValue.increment(inputTokens),
     outputTokens: FieldValue.increment(outputTokens),
     ttsChars: FieldValue.increment(ttsChars),
-    [`byModel.${model.replace(/\./g, '_')}`]: FieldValue.increment(calls),
+    // Mapa aninhado: no set() o ponto não vira caminho, e "byModel.x" ficava um campo solto que o painel não lia.
+    byModel: { [model]: FieldValue.increment(calls) },
     tokensByModel: {
       [model]: {
         in: FieldValue.increment(inputTokens),
@@ -156,7 +173,8 @@ async function saveTts(hash: string, text: string, buf: Buffer, provider: 'eleve
   return url;
 }
 
-export const openai = onCall({ region: REGION, secrets: [OPENAI_API_KEY, ELEVENLABS_API_KEY] }, async (request) => {
+// 300 s: os modelos que pensam (Opus, GPT-5.6) podem levar mais que o padrão de 60 s para escrever um lote.
+export const openai = onCall({ region: REGION, timeoutSeconds: 300, secrets: [OPENAI_API_KEY, ELEVENLABS_API_KEY, ANTHROPIC_API_KEY] }, async (request) => {
   if (!request.auth) throw new HttpsError('unauthenticated', 'Entre na conta para usar a IA.');
   if (!(await isFamilyMember(request.auth.uid))) throw new HttpsError('permission-denied', 'A IA é só da família.');
   const body = (request.data || {}) as Payload;
@@ -168,50 +186,39 @@ export const openai = onCall({ region: REGION, secrets: [OPENAI_API_KEY, ELEVENL
   if (kind === 'tts' && !mods.tts) {
     throw new HttpsError('failed-precondition', 'A voz da Mina está desligada no painel.');
   }
-  const key = OPENAI_API_KEY.value();
-  if (!key) throw new HttpsError('failed-precondition', 'A chave da OpenAI ainda não foi configurada no servidor.');
-
   if (kind === 'chat') {
     // Custo, não chamadas. Só recusa no caso alarmante. A voz confere o teto só quando gera na OpenAI.
     if (estimateMonthUsd(await monthUsage()) >= AI_MONTHLY_USD_CAP) {
-      throw new HttpsError('resource-exhausted', 'Teto mensal de IA: US$ 50');
+      throw new HttpsError('resource-exhausted', `Teto mensal de IA: US$ ${AI_MONTHLY_USD_CAP}`);
     }
-    const model = CHAT_MODELS.has(body.model || '') ? (body.model as string) : 'gpt-4o-mini';
-    await bumpUsage(model, 1);
+    const model = CHAT_MODELS[body.model || ''] ? (body.model as string) : 'gpt-4o-mini';
     const input = typeof body.input === 'string' ? { system: '', user: body.input, maxTokens: 800 } : (body.input || {});
     const maxTokens = Math.min(CHAT_MAX_TOKENS, Math.max(16, Math.floor(Number(input.maxTokens) || 800)));
-    const response = await fetch('https://api.openai.com/v1/chat/completions', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${key}` },
-      body: JSON.stringify({
-        model,
-        temperature: body.temperature ?? 0.9,
-        max_tokens: maxTokens,
-        response_format: { type: 'json_object' },
-        messages: [
-          { role: 'system', content: input.system || '' },
-          { role: 'user', content: input.user || '' },
-        ],
-      }),
-    });
-    if (!response.ok) {
-      const text = await response.text().catch(() => '');
-      throw new HttpsError('internal', `OpenAI ${response.status}: ${text.slice(0, 180)}`);
+    const schema = body.schema && typeof body.schema === 'object' && JSON.stringify(body.schema).length <= SCHEMA_MAX_CHARS ? body.schema : undefined;
+    const effort = EFFORTS.has(body.effort as Effort) ? (body.effort as Effort) : undefined;
+    await bumpUsage(model, 1);
+    try {
+      const r = await chat(
+        { openai: OPENAI_API_KEY.value() || undefined, anthropic: ANTHROPIC_API_KEY.value() || undefined },
+        { model, system: input.system || '', user: input.user || '', maxTokens, temperature: body.temperature, schema, effort },
+      );
+      await bumpTokens(r.usage);
+      // A forma antiga de "usage" continua igual para quem já lê (soma de todos os modelos da chamada).
+      const total = Object.values(r.usage).reduce((a, u) => ({ inputTokens: a.inputTokens + u.in, outputTokens: a.outputTokens + u.out }), { inputTokens: 0, outputTokens: 0 });
+      return body.withUsage ? { json: r.json, usage: total, servedBy: r.servedBy } : { json: r.json };
+    } catch (e) {
+      if (e instanceof ChatError) {
+        await bumpTokens(e.usage);
+        const code = /ainda não foi configurada/.test(e.message) ? 'failed-precondition'
+          : /demorou demais/.test(e.message) ? 'deadline-exceeded' : 'internal';
+        throw new HttpsError(code, e.message);
+      }
+      throw new HttpsError('internal', e instanceof Error ? e.message.slice(0, 180) : 'Erro na IA');
     }
-    const data = await response.json() as {
-      choices?: { message?: { content?: string } }[];
-      usage?: { prompt_tokens?: number; completion_tokens?: number };
-    };
-    const content = data.choices?.[0]?.message?.content;
-    if (!content) throw new HttpsError('internal', 'Resposta vazia da IA');
-    let json: unknown;
-    try { json = JSON.parse(content); } catch {
-      throw new HttpsError('internal', 'A IA não devolveu JSON válido');
-    }
-    const usage = { inputTokens: data.usage?.prompt_tokens ?? 0, outputTokens: data.usage?.completion_tokens ?? 0 };
-    await bumpUsage(model, 0, usage.inputTokens, usage.outputTokens);
-    return body.withUsage ? { json, usage } : { json };
   }
+
+  const key = OPENAI_API_KEY.value();
+  if (!key) throw new HttpsError('failed-precondition', 'A chave da OpenAI ainda não foi configurada no servidor.');
 
   const text = typeof body.input === 'string' ? body.input : String((body.input as { user?: string } | undefined)?.user || '');
   if (!text.trim()) throw new HttpsError('invalid-argument', 'Texto vazio para a voz.');

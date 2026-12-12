@@ -42,6 +42,12 @@ function parse(data: Record<string, unknown> | undefined): AiUsageDoc | null {
   const byModelRaw = typeof data.byModel === 'object' && data.byModel !== null ? (data.byModel as Record<string, unknown>) : {};
   const byModel: Record<string, number> = {};
   for (const [k, v] of Object.entries(byModelRaw)) byModel[k] = num(v);
+  // Meses antigos: o servidor gravava "byModel.gpt-4_1-mini" como campo solto no topo (ponto trocado por _).
+  for (const [k, v] of Object.entries(data)) {
+    if (!k.startsWith('byModel.')) continue;
+    const name = k.slice('byModel.'.length).replace(/_/g, '.');
+    byModel[name] = (byModel[name] ?? 0) + num(v);
+  }
   const tokensRaw = typeof data.tokensByModel === 'object' && data.tokensByModel !== null
     ? (data.tokensByModel as Record<string, unknown>)
     : {};

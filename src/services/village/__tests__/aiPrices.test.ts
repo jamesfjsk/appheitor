@@ -41,6 +41,32 @@ test('6c: a tabela do cliente é a da função', () => {
   expect(src.includes('TTS_USD_PER_MILLION_CHARS = 15')).toBe(true);
 });
 
+test('12/12: os modelos novos têm preço, e igual no cliente e na função', () => {
+  const novos: Record<string, [number, number]> = {
+    'gpt-4.1': [2, 8], 'gpt-5.6-sol': [5, 30], 'claude-opus-5-5': [4, 20], 'claude-sonnet-5-5': [2, 10], 'claude-haiku-5-5': [0.1, 0.5],
+  };
+  for (const [m, [i, o]] of Object.entries(novos)) {
+    expect(MODEL_USD_PER_MILLION[m].in).toBe(i);
+    expect(MODEL_USD_PER_MILLION[m].out).toBe(o);
+  }
+  // nenhum modelo da tabela fica sem par do outro lado
+  expect(Object.keys(FN_TABLE).sort().join()).toBe(Object.keys(MODEL_USD_PER_MILLION).sort().join());
+  for (const m of Object.keys(FN_TABLE)) {
+    expect(FN_TABLE[m].in).toBe(MODEL_USD_PER_MILLION[m].in);
+    expect(FN_TABLE[m].out).toBe(MODEL_USD_PER_MILLION[m].out);
+  }
+  // o Opus não pode cair no preço de reserva (0,40/1,60): sairia 5x mais barato que o real
+  const opus: CostUsage = { inputTokens: 0, outputTokens: 0, ttsChars: 0, byModel: {}, tokensByModel: { 'claude-opus-5-5': { in: 1_000_000, out: 1_000_000 } } };
+  expect(estimateCostUsd(opus)).toBe(24);
+  expect(estimateMonthUsd(opus)).toBe(24);
+  // quem assume numa recusa (Opus 4.8) e um Claude que ninguém pôs na tabela contam pelo preço cheio
+  for (const m of ['claude-opus-4-8', 'claude-qualquer-novo']) {
+    const u: CostUsage = { inputTokens: 0, outputTokens: 0, ttsChars: 0, byModel: {}, tokensByModel: { [m]: { in: 1_000_000, out: 1_000_000 } } };
+    expect(estimateCostUsd(u)).toBe(30);
+    expect(estimateMonthUsd(u)).toBe(30);
+  }
+});
+
 test('6c: 1000 tokens de entrada em gpt-4o custam 6,25 vezes o gpt-4.1-mini', () => {
   const mini: CostUsage = {
     inputTokens: 1000,

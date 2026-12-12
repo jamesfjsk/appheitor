@@ -7,7 +7,20 @@ export const MODEL_USD_PER_MILLION: Record<string, { in: number; out: number }> 
   'gpt-4o': { in: 2.5, out: 10 },
   'gpt-4o-mini': { in: 0.15, out: 0.6 },
   'gpt-4.1-mini': { in: 0.4, out: 1.6 },
+  // 12/12/2026: os modelos do teste lado a lado (tabelas públicas da OpenAI e da Anthropic).
+  'gpt-4.1': { in: 2, out: 8 },
+  'gpt-5.6-sol': { in: 5, out: 30 },
+  'claude-opus-5-5': { in: 4, out: 20 },
+  'claude-sonnet-5-5': { in: 2, out: 10 },
+  'claude-haiku-5-5': { in: 0.1, out: 0.5 },
+  // Quem pode assumir quando um Claude recusa (troca no servidor da Anthropic).
+  'claude-opus-4-8': { in: 5, out: 25 },
+  'claude-opus-5': { in: 5, out: 25 },
+  'claude-sonnet-5': { in: 2, out: 10 },
 };
+
+/** Claude fora da tabela (outro modelo de reserva): conta pelo mais caro dela, para o teto não falhar. */
+const CLAUDE_UNKNOWN = { in: 5, out: 25 };
 
 /** Voz: US$ por milhão de caracteres. */
 export const TTS_USD_PER_MILLION_CHARS = 15;
@@ -57,7 +70,8 @@ export function estimateCostUsd(u: CostUsage): number {
   if (tokenSplit(u)) {
     let cost = tts;
     for (const [model, bucket] of Object.entries(u.tokensByModel ?? {})) {
-      const rate = MODEL_USD_PER_MILLION[model] ?? { in: FALLBACK_INPUT_RATE, out: FALLBACK_OUTPUT };
+      const rate = MODEL_USD_PER_MILLION[model]
+        ?? (model.startsWith('claude-') ? CLAUDE_UNKNOWN : { in: FALLBACK_INPUT_RATE, out: FALLBACK_OUTPUT });
       cost += ((bucket?.in ?? 0) * rate.in + (bucket?.out ?? 0) * rate.out) / 1_000_000;
     }
     return round4(cost);
