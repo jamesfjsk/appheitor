@@ -46,11 +46,13 @@ interface Props {
   onCreateGoal?: (title: string, gold: number, rewardId?: string) => void;
   onBuilt?: (id: BuildingId, newLevel: number) => void;
   shopLocked?: boolean;
+  /** Com o Achado ligado: o achado de hoje já foi feito (a marca antiga no aparelho não é mais gravada). */
+  findDone?: boolean;
 }
 
 const BuildingCard: React.FC<Props> = ({
   id, onClose, onOpenMine, onOpenTower, onOpenWorkshop, onOpenQuiz,
-  onOpenBank, onOpenAgenda, onOpenMarket, onOpenBooks, onBuilt, shopLocked = false,
+  onOpenBank, onOpenAgenda, onOpenMarket, onOpenBooks, onBuilt, shopLocked = false, findDone = false,
 }) => {
   const { childUid } = useAuth();
   const { village, materials, buildings, economy } = useVillage();
@@ -107,7 +109,7 @@ const BuildingCard: React.FC<Props> = ({
   const minerLevel = getLevelFromXP(progress.totalXP || 0);
   const gold = progress.availableGold || 0;
   const rewardsReach = rewards.filter((r) => r.active && r.costGold <= gold && (r.requiredLevel || 1) <= minerLevel).length;
-  const quizDone = Boolean(childUid && localStorage.getItem(`quiz_completed_${childUid}_${today}`));
+  const quizDone = ACHADO_ON ? findDone : Boolean(childUid && localStorage.getItem(`quiz_completed_${childUid}_${today}`));
   const doneToday = due.filter((t) => {
     const full = tasks.find((x) => x.id === t.id);
     return full?.status === 'done' && full.lastCompletedDate === today;

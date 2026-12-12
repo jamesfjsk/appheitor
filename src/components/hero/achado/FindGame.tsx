@@ -32,7 +32,7 @@ import FindLesson from './FindLesson';
 import FindPrize from './FindPrize';
 import { FindScene } from './findScene';
 import { useAchadoSfx } from './useAchadoSfx';
-import { joinPlaque, plaqueFit } from './plaqueFit';
+import { findNames, joinPlaque, plaqueFit } from './plaqueFit';
 import { useSceneKeys } from './useSceneKeys';
 import { aloud, useSageVoice } from './useSageVoice';
 
@@ -332,7 +332,7 @@ const FindGame: React.FC<Props> = ({ find, levels, weak, seen, shelf = [], seed,
   const { sides } = find.plaque;
   const room = MAX_TEXT - side.length;
   // nomes que o achado escreve com maiúscula: esses ficam como ele digitou
-  const names = useMemo(() => JSON.stringify(find), [find]);
+  const names = useMemo(() => findNames(JSON.stringify(find)), [find]);
   const whole = joinPlaque(side, text, names);
   /** Quantas vezes o Sábio já pediu outra coisa: a placa é opinião dele e nunca prende o dia. */
   const sentBack = useRef(0);

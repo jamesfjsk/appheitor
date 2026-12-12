@@ -6,7 +6,7 @@ import type { FindAsk } from '../../../data/achados/types';
 import { answerItem, buildDay, dialTrap, isRight, payOf, trapOf, withoutAnswer, type Reply } from '../../achado/session';
 import { nextVisit, pickFind, visitOf, visitsOf } from '../../achado/museum';
 import { revOf } from '../../achado/record';
-import { joinPlaque } from '../../../components/hero/achado/plaqueFit';
+import { findNames, joinPlaque } from '../../../components/hero/achado/plaqueFit';
 import { applyAnswers, checkAnswers, emptyLevels, START, type Levels } from '../../answers/answers';
 import { TUNNEL_MOLDS } from '../../village/tunnelMath';
 import { SKILLS } from '../../answers/skills';
@@ -154,16 +154,20 @@ test('prêmio: de primeira paga tudo; consertou depois, metade do XP e sem gold'
   expect(perfect.reduce((a, p) => a + p.xp, 0)).toBe(48);
 });
 
-run();
-
 test('a placa junta o lado e o texto sem maiúscula no meio, mas guarda nome próprio do achado (12/12/2026)', () => {
-  const names = JSON.stringify({ name: 'Júpiter', lesson: 'O Brasil viu o T. rex na NASA.' });
-  expect(joinPlaque('Eu traria, porque ', 'Aprendi muito', names)).toBe('Eu traria, porque aprendi muito');
-  expect(joinPlaque('Eu traria, porque ', 'Júpiter é grande', names)).toBe('Eu traria, porque Júpiter é grande');
-  expect(joinPlaque('Eu traria, porque ', 'Brasil tem fóssil', names)).toBe('Eu traria, porque Brasil tem fóssil');
-  expect(joinPlaque('Eu traria, porque ', 'NASA mandou', names)).toBe('Eu traria, porque NASA mandou');
-  expect(joinPlaque('Eu traria, porque ', 'Ele é legal', names)).toBe('Eu traria, porque ele é legal');
-  expect(joinPlaque('Eu traria, porque ', 'É legal', names)).toBe('Eu traria, porque é legal');
-  expect(joinPlaque('', '  Aprendi muito ', names)).toBe('Aprendi muito');
-  expect(joinPlaque('Eu traria, porque ', '', names)).toBe('Eu traria, porque');
+  const side = 'Eu traria, porque ';
+  // com os achados de verdade: palavra que só começa frase (Ele, É, Isso, Eu) não conta como nome
+  for (const f of FINDS) {
+    const names = findNames(JSON.stringify(f));
+    for (const w of ['Ele', 'É', 'Isso', 'Eu', 'Aprendi', 'Ela']) expect(joinPlaque(side, w + ' legal', names)).toBe(side + w.toLowerCase() + ' legal');
+  }
+  const jup = findNames(JSON.stringify(FINDS.find((f) => f.id === 'jupiter')));
+  expect(joinPlaque(side, 'Júpiter é grande', jup)).toBe(side + 'Júpiter é grande');
+  const trex = findNames(JSON.stringify(FINDS.find((f) => f.id === 'trex')));
+  expect(joinPlaque(side, 'T. rex era forte', trex)).toBe(side + 'T. rex era forte');
+  expect(joinPlaque(side, 'NASA mandou', '')).toBe(side + 'NASA mandou');
+  expect(joinPlaque('', '  Aprendi muito ', '')).toBe('Aprendi muito');
+  expect(joinPlaque(side, '', '')).toBe('Eu traria, porque');
 });
+
+run();

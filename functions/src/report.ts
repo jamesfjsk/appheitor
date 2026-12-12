@@ -6,6 +6,8 @@ import { onSchedule } from 'firebase-functions/v2/scheduler';
 import { nowBrazil } from './clock';
 import { REGION, TELEGRAM_BOT_TOKEN, childName, readLink, tg } from './telegramApi';
 
+/** Dia em que o Achado do Dia entrou no lugar da prova (publicado com o OK do pai). */
+const ACHADO_DESDE = '2026-12-12';
 const WEEKDAY = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
 const CONTRACT: Record<string, string> = { note: 'Recado', merchant: 'Comerciante', letter: 'Carta', forge: 'Ferraria' };
 
@@ -42,10 +44,12 @@ export async function dailyReportText(uid: string, date: string): Promise<{ text
   }
   const total = Array.isArray(quiz?.questions) ? quiz!.questions.length : 0;
   const quizOpened = Array.isArray(quiz?.answers) && quiz!.answers.length > 0;
-  // o documento do Achado só nasce quando ele abre a caixa: dia sem prova de verdade, depois da troca, é dia de Achado
-  if (!total && !quizDone) {
-    const era = await db.collection('dailyQuizzes').where('userId', '==', uid).where('kind', '==', 'achado').limit(1).get();
-    if (!era.empty) {
+  // o documento do Achado só nasce quando ele abre a caixa: depois da troca, dia sem prova começada é dia de Achado,
+  // mesmo que uma versão antiga do jogo tenha deixado uma prova pronta (o Museu troca ela inteira)
+  if (!quizDone && !quizOpened) {
+    const era = date >= ACHADO_DESDE
+      || !(await db.collection('dailyQuizzes').where('userId', '==', uid).where('kind', '==', 'achado').limit(1).get()).empty;
+    if (era) {
       lines.push('Achado: ainda não abriu. (A Mina só abre depois dele.)');
       return finishReport(uid, date, lines, false, false);
     }

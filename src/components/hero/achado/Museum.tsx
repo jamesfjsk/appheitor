@@ -42,8 +42,8 @@ const Museum: React.FC<Props> = ({ openRequested, onComplete, onPending }) => {
   const off = progress.quizEnabled === false;
   const [view, setView] = useState<View>({ k: 'fora' });
   const [days, setDays] = useState<AchadoDay[] | null>(null);
-  /** Dia da troca: hoje ele já tinha feito a prova antiga. */
-  const [oldDone, setOldDone] = useState(false);
+  /** Dia da troca: o dia em que ele já tinha feito a prova antiga. Guarda a data: aba aberta depois da meia-noite não vale para o dia seguinte. */
+  const [oldDone, setOldDone] = useState<string | null>(null);
   const [levels, setLevels] = useState<Levels>(emptyLevels);
   const asked = useRef(openRequested);
   const starting = useRef(false);
@@ -57,7 +57,7 @@ const Museum: React.FC<Props> = ({ openRequested, onComplete, onPending }) => {
       void store.load(childUid, today).then((r) => {
         if (!alive) return;
         setDays(r.days);
-        setOldDone(r.oldDone);
+        setOldDone(r.oldDone ? today : null);
       }).catch((e) => {
         console.error('Museu: não leu as peças', e);
         if (alive) again = window.setTimeout(read, 5000);
@@ -75,7 +75,7 @@ const Museum: React.FC<Props> = ({ openRequested, onComplete, onPending }) => {
   const entries = days ? entriesOf(days) : null;
   const todayDay = days?.find((d) => d.date === today);
   // enquanto as peças não chegam, o portão da Vila não muda
-  const doneToday = days ? oldDone || todayDay?.completed === true : undefined;
+  const doneToday = days ? oldDone === today || todayDay?.completed === true : undefined;
   useEffect(() => {
     if (doneToday !== undefined) (doneToday ? onComplete : onPending)();
   }, [doneToday, onComplete, onPending]);

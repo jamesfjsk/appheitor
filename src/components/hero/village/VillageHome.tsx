@@ -861,6 +861,7 @@ const VillageHome: React.FC<Props> = ({
         <BuildingCard
           id={lot}
           onClose={() => setLot(null)}
+          findDone={!findWaiting}
           onOpenMine={() => { setLot(null); openDistrict('mine'); }}
           onOpenTower={() => { setLot(null); setDistrict('tower'); }}
           onOpenBooks={() => { setLot(null); setDistrict('books'); }}
