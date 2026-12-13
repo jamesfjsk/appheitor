@@ -64,6 +64,7 @@ const INSTRUCTIONS: Record<ContractType, string> = {
     'Leia o pedido em português e escreva o recado em inglês com as 3 informações. As palavras do banco ajudam. O ferreiro lê o recado e dá a nota em ferro: 3 é recado perfeito.',
   forge:
     '',
+  dilema: '',
 };
 
 const INSTRUCTION_TIMES = 3;

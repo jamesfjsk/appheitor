@@ -1,0 +1,91 @@
+import { expect, run, test } from './harness';
+import lugares from '../../../data/recados/lugares.json';
+import {
+  acoesDe, AULA, confere, confereNumero, ouvir, pecasAssunto, pecasLivres, semIng, umTropeco, type Escrito, type Lugar, type Pedido,
+} from '../recadoRegras';
+
+const L = (lugares as unknown as Record<string, Lugar>).cozinha!;
+const O = L.objetos;
+const ac = acoesDe(L);
+const J = (v: unknown): string => JSON.stringify(v);
+
+test('recado: as peças erradas do assunto são a certa com um tropeço', () => {
+  expect(J(pecasAssunto('want to eat some cheese', 'u5', O.queijo!, ac))).toBe(J(['want eat some cheese', 'wants to eat some cheese']));
+  expect(J(pecasAssunto('need some milk', 'u5', O.leite!, ac))).toBe(J(['need to some milk', 'needs some milk']));
+  expect(J(pecasAssunto('three white cups', 'u3', O.xicaras!, ac))).toBe(J(['three white cup', 'three whites cups']));
+  expect(J(pecasAssunto('cat is sleeping', 'u13', O.gato!, ac))).toBe(J(['cat is sleep', 'cat are sleeping']));
+  // "two of the eggs" não é número + coisa; "cake is amazing" não é ação desenhada
+  expect(J(pecasAssunto('two of the eggs', 'u3', O.ovos!, ac))).toBe('[]');
+  expect(J(pecasAssunto('cake is amazing', 'u13', O.bolo!, ac))).toBe('[]');
+});
+
+test('recado: a frase sem o assunto erra no a/an e no -s, nunca em "the cakes"', () => {
+  expect(J(pecasLivres('A pink cake', O.bolo!))).toBe(J(['An pink cake', 'A pink cakes']));
+  expect(J(pecasLivres('a jar of honey', O.mel!))).toBe(J(['an jar of honey', 'a jars of honey']));
+  expect(J(pecasLivres('the cake', O.bolo!))).toBe('[]');
+});
+
+test('recado: um tropeço só, e de verdade', () => {
+  expect(umTropeco('three eggs', 'three egg')).toBe(true);
+  expect(umTropeco('want to play', 'want play')).toBe(true);
+  expect(umTropeco('three eggs', 'three eggses')).toBe(false);
+  expect(umTropeco('three eggs', 'two apples')).toBe(false);
+  expect(semIng('running') + semIng('baking') + semIng('lying')).toBe('runbakelie');
+});
+
+test('recado: a voz do selo não entrega o que o assunto ensina', () => {
+  expect(ouvir('want to eat bread', 'u5', 'assunto')).toBe('eat bread');
+  expect(ouvir('need some milk', 'u5', 'assunto')).toBe('some milk');
+  expect(ouvir('three white cups', 'u3', 'assunto', O.xicaras)).toBe('white cup');
+  expect(ouvir('three cups of milk', 'u3', 'assunto', O.xicaras)).toBe('cup of milk');
+  expect(ouvir('three cups of milk', 'u3', 'assunto', O.leite)).toBe('cup of milk');
+  expect(ouvir('there are three eggs', 'u3', 'assunto', O.ovos)).toBe('egg');
+  expect(ouvir('are four apples', 'u3', 'assunto', O.macas)).toBe('apple');
+  expect(ouvir('soup is cooking', 'u13', 'assunto')).toBe('soup cook');
+  expect(ouvir('need to go to the shop', 'u5', 'assunto')).toBe('go to the shop');
+  expect(ouvir("I'm hungry", 'u5', 'livre')).toBe("I'm hungry");
+  expect(ouvir('A pink cake', 'u5', 'livre')).toBe('pink cake');
+});
+
+test('recado: o número tem de bater com o desenho', () => {
+  expect(confereNumero('I see three apples.', O.macas!)).toBe('diz three apples, mas o desenho tem 4');
+  expect(confereNumero('Two cakes!', O.bolo!)).toBe('diz two cakes, mas o desenho tem 1');
+  expect(confereNumero('I want an apple.', O.macas!)).toBe(null);
+  expect(confereNumero('Two cups of milk.', O.leite!)).toBe(null);
+});
+
+test('recado: o brief diz o recado, não dá aula', () => {
+  expect(AULA.test('Peça para a mamãe: quero leite')).toBe(false);
+  expect(AULA.test('Use quero/preciso + ação para praticar o inglês')).toBe(true);
+});
+
+test('recado: confere aprova um bom e aponta o que falta num ruim', () => {
+  const p: Pedido = { unit: 'u5', level: 1, tipo: 'bilhete', para: 'Mom', motivo: 'ask for breakfast' };
+  const bom: Escrito = {
+    to: 'Mom', ask: '', voz: 'Hora do café da manhã. Escreva um bilhete para a mamãe.',
+    brief: 'Peça para a mamãe: quero comer pão. Preciso de leite. E quero provar o mel!',
+    say: ['Mom, I want to eat bread.', 'Please, I need some milk.', 'And I want to try the honey!'],
+    ideas: [
+      { obj: 'pao', pt: 'quero comer pão', keys: ['eat bread'], chunk: 'want to eat bread' },
+      { obj: 'leite', pt: 'preciso de leite', keys: ['need milk'], chunk: 'need some milk' },
+      { obj: 'mel', pt: 'quero provar o mel', keys: ['try honey'], chunk: 'want to try the honey' },
+    ],
+  };
+  const vazio = { frases: new Set<string>(), pecas: new Set<string>(), trios: new Set<string>() };
+  expect(J(confere(bom, p, L, vazio))).toBe('[]');
+  expect(bom.ideas.every((i) => i.decoys?.length === 2 && i.tipo === 'assunto')).toBe(true);
+  // a mesma coisa de novo: repete frase, peça e trio
+  const hist = { frases: new Set(bom.say.map((s) => s.toLowerCase())), pecas: new Set(bom.ideas.map((i) => i.chunk)), trios: new Set(['leite+mel+pao']) };
+  const de_novo = confere(structuredClone(bom), p, L, hist);
+  expect(de_novo.some((x) => x.includes('repete'))).toBe(true);
+  expect(de_novo.some((x) => x.includes('mesmas 3 coisas'))).toBe(true);
+  // coisa que não está na cena e número errado
+  const ruim: Escrito = structuredClone(bom);
+  ruim.say[2] = 'I want three apples.'; ruim.ideas[2] = { obj: 'macas', pt: 'quero três maçãs', keys: ['apples'], chunk: 'want three apples' };
+  ruim.ideas[1]!.obj = 'banana';
+  const prob = confere(ruim, p, L, vazio);
+  expect(prob.some((x) => x.includes('"banana" não está na cena'))).toBe(true);
+  expect(prob.some((x) => x.includes('o desenho tem 4'))).toBe(true);
+});
+
+void run();

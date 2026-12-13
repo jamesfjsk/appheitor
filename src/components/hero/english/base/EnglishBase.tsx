@@ -12,7 +12,8 @@ import { useAuth } from '../../../../contexts/AuthContext';
 import { useSound } from '../../../../contexts/SoundContext';
 import { addDays, getTodayBrazil } from '../../../../utils/clock';
 import type { BaseDoc, BuildingId, Contract, DailyPlan } from '../../../../types/english';
-import { CONTRACT_ICONS, CONTRACT_TYPES } from '../../../../config/englishBase';
+import { CONTRACT_ICONS, CONTRACT_TYPES, MATERIAL_ICONS, PLAN_SIZE } from '../../../../config/englishBase';
+import { useBenchFree } from '../../../../hooks/useTestBench';
 import {
   ensureDailyPlan,
   redoContract,
@@ -20,19 +21,22 @@ import {
   subscribePlan,
 } from '../../../../services/englishBaseService';
 import { createMineSfx } from '../mine/sfx';
-import ContractBoard from './ContractBoard';
-import IconTabs from '../../../hud/IconTabs';
+import ContractBoard, { type GameCard } from './ContractBoard';
+import { RUNS_PER_DAY, runsToday } from '../../../../services/village/tunnel';
+import { ESTRELA, GOLD } from '../../../../config/arte';
 import ContractShell from './ContractShell';
 import MerchantDelivery from './MerchantDelivery';
 import RecadoBoard from './RecadoBoard';
 import { useData } from '../../../../contexts/DataContext';
 import { useVillage } from '../../../../contexts/VillageContext';
 import { claimKey, hasClaim } from '../../../../services/village/claims';
-import { slotFreeFor } from '../../../../services/english/rewardSlots';
 import { noteDoneOf } from '../../../../services/village/redstone';
 import { pickaxeInfo } from '../../../../config/village';
+import { noteScene } from '../../../../config/recados';
 import { setAppBusy } from '../../../../services/appUpdate';
 
+const NotePost = lazy(() => import('../post/NotePost'));
+const DilemaScene = lazy(() => import('../dilema/DilemaScene'));
 const CartBench = lazy(() => import('./CartBench'));
 const TunnelGame = lazy(() => import('../tunnel/TunnelGame'));
 
@@ -42,10 +46,10 @@ interface Props {
   onOpenLot?: (id: BuildingId) => void;
 }
 
-type View = 'loading' | 'board' | 'contract' | 'redstone' | 'tunnel' | 'merchant-v2' | 'note-v2';
+type View = 'loading' | 'board' | 'contract' | 'redstone' | 'tunnel' | 'merchant-v2' | 'note-v2' | 'post' | 'dilema';
 
 const BANNER = '/assets/english/ui/banner.webp';
-const TOTAL_CONTRACTS = 5;
+const TOTAL_CONTRACTS = PLAN_SIZE;
 
 const copyContract = (c: Contract): Contract => JSON.parse(JSON.stringify(c)) as Contract;
 
@@ -59,6 +63,7 @@ const EnglishBase: React.FC<Props> = ({ onClose, onOpenLot }) => {
   const { village, modules } = useVillage();
   const cartOn = modules.logic === true; // Vagoneta só com o módulo ligado no painel (18/09)
   const tunnelOn = modules.tunnel === true;
+  const free = useBenchFree(); // conta de teste: Túnel sem limite de descidas, como no jogo
   const merchantV2 =
     modules.contractsV2 === true ||
     new URLSearchParams(window.location.search).get('contractsV2') === '1';
@@ -139,21 +144,24 @@ const EnglishBase: React.FC<Props> = ({ onClose, onOpenLot }) => {
   }, [view, base, ready]);
 
   useEffect(() => {
-    const open = view === 'contract' || view === 'merchant-v2' || view === 'note-v2' || view === 'redstone' || view === 'tunnel';
+    const open = view === 'contract' || view === 'merchant-v2' || view === 'note-v2' || view === 'post' || view === 'dilema' || view === 'redstone' || view === 'tunnel';
     setAppBusy('mine', open);
     return () => setAppBusy('mine', false);
   }, [view]);
+
+  /** Recado com cena abre no posto do Olheiro; sem cena, no quadro antigo. */
+  const viewOf = (c: Contract): View => {
+    if (c.type === 'note' && noteScene(c.content.scene)) return 'post';
+    if (c.type === 'dilema') return 'dilema';
+    return merchantV2 && c.type === 'merchant' ? 'merchant-v2' : merchantV2 && c.type === 'note' ? 'note-v2' : 'contract';
+  };
 
   const openContract = (id: string) => {
     const c = plan?.contracts[id];
     if (!c || c.status !== 'open') return;
     playClick();
     setActive(copyContract(c));
-    setView(
-      merchantV2 && c.type === 'merchant' ? 'merchant-v2'
-        : merchantV2 && c.type === 'note' ? 'note-v2'
-          : 'contract'
-    );
+    setView(viewOf(c));
   };
 
   const redo = async (id: string) => {
@@ -177,6 +185,17 @@ const EnglishBase: React.FC<Props> = ({ onClose, onOpenLot }) => {
     setView('board');
   };
 
+  /** Os jogos da Mina como cartões do quadro (pai, 11/12/2026): sem abas no alto. */
+  const mineGames = (p: DailyPlan): GameCard[] => {
+    const note = noteDoneOf(p);
+    const open = (id: 'tunnel' | 'redstone') => () => { playClick(); if (note) setView(id); else openRecado(id); };
+    const runs = runsToday(village.stats, today);
+    return [
+      ...(tunnelOn ? [{ id: 'tunnel', label: 'Túnel', title: 'Desça e vença o chefe', art: '/assets/village/tunnel/mole-boss.png', loot: [MATERIAL_ICONS.pedra, GOLD, ESTRELA], done: runs > 0, canPlay: free || runs < RUNS_PER_DAY, locked: !note, onOpen: open('tunnel') }] : []),
+      ...(cartOn ? [{ id: 'redstone', label: 'Vagoneta', title: 'Monte o circuito', art: '/assets/english/ui/cart/wagon.png', loot: [MATERIAL_ICONS.redstone, ESTRELA], done: hasClaim(village, claimKey('redstone', today)), canPlay: true, locked: !note, onOpen: open('redstone') }] : []),
+    ];
+  };
+
   const openRecado = (from: 'redstone' | 'tunnel') => {
     playClick();
     const id = plan?.order.find((cid) => plan.contracts[cid]?.type === 'note' && plan.contracts[cid]?.status === 'open');
@@ -185,8 +204,9 @@ const EnglishBase: React.FC<Props> = ({ onClose, onOpenLot }) => {
       return;
     }
     setBackTo(from);
-    setActive(copyContract(plan.contracts[id] as Contract));
-    setView(merchantV2 ? 'note-v2' : 'contract');
+    const note = plan.contracts[id] as Contract;
+    setActive(copyContract(note));
+    setView(viewOf(note));
   };
 
   const spendOnLot = (id: BuildingId) => {
@@ -222,6 +242,24 @@ const EnglishBase: React.FC<Props> = ({ onClose, onOpenLot }) => {
           onBuildNow={spendOnLot}
         />
       </div>
+    );
+  }
+
+  if (childUid && view === 'post' && base && active && active.type === 'note') {
+    return (
+      <div onPointerDownCapture={unlockAudio}>
+        <Suspense fallback={<div className="sl-cena" />}>
+          <NotePost uid={childUid} date={today} contract={active} level={plan?.level ?? 1} base={base} onDone={backToBoard} onQuit={backToBoard} />
+        </Suspense>
+      </div>
+    );
+  }
+
+  if (childUid && view === 'dilema' && active && active.type === 'dilema') {
+    return (
+      <Suspense fallback={<div className="ac" />}>
+        <DilemaScene uid={childUid} date={today} contract={active} onDone={backToBoard} onQuit={backToBoard} />
+      </Suspense>
     );
   }
 
@@ -293,7 +331,7 @@ const EnglishBase: React.FC<Props> = ({ onClose, onOpenLot }) => {
         className="mc-modal mn-child-sheet rounded-lg w-full text-white max-w-5xl overflow-hidden"
         style={{ fontFamily: 'var(--font-hero)' }}
       >
-        <div className="relative overflow-hidden border-b-4 border-[#17130f] h-16 sm:h-20 shrink-0">
+        <div className="mn-mine-head relative overflow-hidden border-b-4 border-[#17130f] h-16 sm:h-20 shrink-0">
           <img src={BANNER} alt="" className="absolute inset-0 w-full h-full object-cover mc-pixel" draggable={false} />
           <div className="absolute inset-0 bg-gradient-to-t from-[#3a2416] via-[#3a2416]/40 to-transparent" />
           <div className="absolute inset-x-0 bottom-0 px-4 pb-2 flex items-end gap-3">
@@ -308,7 +346,7 @@ const EnglishBase: React.FC<Props> = ({ onClose, onOpenLot }) => {
           </button>
         </div>
 
-        <div className="mn-child-body p-3 sm:p-5">
+        <div className="mn-child-body mn-mine-body p-3 sm:p-5">
           {!childUid && <p className="text-sm mc-bad text-center py-10">Entre com a conta da criança para jogar.</p>}
 
           {childUid && view === 'loading' && (
@@ -344,18 +382,7 @@ const EnglishBase: React.FC<Props> = ({ onClose, onOpenLot }) => {
               onOpen={openContract}
               onRedo={redo}
               onGoVillage={onClose}
-              topLeft={cartOn || tunnelOn ? (
-                <IconTabs
-                  size="sm"
-                  value="contracts"
-                  onChange={(id) => { if (id === 'redstone' || id === 'tunnel') setView(id); }}
-                  tabs={[
-                    { id: 'contracts', icon: CONTRACT_ICONS.note, label: 'Contratos de inglês' },
-                    ...(tunnelOn ? [{ id: 'tunnel', icon: '/assets/ui/hud/dock-mina.png', label: 'O Túnel' }] : []),
-                    ...(cartOn ? [{ id: 'redstone', icon: '/assets/english/ui/minecart.webp', label: 'Vagoneta (lógica)' }] : []),
-                  ]}
-                />
-              ) : undefined}
+              games={mineGames(plan)}
             />
           )}
           {childUid && view === 'board' && !plan && (
@@ -371,7 +398,7 @@ const EnglishBase: React.FC<Props> = ({ onClose, onOpenLot }) => {
               level={plan.level}
               base={base}
               sfx={sfx}
-              willPay={slotFreeFor(plan, active.id)}
+              willPay={!active.retryUsed}
               onDone={backToBoard}
               onQuit={backToBoard}
               onBuildNow={spendOnLot}

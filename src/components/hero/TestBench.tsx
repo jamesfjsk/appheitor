@@ -7,13 +7,15 @@ import { dueTasksOn } from '../../services/village/schedule';
 import { getTodayBrazil } from '../../utils/clock';
 import { getLevelFromXP } from '../../utils/levelSystem';
 import { LEVEL_CAP } from '../../config/rules';
-import { isTestAccount, setBenchFree, setTestHour, TEST_QUIZ_EVENT, testHour } from '../../services/testBench';
-import { grantTestGold, grantTestMaterial, setTestForge, setTestLevel, skipTestQuiz } from '../../services/testBenchActions';
+import { isTestAccount, setBenchFree, setTestBauLocks, setTestHour, TEST_QUIZ_EVENT, testBauLocks, testHour } from '../../services/testBench';
+import { clearSeenLocks } from '../../services/village/bauSeen';
+import { grantTestGold, grantTestMaterial, setTestForge, setTestLevel, setTestNote, skipTestQuiz } from '../../services/testBenchActions';
 import { useBenchFree, useTestHour } from '../../hooks/useTestBench';
 import type { Material } from '../../types/english';
 import type { Task } from '../../types';
 import type { Medal } from '../../services/english/review';
 import { MIX, MIX_NAME, UNIT_ORDER, unitById } from '../../config/englishUnits';
+import { DRAFT_SCENES, NOTE_SCENES, STOCK_SCENES } from '../../config/recados';
 
 const PACK: Array<{ id: Material; label: string }> = [
   { id: 'madeira', label: 'Madeira' },
@@ -55,6 +57,8 @@ const TestBench: React.FC = () => {
   const [levelDraft, setLevelDraft] = useState('');
   const [seal, setSeal] = useState(false);
   const [forgeUnit, setForgeUnit] = useState<string>('u5');
+  const [noteId, setNoteId] = useState(NOTE_SCENES[0]!.id);
+  const [bauFake, setBauFake] = useState<number | null>(() => testBauLocks(user?.email));
 
   if (!isTestAccount(user?.email) || !childUid) return null;
 
@@ -152,6 +156,33 @@ const TestBench: React.FC = () => {
       </button>
 
       {LabTest && <React.Suspense fallback={null}><LabTest uid={uid} email={email} /></React.Suspense>}
+
+      <div className="space-y-1">
+        <p className="mc-lbl">Baú do Dia</p>
+        {/* só a tela: abrir nesse modo não grava nada */}
+        <div className="grid grid-cols-5 gap-1">
+          {([null, 0, 1, 2, 3] as const).map((n) => (
+            <button key={String(n)} type="button" data-testid={`test-bau-${n ?? 'real'}`} className={`mc-btn min-h-[36px] px-0 text-sm ${bauFake === n ? 'mc-btn-gold' : 'mc-btn-stone'}`} title={n === null ? 'Cadeados de verdade' : `${n} cadeado(s) cheio(s), de mentira`} onClick={() => { playClick(); clearSeenLocks(uid, getTodayBrazil(), true); setTestBauLocks(email, n); setBauFake(n); }}>
+              {n === null ? 'R' : n}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div className="space-y-1">
+        <p className="mc-lbl">Recado</p>
+        <select className="mc-slot w-full min-h-[36px] px-1 text-sm text-white" aria-label="Cena do Recado" data-testid="test-note-scene" value={noteId} onChange={(e) => setNoteId(e.target.value)}>
+          {NOTE_SCENES.map((s) => <option key={s.id} value={s.id} className="text-black">{s.ideas[0].pt}</option>)}
+          {STOCK_SCENES.map((s) => <option key={s.id} value={s.id} className="text-black">{`${s.unit} n${s.level} · ${s.ideas[0].pt}`}</option>)}
+          {/* rascunhos da fábrica: o pai joga aqui antes de aprovar */}
+          {DRAFT_SCENES.map((s) => <option key={s.id} value={s.id} className="text-black">{`? ${s.unit} n${s.level} · ${s.ideas[0].pt}`}</option>)}
+        </select>
+        {([['Montar', 0], ['Com palavras', 1], ['Escrever livre', 2]] as const).map(([label, rung]) => (
+          <button key={rung} type="button" data-testid={`test-note-${rung}`} className="mc-btn mc-btn-stone min-h-[36px] w-full px-2 text-sm" disabled={busy} onClick={() => { playClick(); void run(async () => { await setTestNote(email, uid, getTodayBrazil(), noteId, rung); toast.success('Abra a Mina e toque no Recado.'); }); }}>
+            {label}
+          </button>
+        ))}
+      </div>
 
       <div className="space-y-1">
         <p className="mc-lbl">Ferraria</p>

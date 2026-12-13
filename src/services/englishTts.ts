@@ -49,6 +49,8 @@ const urlCache = new Map<string, Promise<string | null>>();
 const audioCache = new Map<string, HTMLAudioElement>();
 let current: HTMLAudioElement | null = null;
 let currentSettle: (() => void) | null = null;
+/** Sobe a cada fala pedida e a cada parada: a fala que ainda buscava o mp3 e ficou para trás não toca mais. */
+let turn = 0;
 
 /** Espaços únicos e aspas retas: o mesmo texto com formatação diferente vira o mesmo áudio */
 function normalizeText(text: string | null | undefined): string {
@@ -156,6 +158,7 @@ function audioFor(url: string): HTMLAudioElement {
 
 /** Para o áudio atual e a fala do navegador */
 export function stopAudio(): void {
+  turn += 1;
   if (current) {
     current.pause();
     current.currentTime = 0;
@@ -201,6 +204,7 @@ function playUrl(url: string): Promise<boolean> {
 /** Toca o mp3 da voz nova. Sem URL, silêncio. Nunca rejeita. false = não saiu, foi cortado ou estourou o tempo. */
 export async function playText(text: string, opts?: PlayTextOpts): Promise<boolean> {
   stopAudio();
+  const mine = turn;
   const normalized = normalizeText(text);
   if (!normalized) return true;
   const speed = clampSpeed(opts?.speed);
@@ -208,11 +212,13 @@ export async function playText(text: string, opts?: PlayTextOpts): Promise<boole
   const lang = clampLang(opts?.lang);
   const role = roleOf(opts?.role, lang);
   let url = await audioUrlFor(normalized, opts);
-  if (!url) {
+  // a segunda busca pode gerar um áudio pago: só vale se esta fala ainda é a da vez
+  if (!url && mine === turn) {
     urlCache.delete(memKey(normalized, speed, voice, lang, role));
     url = await audioUrlFor(normalized, opts);
   }
-  if (!url) return false;
+  // outra fala (ou uma parada) chegou enquanto este mp3 era buscado: esta não toca por cima
+  if (!url || mine !== turn) return false;
   return playUrl(url);
 }
 

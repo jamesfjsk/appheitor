@@ -102,6 +102,27 @@ export function matchesInfo(text: string, info: NoteInfo): boolean {
 }
 
 /** Informações que faltaram, na ordem de mustInclude */
+/** A IA às vezes devolve a ideia sem o "!" ou o "?", ou com outra maiúscula: compara só letras e números. */
+export const ptKey = (pt: string): string => stripAccents(pt.toLowerCase()).replace(/[^a-z0-9]+/g, ' ').trim();
+
+/** As ideias que o juiz marcou, na ordem de mustInclude. Pede-se "uma por ideia, na mesma ordem": se o texto não bate, vale a posição. */
+export function ideasByPt(raw: unknown, infos: NoteInfo[]): { pt: string; ok: boolean }[] {
+  if (!Array.isArray(raw)) return [];
+  const rec = (x: unknown): { pt?: unknown; ok?: unknown } | null => (x && typeof x === 'object' ? (x as { pt?: unknown; ok?: unknown }) : null);
+  const byPt = new Map<string, boolean>();
+  for (const item of raw) {
+    const r = rec(item);
+    if (r && typeof r.pt === 'string' && r.pt.trim()) byPt.set(ptKey(r.pt), r.ok === true);
+  }
+  if (byPt.size === 0) return [];
+  // casa pelo texto; quem sobrar dos dois lados só se casa por ordem quando sobra o mesmo número
+  const keys = infos.map((info) => ptKey(info.pt));
+  const free = raw.map(rec).filter((r): r is { pt?: unknown; ok?: unknown } => !!r && typeof r.pt === 'string' && !keys.includes(ptKey(r.pt)));
+  const lone = infos.flatMap((_, i) => (byPt.has(keys[i]!) ? [] : [i]));
+  const paired = new Map(lone.length === free.length ? lone.map((i, n) => [i, free[n]!.ok === true]) : []);
+  return infos.map((info, i) => ({ pt: info.pt, ok: byPt.get(keys[i]!) ?? paired.get(i) ?? false }));
+}
+
 export function missingInfos(text: string, mustInclude: NoteInfo[]): NoteInfo[] {
   return mustInclude.filter((info) => !matchesInfo(text, info));
 }

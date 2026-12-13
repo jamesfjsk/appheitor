@@ -595,8 +595,6 @@ button.hk-plaque:hover { filter: brightness(1.12); }
 /* ---------- quadro de contratos da Mina ---------- */
 .hk-boardwrap { padding: 4px 4px 10px; }
 .hk-board-top { display: flex; align-items: center; justify-content: center; gap: 14px; flex-wrap: wrap; margin-bottom: 10px; }
-.hk-tokens.is-coins .hk-token img { width: 26px; height: 26px; }
-.hk-tokens.is-coins .hk-token img.is-spent { filter: grayscale(1) brightness(0.45); }
 .hk-board {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(158px, 1fr));
@@ -670,6 +668,15 @@ button.hk-plaque:hover { filter: brightness(1.12); }
   pointer-events: none;
 }
 .hk-note-go { margin-top: auto; width: 100%; min-height: 46px; font-size: 15px; }
+.hk-note-lock { width: 28px; height: 28px; image-rendering: pixelated; }
+/* seis papéis (contratos e jogos): uma fileira só na tela larga; três por linha, sem esticar, na média */
+.hk-board.is-six { grid-template-columns: repeat(3, minmax(0, 190px)); justify-content: center; }
+@media (min-width: 1000px) {
+  .hk-board.is-six { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 18px 8px; padding: 18px 8px 14px; }
+  .hk-board.is-six .hk-note-kind { font-size: 9px; letter-spacing: 0; white-space: nowrap; }
+  .hk-board.is-six .hk-note-title { font-size: 13px; }
+  .hk-board.is-six .hk-note-ribbon { right: -14px; top: -22px; width: 24px; height: 32px; }
+}
 /* papel já feito que ainda abre (a Ferraria, para ver as medalhas) */
 .hk-note-door { position: absolute; inset: -18px -20px -8px -8px; border: 0; background: none; cursor: pointer; }
 .hk-play {
@@ -690,8 +697,23 @@ button.hk-plaque:hover { filter: brightness(1.12); }
   .hk-note, .hk-note:hover { transform: none; }
   .hk-note-coming { animation: none; }
 }
+/* tela baixa e larga (1024x600): o quadro inteiro cabe sem rolar */
+@media (max-height: 640px) and (min-width: 1000px) {
+  .mn-mine-head { height: 52px; }
+  .mn-mine-body { padding-top: 8px; padding-bottom: 8px; }
+  /* as fichas saem: o carimbo de cada cartão já diz o que foi feito */
+  .hk-board-top .hk-tokens { display: none; }
+  .hk-board-top { margin-bottom: 0; }
+  .hk-board { padding-top: 12px; padding-bottom: 6px; }
+  .hk-note { min-height: 196px; gap: 2px; }
+  .hk-note-art { width: 52px; height: 52px; }
+  .hk-note-art.is-npc { width: 60px; height: 60px; margin: -4px 0 -4px; }
+  .hk-note-go { min-height: 44px; }
+}
 @media (max-width: 640px) {
-  .hk-board { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 10px; padding: 14px 6px 10px; }
+  .hk-board, .hk-board.is-six { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 10px; padding: 14px 6px 10px; }
+  .hk-note-kind { font-size: 9px; letter-spacing: 0; white-space: nowrap; }
+  .hk-note-ribbon { right: -14px; top: -22px; width: 24px; height: 32px; }
   .hk-note { min-height: 214px; }
 }
 
@@ -956,3 +978,35 @@ button.hk-plaque:hover { filter: brightness(1.12); }
 /* desenhos oficiais (src/config/arte.ts): são maiores que o lugar onde aparecem, e o aparelho reduz suave para não comer o contorno */
 img[src^='/assets/ui/oficial/'] { object-fit: contain; }
 img[src^='/assets/ui/oficial/']:not([src$='coracao.png'], [src$='raio.png']) { image-rendering: auto !important; }
+
+/* ---------- mini-baú: o Baú do Dia com uma barrinha por cadeado (pai, 11/12/2026) ---------- */
+.mn-minibau { flex-direction: column; gap: 0; padding-bottom: 6px; }
+.hk-tile.mn-minibau img.hk-ico,
+.hk-chest .hk-tile.mn-minibau img.hk-ico { width: 64px; height: 64px; margin: -6px 0 -10px; }
+.mn-minibau-barras { position: relative; z-index: 1; display: flex; gap: 3px; }
+.mn-minibau-barra { display: block; width: 21px; height: 10px; background: #1a0e06; border: 2px solid #2a1608; overflow: hidden; }
+.mn-minibau-barra b { display: block; height: 100%; }
+/* cada barra tem a cor do emblema do cadeado: picareta, espada, estrela */
+.mn-minibau-barra.is-mina b { background: #4fd6e0; }
+.mn-minibau-barra.is-jogos b { background: #d9dde6; }
+.mn-minibau-barra.is-missoes b { background: #ffd23d; }
+.mn-minibau-barra.is-cheia { border-color: #ffd85a; box-shadow: 0 0 4px rgba(255, 216, 90, 0.9); }
+.hk-chest .hk-tile.mn-minibau.is-wait { filter: none; }
+.hk-tile.mn-minibau.is-done { filter: saturate(0.6); }
+/* baú de hoje já aberto, tocado de novo: range e a ampulheta salta nele (pai, 11/12/2026) */
+.mn-minibau { position: relative; }
+.hk-tile.mn-minibau.is-ping { filter: none; }
+.mn-minibau.is-ping img.hk-ico { animation: mn-minibau-range 0.36s steps(6); }
+.mn-minibau-amp { position: absolute; left: 50%; top: 4px; width: 22px; height: 36px; margin-left: -11px; z-index: 2; image-rendering: pixelated; pointer-events: none; filter: drop-shadow(0 0 6px rgba(255, 216, 61, 0.9)) drop-shadow(0 2px 0 #1a0e06); animation: mn-minibau-amp 1.8s steps(1) both; }
+@keyframes mn-minibau-range { 0%, 100% { translate: 0 0; } 17% { translate: -2px 0; } 50% { translate: 2px 0; } 83% { translate: -1px 0; } }
+@keyframes mn-minibau-amp { 0% { translate: 0 10px; opacity: 1; } 4% { translate: 0 6px; } 8% { translate: 0 2px; } 12%, 84% { translate: 0 0; opacity: 1; } 89% { opacity: 0.66; } 94% { opacity: 0.33; } 100% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .mn-minibau.is-ping img.hk-ico { animation: none; }
+  .mn-minibau-amp { animation: mn-minibau-some 1.8s steps(1) both; }
+  @keyframes mn-minibau-some { 0%, 90% { opacity: 1; } 100% { opacity: 0; } }
+}
+/* no celular a base esconde o canto: o mini-baú fica no alto do mapa */
+.mn-minibau.is-float { display: none; }
+@media (max-width: 900px) {
+  .mn-minibau.is-float { display: flex; position: absolute; right: 6px; top: 6px; z-index: 5; width: 76px; height: 76px; background-size: 76px 76px; }
+}

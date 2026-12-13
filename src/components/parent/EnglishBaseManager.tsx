@@ -25,7 +25,7 @@ import type {
   NoteErrorTag,
 } from '../../types/english';
 import { LEVELS, levelFor, type LevelNumber } from '../../config/englishLevels';
-import { BUILDINGS, CONTRACT_ICONS, CONTRACT_LABELS, MATERIALS, MATERIAL_ICONS, MATERIAL_LABELS, baseLevel } from '../../config/englishBase';
+import { BUILDINGS, CONTRACT_ICONS, CONTRACT_LABELS, MATERIALS, MATERIAL_ICONS, MATERIAL_LABELS, PLAN_SIZE, baseLevel } from '../../config/englishBase';
 import { MIX, unitById } from '../../config/englishUnits';
 import { letterLevelOf } from '../../services/english/letterLevel';
 import { nextMerchantLevel } from '../../services/english/merchantRoom';
@@ -41,7 +41,8 @@ import {
 } from '../../services/englishBaseService';
 import { AI_MONTHLY_USD_CAP, AI_MONTHLY_USD_WARN, TTS_USD_PER_MILLION_CHARS, estimateCostUsd, subscribeUsage, textCallsOf, usdOfModel, voiceCallsOf, type AiUsageDoc } from '../../services/aiUsage';
 
-const PLAN_SIZE = 5;
+/** Dias antigos podem ter 5 contratos: conta pelo que o plano tem. */
+const sizeOf = (plan: DailyPlan): number => Math.max(PLAN_SIZE, plan.order.length);
 const UPCOMING_DAYS = 7;
 const NOTE_HISTORY_DAYS = 30;
 const TOP_TAGS = 3;
@@ -152,28 +153,42 @@ const PlanStatus = ({ plan, ready, done }: { plan: DailyPlan; ready: number; don
   if (plan.status === 'generating') {
     return (
       <span className="inline-flex items-center gap-1 rounded-full bg-blue-100 px-3 py-1 text-sm font-semibold text-blue-800">
-        <Clock className="w-4 h-4" /> gerando {ready}/{PLAN_SIZE}
+        <Clock className="w-4 h-4" /> gerando {ready}/{sizeOf(plan)}
       </span>
     );
   }
   if (done > 0) {
     return (
       <span className="inline-flex items-center gap-1 rounded-full bg-green-100 px-3 py-1 text-sm font-semibold text-green-800">
-        <CheckCircle className="w-4 h-4" /> {done}/{PLAN_SIZE} feitos
+        <CheckCircle className="w-4 h-4" /> {done}/{sizeOf(plan)} feitos
       </span>
     );
   }
   return <span className="rounded-full bg-gray-100 px-3 py-1 text-sm font-semibold text-gray-700">pronto</span>;
 };
 
-const ResultBox = ({ result, material }: { result: ContractResult; material: Material }) => {
+const ResultBox = ({ result, material, lados }: { result: ContractResult; material: Material; lados?: Record<'a' | 'b', string> }) => {
   const j = result.correction;
+  const d = result.dilema;
   return (
     <div className="mt-2 rounded-xl border border-green-100 bg-green-50 p-3 text-sm space-y-1">
       <p className="text-gray-800">
         <strong>{result.score}/{result.max}</strong> · {result.materialEarned} {MATERIAL_LABELS[material].toLowerCase()} ·{' '}
         {result.rewarded ? 'premiado' : 'só material'} · +{result.xp} XP · +{result.gold} gold · {fmtDuration(result.durationSec)}
       </p>
+      {d && (
+        <>
+          <p className="text-gray-700">
+            Escolheu <strong>{lados?.[d.lado1] ?? d.lado1}</strong>: <span className="italic text-gray-900">{d.motivo1}</span>
+            {!d.leitura.motivo1 && <span className="text-amber-700"> (o Sábio achou que não explica)</span>}
+          </p>
+          <p className="text-gray-700">
+            Depois do "e se", {d.lado1 === d.lado2 ? 'ficou em' : 'mudou para'} <strong>{lados?.[d.lado2] ?? d.lado2}</strong>: <span className="italic text-gray-900">{d.motivo2}</span>
+            {!d.leitura.motivo2 && <span className="text-amber-700"> (o Sábio achou que não explica)</span>}
+          </p>
+          <p className="text-gray-500">Sábio{d.leitura.ia ? '' : ' (sem IA)'}: {d.leitura.fala}</p>
+        </>
+      )}
       {result.answer && (
         <p className="text-gray-700">
           Texto dele: <span className="italic text-gray-900">{result.answer}</span>
@@ -298,6 +313,22 @@ const ContractBody = ({ contract }: { contract: Contract }) => {
         </div>
       );
     }
+    case 'dilema': {
+      const { titulo, conta, lados, ese, pistas } = contract.content;
+      return (
+        <div className="space-y-2">
+          <p className="font-semibold text-gray-900">{titulo}</p>
+          <p className="text-gray-900">{conta}</p>
+          {(['a', 'b'] as const).map((l) => (
+            <p key={l} className="text-gray-700">
+              <strong>{lados[l]}</strong> · e se: <span className="italic">{ese[l]}</span>
+              <span className="block text-gray-500">Motivos que fazem sentido: {pistas[l].join('; ')}</span>
+            </p>
+          ))}
+          <p className="text-gray-500">Não existe lado certo: vale explicar o porquê e pensar de novo depois do "e se".</p>
+        </div>
+      );
+    }
     case 'forge': {
       const { target, items } = contract.content;
       return (
@@ -348,7 +379,7 @@ const ContractRow = ({ contract: c, planReady, open, disabled, regenerating, onT
         {c.status === 'done' ? 'feito' : 'aberto'}
       </span>
     </div>
-    {c.result && <ResultBox result={c.result} material={c.material} />}
+    {c.result && <ResultBox result={c.result} material={c.material} lados={c.type === 'dilema' ? c.content.lados : undefined} />}
     <div className="mt-2 flex flex-wrap gap-2">
       <button type="button" onClick={onToggle} className={BTN_SMALL}>
         {open ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
@@ -395,7 +426,7 @@ const PlanCard = ({ label, date, plan, busy, expanded, onToggle, onGenerate, onR
           </h3>
           {plan && (
             <p className="text-sm text-gray-500">
-              {contracts.length} de {PLAN_SIZE} contratos · fonte: {SOURCE_LABELS[plan.source]}
+              {contracts.length} de {sizeOf(plan)} contratos · fonte: {SOURCE_LABELS[plan.source]}
               {plan.themeRequest && <> · pedido da Mesa: "{plan.themeRequest}"</>}
             </p>
           )}

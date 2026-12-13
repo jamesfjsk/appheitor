@@ -52,9 +52,9 @@ import {
 import { GEAR_CAPE, ownsPiece } from '../config/doll';
 import { MATERIALS, initialBaseDoc } from '../config/englishBase';
 import { MINER_MISSIONS_ACHIEVEMENTS } from '../config/villageAchievements';
-import { fromBaseDoc } from './englishBaseService';
+import { fromBaseDoc, fromPlanDoc, planId } from './englishBaseService';
 import { claimKey, hasClaim, levelGiftClaimKey, levelGiftPendingKey, rareGiftForLevel } from './village/claims';
-import { chestAllowed, chestNeedLeft, dailyChestContents } from './village/chest';
+import { CHEST_GOLD_BONUS, chestAllowed, chestDayOf, chestLocks, dailyChestContents } from './village/chest';
 import { canBuy, canCraft, costOf, isShopOpen, tradePreview } from './village/shop';
 import { dueCompletionsCount, dueTasksOn } from './village/schedule';
 import { applyMaterialRepair, canRepair, isBroken, liveBuildingLevel, repairRefund, ruinUseError } from './village/repair';
@@ -489,9 +489,9 @@ export async function tradeMaterials(uid: string, from: Material, to: Material):
 
 export async function openDailyChest(uid: string, date: string): Promise<ReturnType<typeof dailyChestContents>> {
   const today = date || getTodayBrazil();
-  const hour = nowBrazil().hour;
-  const [economy, tasksSnap, doneSnap] = await Promise.all([
+  const [economy, modules, tasksSnap, doneSnap] = await Promise.all([
     getSettings('economy', DEFAULT_ECONOMY as unknown as Record<string, unknown>) as unknown as Promise<EconomySettings>,
+    getSettings('modules', DEFAULT_MODULES as unknown as Record<string, unknown>) as unknown as Promise<ModuleSettings>,
     getDocs(query(collection(db, 'tasks'), where('ownerId', '==', uid))),
     getDocs(query(collection(db, 'taskCompletions'), where('userId', '==', uid), where('date', '==', today))),
   ]);
@@ -519,24 +519,30 @@ export async function openDailyChest(uid: string, date: string): Promise<ReturnT
     const vSnap = await tx.get(villageRef(uid));
     const pSnap = await tx.get(progressRef(uid));
     const bSnap = await tx.get(baseRef(uid));
+    const planSnap = await tx.get(doc(db, 'englishPlans', planId(uid, today)));
     const village = vSnap.exists() ? fromVillageDoc(uid, vSnap.data()) : initialVillageDoc(uid, nowIso());
     const base = bSnap.exists() ? fromBaseDoc(uid, bSnap.data()) : initialBaseDoc(uid, nowIso());
     const liveBau = liveBuildingLevel(base.buildings, village.cracks, 'bau');
-    const gate = chestAllowed({ hourBrazil: hour, settings: economy, due, done, village, date: today, bauLevel: liveBau });
+    // os três cadeados (pai, 11/12/2026): contratos da Mina, uma partida de cada jogo ligado e 5 missões
+    const locks = chestLocks(chestDayOf({
+      plan: planSnap.exists() ? fromPlanDoc(planSnap.id, planSnap.data()) : null,
+      village, modules, date: today, due, done,
+    }));
+    const gate = chestAllowed({ locks, village, date: today, bauLevel: liveBau });
     if (!gate.ok) {
       if (gate.reason === 'warehouse') {
         if (isBroken(village.cracks, 'bau')) throw ruinUseError('bau');
         throw new Error(`Construa o ${BAU_NAME} para guardar o Baú do Dia`);
       }
       if (gate.reason === 'already') throw new Error('O Baú do Dia já foi aberto');
-      if (gate.reason === 'hour') throw new Error(`Abre às ${economy.chestOpenHour}h`);
-      if (gate.reason === 'min_due') throw new Error('Hoje não tem missões suficientes');
-      const left = chestNeedLeft(due, done);
-      throw new Error(left === 1 ? 'Falta 1 missão' : `Faltam ${left} missões`);
+      const left = locks.filter((l) => !l.full).map((l) => ({ mina: 'Mina', jogos: 'jogos', missoes: 'missões' }[l.id]));
+      throw new Error(`Ainda falta: ${left.join(', ')}`);
     }
     contents = dailyChestContents(uid, today, village, economy, base.materials, liveBau);
-    const cut = capGold(contents.gold, goldRoom.room);
-    contents = { ...contents, gold: cut.paid };
+    // o bônus das antigas vagas da Mina não passa pelo teto dos jogos: lá ele também não passava
+    const capFree = Math.min(CHEST_GOLD_BONUS, contents.gold);
+    const cut = capGold(contents.gold - capFree, goldRoom.room);
+    contents = { ...contents, gold: cut.paid + capFree };
     const gold = Number(pSnap.data()?.availableGold) || 0;
     const after = gold + contents.gold;
     const claimed = { ...village.claimed, [claimKey('daily', today)]: nowIso() };
@@ -575,7 +581,7 @@ export async function openDailyChest(uid: string, date: string): Promise<ReturnT
         type: 'earned' as const,
         source: 'chest' as const,
         description: 'Baú do Dia',
-        metadata: { due, done, contents, date: today, capped: cut.capped },
+        metadata: { due, done, locks: locks.map((l) => `${l.id} ${l.done}/${l.need}`), contents, date: today, capped: cut.capped, capFree },
         balanceBefore: gold,
         balanceAfter: after,
         createdAt: serverTimestamp(),

@@ -259,7 +259,7 @@ const Casa: React.FC<{
             </div>
             <div className="mc-row rounded p-2 flex items-center gap-2">
               <img src={CHEST} alt="" className="w-6 h-6 mc-pixel" draggable={false} />
-              <span className="text-sm">Baú: {hasClaim(village, claimKey('daily', today)) ? 'aberto' : 'abre às 18h'}</span>
+              <span className="text-sm">Baú: {hasClaim(village, claimKey('daily', today)) ? 'aberto' : 'quebre os 3 cadeados'}</span>
             </div>
 
             {closed ? (

@@ -10,7 +10,9 @@ import { houseSprite, kidName, villageLabel, visibleCracks, crackedListSentence 
 import { isNatal } from '../../../config/natal';
 import { BUILDING_BY_ID, MATERIAL_ICONS, MATERIAL_LABELS } from '../../../config/englishBase';
 import { dueTasksOn, periodAllowedAt } from '../../../services/village/schedule';
-import { chestAllowed, chestMapLook, chestWaitCopy, warehouseHoldsChest } from '../../../services/village/chest';
+import { chestMapLook, warehouseHoldsChest } from '../../../services/village/chest';
+import { useBauDoDia } from '../../../hooks/useBauDoDia';
+import { CHEST_DAILY } from '../../../config/village';
 import { useBenchFree } from '../../../hooks/useTestBench';
 import { liveBuildingLevel } from '../../../services/village/repair';
 import { noticesForNow, habitTipForNow, pickLine } from '../../../services/village/notices';
@@ -35,7 +37,9 @@ import Casa from './Casa';
 import YesterdaySummary from '../YesterdaySummary';
 import VillageScene from './VillageScene';
 import CharacterPreview from './CharacterPreview';
-import DailyChest from './DailyChest';
+import BauDoDia from './BauDoDia';
+import MiniBau from './MiniBau';
+import { useChestSfx } from './chestSfx';
 import Oficina from './Oficina';
 import Mercado from './Mercado';
 import EnglishBase from '../english/base/EnglishBase';
@@ -68,7 +72,6 @@ import { furnaceOpensForge, type ForgeTab } from '../../../services/village/furn
 
 const LETTER = '/assets/english/ui/base/c_letter.webp';
 const BOOK = '/assets/english/ui/book.webp';
-const CHEST = '/assets/english/ui/chest.webp';
 const CLOCK = RELOGIO;
 const SUN = '/assets/english/ui/sun.webp';
 const CREEPER = '/assets/english/ui/creeper.webp';
@@ -104,7 +107,7 @@ function MailNote({
 function noticeLook(key: string, kind: string): { icon: string; kicker: string } {
   if (key.startsWith('father:asg')) return { icon: GOLD, kicker: 'Encomenda' };
   if (kind === 'father') return { icon: LETTER, kicker: 'Papai' };
-  if (key.includes(':chest:')) return { icon: CHEST, kicker: 'Baú do Dia' };
+  if (key.includes(':chest:')) return { icon: CHEST_DAILY, kicker: 'Baú do Dia' };
   if (key.includes(':quiz:')) return { icon: BOOK, kicker: DAY_NAME };
   if (key.includes(':sage:')) return { icon: BOOK, kicker: 'Sábio' };
   if (key.includes(':birthday:')) return { icon: CAKE, kicker: 'Aniversário' };
@@ -146,13 +149,15 @@ const VillageHome: React.FC<Props> = ({
   const { isPunished } = usePunishment();
   const { isActive: vacationOn, config: vacation } = useVacation();
   const free = useBenchFree();
-  const playHour = free ? 23 : hour;
   const lockedShop = !free && (punished || isPunished);
   const driftLine = clockDriftWarning(driftMs);
   const [district, setDistrict] = useState<District>(null);
   const [packTab, setPackTab] = useState<PackTab>('ficha');
   const [packSlot, setPackSlot] = useState<DollSlot>('top');
   const [lot, setLot] = useState<BuildingId | null>(null);
+  // Baú do Dia já aberto tocado de novo: range e mostra a ampulheta no mapa, sem abrir cena (pai, 11/12/2026)
+  const [chestPing, setChestPing] = useState<number | null>(null);
+  const chestSfx = useChestSfx();
   const [forgeTab, setForgeTab] = useState<ForgeTab>('gear');
   const [dockTab, setDockTab] = useState<'vila' | 'missoes'>('vila');
   const [speech, setSpeech] = useState<{ npc: string; text: string; rest?: string[] } | null>(null);
@@ -380,9 +385,12 @@ const VillageHome: React.FC<Props> = ({
   const cracks = visibleCracks(village.cracks);
   const broken = (bid: string) => cracks.includes(bid);
   const liveBau = liveBuildingLevel(buildings, village.cracks, 'bau');
-  const gate = chestAllowed({
-    hourBrazil: playHour, settings: economy, due: due.length, done, village, date: today, bauLevel: liveBau,
-  });
+  // Baú do Dia de 3 cadeados (pai, 11/12/2026): Mina, jogos e missões; abre a qualquer hora
+  const bau = useBauDoDia();
+  const gate = { ok: bau.ok, reason: bau.reason };
+  // baú das tochas (7, 14 e 21 dias seguidos) ainda por pegar: com o do dia já vazio, só ele abre a cena
+  const streakDays = village.fullDays >= 21 ? 21 : village.fullDays >= 14 ? 14 : 7;
+  const streakChestOpen = Boolean(!bau.preview && village.fullDays >= 7 && childUid && !hasClaim(village, claimKey('streak', streakDays, village.fullDaysStart || today)));
   const chestLook = chestMapLook({
     bauLevel: liveBau,
     ruined: broken('bau'),
@@ -520,7 +528,11 @@ const VillageHome: React.FC<Props> = ({
     }
     if (id === 'chest' || id === 'chest_streak') {
       if (!warehouseHoldsChest(liveBau, broken('bau'))) setLot('bau');
-      else setDistrict('chest');
+      else if (bau.reason === 'already' && (id === 'chest' || !streakChestOpen)) {
+        // o baú de hoje já está vazio: nada de cena, o próprio baú responde no mapa
+        chestSfx().creak();
+        setChestPing(performance.now());
+      } else setDistrict('chest');
       return;
     }
     if (id.startsWith('npc:')) {
@@ -567,7 +579,7 @@ const VillageHome: React.FC<Props> = ({
     }
     // broken() deriva de village.cracks, já na lista
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [buildings, hour, lockedShop, onOpenQuiz, playClick, quizGate, village.cracks, village.npcs, village.fullDays, village.claimed, today, childUid, due, done, minerLevel, pauseDays.dates, now.weekday, yesterdayCtx, quizLocked, nightClosed, liveBau, career, inspector]); // broken() usa village.cracks
+  }, [buildings, hour, lockedShop, onOpenQuiz, playClick, quizGate, village.cracks, village.npcs, village.fullDays, village.claimed, today, childUid, due, done, minerLevel, pauseDays.dates, now.weekday, yesterdayCtx, quizLocked, nightClosed, liveBau, career, inspector, bau.reason, chestSfx, streakChestOpen]); // broken() usa village.cracks
 
   useEffect(() => {
     if (!buildFx) return;
@@ -768,11 +780,14 @@ const VillageHome: React.FC<Props> = ({
           date={today}
           event={sceneEvent}
           chestLook={chestLook}
+          chestPing={chestPing}
+          chestLocks={bau.locks.map((l) => ({ id: l.id, full: l.full, seen: bau.seen.includes(l.id) }))}
           labLevel={career ? labLevelOf(career.rank) : inspector ? 1 : 0}
           labCall={labCall(job.state, job.cases, job.claimed, today)}
           missoes={dataLoading ? null : { done, due: due.length }}
           findWaiting={findWaiting}
         />
+        <MiniBau bau={bau} ping={chestPing} className="is-float" testId="float-chest" onOpen={() => { playClick(); openDistrict('chest'); }} />
         {speech && (
           <button type="button" className="mc-btn mc-btn-wood min-h-[44px] px-3 mn-speech-next" onClick={dismissSpeech}>Continuar</button>
         )}
@@ -835,25 +850,7 @@ const VillageHome: React.FC<Props> = ({
           })}
         </nav>
         <div className="hk-chest">
-          {(() => {
-            const chestLine = gate.ok
-              ? `Baú: ${economy.dailyChestGold[0]} + ${village.fullDays} tochas = ${Math.min(economy.dailyChestGold[1], economy.dailyChestGold[0] + village.fullDays)} gold`
-              : gate.reason === 'warehouse' ? 'Baú: construa o Armazém'
-                : gate.reason === 'already' ? 'O Baú de hoje já foi aberto'
-                  : (chestWaitCopy({ due: due.length, done, hourBrazil: playHour, chestOpenHour: economy.chestOpenHour }) || 'O Baú ainda está fechado.');
-            return (
-              <button
-                type="button"
-                className={`hk-tile ${gate.ok ? 'is-ready' : 'is-wait'}`}
-                onClick={() => { playClick(); openDistrict('chest'); }}
-                aria-label={chestLine}
-                data-testid="dock-chest"
-              >
-                <img src={CHEST} alt="" className="hk-ico" draggable={false} />
-                <span className="hk-tip" aria-hidden>{chestLine}</span>
-              </button>
-            );
-          })()}
+          <MiniBau bau={bau} ping={chestPing} onOpen={() => { playClick(); openDistrict('chest'); }} />
         </div>
       </footer>
 
@@ -901,9 +898,13 @@ const VillageHome: React.FC<Props> = ({
         />
       )}
       {district === 'chest' && (
-        <DailyChest
-          hour={hour}
+        <BauDoDia
+          bau={bau}
           onClose={() => setDistrict(null)}
+          onGo={(id) => {
+            if (id === 'missoes') { setCasaTab('missoes'); setDistrict('house'); setDockTab('missoes'); return; }
+            openDistrict('mine');
+          }}
         />
       )}
       {district === 'workshop' && (
@@ -961,7 +962,7 @@ const VillageHome: React.FC<Props> = ({
           hour={hour}
           done={done}
           due={due.length}
-          chestReady={gate.ok}
+          chestReady={gate.ok && !bau.preview}
           onOpenChest={() => openDistrict('chest')}
           agendaItems={agendaItems}
         />

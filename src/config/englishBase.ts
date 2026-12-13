@@ -36,13 +36,16 @@ export const MATERIAL_ICONS: Record<Material, string> = {
   redstone: '/assets/english/ui/base/mat_redstone.webp',
 };
 
-export const CONTRACT_TYPES: ContractType[] = ['merchant', 'letter', 'note', 'forge'];
+export const CONTRACT_TYPES: ContractType[] = ['merchant', 'dilema', 'note', 'forge'];
+/** Contratos por dia: um de cada tipo (pai, 11/12/2026). Dias antigos podem ter 5. */
+export const PLAN_SIZE = 4;
 
 export const CONTRACT_LABELS: Record<ContractType, string> = {
   merchant: 'Comerciante',
   letter: 'Carta',
   note: 'Recado',
   forge: 'Ferraria',
+  dilema: 'Sábio',
 };
 
 export const CONTRACT_ICONS: Record<ContractType, string> = {
@@ -50,6 +53,7 @@ export const CONTRACT_ICONS: Record<ContractType, string> = {
   letter: '/assets/english/ui/base/c_letter.webp',
   note: '/assets/english/ui/base/c_note.webp',
   forge: '/assets/village/npc/ferreiro-iso.png',
+  dilema: '/assets/village/npc/sabio-iso.png',
 };
 
 /** Material que cada tipo de contrato paga (seção 1) */
@@ -58,6 +62,8 @@ export const CONTRACT_MATERIAL: Record<ContractType, Material> = {
   letter: 'pedra',
   note: 'ferro',
   forge: 'redstone',
+  // o Dilema paga a pedra que era da Carta
+  dilema: 'pedra',
 };
 
 // ---------- Construções ----------

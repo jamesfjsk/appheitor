@@ -1,6 +1,6 @@
 // ========================================
 // Arena de Inglês: tabelas de recompensa (seção 6 da especificação)
-// Módulo puro. Materiais 0-3 por contrato; XP/gold por material só nos premiados;
+// Módulo puro. Materiais 0-3 por contrato; XP/gold por material quando não é refazimento;
 // todo contrato terminado paga ao menos MIN_XP.
 // ========================================
 
@@ -8,8 +8,6 @@ import type { ContractType, MaterialCount } from '../types/english';
 
 export const MAX_MATERIAL = 3;
 export const MIN_XP = 5;
-/** Além do Recado, quantos contratos com material > 0 recebem XP/gold por dia */
-export const REWARDED_OTHER_SLOTS = 2;
 /** Comerciante: teto de material quando o texto completo foi mostrado */
 export const MERCHANT_TEXT_SHOWN_CAP: MaterialCount = 2;
 /** Ferraria (6 itens): acertos para 3 e para 2 materiais; abaixo disso 0 */
@@ -21,15 +19,19 @@ export const XP_BY_MATERIAL: Record<ContractType, [number, number, number, numbe
   letter: [MIN_XP, 8, 12, 16],
   forge: [MIN_XP, 8, 12, 16],
   note: [MIN_XP, 10, 15, 20],
+  dilema: [MIN_XP, 8, 12, 16],
 };
 
 /** Gold por material 0..3 (índice = material) */
-// metade desde 18/09 (decisão do pai): gold é escolha, não salário
+// metade desde 18/09 (decisão do pai): gold é escolha, não salário.
+// Comerciante e Carta sem gold desde 11/12/2026 (pai): dão material e XP; o gold das vagas foi para o Baú do Dia.
 export const GOLD_BY_MATERIAL: Record<ContractType, [number, number, number, number]> = {
-  merchant: [0, 2, 2, 3],
-  letter: [0, 2, 2, 3],
+  merchant: [0, 0, 0, 0],
+  letter: [0, 0, 0, 0],
   forge: [0, 2, 2, 3],
   note: [0, 2, 3, 4],
+  // Dilema do Sábio (12/12/2026): como a Carta, material e XP sem gold
+  dilema: [0, 0, 0, 0],
 };
 
 /** XP por nível de construção: construir não paga XP (só a construção) */
@@ -98,6 +100,8 @@ export function materialFor(type: ContractType, parts: OutcomeParts): MaterialCo
       return noteMaterial(parts.score ?? 0);
     case 'forge':
       return forgeMaterial(parts.hits ?? 0);
+    case 'dilema':
+      return clampMaterial(parts.score ?? 0);
   }
 }
 

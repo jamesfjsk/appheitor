@@ -51,6 +51,21 @@ Tela cheia no armazém (`MerchantDelivery`). Quatro âncoras da cena (`floor-a`,
 
 ### 3.2 Recado do dia (escrever)
 
+**Desde 11/12/2026: o posto do Olheiro** (aprovado pelo pai; em ensaio local, publicar só com o OK dele). Vale para o assunto que tem cenas em `src/config/recados.ts` (hoje só o u5, com 4 cenas: noite, bolo, bola, cachorro). Assunto sem cena continua no quadro antigo descrito abaixo.
+
+- **Dois tipos de cena** (pedido do pai, 11/12: "frases engessadas" cansam; o molde fixo foi abandonado). **Bilhete**: um recado de verdade, com motivo próprio (pedir, avisar, combinar), por exemplo "Can I read a book in bed? I need my lamp, please. First I need to brush my teeth." **Conversa**: o falcão chega primeiro com uma pergunta de quem vai receber (`ask`, "Can you walk the dog today?"); ela aparece no alto do papel, a voz lê em inglês depois da situação em português, e tocar nela lê de novo. A criança responde olhando a cena. As três frases de cada cena começam diferente, cada uma com no máximo 9 palavras, e cada cena usa *want/need to*; o teste da cena confere isso, e que existam os dois tipos.
+- **Ver e contar.** A luneta mostra uma cena com três coisas. Embaixo dela aparece uma de cada vez, em português ("preciso de três ovos"), e a luneta escurece o resto. A criança conta em inglês, no papel. Cada coisa tem um selo no alto do papel, que acende quando aquela parte já está escrita (`pegLit`, sem IA). Tocar no selo diz o pedaço inteiro daquela coisa, como está na cena, sempre sem o *to* ("read a book", "my lamp", "three eggs"; `hearOf`), nunca a frase. Ao abrir, a voz diz só a situação ("Hora de dormir. Faça um pedido para a mamãe."), não as três coisas.
+- **Degraus** (o `scaffoldStage`): 0 monta a frase com a peça da lacuna da vez (a certa e as duas iscas dela); 1 escreve com as palavras da coisa da vez na mesa; 2 escreve livre.
+- **O falcão leva.** O falcão no poleiro é o botão de enviar. O papel se enrola, o herói joga, o falcão sai pela janela e o céu dura o tempo da leitura do juiz (`judgeNote`).
+- **Pintam o que entenderam.** O quadro volta e a pintura aparece coisa por coisa (`paintingOf`): certa; com mancha (deu para entender, mas torta); com um só (faltou o plural); ou vazia, com "?" (a coisa não estava no papel).
+- **O conserto** (`repairOf`, `src/services/english/noteRepair.ts`): um por vez: até 4 de palavra, mais uma frase para cada coisa que faltou. A palavra errada cai e ele encaixa a peça certa entre três: palavra que falta, troca, final da palavra, uma letra, ordem, palavra que sobra (ele toca nela) ou a frase inteira que faltava. Errar só apaga aquela peça. Quando uma coisa fica certa, a pintura dela se completa e a voz diz a frase. O papel nunca termina errado: `mend` põe o *to* antes da ação ("wants to go out"), *a/an* e o plural mesmo se o juiz deixou passar. Um "But" ou "And" que o juiz acrescentou no começo é estilo e não vira conserto; erro só de vírgula ou maiúscula não conta como erro. A peça de duas palavras ("wants to") tem opções do mesmo tamanho. Se quase nada do texto serve (português, frase trocada), o papel começa limpo e ele monta as três frases.
+- **Pagamento.** Só a primeira leitura paga, como antes, e ela é gravada assim que o quadro volta: sair no meio do conserto não dá outra chance. `fairScore` não deixa a nota cair para 1 quando as três coisas estão na pintura e o erro foi só de letra ou palavrinha (só de 1 para 2; nunca baixa a nota do juiz). O falcão volta com a bolsa. Em `result.details`: `scene`, `wordTaps` (toques nos selos), `secondAnswer` (o papel consertado, sem nota nova) e `fixes` (tipo, certo, errado e tentativas de cada conserto).
+- **Conteúdo.** As cenas são escritas à mão, nunca pela IA, e cada frase nova passa pelo pai. Na geração do dia (`sceneNoteFor`, `englishAi.ts`) sai a cena que ainda não saiu nos últimos 30 dias; se todas saíram, a que saiu há mais tempo.
+- **Teste.** Painel Teste, seção Recado: escolhe a cena e o degrau, e o Recado de hoje reabre com ela (só na conta de teste).
+- Código: `src/components/hero/english/post/` e `src/styles/posto.css`. Arte: `public/assets/village/recado/`, geradores em `design/recado-2026-12/`.
+
+O quadro antigo (assunto sem cena):
+
 Hoje: caixa de texto, molde com lacunas, banco de palavras, "Enviar", correção em texto.
 
 - **Cena**: o quadro-negro do Capataz na entrada da mina; o recado em português vem no balão dele ("Escreva um recado para o papai. Diga que você faz a lição primeiro. Depois você joga bola."). Não é lista da mina: é recado da vida (casa, escola, futebol). Ensina duas coisas no mesmo quadro — o inglês do nível e um combinado (lição primeiro, pedir com educação, ajudar em casa, esperar, pedir desculpa, falar a verdade).
@@ -75,6 +90,10 @@ Hoje: texto, tradução, perguntas de múltipla escolha, "evidência".
 - **Conteúdo**: os gêneros rodam pela semana; 3 a 5 perguntas conforme o nível; uma pergunta de "por quê" (inferência) nos níveis altos; a tradução só aparece por toque em cada frase, nunca inteira de uma vez.
 
 ### 3.5 O quadro de contratos (entrada da Mina)
+
+**Como está desde 11/12/2026 (pai):** 4 contratos por dia, um de cada (Recado, Comerciante, Carta, Ferraria); o 5º, que repetia o Comerciante ou a Carta, saiu. O Túnel e a Vagoneta viraram cartões do mesmo quadro (sem abas no alto) e ficam trancados até o Recado. As moedas de "vagas" saíram: todo contrato bem feito paga XP; gold só no Recado e na Ferraria. O Comerciante e a Carta dão material e XP. O tamanho do plano mora em `PLAN_SIZE` (`src/config/englishBase.ts`). Os dias já gerados com 5 contratos continuam com 5 até serem gerados de novo.
+
+O texto abaixo é o plano antigo (19/09), guardado como histórico.
 
 Hoje: grade de cartões cinza "RECADO / COMERCIANTE / CARTA / FERRARIA" com "Abrir".
 
@@ -354,3 +373,16 @@ Substitui as listas e os moldes sorteados do §9.3. O que o §9.9 e o §9.10 diz
 - **Recado** de um assunto acima do cartão do nível libera a gramática daquele assunto (`beyond`). A Carta e o quiz não mudam por causa dele.
 - **Arquivos:** `src/data/forge/frases1.ts` e `frases2.ts`, `forgeBank.ts`, `forgeLadder.ts`, `forgeMolds.ts`, `units.ts`, `review.ts`, `src/config/englishUnits2.ts`. Testes em `forgeBank.test.ts`, `forgeUnits.test.ts` e `forgeReview.test.ts`.
 - **Teste:** painel Teste, Ferraria: escolher o assunto e tocar em "Assunto novo" ou "Quase um selo".
+
+## 10. O Baú do Dia de 3 cadeados (11/12/2026)
+
+Pedido do pai: o baú dava muito por pouco esforço. Agora ele fecha o dia inteiro.
+
+- **Os cadeados:** picareta (os contratos do plano de hoje), espada (uma partida do Túnel e uma da Vagoneta; jogo com o módulo desligado no painel não conta) e estrela (5 missões do dia; num dia com menos, todas as que houver; sem missão, já está livre).
+- **Abre na hora**, sem esperar as 18h. Paga 9 a 12 gold (o antigo 5 a 8 mais 4, que eram as vagas da Mina, em `CHEST_GOLD_BONUS`), os materiais e a esmeralda de sempre. O teto diário de gold dos jogos continua valendo.
+- **No mapa:** o baú da praça mostra os cadeados que faltam. Cadeado cheio que ela ainda não viu quebrar fica tremendo; some depois que ela vê a quebra (guardado no aparelho, `bauSeen.ts`).
+- **A cena** (`BauDoDia.tsx`): a Vila escurece e o baú vem grande. Bolinhas embaixo de cada cadeado contam o que foi feito. Tocar num cadeado mostra, em ícones, o que falta, com um botão que leva até lá. Cadeado cheio treme, estoura, congela um instante e cai no chão. Com os três quebrados o baú pula e brilha; tocar abre, o prêmio sai e voa até o contador.
+- **Mini-baú:** no canto da base (computador) ou no alto do mapa (celular), com uma barrinha por cadeado.
+- **Conta:** `chestDayOf` + `chestLocks` em `src/services/village/chest.ts`, a mesma na tela (`useBauDoDia`) e na abertura (`openDailyChest`, que confere de novo no banco).
+- **Arte:** `public/assets/village/bau/`, feita a partir do baú antigo; receita em `design/bau-2026-12/` (`mapa.cjs`, `cena.cjs`, `pecas.cjs`).
+- **Teste:** painel Teste, "Baú do Dia": R é o real; 0 a 3 enchem cadeados de mentira (abrir nesse modo não grava nada).

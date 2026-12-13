@@ -24,6 +24,11 @@ export function gameGoldRoom(
 ): { day: number; week: number; room: number } {
   const goldOf = (t: GoldTransaction): number => {
     if (!isGameGoldSource(t.source)) return 0;
+    // a parte do Baú do Dia que veio das antigas vagas da Mina fica fora do teto, como era na Mina (11/12/2026)
+    if (t.source === 'chest') {
+      const free = Number((t.metadata as { capFree?: number } | undefined)?.capFree) || 0;
+      return Math.max(0, t.amount - Math.max(0, free));
+    }
     if (t.source === 'goal_interest') {
       const meta = t.metadata as { savedAfter?: number; savedBefore?: number } | undefined;
       if (typeof meta?.savedAfter === 'number' && typeof meta?.savedBefore === 'number') {

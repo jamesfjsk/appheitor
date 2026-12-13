@@ -55,7 +55,7 @@ export const AMBIENT_LINES: AmbientLine[] = [
   a('comerciante', 'amb_c_10', 'Sol quente. Água da barraca é de graça hoje. Só hoje.', 'afternoon'),
   a('comerciante', 'amb_c_11', 'Dez pedra por dois gold. É promoção, não é caridade.', 'any'),
   a('comerciante', 'amb_c_12', ACHADO_ON ? 'Achado na estante, Mina aberta, Mercado feliz.' : 'Prova feita, Mina aberta, Mercado feliz.', 'any', 'dayComplete'),
-  a('comerciante', 'amb_c_13', 'O Baú das seis abriu. Se sobrar madeira, você sabe onde me achar.', 'any', 'chestReady'),
+  a('comerciante', 'amb_c_13', 'Três cadeados no chão, baú aberto. Se sobrar madeira, você sabe onde me achar.', 'any', 'chestReady'),
   a('comerciante', 'amb_c_14', 'Chuva é ruim para o toldo e boa para a pedra. Vai entender.', 'any', 'rain'),
   a('comerciante', 'amb_c_15', 'Noite. Vou contar as moedas. Não olha.', 'night'),
   a('comerciante', 'amb_c_16', 'Prêmio de verdade custa dias de trabalho. É assim que vale.', 'any'),

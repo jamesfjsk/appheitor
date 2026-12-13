@@ -5,7 +5,7 @@ import { ITEMS } from '../../../config/items';
 import { isoWeekOf } from '../../../utils/isoWeek';
 import { getLevelFromXP, getLevelTitle, getSeason1LevelFromXP, getSeason1XPForLevel, getXPForLevel } from '../../../utils/levelSystem';
 import { claimKey, hasClaim, levelGiftClaimKey, rareGiftForLevel } from '../claims';
-import { chestAllowed, chestMapLook, chestNeedDone, chestNeedLine, chestWaitCopy, dailyChestContents, warehouseHoldsChest } from '../chest';
+import { chestAllowed, chestDayOf, chestLocks, chestMapLook, dailyChestContents, warehouseHoldsChest } from '../chest';
 import { computeTaskLoot, xpWithBoots } from '../loot';
 import { defaultHabitsForNow, noticesForNow, pickLine } from '../notices';
 import { dueTasksOn, isChestTime, nextFullDays, periodAllowedAt, rangeCoversDate, weekdayFromDate } from '../schedule';
@@ -188,13 +188,13 @@ test('baú: gold = base + tochas até o teto; 2 do material mais escasso; esmera
   const a = dailyChestContents('uid-a', '2026-09-15', v0);
   const b = dailyChestContents('uid-a', '2026-09-15', v0);
   expect(a).toEqual(b);
-  expect(a.gold).toBe(5); // metade desde 18/09
+  expect(a.gold).toBe(9); // 5 + 4 das vagas da Mina (11/12/2026)
 
   const withTorches = dailyChestContents('uid-a', '2026-09-15', { fullDays: 3, gear: gear() });
-  expect(withTorches.gold).toBe(8);
+  expect(withTorches.gold).toBe(12);
 
   const capped = dailyChestContents('uid-a', '2026-09-15', { fullDays: 20, gear: gear() });
-  expect(capped.gold).toBe(8);
+  expect(capped.gold).toBe(12);
 
   const day3 = dailyChestContents('uid-a', '2026-09-15', { fullDays: 2, gear: gear() }, DEFAULT_ECONOMY);
   expect(day3.esmeralda).toBe(1);
@@ -235,33 +235,31 @@ test('baú: gold = base + tochas até o teto; 2 do material mais escasso; esmera
   );
   expect(n2.materials.pedra).toBe(3);
 
-  const ready = {
-    hourBrazil: 18,
-    settings: DEFAULT_ECONOMY,
-    due: 6,
-    done: 6,
-    village: { claimed: {} },
-    date: '2026-09-15',
-  };
-  expect(chestAllowed({ ...ready, bauLevel: 1 }).ok).toBe(true);
-  expect(chestAllowed({ ...ready, bauLevel: 0 }).reason).toBe('warehouse');
-  expect(chestAllowed({ ...ready, hourBrazil: 10, bauLevel: 1 }).reason).toBe('hour');
-  expect(chestNeedDone(12)).toBe(6);
-  expect(chestNeedDone(5)).toBe(3);
-  expect(chestNeedDone(1)).toBe(1);
-  expect(chestNeedDone(0)).toBe(0);
-  expect(chestAllowed({ ...ready, due: 12, done: 6, bauLevel: 1 }).ok).toBe(true);
-  expect(chestAllowed({ ...ready, due: 12, done: 5, bauLevel: 1 }).reason).toBe('incomplete');
-  expect(chestAllowed({ ...ready, due: 5, done: 3, bauLevel: 1 }).ok).toBe(true);
-  expect(chestAllowed({ ...ready, due: 5, done: 2, bauLevel: 1 }).reason).toBe('incomplete');
-  expect(chestNeedLine(12, 0)).toBe('Faltam 6 missões');
-  expect(chestNeedLine(5, 2)).toBe('Falta 1 missão');
-  expect(chestNeedLine(6, 3)).toBe(null);
-  expect(chestWaitCopy({ due: 12, done: 0, hourBrazil: 10, chestOpenHour: 18 })).toBe('Às 18h o baú abre, se 6 missões estiverem feitas.');
-  expect(chestWaitCopy({ due: 12, done: 6, hourBrazil: 10, chestOpenHour: 18 })).toBe('Às 18h o baú abre.');
-  expect(chestWaitCopy({ due: 5, done: 2, hourBrazil: 18, chestOpenHour: 18 })).toBe('O baú abre se 3 missões estiverem feitas.');
-  expect(chestWaitCopy({ due: 1, done: 0, hourBrazil: 9, chestOpenHour: 18 })).toBe('Às 18h o baú abre, se 1 missão estiver feita.');
-  expect(chestWaitCopy({ due: 6, done: 3, hourBrazil: 18, chestOpenHour: 18 })).toBe(null);
+  // três cadeados (pai, 11/12/2026): 4 contratos, uma partida de cada jogo ligado, 5 missões; sem hora
+  const day = { contractsTotal: 4, contractsDone: 4, tunnelOn: true, tunnelPlayed: true, cartOn: true, cartPlayed: true, due: 8, done: 5 };
+  const ready = { village: { claimed: {} }, date: '2026-09-15' };
+  expect(chestAllowed({ ...ready, locks: chestLocks(day), bauLevel: 1 }).ok).toBe(true);
+  expect(chestAllowed({ ...ready, locks: chestLocks(day), bauLevel: 0 }).reason).toBe('warehouse');
+  expect(chestAllowed({ ...ready, village: { claimed: { [claimKey('daily', '2026-09-15')]: 'x' } }, locks: chestLocks(day), bauLevel: 1 }).reason).toBe('already');
+  expect(chestAllowed({ ...ready, locks: chestLocks({ ...day, contractsDone: 3 }), bauLevel: 1 }).reason).toBe('incomplete');
+  expect(chestAllowed({ ...ready, locks: chestLocks({ ...day, cartPlayed: false }), bauLevel: 1 }).reason).toBe('incomplete');
+  expect(chestAllowed({ ...ready, locks: chestLocks({ ...day, done: 4 }), bauLevel: 1 }).reason).toBe('incomplete');
+  // jogo desligado no painel não é pedido
+  expect(chestLocks({ ...day, cartOn: false, cartPlayed: false })[1]).toEqual({ id: 'jogos', done: 1, need: 1, full: true });
+  expect(chestLocks({ ...day, tunnelOn: false, cartOn: false, tunnelPlayed: false, cartPlayed: false })[1].full).toBe(true);
+  // dia com menos de 5 missões pede todas as que houver; sem missão, a estrela já está livre
+  expect(chestLocks({ ...day, due: 3, done: 3 })[2]).toEqual({ id: 'missoes', done: 3, need: 3, full: true });
+  expect(chestLocks({ ...day, due: 3, done: 2 })[2].full).toBe(false);
+  expect(chestLocks({ ...day, due: 0, done: 0 })[2].full).toBe(true);
+  expect(chestLocks({ ...day, done: 9 })[2]).toEqual({ id: 'missoes', done: 5, need: 5, full: true });
+  // a tela e a abertura contam igual: plano, Túnel, Vagoneta
+  const plan = { order: ['c1', 'c2', 'c3', 'c4'], contracts: { c1: { status: 'done' }, c2: { status: 'done' }, c3: { status: 'open' }, c4: { status: 'done' } } };
+  const dayOf = chestDayOf({ plan, village: { claimed: { [claimKey('redstone', '2026-09-15')]: 'x' }, stats: {} }, modules: { tunnel: true, logic: true }, date: '2026-09-15', due: 6, done: 2 });
+  expect(dayOf.contractsDone).toBe(3);
+  expect(dayOf.contractsTotal).toBe(4);
+  expect(dayOf.cartPlayed).toBe(true);
+  expect(dayOf.tunnelPlayed).toBe(false);
+  expect(chestDayOf({ plan: null, village: { claimed: {}, stats: {} }, modules: {}, date: '2026-09-15', due: 0, done: 0 }).contractsTotal).toBe(4);
   expect(warehouseHoldsChest(0, false)).toBe(false);
   expect(warehouseHoldsChest(1, false)).toBe(true);
   expect(warehouseHoldsChest(3, true)).toBe(false);
@@ -386,9 +384,8 @@ test('noticesForNow e habitsForNow e pickLine sem repetir 14 dias', () => {
   };
   const day = noticesForNow(ctx, '2026-09-15', 10);
   expect(day[0].kind).toBe('father');
-  expect(day.some((i) => i.text.includes('Baú do Dia'))).toBe(true);
-  // Baú já aberto hoje: o recado some mesmo que a conta do dia tenha mudado depois (pai editou missões, 22/09)
-  expect(noticesForNow({ ...ctx, chestOpened: true }, '2026-09-15', 19).some((i) => i.text.includes('Baú do Dia'))).toBe(false);
+  // o baú mostra os cadeados no canto da tela: a placa não repete em frase (11/12/2026)
+  expect(day.some((i) => i.text.includes('Baú do Dia'))).toBe(false);
   const night = noticesForNow(ctx, '2026-09-15', 22);
   // com o Achado ligado o de amanhã é surpresa: a placa não avisa o tema
   expect(night.some((i) => i.text.startsWith('Amanhã:'))).toBe(false);

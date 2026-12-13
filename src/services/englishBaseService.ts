@@ -11,11 +11,10 @@ import { arrayUnion, collection, doc, getDoc, onSnapshot, runTransaction, server
 import { BAU_NAME } from '../config/achado';
 import { db } from '../config/firebase';
 import type { BaseDoc, BuildingId, Contract, ContractOutcome, ContractResult, DailyPlan, ForgeContent, ForgeItem, Material, MaterialCount, PlanSource, ScaffoldStage } from '../types/english';
-import { BUILDINGS, MATERIALS, baseLevel, buildingCost, buildingOpensLater, canAfford, initialBaseDoc, isBuildingUnlocked, keepDoneContracts, missingMaterials } from '../config/englishBase';
+import { BUILDINGS, MATERIALS, PLAN_SIZE, baseLevel, buildingCost, buildingOpensLater, canAfford, initialBaseDoc, isBuildingUnlocked, keepDoneContracts, missingMaterials } from '../config/englishBase';
 import { DEFAULT_ECONOMY } from '../config/village';
 import { getSettings } from './settingsService';
 import { MAX_MATERIAL, applyFurnaceBonus, applyPickaxeBonus, buildXp, rewardFor } from '../config/englishRewards';
-import { slotFreeFor } from './english/rewardSlots';
 import { cracksOf, isBroken, liveBuildingLevel, ruinUseError } from './village/repair';
 import { VERB_LEMMAS } from '../config/englishLevels';
 import { nextScaffoldStage } from './english/scoring';
@@ -38,7 +37,6 @@ import { addVillageStats } from './village/stats';
 
 /** Lease de geração: outra aba só assume depois disso */
 const LEASE_MS = 3 * 60_000;
-const PLAN_SIZE = 5;
 /** Tentativas de pegar o lease / esperar outra aba antes de desistir */
 const WAIT_ATTEMPTS = 3;
 /** Planos anteriores lidos na geração (nomes, gêneros, etiquetas, reserva sem repetir em 14 dias) */
@@ -366,6 +364,7 @@ function audioTextsOf(contract: Contract): string[] {
         return item.sentence.replace('___', item.accepted[0] ?? '');
       });
     case 'note':
+    case 'dilema':
       return [];
   }
 }
@@ -378,7 +377,7 @@ function prefetchPlanAudio(plan: Pick<DailyPlan, 'date' | 'contracts'>): void {
 }
 
 /**
- * Gera os 5 contratos e fecha o plano como 'ready'. Cada contrato pronto entra no doc na
+ * Gera os contratos do dia e fecha o plano como 'ready'. Cada contrato pronto entra no doc na
  * hora (a tela mostra "3/5"). O commit final confere o token do lease: se outra aba assumiu,
  * devolve null. Em erro, solta o lease e relança.
  */
@@ -543,7 +542,7 @@ async function ensurePlanInner(uid: string, date: string, onProgress?: (ready: n
 
 /**
  * Garante o plano do dia: devolve o pronto; senão pega o lease (ou espera a aba que já
- * gera) e gera os 5 contratos. Idempotente; chamadas simultâneas na mesma aba compartilham
+ * gera) e gera os contratos do dia. Idempotente; chamadas simultâneas na mesma aba compartilham
  * a mesma promessa.
  */
 export function ensureDailyPlan(uid: string, date: string, opts?: { onProgress?: (ready: number, total: number) => void }): Promise<DailyPlan> {
@@ -607,6 +606,7 @@ function lemmasOf(contract: Contract, outcome: ContractOutcome): string[] {
         });
     }
     case 'forge':
+    case 'dilema':
       return [];
   }
 }
@@ -668,9 +668,8 @@ export async function completeContract(
       pickaxe,
       doneToday
     );
-    // Recado e Desafio sempre têm vaga; os outros dividem REWARDED_OTHER_SLOTS.
-    const slotFree = slotFreeFor(plan, contractId);
-    const rewarded = material > 0 && !contract.retryUsed && slotFree;
+    // sem vagas desde 11/12/2026: todo contrato com material paga; o refazimento só dá o mínimo
+    const rewarded = material > 0 && !contract.retryUsed;
     const { xp, gold } = rewardFor(contract.type, material, rewarded);
     const rewardedIds = rewarded && !plan.rewardedIds.includes(contractId) ? [...plan.rewardedIds, contractId] : plan.rewardedIds;
     const result: ContractResult = { ...outcome, materialEarned: material, rewarded, xp, gold, durationSec, finishedAt };
@@ -785,6 +784,7 @@ export async function completeContract(
     if (contractType === 'letter') deltas.contractsLetter = 1;
     if (contractType === 'note') deltas.contractsNote = 1;
     if (contractType === 'forge') deltas.contractsForge = 1;
+    if (contractType === 'dilema') deltas.contractsDilema = 1;
     if (contractType === 'merchant') deltas.contractsMerchant = 1;
     if (perfect) deltas.contractsPerfect = 1;
     await bumpVillage(uid, deltas, { set: { wordsMastered } });
@@ -931,7 +931,8 @@ export async function regenerateContract(uid: string, date: string, contractId: 
   const current = plan.contracts[contractId];
   if (!current) throw new Error('Contrato não encontrado.');
   if (current.status !== 'open') throw new Error('Só contratos abertos podem ser regenerados.');
-  await assertAiBudget();
+  // o Dilema sai do banco fixo: trocar não gasta IA
+  if (current.type !== 'dilema') await assertAiBudget();
   const base = await ensureBase(uid);
   const recentPlans = await getRecentPlans(uid, date, RECENT_LOOKBACK_DAYS);
   const generated = await regenerateSingle({ uid, date, level: plan.level, base, recentPlans }, plan, contractId);

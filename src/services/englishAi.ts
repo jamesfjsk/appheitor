@@ -4,7 +4,7 @@
 // (gpt-4.1-mini, temperatura 0,8, 20 s), 1 retentativa citando os problemas do
 // validador, depois a reserva (Comerciante por código; Carta, Recado e Ferraria
 // pelo banco src/data/englishOfflineContracts.ts, validado do mesmo jeito).
-// buildDailyContracts escolhe temas, gênero da Carta, alvo da Ferraria e o 5º contrato.
+// buildDailyContracts escolhe temas, gênero da Carta, alvo da Ferraria e os nomes.
 // ========================================
 
 import type {
@@ -12,6 +12,7 @@ import type {
   Contract,
   ContractType,
   DailyPlan,
+  DilemaContent,
   ForgeContent,
   ForgeItem,
   ForgeTarget,
@@ -34,6 +35,7 @@ import { deckSeedOf, forgeSlotsFor, mixSlotsFor, oldBarOf } from './english/forg
 import { kindFor } from './english/forgeLadder';
 import { mixUnits, oldBarsFor, studyUnit } from './english/review';
 import { MIX, MIX_NAME, unitById } from '../config/englishUnits';
+import { noteFromScene, scenesOf } from '../config/recados';
 import { currentUnit, dayInUnit, knownLemmas, lessonFirst, noteFromUnit, startStep } from './english/units';
 import { pickC1Letter } from '../data/englishC1Letters';
 import { currentUsageMonth, getUsage, isOverCap } from './aiUsage';
@@ -41,6 +43,7 @@ import { addDays } from './dailyQuizService';
 import { generationBlock, guardHost, refuseMessage } from './generationGuard';
 import { readPublishedVersion, requestVersionReload } from './appUpdate';
 import { getAppVersion } from './observability';
+import { dilemaContentOf, dilemaLastSeen, pickDilema } from './english/dilema';
 
 const AI_MODEL = 'gpt-4.1-mini';
 const AI_TEMPERATURE = 0.8;
@@ -87,6 +90,9 @@ export interface GenerateInput {
   avoidMerchantSteps?: string[];
   /** Pedidos errados que voltam hoje. */
   preferMerchantSteps?: string[];
+  /** Dilema do Sábio: quando cada um saiu por último, e o que não pode voltar agora (regenerar). */
+  dilemaSeen?: Record<string, string>;
+  dilemaSkip?: string | null;
 }
 
 export interface GeneratedContract {
@@ -181,7 +187,8 @@ async function askValidated<T>(
 
 // ---------- reserva ----------
 
-type OfflineType = Exclude<ContractType, 'merchant'>;
+/** O Dilema sai do banco fixo (data/dilemas): não tem reserva da IA. */
+type OfflineType = Exclude<ContractType, 'merchant' | 'dilema'>;
 
 /**
  * Reserva mínima embutida (nível 1, vale para qualquer nível): entra só quando a IA
@@ -308,6 +315,8 @@ export function offlineKey(type: ContractType, content: Contract['content']): st
       return normalize((content as NoteContent).brief);
     case 'forge':
       return normalize((content as ForgeContent).items.map((i) => (i.kind === 'scramble' ? i.answer : i.sentence)).join(' '));
+    case 'dilema':
+      return `dilema:${(content as DilemaContent).dilemaId}`;
   }
 }
 
@@ -623,6 +632,20 @@ function unitNoteFor(unit: ReturnType<typeof unitById>, day: number, avoid: stri
   return null;
 }
 
+/**
+ * A cena do posto para hoje: a que nunca saiu; todas já saíram, a que saiu há mais tempo. `avoid` vem da mais recente para a mais antiga.
+ * Com nível, fica com as cenas daquele nível (as feitas à mão servem para todos); sem nenhuma no nível, usa todas do assunto.
+ */
+export function sceneNoteFor(unitId: string, day: number, avoid: string[], level?: number): NoteContent | null {
+  const scenes = scenesOf(unitId);
+  const noNivel = level ? scenes.filter((s) => s.level === undefined || s.level === level) : scenes;
+  const all = (noNivel.length ? noNivel : scenes).map(noteFromScene);
+  if (!all.length) return null;
+  const turn = all.map((_, i) => all[(day - 1 + i) % all.length]!);
+  const ago = (n: NoteContent): number => { const at = avoid.indexOf(offlineKey('note', n)); return at < 0 ? Infinity : at; };
+  return turn.reduce((best, n) => (ago(n) > ago(best) ? n : best));
+}
+
 function noteKeepsPattern(unit: ReturnType<typeof unitById>, model: string): boolean {
   const text = model.toLowerCase();
   if (unit.mark) return new RegExp(unit.mark, 'i').test(text);
@@ -635,6 +658,9 @@ function noteKeepsPattern(unit: ReturnType<typeof unitById>, model: string): boo
 async function generateNote(input: GenerateInput): Promise<Generated<NoteContent>> {
   const unit = unitById(input.unitId || 'u1');
   const day = input.dayInUnit ?? 1;
+  // Assunto com cenas no posto do Olheiro: é sempre uma delas, nunca a IA.
+  const scene = sceneNoteFor(unit.id, day, input.avoidOffline ?? [], levelFor(input.level).level);
+  if (scene) return { content: scene, source: 'offline', problems: [] };
   // Primeiro os recados escritos à mão. Todos já saíram nos últimos dias? Vai para a IA no padrão do assunto.
   const fresh = unitNoteFor(unit, day, input.avoidOffline ?? []);
   if (fresh) return { content: fresh, source: 'offline', problems: [] };
@@ -698,6 +724,11 @@ export function forgeContentOf(uid: string, date: string, base: Pick<BaseDoc, 'u
   };
 }
 
+/** Dilema do Sábio: do banco, sem repetir o que ele viu há pouco. */
+function generateDilema(input: GenerateInput): Generated<DilemaContent> {
+  return { content: dilemaContentOf(pickDilema(input.seed, input.dilemaSeen ?? {}, input.dilemaSkip ?? null)), source: 'offline', problems: [] };
+}
+
 async function generateForge(input: GenerateInput): Promise<Generated<ForgeContent>> {
   const make = input.forge ?? ((seed: number, again: number) => forgeContentOf('', input.date, {}, seed, again));
   return { content: make(input.seed, input.again ?? 0), source: 'offline', problems: [] };
@@ -714,6 +745,8 @@ export async function generateContract(type: ContractType, input: GenerateInput)
       return generateNote(input);
     case 'forge':
       return generateForge(input);
+    case 'dilema':
+      return generateDilema(input);
   }
 }
 
@@ -743,6 +776,7 @@ export interface DayContext {
   unitId: string;
   dayInUnit: number;
   forge: (seed: number, again: number) => ForgeContent;
+  dilemaSeen: Record<string, string>;
   /** Sempre null. O pedido da Mesa saiu; o campo fica para os documentos antigos. */
   themeRequest: string | null;
 }
@@ -770,7 +804,7 @@ function letterContextOf(contract: Contract | null): { names: string[]; items: s
   return { names: [...names].slice(0, 5), items: c.glossary.map((g) => g.en).slice(0, 6) };
 }
 
-/** Escolhas do dia: temas, gênero da Carta, alvo da Ferraria, 5º contrato, vocabulário e nomes a evitar */
+/** Escolhas do dia: temas, gênero da Carta, alvo da Ferraria, vocabulário e nomes a evitar */
 export function dayContextFor(ctx: Pick<BuildContext, 'uid' | 'date' | 'level' | 'base' | 'recentPlans'>): DayContext {
   // Só o nível do painel. O do Comerciante levava todos os contratos ao nível 3 (30/09).
   const lv = levelFor(ctx.level);
@@ -783,19 +817,7 @@ export function dayContextFor(ctx: Pick<BuildContext, 'uid' | 'date' | 'level' |
   const themePool = lv.vocabThemes.filter((t) => !recentThemes.includes(t));
   const pool = themePool.length ? themePool : lv.vocabThemes;
   const mainTheme = pickOne(rng, pool);
-  const secondPool = pool.filter((t) => t !== mainTheme);
-  const secondTheme = secondPool.length ? pickOne(rng, secondPool) : mainTheme;
 
-  const lastGenres = contractsOf(recent, 'letter')
-    .slice(0, 2)
-    .map((c) => (c.type === 'letter' ? c.content.genre : null))
-    .filter((g): g is LetterGenre => g !== null);
-  const genrePool = LETTER_GENRES.filter((g) => !lastGenres.includes(g));
-  const genre1 = pickOne(rng, genrePool.length ? genrePool : LETTER_GENRES);
-  const genre2Pool = genrePool.filter((g) => g !== genre1);
-  const genre2 = genre2Pool.length ? pickOne(rng, genre2Pool) : genre1;
-
-  const dayIndex = dayIndexOf(ctx.date);
   const openUnit = unitById(studyUnit(ctx.base, ctx.date));
   const forgeTarget: ForgeTarget = { id: openUnit.id, label: openUnit.name, kind: 'form' };
 
@@ -817,14 +839,13 @@ export function dayContextFor(ctx: Pick<BuildContext, 'uid' | 'date' | 'level' |
   const merchantSplit = merchantStepsForDay(merchantRows, ctx.date);
   const avoidMerchantSteps = merchantSplit.avoid;
 
-  // O 5º contrato alterna por paridade do dia: segundo Comerciante ou segunda Carta com outro tema
-  const fifth: DaySpec = dayIndex % 2 === 0 ? { id: 'c5', type: 'merchant', theme: secondTheme } : { id: 'c5', type: 'letter', theme: secondTheme, genre: genre2 };
+  // Quatro contratos, um de cada (pai, 11/12/2026: o 5º repetia o Comerciante ou a Carta e parecia erro).
+  // Desde 12/12/2026 o Dilema do Sábio, em português, fica no lugar da Carta (pai: menos inglês no quadro).
   const specs: DaySpec[] = [
     { id: 'c1', type: 'note', theme: mainTheme },
     { id: 'c2', type: 'merchant', theme: mainTheme },
-    { id: 'c3', type: 'letter', theme: mainTheme, genre: genre1 },
+    { id: 'c3', type: 'dilema', theme: mainTheme },
     { id: 'c4', type: 'forge', theme: mainTheme },
-    fifth,
   ];
   return {
     level: lv.level,
@@ -850,6 +871,7 @@ export function dayContextFor(ctx: Pick<BuildContext, 'uid' | 'date' | 'level' |
     }).level,
     avoidMerchantSteps,
     preferMerchantSteps: merchantSplit.due,
+    dilemaSeen: dilemaLastSeen(recent),
     themeRequest: null,
   };
 }
@@ -884,6 +906,10 @@ async function generateFor(spec: DaySpec, input: GenerateInput, target: ForgeTar
       const g = await generateNote(input);
       return { contract: { ...base, type: 'note', title: 'Recado do dia', content: g.content }, source: g.source, problems: g.problems };
     }
+    case 'dilema': {
+      const g = generateDilema(input);
+      return { contract: { ...base, type: 'dilema', title: g.content.titulo, content: g.content }, source: g.source, problems: g.problems };
+    }
     case 'forge': {
       const g = await generateForge(input);
       // O rótulo "Ferraria" já aparece acima do título no quadro, na casca e no resultado
@@ -916,6 +942,7 @@ function inputFor(day: DayContext, spec: DaySpec, date: string, seed: number, ex
     merchantDone: day.merchantDone,
     avoidMerchantSteps: day.avoidMerchantSteps,
     preferMerchantSteps: day.preferMerchantSteps,
+    dilemaSeen: day.dilemaSeen,
     ...extra,
   };
 }
@@ -927,7 +954,7 @@ const planSource = (sources: GeneratedSource[]): DailyPlan['source'] => {
 };
 
 /**
- * Os 5 contratos do dia. Recado, Comerciante, Carta e o 5º saem em paralelo; a Ferraria
+ * Os 4 contratos do dia. Recado, Comerciante e Carta saem em paralelo; a Ferraria
  * parte assim que a Carta chega, porque recebe os nomes e itens dela (continuidade).
  * Cada contrato pronto dispara onProgress/onContract. Lança só pelo teto mensal.
  */
@@ -967,15 +994,18 @@ export async function buildDailyContracts(ctx: BuildContext): Promise<BuiltPlan>
     return g.contract;
   };
 
-  const letterSpec = day.specs.find((s) => s.id === 'c3') as DaySpec;
-  const forgeSpec = day.specs.find((s) => s.id === 'c4') as DaySpec;
+  // a Ferraria esperava a Carta para usar os nomes dela; sem Carta no dia, ela sai junto com os outros
+  const letterSpec = day.specs.find((s) => s.type === 'letter');
+  const forgeSpec = day.specs.find((s) => s.type === 'forge');
   const forgeExtra: Partial<GenerateInput> = { forgeTarget: day.forgeTarget.id, retryItems: day.retryItems };
-  const letterTask = run(letterSpec);
-  const forgeTask = letterTask.then(
-    (letter) => run(forgeSpec, { ...forgeExtra, letterContext: letterContextOf(letter) }),
-    () => run(forgeSpec, forgeExtra)
-  );
-  const otherTasks = day.specs.filter((s) => s.id !== 'c3' && s.id !== 'c4').map((s) => run(s));
+  const letterTask = letterSpec ? run(letterSpec) : null;
+  const forgeTask = !forgeSpec ? null : letterTask
+    ? letterTask.then(
+      (letter) => run(forgeSpec, { ...forgeExtra, letterContext: letterContextOf(letter) }),
+      () => run(forgeSpec, forgeExtra)
+    )
+    : run(forgeSpec, forgeExtra);
+  const otherTasks = day.specs.filter((s) => s !== letterSpec && s !== forgeSpec).map((s) => run(s));
   await Promise.all([letterTask, forgeTask, ...otherTasks]);
   return { order: day.specs.map((s) => s.id), contracts, source: planSource(sources), themeRequest: day.themeRequest };
 }
@@ -1002,6 +1032,8 @@ export async function regenerateSingle(
   }
   const letter = Object.values(plan.contracts).find((c) => c.type === 'letter') ?? null;
   const extra: Partial<GenerateInput> =
-    old.type === 'forge' ? { again: version, forgeTarget: day.forgeTarget.id, retryItems: day.retryItems, letterContext: letterContextOf(letter) } : {};
+    old.type === 'forge' ? { again: version, forgeTarget: day.forgeTarget.id, retryItems: day.retryItems, letterContext: letterContextOf(letter) }
+      : old.type === 'dilema' ? { dilemaSkip: old.content.dilemaId }
+        : {};
   return generateFor(spec, inputFor(day, spec, ctx.date, seed, extra), day.forgeTarget, version);
 }

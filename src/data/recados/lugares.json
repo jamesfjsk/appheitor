@@ -1,0 +1,192 @@
+{
+ "cozinha": {
+  "lugar": "a cozy village kitchen",
+  "objetos": {
+   "xicaras": {
+    "en": "cups",
+    "pt": "xícaras",
+    "conta": 3,
+    "o_que": "three white cups on a shelf",
+    "onde": "on the top shelf",
+    "contavel": true,
+    "zone": [
+     100,
+     126,
+     212,
+     60
+    ],
+    "um": [
+     100,
+     126,
+     72,
+     60
+    ]
+   },
+   "relogio": {
+    "en": "clock",
+    "pt": "relógio",
+    "o_que": "a round wall clock",
+    "acao": "is ticking",
+    "onde": "on the wall",
+    "conta": 1,
+    "contavel": true,
+    "zone": [
+     332,
+     48,
+     144,
+     184
+    ]
+   },
+   "cenouras": {
+    "en": "carrots",
+    "pt": "cenouras",
+    "conta": 3,
+    "o_que": "three orange carrots hanging on hooks",
+    "onde": "hanging on hooks under the window",
+    "contavel": true,
+    "zone": [
+     556,
+     212,
+     128,
+     108
+    ],
+    "um": [
+     556,
+     212,
+     46,
+     108
+    ]
+   },
+   "sopa": {
+    "en": "soup",
+    "pt": "sopa",
+    "o_que": "a big pot of hot soup cooking on the stove, steam coming out",
+    "acao": "is cooking / is boiling / is steaming / is bubbling",
+    "onde": "in a pot on the stove",
+    "contavel": false,
+    "zone": [
+     100,
+     256,
+     148,
+     148
+    ]
+   },
+   "mel": {
+    "en": "honey",
+    "pt": "mel",
+    "o_que": "a big jar of honey",
+    "onde": "on the middle shelf",
+    "contavel": false,
+    "zone": [
+     292,
+     284,
+     96,
+     118
+    ]
+   },
+   "queijo": {
+    "en": "cheese",
+    "pt": "queijo",
+    "o_que": "a round yellow cheese",
+    "onde": "on the middle shelf, next to the honey",
+    "contavel": false,
+    "zone": [
+     408,
+     332,
+     104,
+     70
+    ]
+   },
+   "leite": {
+    "en": "milk",
+    "pt": "leite",
+    "o_que": "a jug of milk",
+    "onde": "on a small side table",
+    "contavel": false,
+    "zone": [
+     604,
+     324,
+     92,
+     98
+    ]
+   },
+   "pao": {
+    "en": "bread",
+    "pt": "pão",
+    "o_que": "a loaf of bread",
+    "onde": "on a board on the big table",
+    "contavel": false,
+    "zone": [
+     56,
+     552,
+     144,
+     78
+    ]
+   },
+   "ovos": {
+    "en": "eggs",
+    "pt": "ovos",
+    "conta": 3,
+    "o_que": "three white eggs in a basket",
+    "onde": "in a basket on the big table",
+    "contavel": true,
+    "zone": [
+     200,
+     552,
+     124,
+     78
+    ],
+    "um": "arte"
+   },
+   "macas": {
+    "en": "apples",
+    "pt": "maçãs",
+    "conta": 4,
+    "o_que": "four red apples in a row",
+    "onde": "in a row on the big table",
+    "contavel": true,
+    "zone": [
+     328,
+     556,
+     156,
+     64
+    ],
+    "um": [
+     328,
+     556,
+     44,
+     64
+    ]
+   },
+   "bolo": {
+    "en": "cake",
+    "pt": "bolo",
+    "o_que": "a big pink cake with a cherry",
+    "onde": "on the big table",
+    "conta": 1,
+    "contavel": true,
+    "zone": [
+     488,
+     500,
+     140,
+     132
+    ]
+   },
+   "gato": {
+    "en": "cat",
+    "pt": "gato",
+    "o_que": "an orange cat sleeping on a rug",
+    "acao": "is sleeping / is napping / is lying / is resting",
+    "onde": "on a rug on the floor",
+    "conta": 1,
+    "contavel": true,
+    "zone": [
+     588,
+     664,
+     196,
+     120
+    ]
+   }
+  }
+ }
+}

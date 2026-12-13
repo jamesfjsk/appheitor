@@ -1,0 +1,225 @@
+/* Baú do Dia de 3 cadeados (pai, 11/12/2026). Arte em pixels inteiros ou meios: --s é a escala.
+   12/12/2026: o baú ao lado de três placas de madeira (uma por cadeado) e a fala no alto. */
+.bau-cena {
+  position: fixed;
+  inset: 0;
+  z-index: 95;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  padding: 90px 12px 14px;
+  color: #fff6dc;
+  font-family: var(--mc-body);
+  --contorno: 3px 0 0 #1a0e05, -3px 0 0 #1a0e05, 0 3px 0 #1a0e05, 0 -3px 0 #1a0e05, 2px 2px 0 #1a0e05, -2px 2px 0 #1a0e05, 2px -2px 0 #1a0e05, -2px -2px 0 #1a0e05, 0 5px 0 rgba(10, 5, 2, 0.75);
+  background: radial-gradient(ellipse at 50% 58%, rgba(30, 18, 8, 0.74) 0, rgba(8, 5, 2, 0.9) 70%);
+  animation: bau-escurece 0.22s ease-out both;
+}
+
+/* a fala: solta na cena, com contorno, no alto */
+.bau-fala {
+  margin: 0;
+  max-width: min(900px, calc(100% - 136px));
+  min-height: 1.2em;
+  text-align: center;
+  text-wrap: balance;
+  font-weight: 700;
+  font-size: clamp(20px, 3vw, 38px);
+  line-height: 1.18;
+  text-shadow: var(--contorno);
+  pointer-events: none;
+}
+/* a frase nova desce; o <p> fica montado para o leitor de tela anunciar a troca */
+.bau-fala > span { display: inline-block; animation: bau-fala 0.3s ease-out both; }
+.bau-fala.is-quieta { visibility: hidden; }
+/* em pé a fala fica abaixo do X: pode usar a largura toda */
+.bau-cena.is-alto .bau-fala { max-width: calc(100% - 24px); }
+@keyframes bau-fala { from { opacity: 0; transform: translateY(-10px); } }
+@media (max-height: 520px) { .bau-fala { font-size: 22px; } }
+
+/* o baú e as placas: lado a lado na tela deitada, um embaixo do outro em pé */
+.bau-mesa { flex: 1; display: flex; align-items: center; justify-content: center; gap: 48px; min-height: 0; }
+.bau-cena.is-alto .bau-mesa { flex-direction: column; gap: 14px; justify-content: space-evenly; }
+
+.bau-placas { display: flex; flex-direction: column; gap: 14px; }
+.bau-cena.is-alto .bau-placas { gap: 8px; }
+.bau-placas.is-some { opacity: 0; transform: translateY(12px); transition: opacity 0.35s ease-in, transform 0.35s ease-in; pointer-events: none; }
+.bau-placa {
+  position: relative;
+  isolation: isolate;
+  height: var(--ph);
+  padding: 0 calc(var(--ph) * 0.26);
+  border: 0;
+  background: none;
+  color: #fff6dc;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: calc(var(--ph) * 0.16);
+  font-family: var(--mc-body);
+  animation: bau-placa 0.34s calc(var(--i, 0) * 90ms + 0.15s) cubic-bezier(0.3, 1.4, 0.6, 1) backwards;
+}
+.bau-placa::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  image-rendering: pixelated;
+  border: 0 solid transparent;
+  border-image: url('/assets/village/achado/placa-madeira.png') 28 34 28 34 fill / 28px 34px / 0 stretch;
+  filter: drop-shadow(0 5px 0 rgba(10, 5, 2, 0.55));
+}
+.bau-placa.is-feita::before { border-image-source: url('/assets/village/achado/placa-certa.png'); }
+.bau-placa.is-cheia::before { border-image-source: url('/assets/village/achado/placa-madeira-ouro.png'); }
+.bau-placa:disabled { cursor: default; }
+@keyframes bau-placa { from { opacity: 0; transform: translateX(30px); } }
+.bau-cena.is-alto .bau-placa { animation-name: bau-placa-sobe; }
+@keyframes bau-placa-sobe { from { opacity: 0; transform: translateY(24px); } }
+@media (hover: hover) {
+  .bau-placa:not(:disabled):hover { transform: translateY(-3px); }
+  .bau-placa:not(:disabled):hover::before { border-image-source: url('/assets/village/achado/placa-madeira-ouro.png'); }
+}
+.bau-placa:not(:disabled):active { transform: translateY(3px); }
+.bau-placa:focus-visible { outline: 3px solid #ffd85a; outline-offset: 3px; }
+/* o baú aponta a placa do cadeado que falta: ela pula e brilha */
+/* a entrada fica na lista com os mesmos valores: quando a classe sai, ela não roda de novo */
+.bau-placa.is-aponta { animation: bau-placa 0.34s calc(var(--i, 0) * 90ms + 0.15s) cubic-bezier(0.3, 1.4, 0.6, 1) backwards, bau-aponta 0.45s steps(4) 3; }
+.bau-placa.is-aponta::before { border-image-source: url('/assets/village/achado/placa-madeira-ouro.png'); }
+@keyframes bau-aponta { 50% { transform: translateX(-10px); } }
+.bau-cena.is-alto .bau-placa.is-aponta { animation-name: bau-placa-sobe, bau-aponta-alto; }
+@keyframes bau-aponta-alto { 50% { transform: translateY(-8px); } }
+
+.bau-placa img { image-rendering: pixelated; user-select: none; }
+.bau-placa-cad { flex: none; height: calc(var(--ph) * 0.66); width: calc(var(--ph) * 0.5); object-fit: contain; filter: drop-shadow(0 3px 0 rgba(10, 5, 2, 0.6)); }
+.bau-placa-nome { flex: none; min-width: 3.9em; text-align: left; font-weight: 700; font-size: calc(var(--ph) * 0.33); text-shadow: var(--contorno); }
+.bau-barra { flex: 1; min-width: 40px; position: relative; height: calc(var(--ph) * 0.27); background: #2a1608; border: 3px solid #1a0e05; box-shadow: inset 0 3px 0 rgba(0, 0, 0, 0.4); }
+.bau-barra i {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  background: #e8a72a;
+  box-shadow: inset 0 3px 0 #ffd76a, inset 0 -3px 0 #a86a10;
+  transform-origin: left;
+  animation: bau-enche 0.6s calc(var(--i, 0) * 90ms + 0.4s) steps(8) backwards;
+  transition: width 0.5s steps(6);
+}
+.bau-placa.is-feita .bau-barra i, .bau-placa.is-cheia .bau-barra i { background: #4fb43a; box-shadow: inset 0 3px 0 #8fe36f, inset 0 -3px 0 #2a7a1c; }
+@keyframes bau-enche { from { transform: scaleX(0); } }
+.bau-conta { flex: none; min-width: 3em; text-align: right; font-family: var(--mc-pixel, monospace); font-size: calc(var(--ph) * 0.2); text-shadow: var(--contorno); }
+.bau-placa-fim { flex: none; width: max(44px, calc(var(--ph) * 0.62)); height: max(44px, calc(var(--ph) * 0.62)); object-fit: contain; filter: drop-shadow(0 3px 0 rgba(10, 5, 2, 0.6)); }
+.bau-placa-fim.is-vai { animation: bau-vai 0.8s steps(2) infinite; }
+@keyframes bau-vai { 50% { transform: translateX(3px); } }
+.bau-placa.is-feita .bau-placa-fim { animation: bau-carimbo 0.35s cubic-bezier(0.3, 1.6, 0.6, 1) both; }
+@keyframes bau-carimbo { from { transform: scale(1.8); opacity: 0; } }
+@keyframes bau-escurece { from { opacity: 0; } }
+
+.bau-fecha { position: fixed; top: 12px; right: 12px; width: 48px; height: 48px; padding: 0; z-index: 2; }
+
+.bau-palco { position: relative; animation: bau-chega 0.42s steps(6) both; }
+@keyframes bau-chega { from { transform: translateY(-36px); opacity: 0; } 60% { opacity: 1; } }
+.bau-palco img { image-rendering: pixelated; display: block; width: 100%; height: 100%; user-select: none; }
+
+.bau-sombra { position: absolute; border-radius: 50%; background: rgba(0, 0, 0, 0.45); filter: blur(2px); }
+.bau-luz {
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  width: 150%;
+  height: 120%;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(circle, rgba(255, 214, 90, 0.55) 0, rgba(255, 170, 40, 0.18) 38%, transparent 66%);
+  animation: bau-pulsa 1.2s steps(4) infinite;
+  pointer-events: none;
+}
+@keyframes bau-pulsa { 50% { opacity: 0.6; } }
+
+.bau-corpo { position: absolute; inset: 0; padding: 0; border: 0; background: none; cursor: pointer; }
+.bau-corpo:focus-visible { outline: 3px solid #ffd85a; outline-offset: 4px; }
+.bau-palco.is-pronto .bau-corpo { animation: bau-pula 0.9s steps(4) infinite; filter: drop-shadow(0 0 10px rgba(255, 216, 61, 0.85)); }
+@keyframes bau-pula { 50% { transform: translateY(calc(var(--s) * -3px)); } }
+.bau-palco.is-chacoalha .bau-corpo { animation: bau-nao 0.36s steps(6); }
+@keyframes bau-nao { 20% { transform: translateX(calc(var(--s) * -2px)); } 50% { transform: translateX(calc(var(--s) * 2px)); } 80% { transform: translateX(calc(var(--s) * -1px)); } }
+
+/* cadeados: pendurado, tremendo, estourando e no chão; a área de toque passa de 44 px */
+.bau-cadeado {
+  position: absolute;
+  z-index: 2;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  transition: left 0.4s cubic-bezier(0.55, 0, 0.9, 0.55), top 0.4s cubic-bezier(0.55, 0, 0.9, 0.55);
+}
+.bau-cadeado::before { content: ''; position: absolute; inset: -10px -8px; }
+.bau-cadeado:disabled { cursor: default; }
+.bau-cadeado:focus-visible { outline: 3px solid #ffd85a; outline-offset: 3px; }
+.bau-cadeado.is-treme img { animation: bau-treme 0.14s steps(2) infinite; }
+@keyframes bau-treme { 50% { transform: translate(calc(var(--s) * 1px), calc(var(--s) * -1px)); } }
+.bau-cadeado.is-cheio img { animation: bau-chama 0.8s steps(2) infinite; filter: drop-shadow(0 0 6px rgba(255, 216, 61, 0.95)); }
+@keyframes bau-chama { 50% { transform: translateY(calc(var(--s) * -1px)); } }
+.bau-cadeado.is-dica img { filter: drop-shadow(0 0 0 #fff) drop-shadow(0 0 5px rgba(255, 255, 255, 0.9)); }
+.bau-cadeado.is-estoura { filter: brightness(1.6); }
+.bau-cadeado.is-chao { z-index: 3; pointer-events: none; }
+
+.bau-lasca {
+  position: absolute;
+  left: 50%;
+  top: 55%;
+  width: calc(var(--s) * 2px);
+  height: calc(var(--s) * 2px);
+  background: #ffe27a;
+  box-shadow: 0 0 0 1px #6b3d10;
+  animation: bau-lasca 0.42s steps(5) forwards;
+}
+.bau-lasca:nth-child(3n) { background: #c9ccd4; }
+@keyframes bau-lasca { to { transform: rotate(var(--a)) translateX(calc(var(--d) * var(--s) / 2)); opacity: 0; } }
+
+/* o prêmio: sai da boca do baú, espera um instante e voa até o contador do topo */
+.bau-premio { position: absolute; left: 50%; z-index: 4; display: flex; gap: 12px; transform: translate(-50%, -100%); pointer-events: none; }
+.bau-item { display: flex; flex-direction: column; align-items: center; animation: bau-sai 0.5s calc(var(--k) * 130ms) cubic-bezier(0.2, 1.6, 0.4, 1) both; }
+.bau-item img { width: 60px; height: 60px; object-fit: contain; image-rendering: pixelated; filter: drop-shadow(0 2px 0 rgba(0, 0, 0, 0.5)); }
+.bau-item b {
+  font-family: var(--mc-pixel, monospace);
+  font-size: 24px;
+  color: #fff6d0;
+  text-shadow: 2px 0 0 #2a1608, -2px 0 0 #2a1608, 0 2px 0 #2a1608, 0 -2px 0 #2a1608;
+}
+@keyframes bau-sai { from { transform: translateY(60px); opacity: 0; } }
+.bau-premio.is-saiu .bau-item { animation: bau-some 0.3s 0.2s steps(3) forwards; }
+@keyframes bau-some { to { opacity: 0; } }
+
+.bau-voo { position: fixed; z-index: 100; width: 0; height: 0; pointer-events: none; opacity: 0; }
+.bau-voo.is-indo { animation: bau-voa 0.62s var(--t) cubic-bezier(0.45, -0.35, 0.75, 1) both; }
+@keyframes bau-voa {
+  0% { opacity: 1; transform: translate(0, 0); }
+  90% { opacity: 1; }
+  100% { opacity: 0; transform: translate(var(--x), var(--y)); }
+}
+.bau-voo img, .bau-voo em { position: absolute; left: -18px; top: -18px; width: 36px; height: 36px; image-rendering: pixelated; }
+.bau-voo em { display: block; background-size: 600% 100%; animation: bau-moeda 0.36s steps(6) infinite; }
+@keyframes bau-moeda { to { background-position: 120% 0; } }
+
+/* o número chega junto com a última moeda, em cima do contador escurecido */
+.bau-chega {
+  position: fixed;
+  z-index: 101;
+  transform: translateX(-50%);
+  font-family: var(--mc-pixel, monospace);
+  font-size: 22px;
+  color: #ffe27a;
+  text-shadow: 2px 0 0 #2a1608, -2px 0 0 #2a1608, 0 2px 0 #2a1608, 0 -2px 0 #2a1608, 0 0 10px rgba(255, 216, 61, 0.9);
+  pointer-events: none;
+  animation: bau-numero 1.4s var(--t) steps(8) both;
+}
+@keyframes bau-numero { 0% { opacity: 0; transform: translate(-50%, 8px); } 15% { opacity: 1; transform: translate(-50%, 0); } 80% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, -6px); } }
+
+.bau-tochas { position: absolute; z-index: 4; left: -64px; bottom: 0; width: 52px; height: 52px; padding: 0; border: 0; background: none; cursor: pointer; animation: bau-chama 1s steps(2) infinite; }
+@media (max-width: 520px) { .bau-tochas { left: 0; bottom: -60px; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .bau-cena, .bau-palco, .bau-luz, .bau-item, .bau-tochas, .bau-fala > span, .bau-placa, .bau-barra i, .bau-placa-fim, .bau-placa-fim.is-vai, .bau-placa.is-aponta,
+  .bau-palco.is-pronto .bau-corpo, .bau-palco.is-chacoalha .bau-corpo,
+  .bau-cadeado.is-treme img, .bau-cadeado.is-cheio img, .bau-voo em, .bau-chega { animation: none; }
+  .bau-cadeado, .bau-placas.is-some, .bau-barra i { transition: none; }
+}

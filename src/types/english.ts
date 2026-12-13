@@ -7,7 +7,8 @@
 import type { EnglishGameId } from './index';
 
 export type Material = 'madeira' | 'pedra' | 'ferro' | 'redstone';
-export type ContractType = 'merchant' | 'letter' | 'note' | 'forge';
+/** 'dilema' entrou no lugar da Carta em 12/12/2026; 'letter' fica para os planos antigos. */
+export type ContractType = 'merchant' | 'letter' | 'note' | 'forge' | 'dilema';
 export type BuildingId = 'fornalha' | 'bau' | 'cerca' | 'torre' | 'mesa' | 'campinho' | 'arena' | 'cofre' | 'agenda' | 'mercado';
 export type Relation = 'on' | 'in' | 'under' | 'next_to';
 export type ContractStatus = 'open' | 'done';
@@ -100,6 +101,8 @@ export interface NoteInfo {
 }
 
 export interface NoteContent {
+  /** Cena do posto do Olheiro (config/recados.ts). Sem ela, o Recado abre no quadro antigo. */
+  scene?: string;
   /** Português */
   brief: string;
   /** 3 informações obrigatórias */
@@ -180,6 +183,40 @@ export interface ForgeContent {
   lessonFirst?: boolean;
 }
 
+// ---------- Dilema do Sábio ----------
+
+export type DilemaLado = 'a' | 'b';
+
+/** Cópia do dilema do banco (data/dilemas) no dia em que entrou no plano: o plano não muda se o banco mudar. */
+export interface DilemaContent {
+  dilemaId: string;
+  titulo: string;
+  conta: string;
+  lados: Record<DilemaLado, string>;
+  ese: Record<DilemaLado, string>;
+  pistas: Record<DilemaLado, string[]>;
+}
+
+/** O que ele fez no Dilema: o lado e o motivo antes e depois do "e se...?". */
+export interface DilemaAnswer {
+  lado1: DilemaLado;
+  motivo1: string;
+  lado2: DilemaLado;
+  motivo2: string;
+}
+
+/** A leitura do Sábio. Não existe lado certo: vale se o motivo faz sentido e se ele pensou no "e se...?". */
+export interface DilemaJudgement {
+  /** O motivo 1 explica a escolha (não é "sei lá", nem só repetir o lado). */
+  motivo1: boolean;
+  /** O motivo 2 responde ao "e se...?" (mantendo ou mudando de lado). */
+  motivo2: boolean;
+  /** Fala final do Sábio para ESTA resposta: curta, sem dar lição de moral. */
+  fala: string;
+  /** false quando a IA não respondeu e a leitura foi feita em código. */
+  ia: boolean;
+}
+
 // ---------- Contratos ----------
 
 export interface ContractBase {
@@ -202,6 +239,7 @@ export type Contract = ContractBase &
     | { type: 'letter'; content: LetterContent }
     | { type: 'note'; content: NoteContent }
     | { type: 'forge'; content: ForgeContent }
+    | { type: 'dilema'; content: DilemaContent }
   );
 
 export interface NoteError {
@@ -246,6 +284,8 @@ export interface ContractOutcome {
   materialEarned: MaterialCount;
   answer?: string;
   correction?: NoteJudgement;
+  /** Dilema do Sábio: o que ele escolheu e escreveu, e a leitura do Sábio. */
+  dilema?: DilemaAnswer & { leitura: DilemaJudgement };
   /** listens, textShown, glossaryHovers, evidenceHits... */
   details?: Record<string, unknown>;
 }

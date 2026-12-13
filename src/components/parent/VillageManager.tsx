@@ -234,13 +234,12 @@ const VillageManager: React.FC = () => {
             ['redeemMinTasks', 'Mínimo de missões para resgatar'],
             ['taskDefaultXp', 'XP padrão da missão'],
             ['taskDefaultGold', 'Gold padrão da missão'],
-            ['chestOpenHour', 'Hora do Baú'],
-            ['minDueForChest', 'Mínimo de missões para o Baú'],
           ] as const).map(([key, label]) => (
             <label key={key} className="block">{label}
               <input type="number" className="mt-1 w-full border rounded px-2 py-1" value={economy[key]} onChange={(e) => setEconomy({ ...economy, [key]: Number(e.target.value) })} />
             </label>
           ))}
+          <p className="text-xs text-gray-500 sm:col-span-2">Baú do Dia: abre com os contratos da Mina, uma partida de cada jogo e 5 missões. O jogo soma +4 gold a estes valores (o que vinha da Mina), fora do teto do jogo.</p>
           <label className="block">Gold do Baú (mín)
             <input type="number" className="mt-1 w-full border rounded px-2 py-1" value={economy.dailyChestGold[0]} onChange={(e) => setEconomy({ ...economy, dailyChestGold: [Number(e.target.value), economy.dailyChestGold[1]] })} />
           </label>

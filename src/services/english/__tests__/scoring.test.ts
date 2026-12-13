@@ -191,8 +191,8 @@ test('materialFor despacha por tipo', () => {
 });
 
 test('rewardFor: tabelas de XP/gold, mínimo 5 XP, não premiado só tentativa', () => {
-  expect(rewardFor('merchant', 1)).toEqual({ xp: 8, gold: 2 }); // gold pela metade desde 18/09
-  expect(rewardFor('letter', 2)).toEqual({ xp: 12, gold: 2 });
+  expect(rewardFor('merchant', 1)).toEqual({ xp: 8, gold: 0 }); // sem gold desde 11/12/2026 (foi para o Baú do Dia)
+  expect(rewardFor('letter', 2)).toEqual({ xp: 12, gold: 0 });
   expect(rewardFor('forge', 3)).toEqual({ xp: 16, gold: 3 });
   expect(rewardFor('note', 1)).toEqual({ xp: 10, gold: 2 });
   expect(rewardFor('note', 2)).toEqual({ xp: 15, gold: 3 });

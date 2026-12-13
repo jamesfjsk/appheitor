@@ -45,13 +45,13 @@
       "door": { "x": 196, "y": 440 }
     },
     "chest": {
-      "x": 512,
-      "y": 300,
-      "w": 72,
-      "h": 64,
+      "x": 513,
+      "y": 278,
+      "w": 70,
+      "h": 74,
       "type": "chest",
       "label": "Baú do Dia",
-      "sprite": "/assets/village/items/chest_daily.png",
+      "sprite": "/assets/village/bau/bau-fechado.png",
       "door": { "x": 548, "y": 380 }
     }
   },

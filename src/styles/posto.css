@@ -1,0 +1,160 @@
+/* O Recado no posto do Olheiro (docs/MINA_CONTRATOS.md). Usa o palco de selos.css e a fala de forja.css.
+   As posições vêm de postLayout.ts; aqui fica só o desenho de cada peça. */
+.sl-cena.is-posto { --tinta: #2a1a10; --letra: 31px; --p: 4px; --linha: 1.36; }
+.sl-cena.is-posto.is-alta { --letra: 23px; --p: 3px; }
+.sl-cena.is-posto.is-baixa { --letra: 21px; --p: 2px; }
+.sl-cena.is-posto.is-curta { --letra: 25px; --p: 3px; }
+.is-posto img, .is-posto i { image-rendering: pixelated; }
+.po-fundo { position: absolute; background-size: 100% 100%; }
+.po-gente { position: absolute; width: 0; height: 0; }
+.po-heroi { z-index: 3; }
+.po-olheiro { background-image: url('/assets/char/npc/olheiro.png'); background-repeat: no-repeat; }
+.po-falcao { position: absolute; left: 0; top: 0; z-index: 5; pointer-events: none; will-change: transform; }
+.po-rolo { position: absolute; left: 0; top: 0; z-index: 6; visibility: hidden; }
+
+/* ---------- luneta ---------- */
+.po-luneta { position: absolute; z-index: 1; transition: left 0.5s steps(10), top 0.5s steps(10), width 0.5s steps(10), height 0.5s steps(10); }
+.po-luneta > img { position: absolute; inset: 0; width: 100%; height: 100%; filter: drop-shadow(0 8px 0 rgba(10, 5, 2, 0.45)); }
+.po-vidro { position: absolute; inset: 7.5%; border-radius: 50%; overflow: hidden; background: #0e0a12; display: block; }
+.po-cena { position: absolute; inset: 0; background-size: 100% 100%; clip-path: circle(0%); }
+.is-aberta .po-cena { animation: po-abre 0.7s steps(9) forwards; }
+@keyframes po-abre { 0% { clip-path: circle(0%); filter: blur(6px) brightness(1.6); } 60% { filter: blur(3px); } 100% { clip-path: circle(72%); filter: none; } }
+/* a coisa que ele está contando agora fica clara; o resto, na penumbra */
+.po-mira {
+  position: absolute; --c: #ffe08a; --t: 4px; --l: 18px; animation: po-mira 0.8s steps(3) infinite alternate;
+  background:
+    linear-gradient(var(--c) 0 0) 0 0 / var(--l) var(--t), linear-gradient(var(--c) 0 0) 0 0 / var(--t) var(--l),
+    linear-gradient(var(--c) 0 0) 100% 0 / var(--l) var(--t), linear-gradient(var(--c) 0 0) 100% 0 / var(--t) var(--l),
+    linear-gradient(var(--c) 0 0) 0 100% / var(--l) var(--t), linear-gradient(var(--c) 0 0) 0 100% / var(--t) var(--l),
+    linear-gradient(var(--c) 0 0) 100% 100% / var(--l) var(--t), linear-gradient(var(--c) 0 0) 100% 100% / var(--t) var(--l);
+  background-repeat: no-repeat; box-shadow: 0 0 0 1000px rgba(12, 6, 22, 0.5);
+}
+.is-alta .po-mira, .is-baixa .po-mira { --t: 3px; --l: 12px; }
+@keyframes po-mira { to { --c: #fff6d8; box-shadow: 0 0 0 1000px rgba(12, 6, 22, 0.42); } }
+
+/* ---------- a fala ---------- */
+.is-jogo .po-fala { position: absolute; margin: 0; right: auto; min-height: 44px; z-index: 4; animation: po-fala 0.2s steps(4); }
+.is-jogo.is-alta .po-fala { min-height: 36px; font-size: 20px; }
+.is-jogo.is-baixa .po-fala { min-height: 28px; font-size: 19px; }
+@keyframes po-fala { from { opacity: 0; transform: translateY(8px); } }
+
+/* ---------- a pintura ---------- */
+.po-quadro { position: absolute; z-index: 2; animation: po-desce 0.5s steps(8); }
+.po-quadro > img { position: absolute; inset: 0; width: 100%; height: 100%; filter: drop-shadow(0 8px 0 rgba(10, 5, 2, 0.45)); }
+@keyframes po-desce { 0% { transform: translateY(-110%); } 60% { transform: translateY(0); } 75% { transform: translateY(-5%); } 100% { transform: none; } }
+.po-tela { position: absolute; left: 13.6%; top: 35.4%; width: 72.9%; height: 53.5%; overflow: hidden; background: #f3dfb8; }
+/* a cena é quadrada: sobra um pouco em cima e embaixo */
+.po-pintura { position: absolute; left: 0; right: 0; top: -4.5%; aspect-ratio: 1; background-size: 100% 100%; visibility: hidden; filter: saturate(0.82) sepia(0.16) contrast(0.96) brightness(1.06); }
+.po-pintura.is-on { visibility: visible; }
+.po-pintura.is-on, .po-parte, .po-mancha { animation: po-pincel 0.7s steps(7) both; -webkit-mask: url('/assets/village/recado/pincel.png') 0 0 / 800% 100% no-repeat; mask: url('/assets/village/recado/pincel.png') 0 0 / 800% 100% no-repeat; }
+@keyframes po-pincel { from { -webkit-mask-position: 0 0; mask-position: 0 0; } to { -webkit-mask-position: 100% 0; mask-position: 100% 0; } }
+.po-parte { position: absolute; background-repeat: no-repeat; }
+.po-mancha { position: absolute; background: center / 100% 100% no-repeat; }
+.po-falta { position: absolute; translate: -50% -50%; font-size: calc(var(--letra) * 1.5); font-weight: 800; color: #fff6d8; text-shadow: var(--contorno); animation: po-pula 0.9s steps(4) infinite alternate; }
+@keyframes po-pula { to { transform: translateY(-6px); } }
+.po-quadro.is-pronto { animation: po-brilha 0.6s steps(6) 2; }
+.po-quadro.is-pronto .po-pintura { filter: none; }
+@keyframes po-brilha { 50% { filter: brightness(1.35) drop-shadow(0 0 22px #ffd34a); } }
+
+/* ---------- o papel ---------- */
+.po-papel {
+  position: absolute; z-index: 3; box-sizing: border-box; display: flex; flex-direction: column; color: var(--tinta);
+  border: solid transparent; border-width: calc(5 * var(--p)) calc(8 * var(--p)); border-image: url('/assets/village/recado/papel.png') 12 fill / calc(12 * var(--p)) / 0 stretch; image-rendering: pixelated;
+  filter: drop-shadow(0 8px 0 rgba(10, 5, 2, 0.45)); transition: top 0.2s steps(5);
+}
+.po-papel.is-chega { animation: po-sobe 0.45s steps(8); }
+@keyframes po-sobe { from { transform: translateY(110%); } }
+.po-papel.is-enrola { animation: po-enrola 0.42s steps(9) forwards; }
+/* as duas pontas do papel, enroladas, que se encontram no meio */
+.is-enrola::before, .is-enrola::after { content: ''; position: absolute; z-index: 1; top: -8px; bottom: -8px; width: 30px; background: linear-gradient(90deg, #7a5626 0 4px, #f6dfae 4px 12px, #e0b877 12px 20px, #b98a4c 20px 26px, #7a5626 26px); animation: po-ponta-a 0.42s steps(9) forwards; }
+.is-enrola::after { animation-name: po-ponta-b; }
+@keyframes po-ponta-a { from { left: -24px; } to { left: calc(50% - 30px); } }
+@keyframes po-ponta-b { from { right: -24px; } to { right: calc(50% - 30px); } }
+@keyframes po-enrola { from { clip-path: inset(-20px); } to { clip-path: inset(-20px 50%); } }
+.po-pergunta { flex: none; display: block; width: 100%; min-height: 44px; margin: 0 0 4px; padding: 0 0 4px; border: 0; border-bottom: 3px dashed rgba(122, 86, 38, 0.45); background: none; text-align: left; font: 700 calc(var(--letra) * 0.8) / 1.25 var(--font-hero); color: #7a2c12; cursor: pointer; animation: po-fala 0.3s steps(5); }
+.po-pergunta b { color: #16426a; }
+.po-pergunta:hover { color: #a83418; }
+.po-pergunta:focus-visible { outline: 3px solid #16426a; }
+.po-topo { flex: none; display: flex; flex-direction: column; }
+/* tela baixa: a pergunta e o "Grandma," dividem a altura dos selos, para sobrar lugar para escrever */
+.is-baixa .po-topo.tem-pergunta { display: grid; grid-template-columns: 1fr auto; column-gap: 10px; align-items: center; }
+.is-baixa .tem-pergunta .po-alto { display: contents; }
+.is-baixa .tem-pergunta .po-pergunta { position: relative; grid-area: 1 / 1; min-height: 0; margin: 0; padding: 0; border: 0; line-height: 1.2; }
+.is-baixa .tem-pergunta .po-pergunta::before { content: ''; position: absolute; inset: -12px 0 -12px; }
+.is-baixa .tem-pergunta .po-para { grid-area: 2 / 1; }
+.is-baixa .tem-pergunta .po-selos { grid-area: 1 / 2 / 3 / 3; }
+.po-alto { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 52px; }
+.po-para { font-size: calc(var(--letra) * 0.94); font-weight: 700; color: #16426a; }
+.po-selos { display: flex; gap: 12px; }
+.po-selo { position: relative; width: 52px; height: 52px; padding: 0; border: 4px solid #7a5626; border-radius: 50%; overflow: hidden; background: #2a1a10; cursor: pointer; box-shadow: 0 3px 0 #3a2110; }
+.po-selo i { position: absolute; background-repeat: no-repeat; filter: brightness(0.5) saturate(0.35); }
+.po-selo.is-vez { border-color: #c77d1e; }
+.po-selo.is-vez i { filter: brightness(0.85) saturate(0.8); }
+.po-selo.is-on { border-color: #eaae2a; box-shadow: 0 3px 0 #3a2110, 0 0 14px 4px #ffd34a; animation: po-acende 0.35s steps(5); }
+.po-selo.is-on i { filter: none; }
+.po-selo:hover { translate: 0 -2px; }
+.po-selo:focus-visible { outline: 3px solid #16426a; outline-offset: 2px; }
+@keyframes po-acende { 40% { transform: translateY(-8px); filter: brightness(1.6); } }
+.po-texto { flex: 1; min-height: 0; margin: 0; font: 700 var(--letra) / var(--linha) var(--font-hero); color: var(--tinta); }
+.po-escreve {
+  display: block; width: 100%; padding: 0 2px; border: 0; outline: 0; resize: none; caret-color: #16426a; scrollbar-width: thin;
+  background: repeating-linear-gradient(transparent 0 calc(1em * var(--linha) - 2px), rgba(122, 86, 38, 0.35) calc(1em * var(--linha) - 2px) calc(1em * var(--linha))) local;
+}
+
+.po-vaga { display: inline-block; min-width: 3.4em; height: 1.1em; margin: 0 0.1em; vertical-align: -0.2em; border: 3px dashed #9e7a46; background: rgba(122, 86, 38, 0.14); box-sizing: border-box; }
+.po-vaga.is-vez { border-color: #a83418; animation: po-pede 0.8s steps(4) infinite; }
+@keyframes po-pede { 50% { background: rgba(234, 174, 42, 0.5); } }
+.po-texto.is-molde { --linha: 1.5; }
+.po-posta { position: relative; display: inline-block; padding: 0 0.15em; border: 0; border-bottom: 3px solid #9e7a46; background: none; font: inherit; color: #16426a; cursor: pointer; }
+.po-posta::before { content: ''; position: absolute; inset: -8px 0; }
+
+.po-mesa { flex: none; display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-end; gap: 8px 10px; margin-bottom: calc(-3 * var(--p)); }
+.po-peca {
+  min-width: 78px; min-height: 48px; padding: 0 4px; font: 700 calc(var(--letra) * 0.84) / 1 var(--font-hero); color: var(--tinta); cursor: pointer; background: none; box-sizing: border-box;
+  border: solid transparent; border-width: 7px 12px; border-image: url('/assets/village/recado/retalho.png') 5 fill / 14px / 0 stretch; image-rendering: pixelated; filter: drop-shadow(0 4px 0 rgba(42, 26, 16, 0.55));
+}
+.po-peca:hover:not(:disabled), .po-peca:focus-visible { translate: 0 -3px; outline: 0; filter: drop-shadow(0 7px 0 rgba(42, 26, 16, 0.5)) brightness(1.06); }
+.po-peca:disabled { opacity: 0.28; cursor: default; }
+.po-peca.is-fora { animation: po-fora 0.4s steps(6); }
+@keyframes po-fora { 30% { transform: translateX(-9px); opacity: 1; } 60% { transform: translateX(8px); opacity: 1; } }
+.is-banco .po-peca { min-width: 46px; min-height: 44px; font-size: calc(var(--letra) * 0.68); padding: 0 1px; }
+.is-banco { gap: 4px 5px; }
+
+/* ---------- o conserto ---------- */
+.po-texto.is-nao-1 { animation: po-nao 0.3s steps(5); }
+.po-texto.is-nao-0 { animation: po-nao-b 0.3s steps(5); }
+@keyframes po-nao { 25% { transform: translateX(-7px); } 75% { transform: translateX(7px); } }
+@keyframes po-nao-b { 25% { transform: translateX(7px); } 75% { transform: translateX(-7px); } }
+.po-buraco { position: relative; white-space: nowrap; color: #a83418; }
+.po-cai { position: absolute; left: 50%; top: 0; text-decoration: none; pointer-events: none; animation: po-cai 0.75s steps(10) forwards; }
+@keyframes po-cai { 0%, 25% { transform: translate(-50%, 0); } 100% { transform: translate(-50%, 2.6em); opacity: 0; } }
+.po-certa { display: inline-block; color: #2a5e22; text-shadow: 0 0 10px #fff6d8, 0 0 10px #fff6d8; }
+
+/* ---------- enviar ---------- */
+.po-envia { position: absolute; z-index: 6; padding: 0; border: 0; background: none; cursor: default; }
+.po-envia.is-pronto { cursor: pointer; }
+.po-envia.is-pronto::before { content: ''; position: absolute; inset: 18% 12% 12%; border-radius: 50%; box-shadow: 0 0 34px 16px rgba(255, 211, 74, 0.6); animation: po-pulsa 0.9s steps(5) infinite alternate; }
+@keyframes po-pulsa { to { opacity: 0.35; } }
+.po-envia img { position: absolute; left: 50%; bottom: 92%; width: 60px; height: 60px; max-width: none; translate: -50% 0; animation: po-pula 0.5s steps(4) infinite alternate; filter: drop-shadow(0 4px 0 rgba(10, 5, 2, 0.6)); }
+.is-alta .po-envia img, .is-baixa .po-envia img { width: 48px; height: 48px; }
+.po-envia:focus-visible { outline: 3px solid #ffe08a; }
+
+/* ---------- o voo ---------- */
+.po-ceu { position: absolute; inset: 0; z-index: 8; overflow: hidden; background: #5ec6ee; animation: sl-abre 0.2s steps(4); }
+/* só o pedaço do vale na janela, grande, andando para a direita enquanto ele voa para a esquerda */
+.po-ceu > i { position: absolute; left: 0; top: 0; width: max(320vw, 570vh); aspect-ratio: 1536 / 864; background-size: 100% 100%; transform: translate(-36%, -18.6%); animation: po-vale 14s linear infinite alternate; }
+@keyframes po-vale { from { transform: translate(-44%, -18.6%); } to { transform: translate(-26%, -18.6%); } }
+.po-voo { position: absolute; left: 50%; top: 52%; animation: po-voo-entra 0.8s steps(16), po-voo 1.1s steps(8) 0.8s infinite alternate; }
+@keyframes po-voo-entra { from { transform: translate(70vw, -30vh); } }
+@keyframes po-voo { to { transform: translate(-14px, -16px); } }
+
+/* ---------- o pagamento ---------- */
+.po-papel.is-pago { align-items: center; justify-content: center; gap: 14px; animation: po-sobe 0.35s steps(7); }
+.po-papel.is-pago .fg-pago { gap: 34px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .is-aberta .po-cena { clip-path: none; }
+  .po-pintura.is-on, .po-parte, .po-mancha { -webkit-mask: none; mask: none; }
+  .po-cai { display: none; }
+  .po-luneta, .po-falcao, .po-papel { transition: none !important; }
+}

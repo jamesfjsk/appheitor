@@ -1,0 +1,48 @@
+/* Dilema do Sábio: a fala solta ao lado dele, o nome de cada prato, a lousa de perto e a saída.
+   O resto (cantos, toque, cortina, prêmio) é do Achado: achado.css. */
+
+/* a fala sai da cabeça do Sábio: deitado, na coluna ao lado da nuvem; em pé, no alto */
+.dl-fala {
+  position: absolute; z-index: 5; margin: 0; display: flex; flex-direction: column; justify-content: flex-end; overflow: hidden; pointer-events: none;
+  font-size: clamp(18px, 2.15vw, 30px); font-weight: 700; line-height: 1.2; text-align: center; text-wrap: balance; text-shadow: var(--contorno);
+  animation: ac-desce 0.3s ease-out;
+}
+.dl-fala span { display: block; }
+.dl-fala.is-alto { justify-content: flex-start; overflow: visible; font-size: clamp(18px, 5.2vw, 28px); }
+.dl-fala.is-alto::before { content: ''; position: absolute; z-index: -1; inset: -10px -30px; background: radial-gradient(closest-side, rgba(22, 8, 14, 0.7) 50%, transparent); }
+
+/* o nome do lado, embaixo do prato */
+.dl-rotulo {
+  position: absolute; z-index: 3; translate: -50% 0; width: max-content; text-align: center; text-wrap: balance; pointer-events: none;
+  font: 700 clamp(16px, 1.9vw, 27px)/1.05 var(--mc-body); color: #fff3c4; text-shadow: var(--contorno); animation: ac-desce 0.3s ease-out;
+}
+.dl-rotulo.is-pedra { color: #ffd83d; }
+
+/* a lousa de perto: sai do cavalete e cresce até a frente; os pés ficam fora */
+.dl-lousa {
+  position: absolute; z-index: 6; overflow: hidden; transform-origin: 0 0; transition: transform 0.34s cubic-bezier(0.3, 1.15, 0.5, 1);
+  filter: drop-shadow(0 8px 0 rgba(10, 5, 2, 0.5));
+}
+.dl-lousa > img { position: absolute; left: 0; top: 0; width: 100%; height: auto; image-rendering: pixelated; pointer-events: none; }
+.dl-quadro { position: absolute; left: 14.04%; top: 28.94%; width: 71.49%; height: 59.15%; display: flex; flex-direction: column; padding: 0.3em 0.4em 0.2em; box-sizing: border-box; }
+.dl-quadro.is-treme { animation: ac-treme 0.4s linear; }
+.dl-antes { flex: none; margin: 0 0 0.25em; max-height: 2.5em; overflow: hidden; font-size: 0.7em; font-weight: 600; line-height: 1.2; color: rgba(242, 242, 234, 0.5); }
+.ac .dl-giz {
+  flex: 1; min-height: 0; width: 100%; margin: 0; padding: 0; border: 0; outline: 0; resize: none; background: transparent; box-shadow: none;
+  font: 600 1em/1.2 var(--mc-body); color: #f6f6ee; caret-color: #ffffff; text-shadow: 0 0 1px rgba(255, 255, 255, 0.55);
+  user-select: text; -webkit-user-select: text;
+}
+.dl-giz::placeholder { color: rgba(242, 242, 234, 0.32); }
+.ac .dl-vai { position: absolute; right: 0.5%; bottom: 0.5%; width: max(44px, 17%); aspect-ratio: 1; padding: 0; border: 0; background: none; cursor: pointer; }
+.dl-vai img { display: block; width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 3px 0 rgba(10, 5, 2, 0.6)); }
+.dl-vai:disabled { cursor: default; }
+.dl-vai:disabled img { filter: grayscale(0.8) brightness(0.75) drop-shadow(0 3px 0 rgba(10, 5, 2, 0.6)); }
+.dl-vai:not(:disabled) img { animation: ac-encaixa 0.3s cubic-bezier(0.3, 1.6, 0.6, 1); }
+
+/* depois do prêmio: as placas de saída */
+.dl-saidas { position: absolute; z-index: 8; left: 50%; bottom: 5%; translate: -50% 0; display: flex; gap: 14px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .dl-lousa { transition: none; }
+  .dl-fala, .dl-rotulo { animation: none; }
+}

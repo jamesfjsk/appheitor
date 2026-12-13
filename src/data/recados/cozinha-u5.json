@@ -1,0 +1,845 @@
+[
+ {
+  "id": "cozinha-u5-02",
+  "lugar": "cozinha",
+  "unit": "u5",
+  "level": 1,
+  "tipo": "bilhete",
+  "para": "Dad",
+  "motivo": "make a deal: do a chore first, then a treat",
+  "to": "Dad",
+  "ask": "",
+  "voz": "Você quer fazer um trato com o papai. Escreva um bilhete para ele.",
+  "brief": "Combine com o papai: primeiro, eu preciso lavar as xícaras. Depois eu quero um pouco de bolo rosa! E uma maçã vermelha também, combinado?",
+  "say": [
+   "First, I need to wash the cups.",
+   "Then I want some pink cake!",
+   "And a red apple too, deal?"
+  ],
+  "ideas": [
+   {
+    "obj": "xicaras",
+    "pt": "primeiro, preciso lavar as xícaras",
+    "keys": [
+     "wash the cups",
+     "wash cups"
+    ],
+    "chunk": "need to wash the cups",
+    "decoys": [
+     "need wash the cups",
+     "needs to wash the cups"
+    ],
+    "tipo": "assunto",
+    "ouvir": "wash the cups"
+   },
+   {
+    "obj": "bolo",
+    "pt": "depois quero um pouco de bolo rosa!",
+    "keys": [
+     "pink cake",
+     "cake"
+    ],
+    "chunk": "want some pink cake",
+    "decoys": [
+     "want to some pink cake",
+     "wants some pink cake"
+    ],
+    "tipo": "assunto",
+    "ouvir": "some pink cake"
+   },
+   {
+    "obj": "macas",
+    "pt": "e uma maçã vermelha também, combinado?",
+    "keys": [
+     "red apple",
+     "apple"
+    ],
+    "chunk": "a red apple",
+    "decoys": [
+     "an red apple",
+     "a red apples"
+    ],
+    "tipo": "livre",
+    "ouvir": "red apple"
+   }
+  ],
+  "extra": [
+   "bread",
+   "eggs",
+   "cat"
+  ],
+  "escritor": "claude-opus-5-5",
+  "leitores": [
+   "gpt-5.6-sol",
+   "claude-opus-5-5"
+  ],
+  "tentativas": 3,
+  "criado": "2026-12-12",
+  "aprovado": true
+ },
+ {
+  "id": "cozinha-u5-03",
+  "lugar": "cozinha",
+  "unit": "u5",
+  "level": 1,
+  "tipo": "bilhete",
+  "para": "Dad",
+  "motivo": "make a deal: do a chore first, then a treat",
+  "to": "Dad",
+  "ask": "",
+  "voz": "Você quer um docinho. Escreva um bilhete para o papai.",
+  "brief": "Faça um trato com o papai: primeiro eu preciso lavar as cenouras. Também quero mexer a sopa. Depois eu quero um pouco de mel, combinado?",
+  "say": [
+   "First, I need to wash the carrots.",
+   "Also, I want to stir the soup.",
+   "Then I want some honey, deal?"
+  ],
+  "ideas": [
+   {
+    "obj": "cenouras",
+    "pt": "primeiro, eu preciso lavar as cenouras",
+    "keys": [
+     "wash carrots"
+    ],
+    "chunk": "need to wash the carrots",
+    "decoys": [
+     "need wash the carrots",
+     "needs to wash the carrots"
+    ],
+    "tipo": "assunto",
+    "ouvir": "wash the carrots"
+   },
+   {
+    "obj": "sopa",
+    "pt": "também quero mexer a sopa",
+    "keys": [
+     "stir soup"
+    ],
+    "chunk": "want to stir the soup",
+    "decoys": [
+     "want stir the soup",
+     "wants to stir the soup"
+    ],
+    "tipo": "assunto",
+    "ouvir": "stir the soup"
+   },
+   {
+    "obj": "mel",
+    "pt": "depois eu quero um pouco de mel, combinado?",
+    "keys": [
+     "honey"
+    ],
+    "chunk": "want some honey",
+    "decoys": [
+     "want to some honey",
+     "wants some honey"
+    ],
+    "tipo": "assunto",
+    "ouvir": "some honey"
+   }
+  ],
+  "extra": [
+   "cups",
+   "clock",
+   "cheese"
+  ],
+  "escritor": "claude-opus-5-5",
+  "leitores": [
+   "gpt-5.6-sol",
+   "claude-opus-5-5"
+  ],
+  "tentativas": 4,
+  "criado": "2026-12-12",
+  "aprovado": true
+ },
+ {
+  "id": "cozinha-u5-04",
+  "lugar": "cozinha",
+  "unit": "u5",
+  "level": 1,
+  "tipo": "conversa",
+  "para": "a friend",
+  "motivo": "the friend asks what you want to do in the kitchen",
+  "to": "Friend",
+  "ask": "What do you want to do in the kitchen?",
+  "voz": "Seu amigo mandou uma pergunta. Responda para ele.",
+  "brief": "Responda ao seu amigo: eu quero cozinhar três ovos! Precisamos cortar o pão. E uma maçã para mim, tá bom?",
+  "say": [
+   "I want to cook three eggs!",
+   "We need to slice the bread.",
+   "And an apple for me, okay?"
+  ],
+  "ideas": [
+   {
+    "obj": "ovos",
+    "pt": "eu quero cozinhar três ovos!",
+    "keys": [
+     "three eggs",
+     "3 eggs"
+    ],
+    "chunk": "want to cook three eggs",
+    "decoys": [
+     "want cook three eggs",
+     "wants to cook three eggs"
+    ],
+    "tipo": "assunto",
+    "ouvir": "cook three eggs"
+   },
+   {
+    "obj": "pao",
+    "pt": "precisamos cortar o pão",
+    "keys": [
+     "slice bread",
+     "cut bread"
+    ],
+    "chunk": "need to slice the bread",
+    "decoys": [
+     "need slice the bread",
+     "needs to slice the bread"
+    ],
+    "tipo": "assunto",
+    "ouvir": "slice the bread"
+   },
+   {
+    "obj": "macas",
+    "pt": "e uma maçã para mim, tá bom?",
+    "keys": [
+     "apple"
+    ],
+    "chunk": "an apple",
+    "decoys": [
+     "a apple",
+     "an apples"
+    ],
+    "tipo": "livre",
+    "ouvir": "apple"
+   }
+  ],
+  "extra": [
+   "soup",
+   "honey",
+   "cheese"
+  ],
+  "escritor": "claude-opus-5-5",
+  "leitores": [
+   "gpt-5.6-sol",
+   "claude-opus-5-5"
+  ],
+  "tentativas": 1,
+  "criado": "2026-12-12",
+  "aprovado": true
+ },
+ {
+  "id": "cozinha-u5-11",
+  "lugar": "cozinha",
+  "unit": "u5",
+  "level": 1,
+  "tipo": "conversa",
+  "para": "Mom",
+  "motivo": "Mom asks what you need to make a surprise for Dad",
+  "to": "Mom",
+  "ask": "What do we need for Dad's surprise?",
+  "voz": "A mamãe quer fazer uma surpresa para o papai. Responda para ela.",
+  "brief": "Responda à mamãe: precisamos do bolo rosa grande! Depois eu quero esquentar o leite. E precisamos do pote de mel.",
+  "say": [
+   "We need the big pink cake!",
+   "Then I want to warm the milk.",
+   "And we need the honey jar."
+  ],
+  "ideas": [
+   {
+    "obj": "bolo",
+    "pt": "precisamos do bolo rosa grande!",
+    "keys": [
+     "pink cake",
+     "cake"
+    ],
+    "chunk": "need the big pink cake",
+    "decoys": [
+     "need to the big pink cake",
+     "needs the big pink cake"
+    ],
+    "tipo": "assunto",
+    "ouvir": "the big pink cake"
+   },
+   {
+    "obj": "leite",
+    "pt": "depois eu quero esquentar o leite",
+    "keys": [
+     "warm the milk",
+     "milk"
+    ],
+    "chunk": "want to warm the milk",
+    "decoys": [
+     "want warm the milk",
+     "wants to warm the milk"
+    ],
+    "tipo": "assunto",
+    "ouvir": "warm the milk"
+   },
+   {
+    "obj": "mel",
+    "pt": "e precisamos do pote de mel",
+    "keys": [
+     "honey jar",
+     "honey"
+    ],
+    "chunk": "need the honey jar",
+    "decoys": [
+     "need to the honey jar",
+     "needs the honey jar"
+    ],
+    "tipo": "assunto",
+    "ouvir": "the honey jar"
+   }
+  ],
+  "extra": [
+   "eggs",
+   "apples",
+   "cat"
+  ],
+  "escritor": "claude-opus-5-5",
+  "leitores": [
+   "gpt-5.6-sol",
+   "claude-opus-5-5"
+  ],
+  "tentativas": 3,
+  "criado": "2026-12-12",
+  "aprovado": true
+ },
+ {
+  "id": "cozinha-u5-14",
+  "lugar": "cozinha",
+  "unit": "u5",
+  "level": 2,
+  "tipo": "bilhete",
+  "para": "Dad",
+  "motivo": "make a deal: do a chore first, then a treat",
+  "to": "Dad",
+  "ask": "",
+  "voz": "Você quer fazer um trato com o papai. Escreva um bilhete para ele.",
+  "brief": "Proponha um trato ao papai: pai, primeiro eu preciso descascar as cenouras. Depois eu quero secar as xícaras. Depois disso, eu quero um pedaço de bolo, combinado?",
+  "say": [
+   "Dad, first I need to peel the carrots.",
+   "Then I want to dry the cups.",
+   "After that, I want a piece of cake, deal?"
+  ],
+  "ideas": [
+   {
+    "obj": "cenouras",
+    "pt": "pai, primeiro eu preciso descascar as cenouras",
+    "keys": [
+     "peel the carrots",
+     "carrots"
+    ],
+    "chunk": "need to peel the carrots",
+    "decoys": [
+     "need peel the carrots",
+     "needs to peel the carrots"
+    ],
+    "tipo": "assunto",
+    "ouvir": "peel the carrots"
+   },
+   {
+    "obj": "xicaras",
+    "pt": "depois eu quero secar as xícaras",
+    "keys": [
+     "dry the cups",
+     "cups"
+    ],
+    "chunk": "want to dry the cups",
+    "decoys": [
+     "want dry the cups",
+     "wants to dry the cups"
+    ],
+    "tipo": "assunto",
+    "ouvir": "dry the cups"
+   },
+   {
+    "obj": "bolo",
+    "pt": "depois disso, eu quero um pedaço de bolo, combinado?",
+    "keys": [
+     "piece of cake",
+     "cake"
+    ],
+    "chunk": "want a piece of cake",
+    "decoys": [
+     "want to a piece of cake",
+     "wants a piece of cake"
+    ],
+    "tipo": "assunto",
+    "ouvir": "a piece of cake"
+   }
+  ],
+  "extra": [
+   "eggs",
+   "apples",
+   "cat"
+  ],
+  "escritor": "claude-opus-5-5",
+  "leitores": [
+   "gpt-5.6-sol",
+   "claude-opus-5-5"
+  ],
+  "tentativas": 1,
+  "criado": "2026-12-12",
+  "aprovado": true
+ },
+ {
+  "id": "cozinha-u5-16",
+  "lugar": "cozinha",
+  "unit": "u5",
+  "level": 1,
+  "tipo": "conversa",
+  "para": "Grandma",
+  "motivo": "Grandma asks if the child is hungry",
+  "to": "Grandma",
+  "ask": "Are you hungry, sweetie?",
+  "voz": "A vovó mandou uma pergunta. Responda para ela.",
+  "brief": "Responda à vovó: sim! Eu quero sopa quente. Precisamos do pão também. E uma fatia de queijo, por favor!",
+  "say": [
+   "Yes! I want some hot soup.",
+   "We need the bread too.",
+   "And a slice of cheese, please!"
+  ],
+  "ideas": [
+   {
+    "obj": "sopa",
+    "pt": "sim! eu quero sopa quente",
+    "keys": [
+     "soup"
+    ],
+    "chunk": "want some hot soup",
+    "decoys": [
+     "want to some hot soup",
+     "wants some hot soup"
+    ],
+    "tipo": "assunto",
+    "ouvir": "some hot soup"
+   },
+   {
+    "obj": "pao",
+    "pt": "precisamos do pão também",
+    "keys": [
+     "bread"
+    ],
+    "chunk": "need the bread",
+    "decoys": [
+     "need to the bread",
+     "needs the bread"
+    ],
+    "tipo": "assunto",
+    "ouvir": "the bread"
+   },
+   {
+    "obj": "queijo",
+    "pt": "e uma fatia de queijo, por favor!",
+    "keys": [
+     "cheese"
+    ],
+    "chunk": "a slice of cheese",
+    "decoys": [
+     "an slice of cheese",
+     "a slices of cheese"
+    ],
+    "tipo": "livre",
+    "ouvir": "slice of cheese"
+   }
+  ],
+  "extra": [
+   "honey",
+   "milk",
+   "eggs"
+  ],
+  "escritor": "claude-opus-5-5",
+  "leitores": [
+   "gpt-5.6-sol",
+   "claude-opus-5-5"
+  ],
+  "tentativas": 1,
+  "criado": "2026-12-12",
+  "aprovado": true
+ },
+ {
+  "id": "cozinha-u5-17",
+  "lugar": "cozinha",
+  "unit": "u5",
+  "level": 2,
+  "tipo": "bilhete",
+  "para": "Grandma",
+  "motivo": "plan a snack for when she comes to visit",
+  "to": "Grandma",
+  "ask": "",
+  "voz": "A vovó vem visitar você. Escreva um bilhete para ela.",
+  "brief": "Escreva para a vovó: quando você vier, precisamos cortar quatro maçãs. Depois eu quero colocar mel nelas. E precisamos do queijo amarelo redondo.",
+  "say": [
+   "When you come, we need to cut four apples.",
+   "Then I want to put honey on them.",
+   "And we need the round yellow cheese."
+  ],
+  "ideas": [
+   {
+    "obj": "macas",
+    "pt": "quando você vier, precisamos cortar quatro maçãs",
+    "keys": [
+     "four apples",
+     "4 apples"
+    ],
+    "chunk": "need to cut four apples",
+    "decoys": [
+     "need cut four apples",
+     "needs to cut four apples"
+    ],
+    "tipo": "assunto",
+    "ouvir": "cut four apples"
+   },
+   {
+    "obj": "mel",
+    "pt": "depois eu quero colocar mel nelas",
+    "keys": [
+     "honey"
+    ],
+    "chunk": "want to put honey",
+    "decoys": [
+     "want put honey",
+     "wants to put honey"
+    ],
+    "tipo": "assunto",
+    "ouvir": "put honey"
+   },
+   {
+    "obj": "queijo",
+    "pt": "e precisamos do queijo amarelo redondo",
+    "keys": [
+     "cheese"
+    ],
+    "chunk": "need the round yellow cheese",
+    "decoys": [
+     "need to the round yellow cheese",
+     "needs the round yellow cheese"
+    ],
+    "tipo": "assunto",
+    "ouvir": "the round yellow cheese"
+   }
+  ],
+  "extra": [
+   "eggs",
+   "cake",
+   "cat"
+  ],
+  "escritor": "claude-opus-5-5",
+  "leitores": [
+   "gpt-5.6-sol",
+   "claude-opus-5-5"
+  ],
+  "tentativas": 3,
+  "criado": "2026-12-12",
+  "aprovado": true
+ },
+ {
+  "id": "cozinha-u5-18",
+  "lugar": "cozinha",
+  "unit": "u5",
+  "level": 2,
+  "tipo": "conversa",
+  "para": "Dad",
+  "motivo": "Dad asks what you want for lunch",
+  "to": "Dad",
+  "ask": "What do you want for lunch today?",
+  "voz": "O papai mandou uma pergunta. Responda para ele.",
+  "brief": "Responda ao papai: quero comer três ovos, por favor! Depois precisamos esquentar o pão. E também quero provar o mel.",
+  "say": [
+   "I want to eat three eggs, please!",
+   "Then we need to warm the bread.",
+   "Also, I want to try the honey."
+  ],
+  "ideas": [
+   {
+    "obj": "ovos",
+    "pt": "quero comer três ovos, por favor!",
+    "keys": [
+     "three eggs",
+     "3 eggs"
+    ],
+    "chunk": "want to eat three eggs",
+    "decoys": [
+     "want eat three eggs",
+     "wants to eat three eggs"
+    ],
+    "tipo": "assunto",
+    "ouvir": "eat three eggs"
+   },
+   {
+    "obj": "pao",
+    "pt": "depois precisamos esquentar o pão",
+    "keys": [
+     "warm bread"
+    ],
+    "chunk": "need to warm the bread",
+    "decoys": [
+     "need warm the bread",
+     "needs to warm the bread"
+    ],
+    "tipo": "assunto",
+    "ouvir": "warm the bread"
+   },
+   {
+    "obj": "mel",
+    "pt": "e também quero provar o mel",
+    "keys": [
+     "try honey",
+     "honey"
+    ],
+    "chunk": "want to try the honey",
+    "decoys": [
+     "want try the honey",
+     "wants to try the honey"
+    ],
+    "tipo": "assunto",
+    "ouvir": "try the honey"
+   }
+  ],
+  "extra": [
+   "cups",
+   "clock",
+   "carrots"
+  ],
+  "escritor": "claude-opus-5-5",
+  "leitores": [
+   "gpt-5.6-sol",
+   "claude-opus-5-5"
+  ],
+  "tentativas": 1,
+  "criado": "2026-12-12",
+  "aprovado": true
+ },
+ {
+  "id": "cozinha-u5-20",
+  "lugar": "cozinha",
+  "unit": "u5",
+  "level": 1,
+  "tipo": "bilhete",
+  "para": "Mom",
+  "motivo": "ask for breakfast",
+  "to": "Mom",
+  "ask": "",
+  "voz": "É hora do café da manhã. Escreva um bilhete para a mamãe.",
+  "brief": "Peça para a mamãe: mamãe, eu quero tomar leite. Mas antes preciso de uma xícara. E um pedaço de queijo, por favor!",
+  "say": [
+   "Mom, I want to drink some milk.",
+   "But first, I need a cup.",
+   "And a piece of cheese, please!"
+  ],
+  "ideas": [
+   {
+    "obj": "leite",
+    "pt": "mamãe, eu quero tomar leite",
+    "keys": [
+     "drink milk",
+     "milk"
+    ],
+    "chunk": "want to drink some milk",
+    "decoys": [
+     "want drink some milk",
+     "wants to drink some milk"
+    ],
+    "tipo": "assunto",
+    "ouvir": "drink some milk"
+   },
+   {
+    "obj": "xicaras",
+    "pt": "mas antes preciso de uma xícara",
+    "keys": [
+     "need cup",
+     "cup"
+    ],
+    "chunk": "need a cup",
+    "decoys": [
+     "need to a cup",
+     "needs a cup"
+    ],
+    "tipo": "assunto",
+    "ouvir": "a cup"
+   },
+   {
+    "obj": "queijo",
+    "pt": "e um pedaço de queijo, por favor!",
+    "keys": [
+     "cheese"
+    ],
+    "chunk": "a piece of cheese",
+    "decoys": [
+     "an piece of cheese",
+     "a pieces of cheese"
+    ],
+    "tipo": "livre",
+    "ouvir": "piece of cheese"
+   }
+  ],
+  "extra": [
+   "apples",
+   "cake",
+   "cat"
+  ],
+  "escritor": "claude-opus-5-5",
+  "leitores": [
+   "gpt-5.6-sol",
+   "claude-opus-5-5"
+  ],
+  "tentativas": 2,
+  "criado": "2026-12-12",
+  "aprovado": true
+ },
+ {
+  "id": "cozinha-u5-22",
+  "lugar": "cozinha",
+  "unit": "u5",
+  "level": 2,
+  "tipo": "bilhete",
+  "para": "a friend",
+  "motivo": "invite a friend over for a snack after school",
+  "to": "Friend",
+  "ask": "",
+  "voz": "Você quer chamar um amigo para lanchar depois da aula. Escreva um bilhete para ele.",
+  "brief": "Convide seu amigo: depois da aula, você precisa conhecer meu gato! Eu quero dividir quatro maçãs com você. E também precisamos provar a sopa!",
+  "say": [
+   "After school, you need to meet my cat!",
+   "I want to share four apples with you.",
+   "Also, we need to try the soup!"
+  ],
+  "ideas": [
+   {
+    "obj": "gato",
+    "pt": "depois da aula, você precisa conhecer meu gato!",
+    "keys": [
+     "cat"
+    ],
+    "chunk": "need to meet my cat",
+    "decoys": [
+     "need meet my cat",
+     "needs to meet my cat"
+    ],
+    "tipo": "assunto",
+    "ouvir": "meet my cat"
+   },
+   {
+    "obj": "macas",
+    "pt": "eu quero dividir quatro maçãs com você",
+    "keys": [
+     "four apples",
+     "4 apples"
+    ],
+    "chunk": "want to share four apples",
+    "decoys": [
+     "want share four apples",
+     "wants to share four apples"
+    ],
+    "tipo": "assunto",
+    "ouvir": "share four apples"
+   },
+   {
+    "obj": "sopa",
+    "pt": "e também precisamos provar a sopa!",
+    "keys": [
+     "soup"
+    ],
+    "chunk": "need to try the soup",
+    "decoys": [
+     "need try the soup",
+     "needs to try the soup"
+    ],
+    "tipo": "assunto",
+    "ouvir": "try the soup"
+   }
+  ],
+  "extra": [
+   "honey",
+   "cheese",
+   "milk"
+  ],
+  "escritor": "claude-opus-5-5",
+  "leitores": [
+   "gpt-5.6-sol",
+   "claude-opus-5-5"
+  ],
+  "tentativas": 2,
+  "criado": "2026-12-12",
+  "aprovado": true
+ },
+ {
+  "id": "cozinha-u5-23",
+  "lugar": "cozinha",
+  "unit": "u5",
+  "level": 1,
+  "tipo": "bilhete",
+  "para": "Mom",
+  "motivo": "ask for breakfast",
+  "to": "Mom",
+  "ask": "",
+  "voz": "É de manhã e você está com fome. Escreva um bilhete para a mamãe.",
+  "brief": "Peça para a mamãe: mãe, eu quero cozinhar três ovos! Também precisamos de leite. E uma cenoura para mim, por favor!",
+  "say": [
+   "Mom, I want to boil three eggs!",
+   "We need some milk too.",
+   "And a carrot for me, please!"
+  ],
+  "ideas": [
+   {
+    "obj": "ovos",
+    "pt": "mãe, eu quero cozinhar três ovos!",
+    "keys": [
+     "three eggs",
+     "3 eggs"
+    ],
+    "chunk": "want to boil three eggs",
+    "decoys": [
+     "want boil three eggs",
+     "wants to boil three eggs"
+    ],
+    "tipo": "assunto",
+    "ouvir": "boil three eggs"
+   },
+   {
+    "obj": "leite",
+    "pt": "também precisamos de leite",
+    "keys": [
+     "milk"
+    ],
+    "chunk": "need some milk",
+    "decoys": [
+     "need to some milk",
+     "needs some milk"
+    ],
+    "tipo": "assunto",
+    "ouvir": "some milk"
+   },
+   {
+    "obj": "cenouras",
+    "pt": "e uma cenoura para mim, por favor!",
+    "keys": [
+     "carrot"
+    ],
+    "chunk": "a carrot",
+    "decoys": [
+     "an carrot",
+     "a carrots"
+    ],
+    "tipo": "livre",
+    "ouvir": "carrot"
+   }
+  ],
+  "extra": [
+   "apples",
+   "cake",
+   "cat"
+  ],
+  "escritor": "claude-opus-5-5",
+  "leitores": [
+   "gpt-5.6-sol",
+   "claude-sonnet-5-5"
+  ],
+  "tentativas": 4,
+  "criado": "2026-12-12",
+  "aprovado": true
+ }
+]

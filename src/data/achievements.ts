@@ -106,6 +106,7 @@ export const GAME_ACHIEVEMENTS: GameAchievement[] = [
   ...trio('sem_erro', 'mina', 'Sem erro', 'Contratos perfeitos', 'book', 'contractsPerfect', [5, 25, 100]),
   ...trio('palavras', 'mina', 'Palavras', 'Palavras dominadas', 'book', 'wordsMastered', [50, 200, 500]),
   a('carta_20', 'mina', 'bronze', 'Carta', '20 contratos de carta.', 'book', 'contractsLetter', 20),
+  a('sabio_20', 'mina', 'bronze', 'Sábio', '20 dilemas pesados na balança.', 'book', 'contractsDilema', 20),
   a('recado_20', 'mina', 'bronze', 'Recado', '20 contratos de recado.', 'book', 'contractsNote', 20),
   a('ferraria_20', 'mina', 'bronze', 'Ferraria', '20 contratos de ferraria.', 'book', 'contractsForge', 20),
   a('comerciante_20', 'mina', 'bronze', 'Comerciante', '20 contratos de comerciante.', 'book', 'contractsMerchant', 20),

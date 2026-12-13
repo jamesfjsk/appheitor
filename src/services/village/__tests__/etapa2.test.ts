@@ -224,6 +224,9 @@ test('teto de gold do jogo conta juros pelo metadata', () => {
   expect(room.week).toBe(0);
   expect(room.room).toBe(0);
   expect(capGold(10, 5)).toEqual({ paid: 5, capped: true });
+  // Baú do Dia: os 4 das antigas vagas da Mina ficam fora do teto (11/12/2026)
+  const bau = [tx({ amount: 12, type: 'earned', source: 'chest', metadata: { capFree: 4 } })];
+  expect(gameGoldRoom(bau, bau, { gameGoldDailyCap: 18, gameGoldWeeklyCap: 50 }).day).toBe(10);
 });
 
 test('linha do dia ordena missão, compromisso sem hora no fim e fechar o dia', () => {

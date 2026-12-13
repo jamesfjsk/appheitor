@@ -78,6 +78,7 @@ export const PROMPT_MAX_TOKENS: Record<ContractType | 'judge' | 'explain', numbe
   letter: 1500,
   note: 700,
   forge: 1800,
+  dilema: 220,
   judge: 700,
   explain: 280,
 };
@@ -481,6 +482,8 @@ export function buildPrompt(type: ContractType, input: AnyPromptInput): BuiltPro
       return notePrompt(input as NotePromptInput);
     case 'forge':
       return forgePrompt(input as ForgePromptInput);
+    case 'dilema':
+      throw new Error('O Dilema sai do banco fixo: não tem prompt de geração.');
   }
 }
 

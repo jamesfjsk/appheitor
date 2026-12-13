@@ -10,48 +10,68 @@ import type { BaseDoc, Contract, DailyPlan } from '../../../../types/english';
 import { CONTRACT_ICONS, CONTRACT_LABELS, MATERIAL_ICONS, MATERIAL_LABELS } from '../../../../config/englishBase';
 import { medalsOf } from '../../../../services/english/review';
 import ForgeRoom from './ForgeRoom';
-import { REWARDED_OTHER_SLOTS } from '../../../../config/englishRewards';
-import { challengeIdOf, sharedSlotsLeft } from '../../../../services/english/rewardSlots';
+import { challengeIdOf } from '../../../../services/english/rewardSlots';
+import { GOLD_BY_MATERIAL } from '../../../../config/englishRewards';
 import { visibleCracks } from '../../../../config/village';
 import { useVillage } from '../../../../contexts/VillageContext';
-import { ESTRELA, FEITO, GOLD } from '../../../../config/arte';
+import { CADEADO, ESTRELA, FEITO, GOLD } from '../../../../config/arte';
 
 const HUD = '/assets/ui/hud';
 
+/** Um jogo da Mina (Túnel, Vagoneta) no mesmo quadro dos contratos. */
+export interface GameCard {
+  id: string;
+  label: string;
+  title: string;
+  art: string;
+  loot: string[];
+  /** Jogou hoje. */
+  done: boolean;
+  /** Ainda pode jogar hoje. */
+  canPlay: boolean;
+  /** Falta o Recado: o cadeado leva até ele. */
+  locked: boolean;
+  onOpen: () => void;
+}
+
 interface Props {
   plan: DailyPlan;
+  games?: GameCard[];
   base: BaseDoc;
   onOpen: (contractId: string) => void;
   onRedo: (contractId: string) => Promise<void>;
   onGoVillage?: () => void;
-  /** à esquerda da linha de fichas (troca para a Vagoneta, por ícone) */
-  topLeft?: React.ReactNode;
 }
 
 const canRedo = (c: Contract): boolean =>
   c.status === 'done' && c.result !== null && c.result.materialEarned === 0 && !c.retryUsed && (c.type === 'merchant' || c.type === 'letter');
 
-const ContractBoard: React.FC<Props> = ({ plan, base, onOpen, onRedo, onGoVillage, topLeft }) => {
+const ContractBoard: React.FC<Props> = ({ plan, base, games = [], onOpen, onRedo, onGoVillage }) => {
   const [redoing, setRedoing] = useState<string | null>(null);
   /** Ferraria já feita: o papel dela abre a forja, só para ver as medalhas. */
   const [forge, setForge] = useState<Contract | null>(null);
   const { village } = useVillage();
 
   const challengeId = challengeIdOf(plan);
-  const slotsLeft = sharedSlotsLeft(plan);
   const isDone = (c: Contract | undefined): boolean => Boolean(c && (c.status === 'done' || c.result));
   const doneCount = plan.order.filter((id) => isDone(plan.contracts[id])).length;
   const furnaceBonus = doneCount === 0 && base.buildings.fornalha >= 1 && !visibleCracks(village.cracks).includes('fornalha');
-  // abertos primeiro, feitos no fim do quadro
-  const ids = [...plan.order.filter((id) => !isDone(plan.contracts[id])), ...plan.order.filter((id) => isDone(plan.contracts[id]))];
+  // contratos e jogos no mesmo quadro: abertos primeiro, feitos no fim
+  const cards: Array<{ id: string; done: boolean; game?: GameCard }> = [
+    ...plan.order.map((id) => ({ id, done: isDone(plan.contracts[id]) })),
+    ...games.map((g) => ({ id: g.id, done: g.done, game: g })),
+  ];
+  const shown = [...cards.filter((c) => !c.done), ...cards.filter((c) => c.done)];
+  const allDone = plan.order.length > 0 && cards.every((c) => c.done);
+  const shownDone = cards.filter((c) => c.done).length;
 
-  /** Premiado: Recado e Desafio sempre; os outros enquanto houver vaga e não for refazimento */
+  /** Premiado: todo contrato que não é refazimento (sem vagas desde 11/12/2026) */
   const willReward = (c: Contract): boolean => {
     if (c.type === 'note') return true;
     if (c.status === 'done') return Boolean(c.result?.rewarded);
-    if (c.id === challengeId) return !c.retryUsed;
-    return slotsLeft > 0 && !c.retryUsed;
+    return !c.retryUsed;
   };
+  const paysGold = (c: Contract): boolean => GOLD_BY_MATERIAL[c.type][3] > 0;
 
   const redo = async (id: string) => {
     setRedoing(id);
@@ -61,6 +81,33 @@ const ContractBoard: React.FC<Props> = ({ plan, base, onOpen, onRedo, onGoVillag
       setRedoing(null);
     }
   };
+
+  const renderGame = (g: GameCard, i: number) => (
+    <div
+      key={g.id}
+      className={`hk-note ${g.done ? 'is-done' : ''}`}
+      style={{ ['--tilt' as string]: `${[-1.6, 1.2, -0.8, 1.5, -1.1, 0.9][i % 6]}deg` }}
+      data-testid={`game-card-${g.id}`}
+      data-status={g.done ? 'done' : 'open'}
+      title={g.locked ? `${g.label}: primeiro o Recado` : g.label}
+    >
+      <span className="hk-nail" aria-hidden />
+      <p className="hk-note-kind">{g.label}</p>
+      <img src={g.art} alt="" className="hk-note-art is-npc" draggable={false} />
+      <p className="hk-note-title">{g.title}</p>
+      {!g.done && <div className="hk-note-loot">{g.loot.map((src) => <img key={src} src={src} alt="" />)}</div>}
+      {g.done && <img src={FEITO} alt="Feito" className="hk-note-stamp" />}
+      {g.locked ? (
+        <button onClick={g.onOpen} className="mc-btn mc-btn-wood hk-note-go" data-testid={`open-game-${g.id}`} aria-label={`${g.label}: primeiro o Recado`}>
+          <img src={CADEADO} alt="" className="hk-note-lock" />
+        </button>
+      ) : g.canPlay && (
+        <button onClick={g.onOpen} className={`mc-btn ${g.done ? 'mc-btn-wood' : 'mc-btn-green'} hk-note-go`} data-testid={`open-game-${g.id}`} aria-label={`Jogar ${g.label}`}>
+          <span className="hk-play" aria-hidden />
+        </button>
+      )}
+    </div>
+  );
 
   const renderCard = (id: string, i: number) => {
     const c = plan.contracts[id];
@@ -81,14 +128,14 @@ const ContractBoard: React.FC<Props> = ({ plan, base, onOpen, onRedo, onGoVillag
       c.title,
       `Tema: ${c.theme}`,
       isNote ? 'Obrigatório' : null,
-      isChallenge ? 'Desafio: sempre dá XP e gold' : null,
-      !done ? (rewarded ? `Dá ${MATERIAL_LABELS[c.material].toLowerCase()}, XP e gold` : `Só ${MATERIAL_LABELS[c.material].toLowerCase()} (as vagas de XP e gold acabaram)`) : null,
+      isChallenge ? 'Desafio do dia' : null,
+      !done ? (rewarded ? `Dá ${MATERIAL_LABELS[c.material].toLowerCase()}, XP${paysGold(c) ? ' e gold' : ''}` : `Refazer: ${MATERIAL_LABELS[c.material].toLowerCase()} e o XP mínimo`) : null,
     ].filter(Boolean).join(' · ');
     return (
       <div
         key={id}
         className={`hk-note ${done ? 'is-done' : ''} ${isNote && !done ? 'is-need' : ''}`}
-        style={{ ['--tilt' as string]: `${[-1.6, 1.2, -0.8, 1.5, -1.1][i % 5]}deg` }}
+        style={{ ['--tilt' as string]: `${[-1.6, 1.2, -0.8, 1.5, -1.1, 0.9][i % 6]}deg` }}
         data-testid={`contract-card-${c.type}`}
         data-status={done ? 'done' : 'open'}
         title={tip}
@@ -97,13 +144,13 @@ const ContractBoard: React.FC<Props> = ({ plan, base, onOpen, onRedo, onGoVillag
         {isNote && !done && <img src={`${HUD}/seal-must.png`} alt="Obrigatório" className="hk-note-seal" />}
         {isChallenge && <img src={`${HUD}/seal-challenge.png`} alt="Desafio" className="hk-note-ribbon" data-testid="challenge-badge" />}
         <p className="hk-note-kind">{CONTRACT_LABELS[c.type]}</p>
-        <img src={CONTRACT_ICONS[c.type]} alt="" className={`hk-note-art ${c.type === 'merchant' || c.type === 'forge' ? 'is-npc' : ''}`} draggable={false} />
+        <img src={CONTRACT_ICONS[c.type]} alt="" className={`hk-note-art ${c.type === 'merchant' || c.type === 'forge' || c.type === 'dilema' ? 'is-npc' : ''}`} draggable={false} />
         <p className="hk-note-title">{c.title}</p>
 
         {!done && (
-          <div className="hk-note-loot" aria-label={rewarded ? 'material, XP e gold' : 'só material'}>
+          <div className="hk-note-loot" aria-label={rewarded ? (paysGold(c) ? 'material, XP e gold' : 'material e XP') : 'só material'}>
             <img src={MATERIAL_ICONS[c.material]} alt={MATERIAL_LABELS[c.material]} />
-            {rewarded && <img src={GOLD} alt="gold" />}
+            {rewarded && paysGold(c) && <img src={GOLD} alt="gold" />}
             {rewarded && <img src={ESTRELA} alt="XP" />}
           </div>
         )}
@@ -134,23 +181,14 @@ const ContractBoard: React.FC<Props> = ({ plan, base, onOpen, onRedo, onGoVillag
     );
   };
 
-  const slotsTip = `Vagas de XP e gold hoje: Recado${challengeId ? ' e Desafio sempre' : ''} + ${slotsLeft} de ${REWARDED_OTHER_SLOTS}`;
-
   return (
     <div data-testid="contract-board" className="hk-boardwrap">
       <div className="hk-board-top">
-        {topLeft}
-        <div className="hk-tokens" title={`${doneCount} de ${plan.order.length} feitos hoje`} aria-label={`${doneCount} de ${plan.order.length} feitos hoje`}>
-          {plan.order.map((id, i) => (
-            <span key={id} className={`hk-token ${i < doneCount ? 'is-lit' : ''}`}>
-              {i < doneCount && <img src={FEITO} alt="" />}
-            </span>
-          ))}
-        </div>
-        <div className="hk-tokens is-coins" title={slotsTip} aria-label={slotsTip}>
-          {Array.from({ length: REWARDED_OTHER_SLOTS }, (_, i) => (
-            <span key={i} className={`hk-token ${i < slotsLeft ? 'is-lit' : ''}`}>
-              <img src={GOLD} alt="" className={i < slotsLeft ? '' : 'is-spent'} />
+        {/* uma ficha por cartão: acende quando ele fica feito */}
+        <div className="hk-tokens" title={`${shownDone} de ${cards.length} feitos hoje`} aria-label={`${shownDone} de ${cards.length} feitos hoje`}>
+          {cards.map((c, i) => (
+            <span key={c.id} className={`hk-token ${i < shownDone ? 'is-lit' : ''}`}>
+              {i < shownDone && <img src={FEITO} alt="" />}
             </span>
           ))}
         </div>
@@ -163,13 +201,13 @@ const ContractBoard: React.FC<Props> = ({ plan, base, onOpen, onRedo, onGoVillag
       </div>
 
 
-      <div className="hk-board">
-        {ids.map(renderCard)}
+      <div className={`hk-board${cards.length >= 6 ? ' is-six' : ''}`}>
+        {shown.map((c, i) => (c.game ? renderGame(c.game, i) : renderCard(c.id, i)))}
       </div>
 
       {forge && <ForgeRoom medals={medalsOf(base, plan.date)} material={forge.material} onQuit={() => setForge(null)} />}
 
-      {doneCount >= plan.order.length && plan.order.length > 0 && (
+      {allDone && (
         <div className="hk-board-end">
           <img src={FEITO} alt="" />
           <p>Tudo feito! Os materiais estão na Vila.</p>

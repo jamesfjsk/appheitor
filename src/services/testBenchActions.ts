@@ -6,6 +6,9 @@ import { dailyQuizId } from './dailyQuizService';
 import { getLevelFromXP, getXPForLevel } from '../utils/levelSystem';
 import { MIX, UNIT_ORDER } from '../config/englishUnits';
 import { LEVEL_CAP } from '../config/rules';
+import { noteFromScene, noteScene } from '../config/recados';
+import { dilemaById } from '../data/dilemas';
+import { dilemaContentOf } from './english/dilema';
 import type { Material } from '../types/english';
 import { addDays } from '../utils/clock';
 import { isTestAccount } from './testBench';
@@ -53,6 +56,38 @@ export async function setTestForge(email: string | null | undefined, uid: string
     updatedAt: new Date().toISOString(),
   });
   await updateDoc(plan, { [`contracts.${id}.status`]: 'open', [`contracts.${id}.result`]: null });
+}
+
+/** Recado de teste: a cena pedida no Recado de hoje, aberto de novo, no degrau pedido (0 monta, 1 com palavras, 2 livre). */
+export async function setTestNote(email: string | null | undefined, uid: string, date: string, sceneId: string, rung: 0 | 1 | 2): Promise<void> {
+  assertTest(email);
+  await ensureBase(uid);
+  const scene = noteScene(sceneId);
+  const plan = doc(db, 'englishPlans', `${uid}_${date}`);
+  const contracts = ((await getDoc(plan)).data()?.contracts ?? {}) as Record<string, { type?: string }>;
+  const id = Object.keys(contracts).find((k) => contracts[k]?.type === 'note');
+  if (!id || !scene) throw new Error('Abra a Mina uma vez e volte aqui.');
+  await updateDoc(doc(db, 'englishBase', uid), { scaffoldStage: rung, updatedAt: new Date().toISOString() });
+  await updateDoc(plan, { [`contracts.${id}.content`]: noteFromScene(scene), [`contracts.${id}.status`]: 'open', [`contracts.${id}.result`]: null });
+}
+
+/** Dilema de teste: o pedido entra no lugar da Carta (ou do Dilema) de hoje, aberto de novo. */
+export async function setTestDilema(email: string | null | undefined, uid: string, date: string, dilemaId: string): Promise<void> {
+  assertTest(email);
+  const d = dilemaById(dilemaId);
+  const plan = doc(db, 'englishPlans', `${uid}_${date}`);
+  const contracts = ((await getDoc(plan)).data()?.contracts ?? {}) as Record<string, { type?: string }>;
+  const id = Object.keys(contracts).find((k) => contracts[k]?.type === 'dilema') ?? Object.keys(contracts).find((k) => contracts[k]?.type === 'letter');
+  if (!id || !d) throw new Error('Abra a Mina uma vez e volte aqui.');
+  await updateDoc(plan, {
+    [`contracts.${id}.type`]: 'dilema',
+    [`contracts.${id}.material`]: 'pedra',
+    [`contracts.${id}.title`]: d.titulo,
+    [`contracts.${id}.content`]: dilemaContentOf(d),
+    [`contracts.${id}.status`]: 'open',
+    [`contracts.${id}.result`]: null,
+    [`contracts.${id}.retryUsed`]: false,
+  });
 }
 
 /** Fecha a prova de hoje sem pagar gold. A Mina e o Mercado deixam de pedir a prova. */

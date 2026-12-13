@@ -4,7 +4,7 @@ export const VILLAGE_LINES = {
   sabio: [
     { id: 's1', text: 'Antes de minerar, o livro do dia.' },
     { id: 's2', text: 'As missões de casa pagam o ouro da vila.' },
-    { id: 's3', text: 'O Baú do Dia abre à noite, quando o trabalho acabou.' },
+    { id: 's3', text: 'O Baú do Dia tem três cadeados. Cada um quebra quando a parte dele fica pronta.' },
   ],
   comerciante: [
     { id: 'c1', text: 'Gold bem gasto vira coisa boa. Gold jogado some.' },

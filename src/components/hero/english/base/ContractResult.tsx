@@ -92,7 +92,6 @@ const ContractResult: React.FC<Props> = ({ contract, outcome, reward, buildable,
       ) : (
         <p className="text-sm mc-muted mt-3">
           +{reward.xp} XP
-          {count > 0 && !reward.rewarded && '. As vagas premiadas de hoje já foram usadas: este valeu só o material.'}
         </p>
       )}
 

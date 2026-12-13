@@ -1,11 +1,12 @@
 import { expect, run, test } from './harness';
-import { challengeIdOf, sharedSlotsLeft, slotFreeFor } from '../rewardSlots';
+import { challengeIdOf } from '../rewardSlots';
+import { rewardFor } from '../../../config/englishRewards';
 import type { ContractType } from '../../../types/english';
 
-const planOf = (types: ContractType[], rewardedIds: string[] = []) => {
+const planOf = (types: ContractType[]) => {
   const order = types.map((_, i) => `c${i}`);
   const contracts = Object.fromEntries(types.map((type, i) => [`c${i}`, { type }]));
-  return { order, contracts, rewardedIds };
+  return { order, contracts };
 };
 
 test('Desafio do dia: a primeira Ferraria; sem Ferraria, a primeira Carta; sem as duas, nenhum', () => {
@@ -14,21 +15,12 @@ test('Desafio do dia: a primeira Ferraria; sem Ferraria, a primeira Carta; sem a
   expect(challengeIdOf(planOf(['note', 'merchant', 'merchant']))).toBe(null);
 });
 
-test('guardar as vagas para o Comerciante não tira o prêmio do Desafio (revisão 08/12)', () => {
-  // Recado, dois Comerciantes e a Ferraria: os Comerciantes gastam as 2 vagas comuns.
-  const plan = planOf(['note', 'merchant', 'merchant', 'forge', 'letter'], ['c0', 'c1', 'c2']);
-  expect(sharedSlotsLeft(plan)).toBe(0);
-  expect(slotFreeFor(plan, 'c3')).toBe(true); // Desafio
-  expect(slotFreeFor(plan, 'c0')).toBe(true); // Recado
-  expect(slotFreeFor(plan, 'c4')).toBe(false); // Carta comum, sem vaga
-});
-
-test('o Desafio premiado não gasta vaga comum', () => {
-  const plan = planOf(['note', 'forge', 'merchant', 'letter'], ['c0', 'c1']);
-  expect(sharedSlotsLeft(plan)).toBe(2);
-  expect(slotFreeFor(plan, 'c2')).toBe(true);
-  const after = { ...plan, rewardedIds: ['c0', 'c1', 'c2', 'c3'] };
-  expect(sharedSlotsLeft(after)).toBe(0);
+test('Comerciante e Carta: material e XP, sem gold (pai, 11/12/2026)', () => {
+  expect(rewardFor('merchant', 3).gold).toBe(0);
+  expect(rewardFor('letter', 3).gold).toBe(0);
+  expect(rewardFor('merchant', 3).xp).toBe(16);
+  expect(rewardFor('forge', 3).gold).toBe(3);
+  expect(rewardFor('note', 3).gold).toBe(4);
 });
 
 void run();

@@ -17,6 +17,7 @@ export const STAT_SOURCES: Record<string, { where: string }> = {
   bookTalks: { where: 'bookService.finishBookTalk' },
   contractsLetter: { where: 'englishBaseService.completeContract' },
   contractsNote: { where: 'englishBaseService.completeContract' },
+  contractsDilema: { where: 'englishBaseService.completeContract' },
   contractsForge: { where: 'englishBaseService.completeContract' },
   contractsMerchant: { where: 'englishBaseService.completeContract' },
   contractsPerfect: { where: 'englishBaseService.completeContract' },

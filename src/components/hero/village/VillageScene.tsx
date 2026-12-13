@@ -1,8 +1,10 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import type { BuildingId } from '../../../types/english';
-import { buildingSprite, CHEST_DAILY, CHEST_DAILY_OPEN, crackedLabel, houseSprite, NPC_SHEET, LOT_SCENE_LABEL, NPC_LABEL, SCENE_PROPS, kidName, previewBuildingLevel, visibleCracks, type SceneProp } from '../../../config/village';
+import { buildingSprite, crackedLabel, houseSprite, NPC_SHEET, LOT_SCENE_LABEL, NPC_LABEL, SCENE_PROPS, kidName, previewBuildingLevel, visibleCracks, type SceneProp } from '../../../config/village';
 import type { NpcId, VillageDoc, VillageSceneEvent } from '../../../types/village';
-import type { ChestMapLook } from '../../../services/village/chest';
+import type { ChestLockId, ChestMapLook } from '../../../services/village/chest';
+import { BAU_CADEADOS, BAU_FECHADO, BAU_VAZIO, BAU_W } from '../../../config/bau';
+import { AMPULHETA } from '../../../config/arte';
 import { npcTarget, lookFacing, npcWalk, npcRoutine, heroClickPlan, heroGroundPlan, heroWalkAlong, heroShouldOpen, arrivePulse, inVillageWater, nearestWalkPoint, DEFAULT_WALK_GRAPH, HERO_ARRIVE_HOLD_MS, HERO_WALK_PX_PER_FRAME, type WalkGraph } from '../../../services/village/npcBehavior';
 import { buildingLevelSum, villageGrowthStage } from '../../../services/village/season';
 import { isNightHour } from '../../../utils/clock';
@@ -55,8 +57,10 @@ const BACKDROP = '/assets/village/scene/backdrop-day.png?v=arena13';
 /** O mesmo fundo sem a torre de madeira (scripts/build-backdrop-torre.cjs). */
 const BACKDROP_TORRE = '/assets/village/scene/backdrop-day-torre.png?v=1';
 const MOON = '/assets/english/ui/moon.webp';
-const ANCHORS_URL = '/assets/village/scene/anchors.json?v=npc3';
+const ANCHORS_URL = '/assets/village/scene/anchors.json?v=bau2';
 const SKY_H = 86;
+/** Quanto tempo a ampulheta do baú já aberto fica em cima dele. */
+const CHEST_PING_MS = 1800;
 
 function fenceSouthSrc(level: number): string {
   const n = level >= 3 ? 3 : level >= 2 ? 2 : 1;
@@ -146,8 +150,8 @@ const FALLBACK: SceneAnchors = {
       sprite: '/assets/village/items/chest_streak.png', minFullDays: 7, door: { x: 196, y: 440 },
     },
     chest: {
-      x: 512, y: 300, w: 72, h: 64, type: 'chest', label: 'Baú do Dia',
-      sprite: CHEST_DAILY, door: { x: 548, y: 380 },
+      x: 513, y: 278, w: 70, h: 74, type: 'chest', label: 'Baú do Dia',
+      sprite: BAU_FECHADO, door: { x: 548, y: 380 },
     },
   },
   wall: [
@@ -804,10 +808,14 @@ interface Props {
   date?: string;
   event?: VillageSceneEvent | null;
   chestLook?: ChestMapLook;
+  /** Cadeados do Baú do Dia: cheio e já visto quebrar some do baú; cheio e não visto treme. */
+  chestLocks?: Array<{ id: ChestLockId; full: boolean; seen: boolean }>;
   /** Carreira começada: o Laboratório ocupa o lote reserva, com o nível do título (1 a 4). 0 = lote vazio. */
   labLevel?: number;
   /** Objeto que chama em cima do Laboratório: contrato, envelope, pergunta do pai. */
   labCall?: string | null;
+  /** Toque no Baú do Dia já aberto (performance.now): o baú range e a ampulheta avisa que volta amanhã. */
+  chestPing?: number | null;
   /** Missões do dia, para a árvore de Natal. Nulo enquanto carrega. */
   missoes?: { done: number; due: number } | null;
   /** O achado de hoje ainda espera: a caixa dele fica na porta do Museu. */
@@ -815,9 +823,12 @@ interface Props {
 }
 
 const VillageScene: React.FC<Props> = ({
-  village, buildings, hour, gated, reducedMotion, speech, onClickSpot, onDismissSpeech, frozen = false, houseSmoke = false, buildFx = null, repairFx = null, className = '', date, event = null, chestLook = 'wait', labLevel = 0, labCall = null, missoes = null, findWaiting = false,
+  village, buildings, hour, gated, reducedMotion, speech, onClickSpot, onDismissSpeech, frozen = false, houseSmoke = false, buildFx = null, repairFx = null, className = '', date, event = null, chestLook = 'wait', chestLocks = [], labLevel = 0, labCall = null, chestPing = null, missoes = null, findWaiting = false,
 }) => {
   const natal = isNatal(date);
+  // os cadeados mudam sem refazer a cena: o quadro lê o valor mais novo
+  const chestLocksRef = useRef(chestLocks);
+  chestLocksRef.current = chestLocks;
   const arvore = useRef<ArvoreState | null>(null);
   const missoesDone = missoes?.done ?? -1;
   const missoesDue = missoes?.due ?? -1;
@@ -1193,12 +1204,14 @@ const VillageScene: React.FC<Props> = ({
         }
       }
 
+      // o balão do baú já aberto vai por cima de tudo (luzes, neve, nome do lugar), como a fala dos moradores
+      const chestPingDraw: Array<(c: CanvasRenderingContext2D) => void> = [];
       Object.entries(anchors.hotspots || {}).forEach(([id, box]) => {
         const kind = box.type || id;
         if (kind === 'chest_streak' && ((village.fullDays || 0) < (box.minFullDays ?? 7) || chestLook === 'ruin')) return;
         const daily = kind === 'chest' || id === 'chest';
         const chestSrc = daily
-          ? (chestLook === 'open' ? CHEST_DAILY_OPEN : CHEST_DAILY)
+          ? (chestLook === 'open' ? BAU_VAZIO : BAU_FECHADO)
           : box.sprite;
         const lab = id === 'reserva' && labLevel > 0;
         const label = daily ? 'Baú do Dia' : lab ? 'Laboratório' : (box.label || (id === 'mine' ? 'Mina' : id));
@@ -1264,17 +1277,35 @@ const VillageScene: React.FC<Props> = ({
           corpo: spotSprite ? (c) => c.drawImage(spotSprite, box.x, box.y + bob, box.w, box.h) : undefined,
           draw: (c) => {
             const pulse = pulseOf(id);
-            const ox = box.x + pulse.shakeX;
+            // baú já aberto tocado de novo: range, um tremido curto de 2 px para cada lado
+            const pingT = daily && chestPing != null ? now - chestPing : -1;
+            const range = pingT >= 0 && pingT < 360 && !reducedMotion ? [0, -2, 0, 2, 0, -1][Math.floor(pingT / 60)] ?? 0 : 0;
+            const ox = box.x + pulse.shakeX + range;
             const oy = box.y + bob;
             if (chestSrc) {
               const sprite = img(chestSrc, bump);
               if (sprite) {
-                const lockIt = daily && chestLook !== 'ready' && chestLook !== 'open';
+                // o baú novo já tem os 3 cadeados no desenho: cinza e cadeado extra só sem Armazém ou em ruína
+                const lockIt = daily && (chestLook === 'locked' || chestLook === 'ruin');
                 const drawn = lockIt
                   ? graySprite(sprite, Math.max(1, Math.round(box.w)), Math.max(1, Math.round(box.h)))
                   : sprite;
                 c.drawImage(drawn, ox, oy, box.w, box.h);
                 if (lockIt) paintGateLock(c, ox + box.w / 2, oy + Math.round(box.h * 0.12));
+                // os 3 cadeados (pai, 11/12/2026): somem depois que ela viu quebrar; cheio e não visto, treme chamando
+                if (daily && !lockIt && chestLook !== 'open') {
+                  const k = box.w / BAU_W;
+                  for (const cad of BAU_CADEADOS) {
+                    const st = chestLocksRef.current.find((l) => l.id === cad.id);
+                    if (st?.full && st.seen) continue;
+                    const lock = img(cad.inteiro, bump);
+                    if (!lock) continue;
+                    const calling = Boolean(st?.full) && !reducedMotion;
+                    const hop = calling ? [0, -1, 0, 1][Math.floor(elapsed / 110) % 4]! : 0;
+                    if (calling) paintGlow(c, ox + cad.x * k, oy + (cad.y + cad.h / 2) * k, 10, [255, 216, 61], 0.7);
+                    c.drawImage(lock, Math.round(ox + (cad.x - cad.w / 2) * k + hop), Math.round(oy + cad.y * k), cad.w * k, cad.h * k);
+                  }
+                }
               }
             } else if (kind === 'future') {
               paintEmptyLot(c, ox, box.y, box.w, box.h, night, '#7ecb4a');
@@ -1284,6 +1315,37 @@ const VillageScene: React.FC<Props> = ({
             }
           },
         });
+        const pingAge = daily && chestPing != null ? now - chestPing : -1;
+        const sand = pingAge >= 0 && pingAge < CHEST_PING_MS ? img(AMPULHETA, bump) : null;
+        if (sand) {
+          chestPingDraw.push((c) => {
+            // o balão de fala do jogo, saindo do baú: ampulheta e "amanhã". Sobe em 3 degraus e some
+            // no fim; com movimento reduzido só aparece e some
+            const rise = reducedMotion ? 1 : Math.min(1, Math.floor(pingAge / 60) / 3);
+            const fade = Math.min(1, (CHEST_PING_MS - pingAge) / 300);
+            const sh = 30;
+            const sw = Math.round((sh * sand.naturalWidth) / sand.naturalHeight);
+            c.save();
+            c.font = '15px Fredoka, system-ui, sans-serif';
+            const tw = Math.ceil(c.measureText('amanhã').width);
+            const bw = 10 + sw + 6 + tw + 12;
+            const bh = sh + 10;
+            const cx = Math.round(box.x + box.w / 2);
+            const bx = Math.round(cx - bw / 2);
+            const by = Math.round(box.y - bh - 12 + (1 - rise) * 12);
+            c.globalAlpha = fade;
+            paintPixelPanel(c, bx, by, bw, bh, 'paper');
+            paintPixelTail(c, cx, by + bh, 'bottom', '#f4ead8');
+            const sx = bx + 10;
+            const sy = by + 5;
+            c.drawImage(sand, sx, sy, sw, sh);
+            c.fillStyle = '#5c3a1c';
+            c.textAlign = 'left';
+            c.textBaseline = 'middle';
+            c.fillText('amanhã', sx + sw + 6, by + bh / 2 + 1);
+            c.restore();
+          });
+        }
       });
 
       const houseLot = anchors.house;
@@ -1896,6 +1958,8 @@ const VillageScene: React.FC<Props> = ({
         if (over.label && !talking) paintHoverLabel(ctx, over.label, mark.x, mark.y);
       }
 
+      chestPingDraw.forEach((d) => d(ctx));
+
       if (speech) {
         const npc = npcLive[speech.npc] || anchors.npcs[speech.npc];
         if (npc) {
@@ -1923,7 +1987,7 @@ const VillageScene: React.FC<Props> = ({
       document.removeEventListener('visibilitychange', onVis);
       io.disconnect();
     };
-  }, [village, buildings, hour, gated, reducedMotion, anchors, speech, tick, houseSmoke, buildFx, repairFx, event, date, chestLook, labLevel, labCall, frozen, natal, missoesDone, missoesDue, findWaiting, isSoundEnabled]);
+  }, [village, buildings, hour, gated, reducedMotion, anchors, speech, tick, houseSmoke, buildFx, repairFx, event, date, chestLook, chestPing, labLevel, labCall, frozen, natal, missoesDone, missoesDue, findWaiting, isSoundEnabled]);
 
   const sceneXY = (e: React.MouseEvent<HTMLCanvasElement>) => {
     const canvas = ref.current;

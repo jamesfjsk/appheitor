@@ -2,7 +2,6 @@ import { ACHADO_ON } from '../../config/achado';
 import type { BoardItem, HabitDef, LineDef, NoticeContext, Period } from '../../types/village';
 import { HABIT_BY_ID } from '../../config/village';
 import { claimKey } from './claims';
-import { chestNeedLeft } from './chest';
 import { periodFromHour, weekdayFromDate } from './schedule';
 
 const MAX_BOARD = 3;
@@ -44,11 +43,7 @@ export function noticesForNow(ctx: NoticeContext, date: string, hour: number): B
     return items.slice(0, MAX_BOARD);
   }
 
-  const missing = chestNeedLeft(ctx.due, ctx.done);
-  // depois de aberto, a conta do dia pode mudar (pai edita missões) e o recado ficaria mentindo
-  if (!ctx.chestOpened && ctx.due >= ctx.minDueForChest && missing > 0 && hour < ctx.chestOpenHour + 6) {
-    auto('chest', `${missing === 1 ? 'Falta 1 missão' : `Faltam ${missing} missões`} para o Baú do Dia`);
-  }
+  // o Baú do Dia não entra na placa: os três cadeados aparecem no mini-baú do canto (pai, 11/12/2026)
 
   const bdays = daysUntilBirthday(date, ctx.birthdayMmDd);
   if (bdays >= 0 && bdays <= 7) {

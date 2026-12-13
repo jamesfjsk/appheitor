@@ -32,6 +32,27 @@ export function setBenchFree(email: string | null | undefined, on: boolean): voi
   window.dispatchEvent(new Event(EVENT));
 }
 
+const BAU_KEY = 'mm-test-bau';
+
+/**
+ * Baú do Dia de mentira na conta de teste: quantos cadeados aparecem cheios (0 a 3), ou null.
+ * Só muda a tela; abrir nesse modo não grava nada.
+ */
+export function testBauLocks(email: string | null | undefined): number | null {
+  if (!isTestAccount(email) || typeof sessionStorage === 'undefined') return null;
+  const raw = sessionStorage.getItem(BAU_KEY);
+  if (raw === null || raw === '') return null;
+  const n = Number(raw);
+  return Number.isInteger(n) && n >= 0 && n <= 3 ? n : null;
+}
+
+export function setTestBauLocks(email: string | null | undefined, n: number | null): void {
+  if (!isTestAccount(email) || typeof sessionStorage === 'undefined') return;
+  if (n === null) sessionStorage.removeItem(BAU_KEY);
+  else sessionStorage.setItem(BAU_KEY, String(n));
+  window.dispatchEvent(new Event(EVENT));
+}
+
 export function subscribeBench(onChange: () => void): () => void {
   window.addEventListener(EVENT, onChange);
   return () => window.removeEventListener(EVENT, onChange);

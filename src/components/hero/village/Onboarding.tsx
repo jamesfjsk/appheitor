@@ -22,7 +22,7 @@ const SAGE_STEPS = [
   { title: 'A Casa', text: 'A Casa guarda as missões: manhã, tarde e noite. Cada missão feita paga ouro e material.', icon: HOUSE },
   ACHADO_ON ? { title: 'O Museu', text: 'Todo dia chega um achado no Museu. Sem ele, a Mina, o Mercado e a Ferraria ficam com cadeado.', icon: MUSEUM } : { title: 'A Biblioteca', text: 'A Biblioteca tem a prova do dia. Sem ela, a Mina, o Mercado e a Ferraria ficam com cadeado.', icon: LIB },
   { title: 'A Mina', text: 'A Mina é onde você trabalha em inglês e ganha material para as obras.', icon: MINE },
-  { title: 'O Baú do Dia', text: 'Às 18h, com tudo feito, o Baú do Dia abre. Antes de dormir, feche o dia na Casa.', icon: CHEST },
+  { title: 'O Baú do Dia', text: 'O Baú do Dia tem 3 cadeados: a Mina, os jogos e as missões. Quebre os três e ele abre. Antes de dormir, feche o dia na Casa.', icon: CHEST },
 ];
 
 const Onboarding: React.FC = () => {

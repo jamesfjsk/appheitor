@@ -8,7 +8,7 @@
 
 import type { NoteContent, NoteError, NoteErrorTag, NoteIdea, NoteInfo, NoteJudgement, NoteLesson } from '../types/english';
 import { NOTE_ERROR_TAGS, buildExplainPrompt, buildJudgePrompt } from './english/prompts';
-import { missingInfos, wordDistance } from './english/notePrecheck';
+import { ideasByPt, missingInfos, ptKey, wordDistance } from './english/notePrecheck';
 import { explainSayOk, isLazyNote, teachFromRecado } from './english/notePlay';
 import { errorLosesMeaning, noteScore } from './english/scoring';
 import { callOpenAI, isAIConfigured } from './aiQuiz';
@@ -67,11 +67,11 @@ function parseLessons(raw: unknown, infos: NoteInfo[], brief: string, written: s
       if (!isRecord(item)) continue;
       const pt = str(item.pt);
       const say = str(item.say);
-      if (pt && say) byPt.set(pt.toLowerCase(), say);
+      if (pt && say) byPt.set(ptKey(pt), say);
     }
   }
   return infos.map((info) => {
-    const say = byPt.get(info.pt.toLowerCase());
+    const say = byPt.get(ptKey(info.pt));
     if (say && !isLazyNote(say)) return { pt: info.pt, say };
     const missed = missingPt.some((m) => m.toLowerCase() === info.pt.toLowerCase());
     return {
@@ -83,6 +83,9 @@ function parseLessons(raw: unknown, infos: NoteInfo[], brief: string, written: s
   });
 }
 
+/** Minúsculas, sem pontuação; o apóstrofo fica (its e it's são palavras diferentes). */
+const loose = (s: string): string => s.toLowerCase().replace(/[‘’]/g, "'").replace(/[^a-z0-9'\s]+/g, ' ').split(/\s+/).filter(Boolean).join(' ');
+
 function parseErrors(raw: unknown): NoteError[] {
   if (!Array.isArray(raw)) return [];
   const out: NoteError[] = [];
@@ -91,6 +94,8 @@ function parseErrors(raw: unknown): NoteError[] {
     const wrong = str(item.wrong);
     const fix = str(item.fix);
     if (!wrong && !fix) continue;
+    // só vírgula, ponto ou maiúscula de diferença não é erro de inglês
+    if (wrong && fix && loose(wrong) === loose(fix)) continue;
     const tagRaw = str(item.tag);
     // Etiqueta fora do conjunto é deslize de formato da IA: "spelling" deixa a distância em letras decidir a gravidade
     const tag: NoteErrorTag = isTag(tagRaw) ? tagRaw : 'spelling';
@@ -101,18 +106,7 @@ function parseErrors(raw: unknown): NoteError[] {
   return out;
 }
 
-function parseIdeas(raw: unknown, infos: NoteInfo[]): NoteIdea[] {
-  if (!Array.isArray(raw)) return [];
-  const byPt = new Map<string, boolean>();
-  for (const item of raw) {
-    if (!isRecord(item)) continue;
-    const pt = str(item.pt);
-    if (!pt) continue;
-    byPt.set(pt.toLowerCase(), item.ok === true);
-  }
-  if (byPt.size === 0) return [];
-  return infos.map((info) => ({ pt: info.pt, ok: byPt.get(info.pt.toLowerCase()) === true }));
-}
+const parseIdeas = (raw: unknown, infos: NoteInfo[]): NoteIdea[] => ideasByPt(raw, infos);
 
 /** Nota só pela pré-checagem, quando a IA não responde. O missingInfos local só entra aqui. */
 function fallbackJudgement(input: JudgeInput, missing: NoteInfo[], reason: string): NoteJudgement {
@@ -176,7 +170,8 @@ export async function judgeNote(input: JudgeInput): Promise<NoteJudgement> {
   // A pré-checagem local não entra quando a IA responde. Sem ideias, vale só a lista que a IA mandou.
   const missing = ideas.length > 0 ? ideas.filter((idea) => !idea.ok).map((idea) => idea.pt) : strArray(r.missing);
   let corrected = str(r.corrected);
-  if (!corrected || wordDistance(text, corrected) > errors.length + 1) corrected = applyFixes(text, errors);
+  // listou erro mas devolveu o texto igual: a correção vem dos erros
+  if (!corrected || wordDistance(text, corrected) > errors.length + 1 || (errors.length > 0 && wordDistance(text, corrected) === 0)) corrected = applyFixes(text, errors);
   let note = str(r.note);
   if (!note || isLazyNote(note)) {
     const firstMiss = input.content.mustInclude.find((info) => missing.some((m) => m.toLowerCase() === info.pt.toLowerCase()));
