@@ -6,11 +6,13 @@
 import { TUNNEL_ENGLISH } from '../../data/tunnel/english';
 import { TUNNEL_PORTUGUES } from '../../data/tunnel/portugues';
 import { TUNNEL_WORLD } from '../../data/tunnel/mundo';
+import { TUNNEL_APROVADAS } from '../../data/tunnel/aprovadas';
 import type { TunnelDifficulty, TunnelQuestion, TunnelSeed, TunnelSubject } from '../../data/tunnel/types';
 import { TUNNEL_MOLDS, type Rng } from './tunnelMath';
 import { START, comfort, learn, type Levels, type LevelState } from '../answers/answers';
 
-export const TUNNEL_SEEDS: TunnelSeed[] = [...TUNNEL_ENGLISH, ...TUNNEL_PORTUGUES, ...TUNNEL_WORLD];
+// As da fábrica entram só depois que o pai aprova (src/data/tunnel/aprovadas.json); o estoque nem é importado.
+export const TUNNEL_SEEDS: TunnelSeed[] = [...TUNNEL_ENGLISH, ...TUNNEL_PORTUGUES, ...TUNNEL_WORLD, ...TUNNEL_APROVADAS];
 /** Inglês aparece em dobro: é onde ele mais precisa. */
 const BAG: TunnelSubject[] = ['matematica', 'ingles', 'logica', 'portugues', 'ingles', 'matematica', 'mundo'];
 /** Quantas perguntas depois a regra errada volta. */

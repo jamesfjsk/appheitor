@@ -63,7 +63,7 @@ export function vizFor(q: Pick<TunnelQuestion, 'viz' | 'rule' | 'prompt' | 'opti
       return { k: 'pairs', rows: [['sem o -ing', base], ['agora', right]], hit: 1, steps: [] };
     }
     case 'todo dia: he plays':
-      return { k: 'pairs', rows: [['I · you · we · they', wrong[0] && q.options.find((o) => o.trap?.startsWith('Com he'))?.text || wrong[0] || ''], ['he · she · it', right]], hit: 1, steps: [] };
+      return { k: 'pairs', rows: [['I · you · we · they', q.options.find((o) => o.trap?.startsWith('Com he'))?.text ?? ''], ['he · she · it', right]], hit: 1, steps: [] };
     case 'can + verbo puro': {
       const s = wrong.find((w) => w.endsWith('s')) ?? '';
       return { k: 'pairs', rows: [['he', s], ['he can', right]], hit: 1, steps: [] };
@@ -82,8 +82,9 @@ export function vizFor(q: Pick<TunnelQuestion, 'viz' | 'rule' | 'prompt' | 'opti
     }
     case 'comparar: bigger than': {
       const most = wrong.find((w) => w.endsWith('est') || w === 'best');
-      const more = wrong.find((w) => w.startsWith('more '))?.slice(5) ?? 'good';
-      return most ? { k: 'pillars', items: [{ label: more, v: 1 }, { label: right, v: 2, win: true }, { label: most, v: 3 }], steps: [] } : null;
+      // a palavra de base vem do "more X" errado; só "better" (que muda inteiro) usa "good". Sem base, sem desenho.
+      const more = wrong.find((w) => w.startsWith('more '))?.slice(5) ?? (right === 'better' ? 'good' : '');
+      return most && more ? { k: 'pillars', items: [{ label: more, v: 1 }, { label: right, v: 2, win: true }, { label: most, v: 3 }], steps: [] } : null;
     }
     case 'mas ou mais':
       return pairs([['= porém', 'mas'], ['+ quantidade', 'mais']], right);

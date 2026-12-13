@@ -1,0 +1,1946 @@
+[
+ {
+  "id": "ingles-001",
+  "subject": "ingles",
+  "rule": "idade em inglês",
+  "d": 3,
+  "prompt": "My dog Bolt ___ three years old.",
+  "right": "is",
+  "wrong": [
+   [
+    "has",
+    "Em português o cachorro \"tem\" três anos. Em inglês ele \"é\": he is three."
+   ],
+   [
+    "are",
+    "É um cachorro só, então não é are. É is: Bolt is three."
+   ]
+  ],
+  "why": "Idade em inglês usa o verbo to be, e é um cachorro só: is.",
+  "aprovadoEm": "2026-12-13"
+ },
+ {
+  "id": "ingles-002",
+  "subject": "ingles",
+  "rule": "idade em inglês",
+  "d": 4,
+  "prompt": "The twins in my class ___ eleven years old.",
+  "right": "are",
+  "wrong": [
+   [
+    "have",
+    "Idade em inglês não usa \"ter\". E os gêmeos são dois: are."
+   ],
+   [
+    "is",
+    "São dois gêmeos, mais de um: are."
+   ]
+  ],
+  "why": "Idade usa o verbo to be, e os gêmeos são dois: are.",
+  "aprovadoEm": "2026-12-13"
+ },
+ {
+  "id": "ingles-003",
+  "subject": "ingles",
+  "rule": "verbo to be: am, is, are",
+  "d": 1,
+  "prompt": "My cat ___ very small.",
+  "right": "is",
+  "wrong": [
+   [
+    "am",
+    "\"Am\" só serve para \"I\" (eu). Aqui é is."
+   ],
+   [
+    "are",
+    "\"Are\" é para \"you\" e para mais de um. Aqui é is."
+   ]
+  ],
+  "why": "Um só (he, she, it) usa \"is\".",
+  "aprovadoEm": "2026-12-13"
+ },
+ {
+  "id": "ingles-004",
+  "subject": "ingles",
+  "rule": "verbo to be: am, is, are",
+  "d": 2,
+  "prompt": "The diamonds ___ in the chest.",
+  "right": "are",
+  "wrong": [
+   [
+    "am",
+    "\"Am\" só serve para \"I\" (eu). O -s em \"diamonds\" mostra que são vários: are."
+   ],
+   [
+    "is",
+    "\"Is\" é para um só: he, she, it. O -s em \"diamonds\" mostra que são vários: are."
+   ]
+  ],
+  "why": "O -s em \"diamonds\" mostra que são vários: are.",
+  "aprovadoEm": "2026-12-13"
+ },
+ {
+  "id": "ingles-005",
+  "subject": "ingles",
+  "rule": "verbo to be: am, is, are",
+  "d": 1,
+  "prompt": "I ___ at school today.",
+  "right": "am",
+  "wrong": [
+   [
+    "is",
+    "\"Is\" é para um só: he, she, it. Aqui é am."
+   ],
+   [
+    "are",
+    "\"Are\" é para \"you\" e para mais de um. Aqui é am."
+   ]
+  ],
+  "why": "\"I\" só anda com \"am\": I am.",
+  "aprovadoEm": "2026-12-13"
+ },
+ {
+  "id": "ingles-006",
+  "subject": "ingles",
+  "rule": "verbo to be: am, is, are",
+  "d": 2,
+  "prompt": "Pedro and I ___ on the same team.",
+  "right": "are",
+  "wrong": [
+   [
+    "am",
+    "\"Am\" só serve para \"I\" sozinho. Pedro e eu juntos somos dois: are."
+   ],
+   [
+    "is",
+    "\"Is\" é para um só: he, she, it. Pedro e eu juntos somos dois: are."
+   ]
+  ],
+  "why": "Pedro e eu juntos somos dois: are.",
+  "aprovadoEm": "2026-12-13"
+ },
+ {
+  "id": "ingles-007",
+  "subject": "ingles",
+  "rule": "agora: is + -ing",
+  "d": 1,
+  "prompt": "The baby is ___ with a ball.",
+  "right": "playing",
+  "wrong": [
+   [
+    "play",
+    "Falta mostrar que é agora. Depois de \"is\" o verbo ganha -ing: playing."
+   ],
+   [
+    "plays",
+    "\"plays\" é do dia a dia e não anda com \"is\". O certo é is playing."
+   ]
+  ],
+  "why": "Está acontecendo agora: \"is\" + verbo com -ing = is playing.",
+  "aprovadoEm": "2026-12-13"
+ },
+ {
+  "id": "ingles-008",
+  "subject": "ingles",
+  "rule": "agora: is + -ing",
+  "d": 1,
+  "prompt": "Grandma is ___ a cake.",
+  "right": "making",
+  "wrong": [
+   [
+    "make",
+    "Falta mostrar que é agora. Depois de \"is\" o verbo ganha -ing: making."
+   ],
+   [
+    "makes",
+    "\"makes\" é do dia a dia e não anda com \"is\". O certo é is making."
+   ]
+  ],
+  "why": "Está acontecendo agora: \"is\" + verbo com -ing = is making.",
+  "aprovadoEm": "2026-12-13"
+ },
+ {
+  "id": "ingles-009",
+  "subject": "ingles",
+  "rule": "agora: is + -ing",
+  "d": 2,
+  "prompt": "The teacher is ___ on the board.",
+  "right": "writing",
+  "wrong": [
+   [
+    "write",
+    "Falta mostrar que é agora. Depois de \"is\" o verbo ganha -ing: writing."
+   ],
+   [
+    "writes",
+    "\"writes\" é do dia a dia e não anda com \"is\". O certo é is writing."
+   ]
+  ],
+  "why": "Está acontecendo agora: \"is\" + verbo com -ing = is writing.",
+  "aprovadoEm": "2026-12-13"
+ },
+ {
+  "id": "ingles-011",
+  "subject": "ingles",
+  "rule": "a ou an",
+  "d": 2,
+  "prompt": "We see ___ owl near the village.",
+  "right": "an",
+  "wrong": [
+   [
+    "a",
+    "A é para dog, bat, new. Owl começa com som de vogal."
+   ],
+   [
+    "uma",
+    "\"Uma\" é português. Em inglês, antes de owl, usamos an."
+   ]
+  ],
+  "why": "\"owl\" começa com som de vogal: an owl.",
+  "aprovadoEm": "2026-12-13"
+ },
+ {
+  "id": "ingles-012",
+  "subject": "ingles",
+  "rule": "a ou an",
+  "d": 3,
+  "prompt": "Soccer is ___ easy game for me.",
+  "right": "an",
+  "wrong": [
+   [
+    "a",
+    "A palavra logo depois é easy, não game. Easy começa com som de vogal."
+   ],
+   [
+    "um",
+    "\"Um\" é português. Em inglês, antes de easy, usamos an."
+   ]
+  ],
+  "why": "Quem vem logo depois é \"easy\", não \"game\": an easy game.",
+  "aprovadoEm": "2026-12-13"
+ },
+ {
+  "id": "ingles-013",
+  "subject": "ingles",
+  "rule": "a ou an",
+  "d": 4,
+  "prompt": "There is ___ unicorn on my backpack.",
+  "right": "a",
+  "wrong": [
+   [
+    "an",
+    "Unicorn começa com U, mas o som é \"iu\", som de consoante."
+   ],
+   [
+    "um",
+    "\"Um\" é português. Em inglês, antes de unicorn, usamos a."
+   ]
+  ],
+  "why": "O U de \"unicorn\" tem som de \"iu\", som de consoante: a unicorn.",
+  "aprovadoEm": "2026-12-13"
+ },
+ {
+  "id": "ingles-014",
+  "subject": "ingles",
+  "rule": "a ou an",
+  "d": 1,
+  "prompt": "There is ___ ant on my sandwich.",
+  "right": "an",
+  "wrong": [
+   [
+    "a",
+    "A é para dog, bat, new. Ant começa com som de vogal."
+   ],
+   [
+    "and",
+    "\"And\" quer dizer \"e\" e liga duas coisas. Aqui é an, sem o D."
+   ]
+  ],
+  "why": "\"ant\" começa com som de vogal: an ant.",
+  "aprovadoEm": "2026-12-13"
+ },
+ {
+  "id": "ingles-015",
+  "subject": "ingles",
+  "rule": "mais de um: plural",
+  "d": 1,
+  "prompt": "My friend has three ___ at home.",
+  "right": "dogs",
+  "wrong": [
+   [
+    "dog",
+    "\"dog\" é um só. Aqui são vários: dogs."
+   ],
+   [
+    "doges",
+    "\"doges\" não é plural em inglês. Mais de um? Coloque -s: dogs."
+   ]
+  ],
+  "why": "Mais de um? Coloque -s: dogs.",
+  "aprovadoEm": "2026-12-13"
+ },
+ {
+  "id": "ingles-017",
+  "subject": "ingles",
+  "rule": "mais de um: plural",
+  "d": 4,
+  "prompt": "The baby in the village has three ___.",
+  "right": "toys",
+  "wrong": [
+   [
+    "toy",
+    "\"toy\" é um só. Aqui são vários: toys."
+   ],
+   [
+    "toies",
+    "\"toies\" não é plural em inglês. Vogal + Y só ganha -s: toys."
+   ]
+  ],
+  "why": "Vogal + Y só ganha -s: toys.",
+  "aprovadoEm": "2026-12-13"
+ },
+ {
+  "id": "ingles-018",
+  "subject": "ingles",
+  "rule": "mais de um: plural",
+  "d": 2,
+  "prompt": "Mom and I wash all the ___ after dinner.",
+  "right": "dishes",
+  "wrong": [
+   [
+    "dish",
+    "\"dish\" é um só. Aqui são vários: dishes."
+   ],
+   [
+    "dishs",
+    "\"dishs\" não é plural em inglês. Palavra que termina em SH ganha -es: dishes."
+   ]
+  ],
+  "why": "Palavra que termina em SH ganha -es: dishes.",
+  "aprovadoEm": "2026-12-13"
+ },
+ {
+  "id": "ingles-019",
+  "subject": "ingles",
+  "rule": "onde está: in, on, under",
+  "d": 1,
+  "prompt": "The apple is ___ the basket.",
+  "right": "in",
+  "wrong": [
+   [
+    "on",
+    "\"on\" é em cima, encostado. O certo aqui é \"in\": dentro."
+   ],
+   [
+    "under",
+    "\"under\" é embaixo. O certo aqui é \"in\": dentro."
+   ]
+  ],
+  "why": "\"in\" é dentro.",
+  "hint": "A maçã está dentro da cesta.",
+  "aprovadoEm": "2026-12-13"
+ },
+ {
+  "id": "ingles-020",
+  "subject": "ingles",
+  "rule": "onde está: in, on, under",
+  "d": 1,
+  "prompt": "The shoes are ___ the bed.",
+  "right": "under",
+  "wrong": [
+   [
+    "on",
+    "\"on\" é em cima, encostado. O certo aqui é \"under\": embaixo."
+   ],
+   [
+    "in",
+    "\"in\" é dentro. O certo aqui é \"under\": embaixo."
+   ]
+  ],
+  "why": "\"under\" é embaixo.",
+  "hint": "Os sapatos estão embaixo da cama.",
+  "aprovadoEm": "2026-12-13"
+ },
+ {
+  "id": "ingles-021",
+  "subject": "ingles",
+  "rule": "onde está: in, on, under",
+  "d": 2,
+  "prompt": "My little brother is taking a bath ___ the bathtub.",
+  "right": "in",
+  "wrong": [
+   [
+    "on",
+    "\"on\" é em cima, encostado. Quem toma banho fica dentro da banheira, então é \"in\"."
+   ],
+   [
+    "under",
+    "\"under\" é embaixo. Ninguém toma banho embaixo da banheira! O certo aqui é \"in\": dentro."
+   ]
+  ],
+  "why": "\"in\" é dentro, e o banho é dentro da banheira.",
+  "hint": "O irmão está dentro da banheira.",
+  "aprovadoEm": "2026-12-13"
+ },
+ {
+  "id": "ingles-022",
+  "subject": "ingles",
+  "rule": "onde está: in, on, under",
+  "d": 3,
+  "prompt": "There is a poster of my soccer team ___ the wall.",
+  "right": "on",
+  "wrong": [
+   [
+    "in",
+    "Em português dizemos \"na parede\", mas o pôster não está dentro dela. O certo aqui é \"on\": preso na superfície."
+   ],
+   [
+    "under",
+    "\"under\" é embaixo. O pôster está preso na parede, então o certo é \"on\"."
+   ]
+  ],
+  "why": "\"on\" serve para coisas em cima ou presas numa superfície, como a parede.",
+  "hint": "O pôster está preso na parede.",
+  "aprovadoEm": "2026-12-13"
+ },
+ {
+  "id": "ingles-023",
+  "subject": "ingles",
+  "rule": "ter: have ou has",
+  "d": 1,
+  "prompt": "My dog ___ a red ball.",
+  "right": "has",
+  "wrong": [
+   [
+    "have",
+    "\"Have\" é para I, you, we, they. \"My dog\" é um só: has."
+   ],
+   [
+    "is",
+    "\"Is\" é \"é\" ou \"está\". Para dizer que tem uma coisa, é has."
+   ]
+  ],
+  "why": "\"My dog\" é um só, então tem = has.",
+  "aprovadoEm": "2026-12-13"
+ },
+ {
+  "id": "ingles-024",
+  "subject": "ingles",
+  "rule": "ter: have ou has",
+  "d": 1,
+  "prompt": "They ___ a soccer ball.",
+  "right": "have",
+  "wrong": [
+   [
+    "has",
+    "\"Has\" é para um só (he, she, it). Com \"they\" é have."
+   ],
+   [
+    "are",
+    "\"Are\" é \"são\" ou \"estão\". Para dizer que tem uma coisa, é have."
+   ]
+  ],
+  "why": "Com I, you, we, they: tem = have.",
+  "aprovadoEm": "2026-12-13"
+ },
+ {
+  "id": "ingles-025",
+  "subject": "ingles",
+  "rule": "ter: have ou has",
+  "d": 2,
+  "prompt": "Our village ___ a little bakery.",
+  "right": "has",
+  "wrong": [
+   [
+    "have",
+    "\"Have\" é para I, you, we, they. \"Our village\" é um só: has."
+   ],
+   [
+    "is",
+    "\"Is\" é \"é\" ou \"está\". Para dizer que tem uma coisa, é has."
+   ]
+  ],
+  "why": "\"Our village\" é um só, então tem = has.",
+  "aprovadoEm": "2026-12-13"
+ },
+ {
+  "id": "ingles-026",
+  "subject": "ingles",
+  "rule": "ter: have ou has",
+  "d": 2,
+  "prompt": "The village baker ___ a big oven.",
+  "right": "has",
+  "wrong": [
+   [
+    "have",
+    "\"Have\" é para I, you, we, they. \"The baker\" é um só (= he): has."
+   ],
+   [
+    "is",
+    "\"Is\" é \"é\" ou \"está\". Para dizer que tem uma coisa, é has."
+   ]
+  ],
+  "why": "\"The baker\" é um só (= he), então tem = has.",
+  "aprovadoEm": "2026-12-13"
+ },
+ {
+  "id": "ingles-028",
+  "subject": "ingles",
+  "rule": "idade em inglês",
+  "d": 3,
+  "prompt": "The old miner in the village ___ eighty years old.",
+  "right": "is",
+  "wrong": [
+   [
+    "has",
+    "Em português ele \"tem\" oitenta anos. Em inglês ele \"é\": he is eighty."
+   ],
+   [
+    "have",
+    "Idade em inglês não usa \"ter\". É he is eighty."
+   ]
+  ],
+  "why": "Idade em inglês usa o verbo to be: he is eighty.",
+  "aprovadoEm": "2026-12-13"
+ },
+ {
+  "id": "ingles-029",
+  "subject": "ingles",
+  "rule": "idade em inglês",
+  "d": 4,
+  "prompt": "My friend and I ___ nine years old.",
+  "right": "are",
+  "wrong": [
+   [
+    "have",
+    "Idade em inglês não usa \"ter\". E \"meu amigo e eu\" são dois: are."
+   ],
+   [
+    "am",
+    "Am é só com I sozinho. Meu amigo e eu somos dois: are."
+   ]
+  ],
+  "why": "Idade usa o verbo to be, e \"my friend and I\" é igual a we: are.",
+  "aprovadoEm": "2026-12-13"
+ },
+ {
+  "id": "ingles-030",
+  "subject": "ingles",
+  "rule": "idade em inglês",
+  "d": 4,
+  "prompt": "My cat and my dog ___ two years old.",
+  "right": "are",
+  "wrong": [
+   [
+    "have",
+    "Idade em inglês não usa \"ter\". E são dois bichinhos: are."
+   ],
+   [
+    "is",
+    "São dois, o gato e o cachorro, mais de um: are."
+   ]
+  ],
+  "why": "Idade usa o verbo to be, e eles são dois: are.",
+  "aprovadoEm": "2026-12-13"
+ },
+ {
+  "id": "ingles-031",
+  "subject": "ingles",
+  "rule": "todo dia: he plays",
+  "d": 2,
+  "prompt": "My dog ___ in the garden every afternoon.",
+  "right": "runs",
+  "wrong": [
+   [
+    "run",
+    "Com he, she, it o verbo do dia a dia ganha -s: runs."
+   ],
+   [
+    "running",
+    "\"running\" precisa de \"is\" antes. Sem \"is\", o dia a dia é runs."
+   ]
+  ],
+  "why": "Coisa de todo dia com he, she, it: o verbo ganha -s: runs.",
+  "aprovadoEm": "2026-12-13"
+ },
+ {
+  "id": "ingles-032",
+  "subject": "ingles",
+  "rule": "todo dia: he plays",
+  "d": 2,
+  "prompt": "My friend Lucas ___ to music after school.",
+  "right": "listens",
+  "wrong": [
+   [
+    "listen",
+    "Com he, she, it o verbo do dia a dia ganha -s: listens."
+   ],
+   [
+    "listening",
+    "\"listening\" precisa de \"is\" antes. Sem \"is\", o dia a dia é listens."
+   ]
+  ],
+  "why": "Coisa de todo dia com he, she, it: o verbo ganha -s: listens.",
+  "aprovadoEm": "2026-12-13"
+ },
+ {
+  "id": "ingles-033",
+  "subject": "ingles",
+  "rule": "todo dia: he plays",
+  "d": 3,
+  "prompt": "My dog ___ the ball in the park every afternoon.",
+  "right": "catches",
+  "wrong": [
+   [
+    "catch",
+    "Com he, she, it o verbo do dia a dia muda: catches."
+   ],
+   [
+    "catchs",
+    "A ideia de mudar está certa, mas depois de CH entra -es: catches."
+   ]
+  ],
+  "why": "Coisa de todo dia com he, she, it: depois de CH o verbo ganha -es: catches.",
+  "aprovadoEm": "2026-12-13"
+ },
+ {
+  "id": "ingles-034",
+  "subject": "ingles",
+  "rule": "todo dia: he plays",
+  "d": 4,
+  "prompt": "The miner ___ his pickaxe to the mine every morning.",
+  "right": "carries",
+  "wrong": [
+   [
+    "carry",
+    "Com he, she, it o verbo do dia a dia muda: carries."
+   ],
+   [
+    "carrys",
+    "A ideia do -s está certa, mas consoante + Y vira -ies: carries."
+   ]
+  ],
+  "why": "Coisa de todo dia com he, she, it: consoante + Y vira -ies: carries.",
+  "aprovadoEm": "2026-12-13"
+ },
+ {
+  "id": "ingles-035",
+  "subject": "ingles",
+  "rule": "palavras de pergunta",
+  "d": 2,
+  "prompt": "— ___ is your dog's name? — His name is Bolt.",
+  "right": "What",
+  "wrong": [
+   [
+    "Who",
+    "\"Who\" é \"quem\". Aqui se pergunta o nome, uma informação: what."
+   ],
+   [
+    "Where",
+    "\"Where\" é \"onde\". Bolt não é lugar, é o nome: what."
+   ]
+  ],
+  "why": "Para perguntar o nome usamos what (qual/o quê).",
+  "aprovadoEm": "2026-12-13"
+ },
+ {
+  "id": "ingles-036",
+  "subject": "ingles",
+  "rule": "palavras de pergunta",
+  "d": 2,
+  "prompt": "— ___ do you play soccer? — At the park.",
+  "right": "Where",
+  "wrong": [
+   [
+    "When",
+    "\"When\" é \"quando\". No parque é um lugar: where."
+   ],
+   [
+    "What",
+    "\"What\" é \"o quê\". No parque é um lugar: where."
+   ]
+  ],
+  "why": "A resposta é um lugar: where (onde).",
+  "aprovadoEm": "2026-12-13"
+ },
+ {
+  "id": "ingles-037",
+  "subject": "ingles",
+  "rule": "palavras de pergunta",
+  "d": 3,
+  "prompt": "— ___ do you go to school? — By bus.",
+  "right": "How",
+  "wrong": [
+   [
+    "Where",
+    "\"Where\" é \"onde\". De ônibus é o jeito de ir: how."
+   ],
+   [
+    "Why",
+    "\"Why\" é \"por quê\". De ônibus é o jeito de ir: how."
+   ]
+  ],
+  "why": "A resposta é o jeito de ir: how (como).",
+  "aprovadoEm": "2026-12-13"
+ },
+ {
+  "id": "ingles-039",
+  "subject": "ingles",
+  "rule": "do ou does",
+  "d": 3,
+  "prompt": "___ they dig in the mine?",
+  "right": "Do",
+  "wrong": [
+   [
+    "Does",
+    "\"Does\" é para he, she, it. Com \"they\" é do."
+   ],
+   [
+    "Are",
+    "\"Are\" pediria \"digging\". Com \"dig\" a pergunta usa do."
+   ]
+  ],
+  "why": "Pergunta com verbo e \"they\": Do they dig?",
+  "aprovadoEm": "2026-12-13"
+ },
+ {
+  "id": "ingles-040",
+  "subject": "ingles",
+  "rule": "do ou does",
+  "d": 4,
+  "prompt": "___ your brother play soccer?",
+  "right": "Does",
+  "wrong": [
+   [
+    "Do",
+    "O irmão é um só (he): does."
+   ],
+   [
+    "Is",
+    "\"Is\" pediria \"playing\". Com \"play\" a pergunta usa does."
+   ]
+  ],
+  "why": "\"Your brother\" é ele (he): Does he play?",
+  "aprovadoEm": "2026-12-13"
+ },
+ {
+  "id": "ingles-042",
+  "subject": "ingles",
+  "rule": "do ou does",
+  "d": 4,
+  "prompt": "___ your dog sleep in the house?",
+  "right": "Does",
+  "wrong": [
+   [
+    "Do",
+    "O cachorro é um só (it): does."
+   ],
+   [
+    "Is",
+    "\"Is\" pediria \"sleeping\". Com \"sleep\" a pergunta usa does."
+   ]
+  ],
+  "why": "\"Your dog\" é um só (it), e com it usamos does.",
+  "aprovadoEm": "2026-12-13"
+ },
+ {
+  "id": "ingles-043",
+  "subject": "ingles",
+  "rule": "can + verbo puro",
+  "d": 2,
+  "prompt": "My dog can ___ the ball.",
+  "right": "catch",
+  "wrong": [
+   [
+    "catches",
+    "Depois de \"can\" o verbo não ganha -es: can catch."
+   ],
+   [
+    "catching",
+    "Depois de \"can\" o verbo não ganha -ing: can catch."
+   ]
+  ],
+  "why": "Depois de \"can\" o verbo fica puro: can catch.",
+  "aprovadoEm": "2026-12-13"
+ },
+ {
+  "id": "ingles-044",
+  "subject": "ingles",
+  "rule": "can + verbo puro",
+  "d": 2,
+  "prompt": "The miner can ___ gold in the cave.",
+  "right": "find",
+  "wrong": [
+   [
+    "finds",
+    "Depois de \"can\" o verbo não ganha -s: can find."
+   ],
+   [
+    "finding",
+    "Depois de \"can\" o verbo não ganha -ing: can find."
+   ]
+  ],
+  "why": "Depois de \"can\" o verbo fica puro: can find.",
+  "aprovadoEm": "2026-12-13"
+ },
+ {
+  "id": "ingles-045",
+  "subject": "ingles",
+  "rule": "can + verbo puro",
+  "d": 2,
+  "prompt": "Pedro can ___ the ball into the goal.",
+  "right": "kick",
+  "wrong": [
+   [
+    "kicks",
+    "Depois de \"can\" o verbo não ganha -s: can kick."
+   ],
+   [
+    "kicking",
+    "Depois de \"can\" o verbo não ganha -ing: can kick."
+   ]
+  ],
+  "why": "Depois de \"can\" o verbo fica puro: can kick.",
+  "aprovadoEm": "2026-12-13"
+ },
+ {
+  "id": "ingles-046",
+  "subject": "ingles",
+  "rule": "can + verbo puro",
+  "d": 2,
+  "prompt": "My grandma can ___ a big cake.",
+  "right": "bake",
+  "wrong": [
+   [
+    "bakes",
+    "Depois de \"can\" o verbo não ganha -s: can bake."
+   ],
+   [
+    "baking",
+    "Depois de \"can\" o verbo não ganha -ing: can bake."
+   ]
+  ],
+  "why": "Depois de \"can\" o verbo fica puro: can bake.",
+  "aprovadoEm": "2026-12-13"
+ },
+ {
+  "id": "ingles-047",
+  "subject": "ingles",
+  "rule": "tem: there is, there are",
+  "d": 2,
+  "prompt": "There ___ three cats on the sofa.",
+  "right": "are",
+  "wrong": [
+   [
+    "is",
+    "São três gatos: are."
+   ],
+   [
+    "have",
+    "Em português a gente diz \"tem\". Em inglês é there are, não have."
+   ]
+  ],
+  "why": "Tem vários? There are.",
+  "aprovadoEm": "2026-12-13"
+ },
+ {
+  "id": "ingles-048",
+  "subject": "ingles",
+  "rule": "tem: there is, there are",
+  "d": 2,
+  "prompt": "There ___ a diamond in the mine.",
+  "right": "is",
+  "wrong": [
+   [
+    "are",
+    "\"Are\" é para mais de um. É um diamante só: is."
+   ],
+   [
+    "has",
+    "Em português a gente diz \"tem\". Em inglês é there is, não has."
+   ]
+  ],
+  "why": "Tem um só? There is.",
+  "aprovadoEm": "2026-12-13"
+ },
+ {
+  "id": "ingles-049",
+  "subject": "ingles",
+  "rule": "tem: there is, there are",
+  "d": 2,
+  "prompt": "There ___ a ball in my backpack.",
+  "right": "is",
+  "wrong": [
+   [
+    "are",
+    "É uma bola só: is."
+   ],
+   [
+    "have",
+    "Em português a gente diz \"tem\". Em inglês é there is."
+   ]
+  ],
+  "why": "Tem um só? There is.",
+  "aprovadoEm": "2026-12-13"
+ },
+ {
+  "id": "ingles-050",
+  "subject": "ingles",
+  "rule": "tem: there is, there are",
+  "d": 2,
+  "prompt": "There ___ five houses in the village.",
+  "right": "are",
+  "wrong": [
+   [
+    "is",
+    "São cinco casas: are."
+   ],
+   [
+    "has",
+    "Em português a gente diz \"tem\". Em inglês é there are."
+   ]
+  ],
+  "why": "Tem vários? There are.",
+  "aprovadoEm": "2026-12-13"
+ },
+ {
+  "id": "ingles-051",
+  "subject": "ingles",
+  "rule": "contrários em inglês",
+  "d": 1,
+  "prompt": "The water in the pool is not hot. It is ___.",
+  "right": "cold",
+  "wrong": [
+   [
+    "hot",
+    "\"hot\" é quente, a palavra que a frase nega. O contrário que falta é \"cold\", frio."
+   ],
+   [
+    "gold",
+    "\"gold\" é ouro e só parece \"cold\". O contrário que falta é \"cold\", frio."
+   ]
+  ],
+  "why": "\"cold\" é frio.",
+  "aprovadoEm": "2026-12-13"
+ },
+ {
+  "id": "ingles-053",
+  "subject": "ingles",
+  "rule": "contrários em inglês",
+  "d": 3,
+  "prompt": "Your answer on the test is not wrong. It is ___.",
+  "right": "right",
+  "wrong": [
+   [
+    "write",
+    "\"write\" é escrever, só tem o mesmo som. O contrário que falta é \"right\", certo."
+   ],
+   [
+    "wrong",
+    "\"wrong\" é errado, a palavra que a frase nega. O contrário que falta é \"right\", certo."
+   ]
+  ],
+  "why": "\"right\" é certo.",
+  "aprovadoEm": "2026-12-13"
+ },
+ {
+  "id": "ingles-054",
+  "subject": "ingles",
+  "rule": "contrários em inglês",
+  "d": 1,
+  "prompt": "The lights in my house are not on. They are ___.",
+  "right": "off",
+  "wrong": [
+   [
+    "on",
+    "\"on\" é ligado, a palavra que a frase nega. O contrário que falta é \"off\", desligado."
+   ],
+   [
+    "of",
+    "\"of\" é de e só parece \"off\". O contrário que falta é \"off\", desligado."
+   ]
+  ],
+  "why": "\"off\" é desligado.",
+  "aprovadoEm": "2026-12-13"
+ },
+ {
+  "id": "ingles-055",
+  "subject": "ingles",
+  "rule": "ontem: passado",
+  "d": 5,
+  "prompt": "Yesterday I ___ a shiny gold stone in the mine.",
+  "right": "found",
+  "wrong": [
+   [
+    "find",
+    "\"find\" é agora ou todo dia. A frase fala do passado: found."
+   ],
+   [
+    "finded",
+    "Esse verbo não ganha -ed. No passado ele muda: found."
+   ]
+  ],
+  "why": "No passado, \"find\" muda para \"found\".",
+  "aprovadoEm": "2026-12-13"
+ },
+ {
+  "id": "ingles-056",
+  "subject": "ingles",
+  "rule": "ontem: passado",
+  "d": 3,
+  "prompt": "Yesterday we ___ to the old mine.",
+  "right": "walked",
+  "wrong": [
+   [
+    "walk",
+    "\"Walk\" é agora ou todo dia. A frase fala de ontem: walked."
+   ],
+   [
+    "walking",
+    "\"Walking\" precisa de \"were\" antes. Para falar de ontem, usamos walked."
+   ]
+  ],
+  "why": "No passado, \"walk\" ganha -ed: walked.",
+  "aprovadoEm": "2026-12-13"
+ },
+ {
+  "id": "ingles-058",
+  "subject": "ingles",
+  "rule": "ontem: passado",
+  "d": 3,
+  "prompt": "Last weekend they ___ their grandma in the village.",
+  "right": "visited",
+  "wrong": [
+   [
+    "visit",
+    "\"Visit\" é agora ou todo dia. A frase fala do fim de semana passado: visited."
+   ],
+   [
+    "visiting",
+    "\"Visiting\" precisa de \"were\" antes. Para falar do passado, usamos visited."
+   ]
+  ],
+  "why": "No passado, \"visit\" ganha -ed: visited.",
+  "aprovadoEm": "2026-12-13"
+ },
+ {
+  "id": "ingles-059",
+  "subject": "ingles",
+  "rule": "comparar: bigger than",
+  "d": 4,
+  "prompt": "This math test is ___ than the last one.",
+  "right": "easier",
+  "wrong": [
+   [
+    "more easy",
+    "Palavra curta não usa \"more\". Ela ganha -er, e o y vira i: easier."
+   ],
+   [
+    "easiest",
+    "\"easiest\" é o campeão de todos. Para comparar dois, com \"than\", é easier."
+   ]
+  ],
+  "why": "Para comparar dois: easier than.",
+  "aprovadoEm": "2026-12-13"
+ },
+ {
+  "id": "ingles-062",
+  "subject": "ingles",
+  "rule": "many ou much",
+  "d": 5,
+  "prompt": "The teacher gave us too ___ homework today.",
+  "right": "much",
+  "wrong": [
+   [
+    "many",
+    "Em português são \"deveres\", mas em inglês homework não tem plural nem se conta: much."
+   ],
+   [
+    "lots",
+    "\"Too lots\" não existe. Dever de casa demais é too much homework."
+   ]
+  ],
+  "why": "Homework não se conta um por um em inglês: much.",
+  "aprovadoEm": "2026-12-13"
+ },
+ {
+  "id": "ingles-063",
+  "subject": "ingles",
+  "rule": "many ou much",
+  "d": 5,
+  "prompt": "How ___ children played soccer in the village?",
+  "right": "many",
+  "wrong": [
+   [
+    "much",
+    "Children não tem \"s\", mas é o plural de child. Crianças se contam: many."
+   ],
+   [
+    "more",
+    "\"How more\" não existe. Para perguntar quantas: how many."
+   ]
+  ],
+  "why": "Children é plural de child, e crianças se contam: many.",
+  "aprovadoEm": "2026-12-13"
+ },
+ {
+  "id": "ingles-064",
+  "subject": "ingles",
+  "rule": "many ou much",
+  "d": 5,
+  "prompt": "How ___ is this new soccer ball?",
+  "right": "much",
+  "wrong": [
+   [
+    "many",
+    "Aqui a pergunta é o preço, e dinheiro não se conta um por um: much."
+   ],
+   [
+    "cost",
+    "\"How cost is\" não existe. Para perguntar o preço: how much is."
+   ]
+  ],
+  "why": "Perguntar o preço é how much, pois fala de dinheiro.",
+  "aprovadoEm": "2026-12-13"
+ },
+ {
+  "id": "ingles-065",
+  "subject": "ingles",
+  "rule": "many ou much",
+  "d": 5,
+  "prompt": "Grandma does not have ___ furniture in her house.",
+  "right": "much",
+  "wrong": [
+   [
+    "many",
+    "Em português são \"móveis\", mas furniture não tem plural em inglês: much."
+   ],
+   [
+    "a lot",
+    "\"A lot\" precisa de \"of\" antes do nome. Aqui o certo é much furniture."
+   ]
+  ],
+  "why": "Furniture não se conta um por um em inglês: much.",
+  "aprovadoEm": "2026-12-13"
+ },
+ {
+  "id": "portugues-001",
+  "subject": "portugues",
+  "rule": "mas ou mais",
+  "d": 1,
+  "prompt": "Meu cachorro late alto, ___ não morde ninguém.",
+  "right": "mas",
+  "wrong": [
+   [
+    "mais",
+    "\"Mais\" é quantidade, o contrário de \"menos\". Aqui dá para trocar por \"porém\": mas."
+   ],
+   [
+    "más",
+    "\"Más\" é o plural de \"má\". Aqui dá para trocar por \"porém\": mas."
+   ]
+  ],
+  "why": "Dá para trocar por \"porém\"? Então é \"mas\".",
+  "aprovadoEm": "2026-12-13"
+ },
+ {
+  "id": "portugues-002",
+  "subject": "portugues",
+  "rule": "mas ou mais",
+  "d": 1,
+  "prompt": "Achei ___ diamantes na mina hoje.",
+  "right": "mais",
+  "wrong": [
+   [
+    "mas",
+    "\"Mas\" quer dizer \"porém\". Aqui é quantidade, o contrário de \"menos\": mais."
+   ],
+   [
+    "más",
+    "\"Más\" é o plural de \"má\". Aqui é quantidade: mais."
+   ]
+  ],
+  "why": "É o contrário de \"menos\"? Então é \"mais\".",
+  "aprovadoEm": "2026-12-13"
+ },
+ {
+  "id": "portugues-003",
+  "subject": "portugues",
+  "rule": "mas ou mais",
+  "d": 1,
+  "prompt": "Chutei forte, ___ o goleiro pegou a bola.",
+  "right": "mas",
+  "wrong": [
+   [
+    "mais",
+    "\"Mais\" é quantidade, o contrário de \"menos\". Aqui dá para trocar por \"porém\": mas."
+   ],
+   [
+    "más",
+    "\"Más\" é o plural de \"má\". Aqui dá para trocar por \"porém\": mas."
+   ]
+  ],
+  "why": "Dá para trocar por \"porém\"? Então é \"mas\".",
+  "aprovadoEm": "2026-12-13"
+ },
+ {
+  "id": "portugues-004",
+  "subject": "portugues",
+  "rule": "mas ou mais",
+  "d": 1,
+  "prompt": "Meu cachorro já comeu, ___ quer outro biscoito.",
+  "right": "mas",
+  "wrong": [
+   [
+    "mais",
+    "\"Mais\" é quantidade, o contrário de \"menos\". Aqui dá para trocar por \"porém\": mas."
+   ],
+   [
+    "más",
+    "\"Más\" é o plural de \"má\". Aqui dá para trocar por \"porém\": mas."
+   ]
+  ],
+  "why": "Dá para trocar por \"porém\"? Então é \"mas\".",
+  "aprovadoEm": "2026-12-13"
+ },
+ {
+  "id": "portugues-005",
+  "subject": "portugues",
+  "rule": "como se escreve",
+  "d": 2,
+  "prompt": "A ___ da escola tocou no recreio.",
+  "right": "campainha",
+  "wrong": [
+   [
+    "campanhia",
+    "As letras trocaram de lugar. Fale devagar: cam-pa-i-nha."
+   ],
+   [
+    "canpainha",
+    "Antes de P se escreve M, não N: campainha."
+   ]
+  ],
+  "why": "Fale devagar: cam-pa-i-nha, com M antes do P.",
+  "aprovadoEm": "2026-12-13"
+ },
+ {
+  "id": "portugues-006",
+  "subject": "portugues",
+  "rule": "como se escreve",
+  "d": 3,
+  "prompt": "O vovô tem muita ___ com os netos.",
+  "right": "paciência",
+  "wrong": [
+   [
+    "paciênsia",
+    "Com S, não. A palavra vem de \"paciente\", com C: paciência."
+   ],
+   [
+    "passiência",
+    "Com SS, não. A palavra vem de \"paciente\", com C: paciência."
+   ]
+  ],
+  "why": "Paciência vem de \"paciente\" e se escreve com C.",
+  "aprovadoEm": "2026-12-13"
+ },
+ {
+  "id": "portugues-007",
+  "subject": "portugues",
+  "rule": "como se escreve",
+  "d": 1,
+  "prompt": "Calcei a ___ para o jogo de futebol.",
+  "right": "chuteira",
+  "wrong": [
+   [
+    "xuteira",
+    "O som é igual, mas esta palavra vem de \"chute\", com CH: chuteira."
+   ],
+   [
+    "chutera",
+    "A gente fala \"chutera\", mas escreve com EI: chuteira."
+   ]
+  ],
+  "why": "Chuteira vem de \"chute\": tem CH e EI.",
+  "aprovadoEm": "2026-12-13"
+ },
+ {
+  "id": "portugues-008",
+  "subject": "portugues",
+  "rule": "por que ou porque",
+  "d": 3,
+  "prompt": "___ o cachorro está latindo tanto?",
+  "right": "Por que",
+  "wrong": [
+   [
+    "Porque",
+    "\"Porque\" junto é resposta. Aqui é pergunta: por que, separado."
+   ],
+   [
+    "Porquê",
+    "\"Porquê\" com acento é nome: \"o porquê\". Na pergunta é por que."
+   ]
+  ],
+  "why": "Pergunta: \"por que\", separado.",
+  "aprovadoEm": "2026-12-13"
+ },
+ {
+  "id": "portugues-009",
+  "subject": "portugues",
+  "rule": "por que ou porque",
+  "d": 4,
+  "prompt": "O time perdeu o jogo, mas ninguém sabe ___.",
+  "right": "por quê",
+  "wrong": [
+   [
+    "porque",
+    "\"Porque\" junto explica o motivo. No fim da frase é por quê."
+   ],
+   [
+    "por que",
+    "Encostado no ponto final ele ganha acento: por quê."
+   ]
+  ],
+  "why": "No fim da frase, ganha acento: \"por quê\".",
+  "aprovadoEm": "2026-12-13"
+ },
+ {
+  "id": "portugues-010",
+  "subject": "portugues",
+  "rule": "por que ou porque",
+  "d": 5,
+  "prompt": "A vovó me contou o ___ da festa na vila.",
+  "right": "porquê",
+  "wrong": [
+   [
+    "porque",
+    "Depois de \"o\" ele vira nome e ganha acento: o porquê."
+   ],
+   [
+    "por quê",
+    "Depois de \"o\" ele vira nome, junto e com acento: o porquê."
+   ]
+  ],
+  "why": "Com \"o\" na frente vira nome: \"o porquê\".",
+  "aprovadoEm": "2026-12-13"
+ },
+ {
+  "id": "portugues-011",
+  "subject": "portugues",
+  "rule": "combinar o verbo",
+  "d": 1,
+  "prompt": "Eu ___ leite todo dia de manhã.",
+  "right": "bebo",
+  "wrong": [
+   [
+    "bebe",
+    "\"Bebe\" combina com \"ele\". Com \"eu\" é bebo."
+   ],
+   [
+    "bebemos",
+    "\"Bebemos\" combina com \"nós\". Com \"eu\" é bebo."
+   ]
+  ],
+  "why": "Com \"eu\": eu bebo.",
+  "aprovadoEm": "2026-12-13"
+ },
+ {
+  "id": "portugues-012",
+  "subject": "portugues",
+  "rule": "combinar o verbo",
+  "d": 2,
+  "prompt": "Os meninos ___ futebol no recreio.",
+  "right": "jogam",
+  "wrong": [
+   [
+    "joga",
+    "\"Joga\" é para um. São vários meninos: jogam."
+   ],
+   [
+    "jogamos",
+    "\"Jogamos\" combina com \"nós\". Com \"os meninos\" é jogam."
+   ]
+  ],
+  "why": "São vários meninos, como \"eles\": jogam.",
+  "aprovadoEm": "2026-12-13"
+ },
+ {
+  "id": "portugues-013",
+  "subject": "portugues",
+  "rule": "combinar o verbo",
+  "d": 3,
+  "prompt": "Você e a Ana ___ a lição ontem.",
+  "right": "fizeram",
+  "wrong": [
+   [
+    "fez",
+    "\"Fez\" é só uma pessoa. Você e a Ana são duas: fizeram."
+   ],
+   [
+    "fizemos",
+    "\"Fizemos\" é nós, com eu junto. Você e a Ana são vocês: fizeram."
+   ]
+  ],
+  "why": "Você + outra pessoa = vocês: fizeram.",
+  "aprovadoEm": "2026-12-13"
+ },
+ {
+  "id": "portugues-014",
+  "subject": "portugues",
+  "rule": "combinar o verbo",
+  "d": 4,
+  "prompt": "Ontem a plateia ___ muito no jogo da escola.",
+  "right": "aplaudiu",
+  "wrong": [
+   [
+    "aplaudiram",
+    "São muitas pessoas, mas \"plateia\" é um grupo no singular: aplaudiu."
+   ],
+   [
+    "aplaudirá",
+    "\"Aplaudirá\" ainda vai acontecer. A frase diz ontem: aplaudiu."
+   ]
+  ],
+  "why": "\"Plateia\" é um grupo no singular, e foi ontem: aplaudiu.",
+  "aprovadoEm": "2026-12-13"
+ },
+ {
+  "id": "portugues-015",
+  "subject": "portugues",
+  "rule": "-ram ou -rão",
+  "d": 3,
+  "prompt": "Amanhã os mineiros ___ mais diamantes.",
+  "right": "encontrarão",
+  "wrong": [
+   [
+    "encontraram",
+    "\"encontraram\" já aconteceu. A frase fala do futuro: encontrarão."
+   ],
+   [
+    "encontrará",
+    "\"encontrará\" é de um só. Aqui são vários: encontrarão."
+   ]
+  ],
+  "why": "Ainda vai acontecer: termina em -rão: encontrarão.",
+  "aprovadoEm": "2026-12-13"
+ },
+ {
+  "id": "portugues-016",
+  "subject": "portugues",
+  "rule": "-ram ou -rão",
+  "d": 3,
+  "prompt": "Ontem meus amigos ___ na festa da escola.",
+  "right": "dançaram",
+  "wrong": [
+   [
+    "dançarão",
+    "\"dançarão\" ainda vai acontecer. A frase fala do passado: dançaram."
+   ],
+   [
+    "dançou",
+    "\"dançou\" é de um só. Aqui são vários: dançaram."
+   ]
+  ],
+  "why": "Já aconteceu: termina em -ram: dançaram.",
+  "aprovadoEm": "2026-12-13"
+ },
+ {
+  "id": "portugues-017",
+  "subject": "portugues",
+  "rule": "-ram ou -rão",
+  "d": 3,
+  "prompt": "Hoje cedo os gatinhos ___ todo o leite.",
+  "right": "tomaram",
+  "wrong": [
+   [
+    "tomarão",
+    "\"tomarão\" ainda vai acontecer. A frase fala do passado: tomaram."
+   ],
+   [
+    "tomou",
+    "\"tomou\" é de um só. Aqui são vários: tomaram."
+   ]
+  ],
+  "why": "Já aconteceu: termina em -ram: tomaram.",
+  "aprovadoEm": "2026-12-13"
+ },
+ {
+  "id": "portugues-018",
+  "subject": "portugues",
+  "rule": "-ram ou -rão",
+  "d": 3,
+  "prompt": "Ontem à tarde os mineiros ___ um túnel novo.",
+  "right": "cavaram",
+  "wrong": [
+   [
+    "cavarão",
+    "\"cavarão\" ainda vai acontecer. A frase fala do passado: cavaram."
+   ],
+   [
+    "cavaro",
+    "\"cavaro\" não existe. Na fala o final fica fraco, mas se escreve com -am: cavaram."
+   ]
+  ],
+  "why": "Já aconteceu: termina em -ram: cavaram.",
+  "aprovadoEm": "2026-12-13"
+ },
+ {
+  "id": "portugues-019",
+  "subject": "portugues",
+  "rule": "acento muda a palavra",
+  "d": 1,
+  "prompt": "Na praia, bebi água de ___ gelada.",
+  "right": "coco",
+  "wrong": [
+   [
+    "cocô",
+    "\"Cocô\" é o que o cachorro faz no quintal. A fruta é coco."
+   ],
+   [
+    "côco",
+    "A fruta não leva acento nenhum. Escreva coco."
+   ]
+  ],
+  "why": "A fruta é \"coco\", sem acento.",
+  "aprovadoEm": "2026-12-13"
+ },
+ {
+  "id": "portugues-020",
+  "subject": "portugues",
+  "rule": "acento muda a palavra",
+  "d": 2,
+  "prompt": "A professora ___ a resposta de cor.",
+  "right": "sabia",
+  "wrong": [
+   [
+    "sábia",
+    "\"Sábia\" é quem sabe muito. Aqui é o verbo: ela sabia."
+   ],
+   [
+    "sabiá",
+    "\"Sabiá\" é o passarinho. Aqui é o verbo: ela sabia."
+   ]
+  ],
+  "why": "\"Sabia\" sem acento é do verbo saber: ela sabia.",
+  "aprovadoEm": "2026-12-13"
+ },
+ {
+  "id": "portugues-021",
+  "subject": "portugues",
+  "rule": "acento muda a palavra",
+  "d": 3,
+  "prompt": "Meus primos ___ uma bola nova de futebol.",
+  "right": "têm",
+  "wrong": [
+   [
+    "tem",
+    "\"Tem\" é para um só: ele tem. Eles têm."
+   ],
+   [
+    "tém",
+    "O acento não é agudo. Para eles é têm."
+   ]
+  ],
+  "why": "\"Têm\" com chapéu é para muitos: eles têm.",
+  "aprovadoEm": "2026-12-13"
+ },
+ {
+  "id": "portugues-023",
+  "subject": "portugues",
+  "rule": "plural de -ão",
+  "d": 2,
+  "prompt": "A vovó costurou dois ___ na minha camisa.",
+  "right": "botões",
+  "wrong": [
+   [
+    "botãos",
+    "\"botãos\" não existe. A maioria das palavras com -ão vira -ões: botões."
+   ],
+   [
+    "botães",
+    "\"botães\" não existe. A maioria das palavras com -ão vira -ões: botões."
+   ]
+  ],
+  "why": "A maioria das palavras com -ão vira -ões: botões.",
+  "aprovadoEm": "2026-12-13"
+ },
+ {
+  "id": "portugues-024",
+  "subject": "portugues",
+  "rule": "plural de -ão",
+  "d": 4,
+  "prompt": "Os ___ dos dois times trocaram as camisas.",
+  "right": "capitães",
+  "wrong": [
+   [
+    "capitões",
+    "\"capitões\" não existe. Umas poucas viram -ães (pães, cães, capitães): capitães."
+   ],
+   [
+    "capitãos",
+    "\"capitãos\" não existe. Umas poucas viram -ães (pães, cães, capitães): capitães."
+   ]
+  ],
+  "why": "Umas poucas viram -ães (pães, cães, capitães): capitães.",
+  "aprovadoEm": "2026-12-13"
+ },
+ {
+  "id": "portugues-025",
+  "subject": "portugues",
+  "rule": "plural de -ão",
+  "d": 2,
+  "prompt": "No passeio da escola, vimos dois ___ dormindo.",
+  "right": "leões",
+  "wrong": [
+   [
+    "leãos",
+    "\"leãos\" não existe. A maioria das palavras com -ão vira -ões: leões."
+   ],
+   [
+    "leães",
+    "\"leães\" não existe. A maioria das palavras com -ão vira -ões: leões."
+   ]
+  ],
+  "why": "A maioria das palavras com -ão vira -ões: leões.",
+  "aprovadoEm": "2026-12-13"
+ },
+ {
+  "id": "portugues-026",
+  "subject": "portugues",
+  "rule": "plural de -ão",
+  "d": 3,
+  "prompt": "Desenhei três ___ no cartão da mamãe.",
+  "right": "corações",
+  "wrong": [
+   [
+    "coraçãos",
+    "\"coraçãos\" não existe. A maioria das palavras com -ão vira -ões: corações."
+   ],
+   [
+    "coraçães",
+    "\"coraçães\" não existe. A maioria das palavras com -ão vira -ões: corações."
+   ]
+  ],
+  "why": "A maioria das palavras com -ão vira -ões: corações.",
+  "aprovadoEm": "2026-12-13"
+ },
+ {
+  "id": "portugues-027",
+  "subject": "portugues",
+  "rule": "o que a palavra quer dizer",
+  "d": 2,
+  "prompt": "\"A mochila estava pesada: mal consegui levantar.\" Pesada é…",
+  "right": "difícil de carregar",
+  "wrong": [
+   [
+    "muito grande",
+    "\"Grande\" é o tamanho. Mal levantar fala do peso."
+   ],
+   [
+    "muito cheia",
+    "Cheia de penas ainda seria leve. Mal levantar é ser difícil de carregar."
+   ]
+  ],
+  "why": "Mal consegui levantar: era difícil de carregar.",
+  "aprovadoEm": "2026-12-13"
+ },
+ {
+  "id": "portugues-029",
+  "subject": "portugues",
+  "rule": "o que a palavra quer dizer",
+  "d": 4,
+  "prompt": "\"Na mina, o minério era escasso: achamos só duas pedras.\" Escasso é…",
+  "right": "pouco, que falta",
+  "wrong": [
+   [
+    "muito escondido",
+    "Escondido ainda pode ser muito. Só duas pedras é pouco."
+   ],
+   [
+    "muito valioso",
+    "Valor não é quantidade. Só duas pedras quer dizer pouco."
+   ]
+  ],
+  "why": "Só duas pedras: o minério era pouco.",
+  "aprovadoEm": "2026-12-13"
+ },
+ {
+  "id": "portugues-030",
+  "subject": "portugues",
+  "rule": "o que a palavra quer dizer",
+  "d": 1,
+  "prompt": "\"Abri o baú da mina, mas ele estava vazio. Nem uma pedrinha!\" Vazio é…",
+  "right": "sem nada dentro",
+  "wrong": [
+   [
+    "trancado",
+    "Trancado não abre. Eu abri o baú e não achei nada dentro."
+   ],
+   [
+    "quebrado",
+    "Quebrado fala de estrago. A frase diz que não tinha nem uma pedrinha."
+   ]
+  ],
+  "why": "Não tinha nem uma pedrinha: o baú estava sem nada dentro.",
+  "aprovadoEm": "2026-12-13"
+ },
+ {
+  "id": "portugues-031",
+  "subject": "portugues",
+  "rule": "ler nas entrelinhas",
+  "d": 2,
+  "prompt": "O gato miava sem parar ao lado da tigela vazia. O que ele queria?",
+  "right": "Comida",
+  "wrong": [
+   [
+    "Brincar",
+    "Ele miava junto à tigela vazia, não perto de um brinquedo: queria comer."
+   ],
+   [
+    "Sair de casa",
+    "Para sair ele iria para a porta. Ficou na tigela vazia: queria comida."
+   ]
+  ],
+  "why": "Miar ao lado da tigela vazia mostra que o gato queria comer.",
+  "aprovadoEm": "2026-12-13"
+ },
+ {
+  "id": "portugues-032",
+  "subject": "portugues",
+  "rule": "ler nas entrelinhas",
+  "d": 3,
+  "prompt": "O juiz marcou pênalti contra o time azul, e a torcida azul vaiou. O que ela achou?",
+  "right": "Que o juiz errou",
+  "wrong": [
+   [
+    "Que o pênalti foi justo",
+    "Se achasse justo, não vaiaria. A vaia mostra que achou que o juiz errou."
+   ],
+   [
+    "Que o time azul jogou mal",
+    "A vaia veio logo depois do apito: era contra o juiz, não contra o time."
+   ]
+  ],
+  "why": "A torcida vaiou logo após a marcação, então achou que o juiz errou.",
+  "aprovadoEm": "2026-12-13"
+ },
+ {
+  "id": "portugues-033",
+  "subject": "portugues",
+  "rule": "ler nas entrelinhas",
+  "d": 5,
+  "prompt": "Nina viu a sala toda bagunçada pelo irmão, cruzou os braços e disse: \"Nossa, que arrumação linda!\" O que ela quis dizer?",
+  "right": "Que não gostou da bagunça",
+  "wrong": [
+   [
+    "Que a sala ficou linda",
+    "A sala estava bagunçada e ela cruzou os braços: disse o contrário do que pensava."
+   ],
+   [
+    "Que o irmão arrumou tudo",
+    "O irmão bagunçou a sala. Ela está reclamando da bagunça."
+   ]
+  ],
+  "why": "Ela usou ironia: elogiou a arrumação para reclamar da bagunça.",
+  "aprovadoEm": "2026-12-13"
+ },
+ {
+  "id": "portugues-034",
+  "subject": "portugues",
+  "rule": "ler nas entrelinhas",
+  "d": 2,
+  "prompt": "Vovô pegou a vara, o balde e o chapéu e foi para a beira do rio. O que ele foi fazer?",
+  "right": "Pescar",
+  "wrong": [
+   [
+    "Nadar",
+    "Para nadar não precisa de vara nem balde. Ele foi pescar."
+   ],
+   [
+    "Lavar o balde",
+    "Ele levou a vara de pescar: o balde é para guardar os peixes."
+   ]
+  ],
+  "why": "Vara e balde na beira do rio mostram que ele foi pescar.",
+  "aprovadoEm": "2026-12-13"
+ },
+ {
+  "id": "mundo-001",
+  "subject": "mundo",
+  "rule": "ciências: por que acontece",
+  "d": 1,
+  "prompt": "No campo de futebol, por que cada jogador tem uma sombra no chão?",
+  "right": "O corpo tapa a luz do Sol",
+  "wrong": [
+   [
+    "A sombra sai do corpo",
+    "A sombra não sai de nós. É o lugar onde a luz não chegou."
+   ],
+   [
+    "O chão fica escuro sozinho",
+    "O chão só escurece ali porque o corpo tapa a luz."
+   ]
+  ],
+  "why": "A luz não atravessa o corpo e deixa um pedaço de chão sem luz.",
+  "aprovadoEm": "2026-12-13"
+ },
+ {
+  "id": "mundo-002",
+  "subject": "mundo",
+  "rule": "ciências: por que acontece",
+  "d": 2,
+  "prompt": "Por que a gente sua muito jogando bola?",
+  "right": "Para esfriar o corpo",
+  "wrong": [
+   [
+    "Para lavar a pele",
+    "O suor não serve para limpar. Ele seca e leva embora o calor."
+   ],
+   [
+    "Porque bebeu muita água",
+    "Parado, você bebe e não sua tanto. O suor vem quando o corpo esquenta."
+   ]
+  ],
+  "why": "O suor seca na pele e leva junto o calor do corpo.",
+  "aprovadoEm": "2026-12-13"
+ },
+ {
+  "id": "mundo-004",
+  "subject": "mundo",
+  "rule": "ciências: por que acontece",
+  "d": 4,
+  "prompt": "Na mina, quanto mais fundo a gente cava, mais quente fica. Por quê?",
+  "right": "O centro da Terra é quente",
+  "wrong": [
+   [
+    "O Sol esquenta o chão",
+    "O Sol só esquenta a parte de cima. Lá embaixo, o calor vem de dentro da Terra."
+   ],
+   [
+    "A picareta esquenta a pedra",
+    "A picareta esquenta muito pouco. O calor vem do centro da Terra."
+   ]
+  ],
+  "why": "O interior da Terra é muito quente, e o calor sobe até a mina.",
+  "aprovadoEm": "2026-12-13"
+ },
+ {
+  "id": "mundo-005",
+  "subject": "mundo",
+  "rule": "geografia: ler o mundo",
+  "d": 1,
+  "prompt": "No mapa da vila, onde você descobre o que cada símbolo quer dizer?",
+  "right": "Na legenda",
+  "wrong": [
+   [
+    "No título",
+    "O título só diz o nome do mapa. Os símbolos são explicados na legenda."
+   ],
+   [
+    "Na rosa dos ventos",
+    "A rosa dos ventos mostra as direções. Os símbolos ficam na legenda."
+   ]
+  ],
+  "why": "A legenda explica o que cada desenho do mapa significa.",
+  "aprovadoEm": "2026-12-13"
+ },
+ {
+  "id": "mundo-007",
+  "subject": "mundo",
+  "rule": "geografia: ler o mundo",
+  "d": 3,
+  "prompt": "Na vila, trocaram a terra da rua por asfalto. Com chuva forte, o que fica mais fácil?",
+  "right": "A rua alagar",
+  "wrong": [
+   [
+    "A água entrar no chão",
+    "O asfalto não deixa a água entrar na terra. Ela fica na rua e pode alagar."
+   ],
+   [
+    "Chover menos na vila",
+    "O asfalto não muda a chuva. Ele só não deixa a água entrar no chão."
+   ]
+  ],
+  "why": "Sem terra para beber a água, ela corre e se junta na rua.",
+  "aprovadoEm": "2026-12-13"
+ },
+ {
+  "id": "mundo-008",
+  "subject": "mundo",
+  "rule": "geografia: ler o mundo",
+  "d": 4,
+  "prompt": "Bem cedo, no campinho de futebol, para que lado aponta a sua sombra?",
+  "right": "Para o oeste",
+  "wrong": [
+   [
+    "Para o leste",
+    "De manhã o Sol está no leste. A sombra vai para o lado contrário: o oeste."
+   ],
+   [
+    "Bem embaixo do pé",
+    "Sombra curtinha é perto do meio-dia. Cedo ela é comprida e vai para o oeste."
+   ]
+  ],
+  "why": "De manhã o Sol está no leste, e a sombra fica do lado oposto.",
+  "aprovadoEm": "2026-12-13"
+ },
+ {
+  "id": "mundo-009",
+  "subject": "mundo",
+  "rule": "história: antes e depois",
+  "d": 1,
+  "prompt": "Antes da luz elétrica, como iluminavam a casa à noite?",
+  "right": "Com velas e lampiões",
+  "wrong": [
+   [
+    "Com lâmpadas",
+    "A lâmpada precisa de eletricidade. Usavam fogo: velas e lampiões."
+   ],
+   [
+    "Com a luz da TV",
+    "A TV também precisa de eletricidade e veio muito depois."
+   ]
+  ],
+  "why": "O fogo da vela e do lampião dava luz sem precisar de energia elétrica.",
+  "aprovadoEm": "2026-12-13"
+ },
+ {
+  "id": "mundo-011",
+  "subject": "mundo",
+  "rule": "história: antes e depois",
+  "d": 5,
+  "prompt": "A mina da vila abriu em 1880. Nessa época o Brasil já era uma República?",
+  "right": "Não, ainda era Império",
+  "wrong": [
+   [
+    "Sim, desde 1822",
+    "Em 1822 veio a independência, mas com imperador. República só em 1889."
+   ],
+   [
+    "Sim, desde 1500",
+    "Em 1500 os portugueses chegaram. A República veio em 1889."
+   ]
+  ],
+  "why": "A República só começou em 1889, depois de 1880.",
+  "aprovadoEm": "2026-12-13"
+ },
+ {
+  "id": "mundo-012",
+  "subject": "mundo",
+  "rule": "história: antes e depois",
+  "d": 2,
+  "prompt": "Antes do trem, como levavam o ouro das minas até o porto?",
+  "right": "Em tropas de mulas",
+  "wrong": [
+   [
+    "De caminhão",
+    "O caminhão tem motor e veio muito depois. Usavam mulas."
+   ],
+   [
+    "De avião",
+    "O avião é ainda mais novo que o trem. Usavam mulas."
+   ]
+  ],
+  "why": "As mulas carregavam peso e subiam as serras pelas trilhas.",
+  "aprovadoEm": "2026-12-13"
+ }
+]

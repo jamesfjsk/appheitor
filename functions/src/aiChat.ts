@@ -56,6 +56,9 @@ export interface ChatResult {
   servedBy: string;
 }
 
+/** Tira qualquer coisa com cara de chave (sk-...) de um texto de erro. */
+export const semChave = (t: string): string => t.replace(/sk-[\w*-]+/g, 'sk-***');
+
 export class ChatError extends Error {
   constructor(message: string, readonly usage: UsageByModel = {}) {
     super(message);
@@ -153,7 +156,8 @@ async function chatOpenAI(key: string, i: ChatInput): Promise<ChatResult> {
     body: JSON.stringify(body),
     signal: AbortSignal.timeout(ESPERA_OPENAI_MS),
   });
-  if (!r.ok) throw new ChatError(`OpenAI ${r.status}: ${(await r.text().catch(() => '')).slice(0, 180)}`);
+  // a OpenAI às vezes repete um pedaço da chave na mensagem de erro: nunca deixar isso sair para o app
+  if (!r.ok) throw new ChatError(`OpenAI ${r.status}: ${semChave((await r.text().catch(() => '')).slice(0, 180))}`);
   const data = await r.json() as {
     choices?: { message?: { content?: string; refusal?: string }; finish_reason?: string }[];
     usage?: { prompt_tokens?: number; completion_tokens?: number };
