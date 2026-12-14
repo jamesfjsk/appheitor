@@ -69,6 +69,15 @@ const MOTIVOS: Record<string, [Tipo, string, string][]> = {
     ['bilhete', 'Dad', 'warn him about what is on the stove'],
     ['conversa', 'Mom', 'Mom asks if dinner is ready'],
   ],
+  // can / can't: o que ele consegue (ou pode) fazer com cada coisa da cozinha, e o que ainda não
+  u6: [
+    ['conversa', 'Mom', 'Mom asks how you can help her in the kitchen'],
+    ['bilhete', 'Grandma', "tell her what you can make alone and what you can't yet"],
+    ['conversa', 'Dad', 'Dad asks if you can make a snack by yourself'],
+    ['bilhete', 'a friend', 'invite the friend and say what you two can cook'],
+    ['conversa', 'Grandma', 'Grandma asks what you can do to get the kitchen ready for her visit'],
+    ['bilhete', 'Dad', "ask for help with something you can't do"],
+  ],
 };
 
 const EXEMPLOS = JSON.stringify([

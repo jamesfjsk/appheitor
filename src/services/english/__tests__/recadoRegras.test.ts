@@ -17,6 +17,12 @@ test('recado: as peças erradas do assunto são a certa com um tropeço', () => 
   // "two of the eggs" não é número + coisa; "cake is amazing" não é ação desenhada
   expect(J(pecasAssunto('two of the eggs', 'u3', O.ovos!, ac))).toBe('[]');
   expect(J(pecasAssunto('cake is amazing', 'u13', O.bolo!, ac))).toBe('[]');
+  // u6: to a mais e -s na ação; na pergunta a ação vem depois de quem; sem a coisa depois da ação, não serve
+  expect(J(pecasAssunto('can cut the bread', 'u6', O.pao!, ac))).toBe(J(['can to cut the bread', 'can cuts the bread']));
+  expect(J(pecasAssunto("can't reach the cups", 'u6', O.xicaras!, ac))).toBe(J(["can't to reach the cups", "can't reaches the cups"]));
+  expect(J(pecasAssunto('Can I eat the apples', 'u6', O.macas!, ac))).toBe(J(['Can I to eat the apples', 'Can I eats the apples']));
+  expect(J(pecasAssunto('I can milk', 'u6', O.leite!, ac))).toBe('[]');
+  expect(J(pecasAssunto('can be hot soup', 'u6', O.sopa!, ac))).toBe('[]');
 });
 
 test('recado: a frase sem o assunto erra no a/an e no -s, nunca em "the cakes"', () => {
@@ -42,6 +48,11 @@ test('recado: a voz do selo não entrega o que o assunto ensina', () => {
   expect(ouvir('there are three eggs', 'u3', 'assunto', O.ovos)).toBe('egg');
   expect(ouvir('are four apples', 'u3', 'assunto', O.macas)).toBe('apple');
   expect(ouvir('soup is cooking', 'u13', 'assunto')).toBe('soup cook');
+  expect(ouvir("can't reach the cups", 'u6', 'assunto')).toBe('reach the cups');
+  expect(ouvir('can not reach the cups', 'u6', 'assunto')).toBe('reach the cups');
+  expect(ouvir('Can I eat the apples', 'u6', 'assunto')).toBe('eat the apples');
+  expect(ouvir('Can Dad cut the bread', 'u6', 'assunto')).toBe('cut the bread');
+  expect(ouvir('we can cut four apples', 'u6', 'assunto')).toBe('we cut four apples');
   expect(ouvir('need to go to the shop', 'u5', 'assunto')).toBe('go to the shop');
   expect(ouvir("I'm hungry", 'u5', 'livre')).toBe("I'm hungry");
   expect(ouvir('A pink cake', 'u5', 'livre')).toBe('pink cake');

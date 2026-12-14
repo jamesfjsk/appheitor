@@ -279,4 +279,39 @@ test('a IA trocou a ordem das ideias: a posição não casa a ideia errada', () 
   expect(dup[0]!.ok).toBeFalsy();
 });
 
+test('can / cant: o papel termina certo mesmo com "cant", "can not", "fries" e o juiz deixando passar; "Can pets eat" fica', () => {
+  // cena fixa do teste (os rascunhos u6 mudam quando o pai troca)
+  const base = scene('bolo', ['I can check the clock.', 'I can feed the cat.', "But I can't reach the cups."], [['posso olhar o relógio', ['check clock'], 'can check the clock', ['can to check the clock', 'can checks the clock']], ['posso dar comida ao gato', ['feed cat'], 'can feed the cat', ['can to feed the cat', 'can feeds the cat']], ['não consigo alcançar os copos', ['reach cups'], "can't reach the cups", ["can't to reach the cups", "can't reaches the cups"]]]);
+  // uma ação de -ies no lugar da primeira
+  const cena: NoteScene = { ...base, say: ['So we can fry the cat food.', base.say[1]!, base.say[2]!], ideas: [{ ...base.ideas[0]!, pt: 'podemos fritar a comida do gato', keys: ['fry food'], chunk: 'can fry the cat food' }, base.ideas[1]!, base.ideas[2]!] };
+  const fim = (txt: string, s: NoteScene = base): string => finalText(repairOf(txt, judged(txt, { score: 1 }), s, 3));
+  expect(fim('I can check the clock. I can feed the cat. But I cant to reach the cups.')).toContain('cant reach the cups');
+  expect(fim('I can check the clock. I can feed the cat. But I cant reaches the cups.')).toContain('cant reach the cups');
+  expect(fim("I can not to check the clock. I can feed the cat. But I can't reach the cups.")).toContain('can not check the clock');
+  expect(fim("So we can fries the cat food. I can feed the cat. But I can't reach the cups.", cena)).toContain('can fry the cat food');
+  expect(fim("Can pets eat cheese? I can feed the cat. But I can't reach the cups.")).toContain('Can pets eat cheese?');
+  // a dica do -s depois do can, também quando o juiz já consertou
+  const r = repairOf("I can checks the clock. I can feed the cat. But I can't reach the cups.", judged("I can check the clock. I can feed the cat. But I can't reach the cups.", { score: 2 }), base, 3);
+  const semFinal = r.fixes.find((x) => x.tip === 'Depois do can, a ação fica sem final.');
+  expect(semFinal?.options.slice().sort().join('|')).toBe('check|checking|to check');
+  // o juiz de verdade conserta "cant to" para "can't": a lição do "to" que sobra continua
+  const certo = "I can check the clock. I can feed the cat. But I can't reach the cups.";
+  const dicas = (txt: string, s: NoteScene = base): string[] => repairOf(txt, judged(certo, { score: 1 }), s, 3).fixes.map((x) => x.tip);
+  expect(dicas('I can check the clock. I can feed the cat. But I cant to reach the cups.')).toEqual(['Depois do can, a ação vem sem to. O que sobra?']);
+  const naoPode = "I can not check the clock. I can feed the cat. But I can't reach the cups.";
+  expect(repairOf("I can not to check the clock. I can feed the cat. But I can't reach the cups.", judged(naoPode, { score: 1 }), base, 3).fixes[0]?.tip).toBe('Depois do can, a ação vem sem to. O que sobra?');
+  expect(dicas('I can check the clock. I can feed the cat. But I cant reaches the cups.')).toEqual(['Depois do can, a ação fica sem final.']);
+  // o can que faltou: a escolha é can, can't ou to
+  const falta = repairOf("I check the clock. I can feed the cat. But I can't reach the cups.", judged(certo, { score: 1 }), base, 3).fixes[0]!;
+  expect(falta.tip).toBe('Consegue ou não consegue? Falta o can.');
+  expect(falta.options.slice().sort().join('|')).toBe("can|can't|to");
+  // sem can no papel dele, o "to" que sobra não fala de can
+  expect(dicas("I to check the clock. I can feed the cat. But I can't reach the cups.")[0]).not.toBe('Depois do can, a ação vem sem to. O que sobra?');
+  // nome depois do Can, e a lata ("the can") fica
+  const dad = scene('bolo', ['Can Dad cut the bread?', 'I can feed the cat.', "But I can't reach the cups."], [['o papai pode cortar o pão?', ['cut bread'], 'Can Dad cut the bread', ['Can Dad to cut the bread', 'Can Dad cuts the bread']], ['posso dar comida ao gato', ['feed cat'], 'can feed the cat', ['can to feed the cat', 'can feeds the cat']], ['não consigo alcançar os copos', ['reach cups'], "can't reach the cups", ["can't to reach the cups", "can't reaches the cups"]]]);
+  expect(fim("Can Dad to cut the bread? I can feed the cat. But I can't reach the cups.", dad)).toContain('Can Dad cut the bread?');
+  expect(fim("Can Dad cuts the bread? I can feed the cat. But I can't reach the cups.", dad)).toContain('Can Dad cut the bread?');
+  expect(fim("I can check the clock. Use the can to feed the cat. But I can't reach the cups.")).toContain('the can to feed the cat');
+});
+
 run();

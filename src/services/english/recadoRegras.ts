@@ -71,6 +71,10 @@ const NUMS: Record<string, number> = { a: 1, an: 1, one: 1, two: 2, three: 3, fo
 for (let n = 1; n <= 99; n++) NUMS[String(n)] = n;
 const NUM_RE = 'two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|[2-9]|[1-9][0-9]';
 const PARADA = new Set(['of', 'the', 'my', 'our', 'your', 'and', 'all', 'these', 'those', 'some', 'in', 'on', 'for', 'to', 'with']);
+/** Quem vem entre o can e a ação na pergunta ("Can I eat"). */
+const QUEM = new Set(['i', 'you', 'we', 'they', 'he', 'she', 'it']);
+/** Palavra que não é ação: depois do can ela não leva to nem -s. */
+const NAO_ACAO = new Set([...PARADA, 'a', 'an', 'not', 'be', 'please', 'also', 'really', 'still', 'too']);
 /** Palavras que não servem de chave: a chave precisa acender com o inglês certo dito de outro jeito. */
 const SEM_CHAVE = new Set(['the', 'a', 'an', 'some', 'my', 'your', 'our', 'his', 'her', 'their', 'this', 'that']);
 const BE = new Set(['am', 'is', 'are']);
@@ -123,6 +127,13 @@ export const ASSUNTOS: Record<string, Assunto> = {
     erros: 'missing to before an action (want play), extra to before a thing (want to some milk), want/wants mix-up (I wants), -s on the verb after to (want to eats)',
     dica: 'want/need + what follows, e.g. "want to taste the honey", "need some milk"',
     usa: (s) => /\b(want|wants|need|needs)\b/i.test(s),
+  },
+  u6: {
+    name: "can / can't",
+    lesson: "can / can't + the ACTION, with no \"to\" and no -s (I can cut the bread; Grandma can't reach the cups).",
+    erros: 'to after can (can to cut), -s on the action after can (she can cuts), cans instead of can (he cans cut)',
+    dica: `can/can't + action + the thing, e.g. "can cut the bread", "can't reach the cups"`,
+    usa: (s) => /\b(can|can't|cannot)\b/i.test(s),
   },
   u13: {
     name: 'present continuous (I am playing)',
@@ -186,6 +197,15 @@ export function pecasAssunto(chunk: string, unit: string, o: Objeto, acoes: Set<
     const outra = lo[iW]!.endsWith('s') ? t[iW]!.slice(0, -1) : `${t[iW]}s`;
     if (lo[iW + 1] === 'to') { c.push(tira(iW + 1)); c.push(troca(iW, outra)); if (lo[iW + 2]) c.push(troca(iW + 2, verboS(t[iW + 2]!))); }
     else if (lo[iW + 1]) { c.push(poe(iW + 1, 'to')); c.push(troca(iW, outra)); }
+  } else if (unit === 'u6') {
+    // can/can't + ação: "can to cut" (to a mais) e "can cuts" (-s na ação); na pergunta, a ação vem depois de quem ("Can I eat")
+    const iC = lo.findIndex((w) => w === 'can' || w === 'cant' || w === 'cannot'); if (iC < 0) return [];
+    // quem pode ser um nome: "Can Dad cut the bread"
+    const v = QUEM.has(lo[iC + 1] ?? '') || /^[A-Z]/.test(t[iC + 1] ?? '') ? iC + 2 : iC + 1;
+    if (!lo[v] || NAO_ACAO.has(lo[v]!) || !/^[a-z]+$/.test(lo[v]!)) return [];
+    if (!lo.slice(v + 1).some((w) => nome.has(w))) return []; // a peça precisa ter a coisa depois da ação
+    c.push(poe(v, 'to'));
+    c.push(troca(v, verboS(t[v]!)));
   } else if (unit === 'u13') {
     // só conta ação que o desenho mostra acontecendo ("is amazing" não é ação)
     const iBe = lo.findIndex((w, k) => BE.has(w) && acoes.has(lo[k + 1] || '')); if (iBe < 0) return [];
@@ -238,6 +258,14 @@ export function ouvir(chunk: string, unit: string, tipo: 'assunto' | 'livre', o?
     const iW = lo.findIndex((x) => /^(want|wants|need|needs)$/.test(x));
     if (iW < 0) return w.join(' ');
     const fora = new Set([iW, ...(lo[iW + 1] === 'to' ? [iW + 1] : [])]);
+    return w.filter((_, k) => !fora.has(k)).join(' ');
+  }
+  if (unit === 'u6') {
+    // u6 tira o can/can't ("can't reach the cups" → "reach the cups"; "Can I eat the apple" → "I eat the apple")
+    const iC = lo.findIndex((x) => ['can', "can't", 'can’t', 'cant', 'cannot'].includes(x));
+    if (iC < 0) return w.join(' ');
+    // "can not reach" → "reach"; na pergunta sai também quem ("Can I eat the apple" → "eat the apple")
+    const fora = new Set([iC, ...(lo[iC + 1] === 'not' ? [iC + 1] : []), ...(iC === 0 && (QUEM.has(lo[1] ?? '') || /^[A-Z]/.test(chunk.trim().split(/\s+/)[1] ?? '')) ? [1] : [])]);
     return w.filter((_, k) => !fora.has(k)).join(' ');
   }
   if (unit === 'u3') {
@@ -305,7 +333,13 @@ export function confere(r: Escrito, p: Pedido, l: Lugar, hist: Historico): strin
     for (const [id, x] of Object.entries(objs)) if (id !== idea.obj && (temPalavra(s, x.en) || temPalavra(s, singular(x.en)))) out.push(`a frase ${i + 1} fala de duas coisas (${o.en} e ${x.en}); o pintor só pinta uma`);
     const num = confereNumero(s, o); if (num) out.push(`frase ${i + 1} ${num}`);
     const assunto = pecasAssunto(idea.chunk, p.unit, o, acoes);
-    if (assunto.length === 2 && u.usa(s, acoes)) { idea.decoys = assunto; idea.tipo = 'assunto'; doAssunto++; }
+    if (assunto.length === 2 && u.usa(s, acoes)) {
+      idea.decoys = assunto; idea.tipo = 'assunto'; doAssunto++;
+      // can/can't: o português tem de pedir o "consigo/posso"; "eu alcanço o queijo" deixa ele escrever "I reach the cheese" e acertar sem o assunto
+      if (p.unit === 'u6' && !/(consig|conseg|poss|pode|podemos|n[aã]o d[aá])/i.test(idea.pt)) out.push(`o português da frase ${i + 1} ("${idea.pt}") não diz consigo/posso/pode; sem isso ele acerta sem usar can`);
+      // e o sim e o não batem: "can't" pede "não" no português, "can" não pode ter
+      if (p.unit === 'u6' && /\b(can't|can’t|cannot|cant|can not)\b/i.test(idea.chunk) !== /\b(n[aã]o|nem)\b/i.test(idea.pt)) out.push(`frase ${i + 1}: o can/can't não bate com o português ("${idea.pt}")`);
+    }
     else {
       const livres = pecasLivres(idea.chunk, o);
       if (livres.length === 2) { idea.decoys = livres; idea.tipo = 'livre'; }

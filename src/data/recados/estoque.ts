@@ -2,6 +2,7 @@
 // Só entra no jogo o recado com aprovado: true, que é o pai quem dá. Lugar novo: importe o arquivo aqui.
 import cozinhaU3 from './cozinha-u3.json';
 import cozinhaU5 from './cozinha-u5.json';
+import cozinhaU6 from './cozinha-u6.json';
 import cozinhaU13 from './cozinha-u13.json';
 
 export interface RecadoGerado {
@@ -20,4 +21,4 @@ export interface RecadoGerado {
   aprovado: boolean;
 }
 
-export const RECADOS_GERADOS: RecadoGerado[] = [...cozinhaU3, ...cozinhaU5, ...cozinhaU13] as RecadoGerado[];
+export const RECADOS_GERADOS: RecadoGerado[] = [...cozinhaU3, ...cozinhaU5, ...cozinhaU6, ...cozinhaU13] as RecadoGerado[];

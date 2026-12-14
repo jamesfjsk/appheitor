@@ -1,0 +1,458 @@
+[
+  {
+    "id": "cozinha-u6-01",
+    "lugar": "cozinha",
+    "unit": "u6",
+    "level": 3,
+    "tipo": "conversa",
+    "para": "Mom",
+    "motivo": "Mom asks how you can help her in the kitchen",
+    "to": "Mom",
+    "ask": "How can you help me in the kitchen today?",
+    "voz": "A mamãe mandou uma pergunta. Responda para ela.",
+    "brief": "Responda à mamãe: eu posso olhar o relógio, assim nada queima. Depois, posso dar comida ao gato. Mas não consigo alcançar as xícaras na prateleira de cima.",
+    "say": [
+      "I can check the clock, so nothing burns.",
+      "After that, I can feed the cat.",
+      "But I can't reach the cups on the top shelf."
+    ],
+    "ideas": [
+      {
+        "obj": "relogio",
+        "pt": "eu posso olhar o relógio, assim nada queima",
+        "keys": [
+          "check clock",
+          "clock"
+        ],
+        "chunk": "can check the clock",
+        "decoys": [
+          "can to check the clock",
+          "can checks the clock"
+        ],
+        "tipo": "assunto",
+        "ouvir": "check the clock"
+      },
+      {
+        "obj": "gato",
+        "pt": "depois, posso dar comida ao gato",
+        "keys": [
+          "feed cat"
+        ],
+        "chunk": "can feed the cat",
+        "decoys": [
+          "can to feed the cat",
+          "can feeds the cat"
+        ],
+        "tipo": "assunto",
+        "ouvir": "feed the cat"
+      },
+      {
+        "obj": "xicaras",
+        "pt": "mas não consigo alcançar as xícaras na prateleira de cima",
+        "keys": [
+          "reach cups"
+        ],
+        "chunk": "can't reach the cups",
+        "decoys": [
+          "can't to reach the cups",
+          "can't reaches the cups"
+        ],
+        "tipo": "assunto",
+        "ouvir": "reach the cups"
+      }
+    ],
+    "extra": [
+      "cheese",
+      "milk",
+      "bread"
+    ],
+    "escritor": "claude-opus-5-5",
+    "leitores": [
+      "gpt-5.6-sol",
+      "claude-sonnet-5-5"
+    ],
+    "tentativas": 1,
+    "criado": "2026-12-14",
+    "aprovado": true
+  },
+  {
+    "id": "cozinha-u6-03",
+    "lugar": "cozinha",
+    "unit": "u6",
+    "level": 3,
+    "tipo": "conversa",
+    "para": "Dad",
+    "motivo": "Dad asks if you can make a snack by yourself",
+    "to": "Dad",
+    "ask": "Can you make a snack by yourself today?",
+    "voz": "O papai mandou uma pergunta. Responda para ele.",
+    "brief": "Responda ao papai: sim! Eu consigo servir o leite sem ajuda. Depois disso, consigo lavar as cenouras. Mas não consigo cortar o bolo grande sem ajuda.",
+    "say": [
+      "Yes! I can pour the milk by myself.",
+      "After that, I can wash the carrots.",
+      "But I can't cut the big cake by myself."
+    ],
+    "ideas": [
+      {
+        "obj": "leite",
+        "pt": "sim! Eu consigo servir o leite sem ajuda",
+        "keys": [
+          "pour milk"
+        ],
+        "chunk": "can pour the milk",
+        "decoys": [
+          "can to pour the milk",
+          "can pours the milk"
+        ],
+        "tipo": "assunto",
+        "ouvir": "pour the milk"
+      },
+      {
+        "obj": "cenouras",
+        "pt": "depois disso, consigo lavar as cenouras",
+        "keys": [
+          "wash carrots"
+        ],
+        "chunk": "can wash the carrots",
+        "decoys": [
+          "can to wash the carrots",
+          "can washes the carrots"
+        ],
+        "tipo": "assunto",
+        "ouvir": "wash the carrots"
+      },
+      {
+        "obj": "bolo",
+        "pt": "mas não consigo cortar o bolo grande sem ajuda",
+        "keys": [
+          "cut cake"
+        ],
+        "chunk": "can't cut the big cake",
+        "decoys": [
+          "can't to cut the big cake",
+          "can't cuts the big cake"
+        ],
+        "tipo": "assunto",
+        "ouvir": "cut the big cake"
+      }
+    ],
+    "extra": [
+      "cups",
+      "clock",
+      "soup"
+    ],
+    "escritor": "claude-opus-5-5",
+    "leitores": [
+      "gpt-5.6-sol",
+      "claude-sonnet-5-5"
+    ],
+    "tentativas": 4,
+    "criado": "2026-12-14",
+    "aprovado": true
+  },
+  {
+    "id": "cozinha-u6-06",
+    "lugar": "cozinha",
+    "unit": "u6",
+    "level": 3,
+    "tipo": "bilhete",
+    "para": "Dad",
+    "motivo": "ask for help with something you can't do",
+    "to": "Dad",
+    "ask": "",
+    "voz": "Você está na cozinha e precisa de ajuda. Escreva um bilhete para o papai.",
+    "brief": "Escreva para o papai: pai, eu não consigo abrir o pote de mel. Não consigo levantar a panela de sopa, porque está quente. Depois podemos cortar quatro maçãs juntos!",
+    "say": [
+      "Dad, I can't open the honey jar.",
+      "I can't lift the soup pot, because it's hot.",
+      "Then we can cut four apples together!"
+    ],
+    "ideas": [
+      {
+        "obj": "mel",
+        "pt": "pai, eu não consigo abrir o pote de mel",
+        "keys": [
+          "open honey",
+          "honey jar"
+        ],
+        "chunk": "can't open the honey jar",
+        "decoys": [
+          "can't to open the honey jar",
+          "can't opens the honey jar"
+        ],
+        "tipo": "assunto",
+        "ouvir": "open the honey jar"
+      },
+      {
+        "obj": "sopa",
+        "pt": "não consigo levantar a panela de sopa, porque está quente",
+        "keys": [
+          "lift soup",
+          "soup pot"
+        ],
+        "chunk": "can't lift the soup pot",
+        "decoys": [
+          "can't to lift the soup pot",
+          "can't lifts the soup pot"
+        ],
+        "tipo": "assunto",
+        "ouvir": "lift the soup pot"
+      },
+      {
+        "obj": "macas",
+        "pt": "depois podemos cortar quatro maçãs juntos!",
+        "keys": [
+          "four apples",
+          "4 apples"
+        ],
+        "chunk": "can cut four apples",
+        "decoys": [
+          "can to cut four apples",
+          "can cuts four apples"
+        ],
+        "tipo": "assunto",
+        "ouvir": "cut four apples"
+      }
+    ],
+    "extra": [
+      "cups",
+      "clock",
+      "carrots"
+    ],
+    "escritor": "claude-opus-5-5",
+    "leitores": [
+      "gpt-5.6-sol",
+      "claude-sonnet-5-5"
+    ],
+    "tentativas": 4,
+    "criado": "2026-12-14",
+    "aprovado": true
+  },
+  {
+    "id": "cozinha-u6-07",
+    "lugar": "cozinha",
+    "unit": "u6",
+    "level": 3,
+    "tipo": "bilhete",
+    "para": "Grandma",
+    "motivo": "tell her what you can make alone and what you can't yet",
+    "to": "Grandma",
+    "ask": "",
+    "voz": "Você está na cozinha. Escreva um bilhete para a vovó.",
+    "brief": "Conte para a vovó: eu já consigo cortar o pão sozinho. Depois, consigo fatiar o queijo amarelo também! Mas ainda não consigo quebrar os três ovos, então me ajude, por favor.",
+    "say": [
+      "Grandma, I can cut the bread by myself now.",
+      "After that, I can slice the yellow cheese too!",
+      "But I can't crack three eggs yet, so please help."
+    ],
+    "ideas": [
+      {
+        "obj": "pao",
+        "pt": "vovó, eu já consigo cortar o pão sozinho",
+        "keys": [
+          "cut bread"
+        ],
+        "chunk": "can cut the bread",
+        "decoys": [
+          "can to cut the bread",
+          "can cuts the bread"
+        ],
+        "tipo": "assunto",
+        "ouvir": "cut the bread"
+      },
+      {
+        "obj": "queijo",
+        "pt": "depois, consigo fatiar o queijo amarelo também!",
+        "keys": [
+          "slice cheese"
+        ],
+        "chunk": "can slice the yellow cheese",
+        "decoys": [
+          "can to slice the yellow cheese",
+          "can slices the yellow cheese"
+        ],
+        "tipo": "assunto",
+        "ouvir": "slice the yellow cheese"
+      },
+      {
+        "obj": "ovos",
+        "pt": "mas ainda não consigo quebrar três ovos, então me ajude, por favor",
+        "keys": [
+          "crack eggs"
+        ],
+        "chunk": "can't crack three eggs",
+        "decoys": [
+          "can't to crack three eggs",
+          "can't cracks three eggs"
+        ],
+        "tipo": "assunto",
+        "ouvir": "crack three eggs"
+      }
+    ],
+    "extra": [
+      "soup",
+      "honey",
+      "milk"
+    ],
+    "escritor": "claude-opus-5-5",
+    "leitores": [
+      "gpt-5.6-sol",
+      "claude-sonnet-5-5"
+    ],
+    "tentativas": 1,
+    "criado": "2026-12-14",
+    "aprovado": false
+  },
+  {
+    "id": "cozinha-u6-08",
+    "lugar": "cozinha",
+    "unit": "u6",
+    "level": 3,
+    "tipo": "bilhete",
+    "para": "a friend",
+    "motivo": "invite the friend and say what you two can cook",
+    "to": "Friend",
+    "ask": "",
+    "voz": "Você quer cozinhar com um amigo. Escreva um convite para ele.",
+    "brief": "Convide seu amigo: venha depois da escola, assim podemos esquentar o leite! Depois, podemos fritar os três ovos juntos! E podemos derreter o queijo amarelo por cima!",
+    "say": [
+      "Come over after school, so we can heat the milk!",
+      "After that, we can fry the three eggs together!",
+      "And we can melt the yellow cheese on top!"
+    ],
+    "ideas": [
+      {
+        "obj": "leite",
+        "pt": "venha depois da escola, assim podemos esquentar o leite!",
+        "keys": [
+          "heat milk",
+          "warm milk"
+        ],
+        "chunk": "can heat the milk",
+        "decoys": [
+          "can to heat the milk",
+          "can heats the milk"
+        ],
+        "tipo": "assunto",
+        "ouvir": "heat the milk"
+      },
+      {
+        "obj": "ovos",
+        "pt": "depois, podemos fritar os três ovos juntos!",
+        "keys": [
+          "fry eggs",
+          "three eggs"
+        ],
+        "chunk": "can fry the three eggs",
+        "decoys": [
+          "can to fry the three eggs",
+          "can fries the three eggs"
+        ],
+        "tipo": "assunto",
+        "ouvir": "fry the three eggs"
+      },
+      {
+        "obj": "queijo",
+        "pt": "e podemos derreter o queijo amarelo por cima!",
+        "keys": [
+          "melt cheese"
+        ],
+        "chunk": "can melt the yellow cheese",
+        "decoys": [
+          "can to melt the yellow cheese",
+          "can melts the yellow cheese"
+        ],
+        "tipo": "assunto",
+        "ouvir": "melt the yellow cheese"
+      }
+    ],
+    "extra": [
+      "apples",
+      "cake",
+      "cat"
+    ],
+    "escritor": "claude-opus-5-5",
+    "leitores": [
+      "gpt-5.6-sol",
+      "claude-sonnet-5-5"
+    ],
+    "tentativas": 3,
+    "criado": "2026-12-14",
+    "aprovado": false
+  },
+  {
+    "id": "cozinha-u6-09",
+    "lugar": "cozinha",
+    "unit": "u6",
+    "level": 3,
+    "tipo": "conversa",
+    "para": "Grandma",
+    "motivo": "Grandma asks what you can do to get the kitchen ready for her visit",
+    "to": "Grandma",
+    "ask": "What can you do before I visit tomorrow?",
+    "voz": "A vovó vai visitar você e mandou uma pergunta. Responda para ela.",
+    "brief": "Responda à vovó: eu posso lavar as três xícaras antes de você visitar. Depois posso descascar as três cenouras. Mas não posso mexer a sopa, porque está quente demais.",
+    "say": [
+      "I can wash the three cups before you visit.",
+      "Then I can peel the three carrots.",
+      "But I can't stir the soup, because it's too hot."
+    ],
+    "ideas": [
+      {
+        "obj": "xicaras",
+        "pt": "eu posso lavar as três xícaras antes de você visitar",
+        "keys": [
+          "wash cups"
+        ],
+        "chunk": "can wash the three cups",
+        "decoys": [
+          "can to wash the three cups",
+          "can washes the three cups"
+        ],
+        "tipo": "assunto",
+        "ouvir": "wash the three cups"
+      },
+      {
+        "obj": "cenouras",
+        "pt": "depois posso descascar as três cenouras",
+        "keys": [
+          "peel carrots"
+        ],
+        "chunk": "can peel the three carrots",
+        "decoys": [
+          "can to peel the three carrots",
+          "can peels the three carrots"
+        ],
+        "tipo": "assunto",
+        "ouvir": "peel the three carrots"
+      },
+      {
+        "obj": "sopa",
+        "pt": "mas não posso mexer a sopa, porque está quente demais",
+        "keys": [
+          "stir soup"
+        ],
+        "chunk": "can't stir the soup",
+        "decoys": [
+          "can't to stir the soup",
+          "can't stirs the soup"
+        ],
+        "tipo": "assunto",
+        "ouvir": "stir the soup"
+      }
+    ],
+    "extra": [
+      "clock",
+      "honey",
+      "cheese"
+    ],
+    "escritor": "claude-opus-5-5",
+    "leitores": [
+      "gpt-5.6-sol",
+      "claude-sonnet-5-5"
+    ],
+    "tentativas": 6,
+    "criado": "2026-12-14",
+    "aprovado": false
+  }
+]

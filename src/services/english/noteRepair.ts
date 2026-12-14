@@ -56,7 +56,7 @@ type Op = { l: string[]; r: string[]; same: boolean };
 function diff(a: string[], b: string[]): Op[] {
   const n = a.length, m = b.length;
   const dp = Array.from({ length: n + 1 }, () => new Array<number>(m + 1).fill(0));
-  for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--) dp[i]![j] = key(a[i]!) === key(b[j]!) ? dp[i + 1]![j + 1]! + 1 : Math.max(dp[i + 1]![j]!, dp[i]![j + 1]!);
+  for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--) dp[i]![j] = cmp(a[i]!) === cmp(b[j]!) ? dp[i + 1]![j + 1]! + 1 : Math.max(dp[i + 1]![j]!, dp[i]![j + 1]!);
   const ops: Op[] = [];
   const push = (l: string | null, r: string | null, eq: boolean): void => {
     const last = ops[ops.length - 1];
@@ -66,7 +66,7 @@ function diff(a: string[], b: string[]): Op[] {
   };
   let i = 0, j = 0;
   while (i < n || j < m) {
-    if (i < n && j < m && key(a[i]!) === key(b[j]!)) push(a[i++]!, b[j++]!, true);
+    if (i < n && j < m && cmp(a[i]!) === cmp(b[j]!)) push(a[i++]!, b[j++]!, true);
     else if (j >= m || (i < n && dp[i + 1]![j]! >= dp[i]![j + 1]!)) push(a[i++]!, null, false);
     else push(null, b[j++]!, false);
   }
@@ -108,11 +108,19 @@ function oneLetter(wrong: string, right: string): { head: string; tail: string; 
 }
 
 // "to" + ação: no começo do pedaço ("to make") ou logo depois de want/need ("need to go"); nunca "go to the park"
+const CAN = new Set(['can', "can't", 'cannot', 'cant']);
+/** A ação com -s errado: cuts, washes, fries. */
+const comS = (acao: string): string[] => [`${acao}s`, `${acao}es`, ...(/[^aeiou]y$/i.test(acao) ? [`${acao.slice(0, -1)}ies`] : [])];
+/** No papel dele, o can vem logo antes, ou duas antes: "can not to", e na pergunta "Can I eat", "Can Dad cut". */
+const depoisDoCan = (before: string, before2: string): boolean =>
+  CAN.has(key(before)) || (CAN.has(key(before2)) && (key(before) === 'not' || ['i', 'you', 'we', 'they', 'he', 'she', 'it'].includes(key(before)) || /^[A-Z]/.test(before)));
+/** "cant" sem apóstrofo é o mesmo can't: o conserto ensina o "to" que sobra, não o apóstrofo. */
+const cmp = (w: string): string => (key(w) === 'cant' ? "can't" : key(w));
 const NAO_ACAO = new Set(['the', 'a', 'an', 'my', 'your', 'our', 'his', 'her', 'their', 'some']);
 const isAction = (next: string, scene: NoteScene): boolean =>
   !NAO_ACAO.has(key(next)) && scene.ideas.some((i) => new RegExp(`(?:^|\\b(?:want|wants|need|needs) )to ${key(next)}(?: |$)`, 'i').test(i.chunk));
 
-function makeFix(l: string[], r: string[], before: string, after: string, idea: number, scene: NoteScene, seed: number): Fix {
+function makeFix(l: string[], r: string[], before: string, after: string, idea: number, scene: NoteScene, seed: number, before2 = ''): Fix {
   const wrong = l.map(bare).join(' '), right = r.map(bare).join(' ');
   const mk = (f: Partial<Fix> & Pick<Fix, 'kind' | 'piece' | 'tip'>, others: string[]): Fix => {
     // a peça de duas palavras só concorre com peças do mesmo tamanho
@@ -131,7 +139,7 @@ function makeFix(l: string[], r: string[], before: string, after: string, idea: 
   };
   if (!right) {
     const row = [...new Set([before, wrong, after].map(bare).filter(Boolean))];
-    return { kind: 'sobra', idea, wrong, right, head: '', tail: '', piece: wrong, options: row, tip: key(wrong) === 'to' ? 'Depois vem coisa, não ação. O que sobra?' : 'Tem uma palavra sobrando. Toque nela.' };
+    return { kind: 'sobra', idea, wrong, right, head: '', tail: '', piece: wrong, options: row, tip: key(wrong) === 'to' ? (depoisDoCan(before, before2) ? 'Depois do can, a ação vem sem to. O que sobra?' : 'Depois vem coisa, não ação. O que sobra?') : 'Tem uma palavra sobrando. Toque nela.' };
   }
   if (same(l, r) && l.length > 1) {
     const flip = [...r].map(bare).reverse().join(' ');
@@ -152,6 +160,11 @@ function makeFix(l: string[], r: string[], before: string, after: string, idea: 
   const sized = (xs: string[]): string[] => xs.filter((x) => words(x).length === r.length);
   const morph = r.length > 1 ? [...r.map((_, i) => r.map((w, n) => (n !== i || bare(w).length < 3 ? bare(w) : bare(w).endsWith('s') ? bare(w).slice(0, -1) : `${bare(w)}s`)).join(' ')), ...r.some((w) => key(w) === 'to') ? [r.filter((w) => key(w) !== 'to').map(bare).join(' ')] : []] : [];
   const others = NEXT_TO[k] ?? set ?? [...sized(scene.ideas[idea]!.decoys), ...morph, ...chunks, ...scene.ideas.flatMap((i) => words(hearOf(i)).map(bare)).filter((w) => w.length > 3 && r.length === 1), ...(r.length === 1 ? scene.extra : [])];
+  const semFinal = depoisDoCan(before, before2) && comS(right.toLowerCase()).includes(wrong.toLowerCase());
+  // can + ação: as outras opções são as formas erradas da mesma ação, não palavras soltas da cena
+  if (semFinal) return mk({ kind: 'troca', piece: right, tip: 'Depois do can, a ação fica sem final.' }, [`to ${right}`, `${right}ing`]);
+  // o can que faltou ou ganhou -s: a escolha é entre can, can't e to
+  if (CAN.has(k) && (!wrong || key(wrong) === 'cans')) return mk({ kind: wrong ? 'troca' : 'falta', piece: right, tip: wrong ? 'O can nunca ganha final.' : 'Consegue ou não consegue? Falta o can.' }, ['can', "can't", 'to']);
   const tip = k === 'to' ? (isAction(after, scene) ? `“${bare(after)}” é ação. O que vem antes?` : 'Falta uma palavrinha aqui.')
     : k === 'a' || k === 'an' ? 'É uma coisa só: a ou an?'
       : NEXT_TO[k] ? 'Falta uma palavrinha aqui.'
@@ -199,6 +212,21 @@ function mend(text: string, scene: NoteScene): string {
     const t = w.indexOf('to');
     const verb = w[t + 1];
     if (t >= 0 && verb) out = out.replace(new RegExp(`\\b(want|need|wants|needs) ${verb}\\b`, 'gi'), `$1 to ${verb}`);
+    // "can cut" na peça: "can to cut" e "can cuts" voltam a "can cut" (e o mesmo com can't e na pergunta "Can I eat")
+    const c = w.findIndex((x) => CAN.has(key(x)));
+    const quem = ['i', 'you', 'we', 'they', 'he', 'she', 'it'];
+    const nome = c >= 0 && /^[A-Z][a-z]+$/.test(bare(w[c + 1] ?? '')) && !quem.includes(key(w[c + 1] ?? '')) ? bare(w[c + 1]!) : '';
+    const vi = c >= 0 && (quem.includes(key(w[c + 1] ?? '')) || nome) ? c + 2 : c + 1;
+    const acao = c >= 0 ? bare(w[vi] ?? '') : '';
+    if (/^[a-z]+$/i.test(acao)) {
+      // "cant" sem apóstrofo e "can not" separado também (é como se escreve "não pode" palavra por palavra)
+      // quem pode ser o nome da peça ("Can Dad to cut"); "the can to" é a lata, não o poder: fica
+      const pode = `(?<!\\b(?:the|a|an|this|that|my|your|his|her|our|their) )\\b(can|can['’]t|cant|cannot|can not)((?: (?:i|you|we|they|he|she|it${nome ? `|${nome}` : ''}))?)`;
+      out = out.replace(new RegExp(`${pode} to ${acao}\\b`, 'gi'), `$1$2 ${acao}`);
+      // o -s só sai quando vem a mesma palavra da peça depois ("can cuts the"): "Can pets eat" fica como está
+      const prox = bare(w[vi + 1] ?? '');
+      if (prox) out = out.replace(new RegExp(`${pode} (?:${comS(acao).join('|')}) ${prox}\\b`, 'gi'), `$1$2 ${acao} ${prox}`);
+    }
     w.forEach((x, i) => {
       const next = w[i + 1];
       const lx = x.toLowerCase();
@@ -285,7 +313,8 @@ export function repairOf(answer: string, j: NoteJudgement, scene: NoteScene, see
     at += op.r.length;
     if (fixes.length >= MAX_FIXES) { segs.push({ text: op.r.join(' ') }); return; }
     // palavra a mais perto do fim pertence à coisa de antes
-    fixes.push(makeFix(op.l, op.r, prev, next, Math.max(0, idea), scene, seed + n));
+    const prev2 = prev ? (ops[n - 1]!.l.length > 1 ? ops[n - 1]!.l[ops[n - 1]!.l.length - 2]! : ops[n - 2]?.l.slice(-1)[0] ?? '') : '';
+    fixes.push(makeFix(op.l, op.r, prev, next, Math.max(0, idea), scene, seed + n, prev2));
     // o ponto vem da correção; se o juiz o tirou, fica o que ele tinha escrito
     const mark = (w?: string): string | undefined => /[.,!?]+$/.exec(w ?? '')?.[0];
     let end = mark(op.r[op.r.length - 1]) ?? mark(op.l[op.l.length - 1]) ?? '';
