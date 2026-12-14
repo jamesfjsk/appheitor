@@ -97,6 +97,32 @@ test('recado: confere aprova um bom e aponta o que falta num ruim', () => {
   const prob = confere(ruim, p, L, vazio);
   expect(prob.some((x) => x.includes('"banana" não está na cena'))).toBe(true);
   expect(prob.some((x) => x.includes('o desenho tem 4'))).toBe(true);
+  // o português não diz se quem escreve é menino ou menina
+  const genero = (f: (e: Escrito) => void): boolean => { const e: Escrito = structuredClone(bom); f(e); return confere(e, p, L, vazio).some((x) => x.includes('menino ou menina')); };
+  expect(genero((e) => { e.ideas[0]!.pt = 'quero comer pão sozinho'; })).toBe(true);
+  expect(genero((e) => { e.brief = 'Conte para a mamãe: estou cansada, quero comer pão.'; })).toBe(true);
+  expect(genero((e) => { e.voz = 'Você está sozinha na cozinha.'; })).toBe(true);
+  expect(genero((e) => { e.ideas[0]!.pt = 'quero comer pão sem ajuda'; })).toBe(false);
+  // de outra pessoa pode: "a vovó está cansada"
+  expect(genero((e) => { e.brief = 'Conte para a mamãe: a vovó está cansada, quero comer pão.'; })).toBe(false);
+  expect(genero((e) => { e.brief = 'Conte para a mamãe: o bolo estava pronto, quero comer pão.'; })).toBe(false);
+  expect(genero((e) => { e.brief = 'Conte para a mamãe: estou cansadinha, quero comer pão.'; })).toBe(true);
+  expect(genero((e) => { e.ideas[2]!.pt = 'quero provar o mel com você, eu mesmo'; })).toBe(true);
+  // "cut" com "cheese", também com outras palavras no meio e na pergunta
+  const queijo = (say2: string, ask = ''): boolean => { const e: Escrito = structuredClone(bom); e.say[2] = say2; e.ask = ask; return confere(e, p, L, vazio).some((x) => x.includes('gíria')); };
+  expect(queijo('And I can cut some yellow cheese!')).toBe(true);
+  expect(queijo('And I want to try the honey!', 'Can you cut cheese?')).toBe(true);
+  expect(queijo('And I can put the cheese on a plate!')).toBe(false);
+  // o mesmo número duas vezes, também com algarismo; números diferentes e "the two of us" passam
+  const conta = (say: string[]): boolean => { const e: Escrito = structuredClone(bom); e.say = say; return confere(e, p, L, vazio).some((x) => x.includes('mesmo número')); };
+  expect(conta(['Mom, I want three eggs.', 'Please, I need three cups.', 'And I want to try the honey!'])).toBe(true);
+  expect(conta(['Mom, I want 3 eggs.', 'Please, I need three cups.', 'And I want to try the honey!'])).toBe(true);
+  expect(conta(['Mom, I want three eggs.', 'Please, I need two cups.', 'And the two of us can eat!'])).toBe(false);
+  expect(conta(['Mom, I want three eggs at three o’clock.', 'Please, I need two cups.', 'And I want to try the honey!'])).toBe(false);
+  expect(conta(["Mom, I want three eggs at three o'clock.", 'Please, I need two cups.', 'And I want to try the honey!'])).toBe(false);
+  // no plural (u3) o número é o assunto: pode repetir
+  const u3 = structuredClone(bom); u3.say = ['Mom, I want three eggs.', 'Please, I need three cups.', 'And I want to try the honey!'];
+  expect(confere(u3, { ...p, unit: 'u3' }, L, vazio).some((x) => x.includes('mesmo número'))).toBe(false);
 });
 
 void run();

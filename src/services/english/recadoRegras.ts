@@ -130,9 +130,9 @@ export const ASSUNTOS: Record<string, Assunto> = {
   },
   u6: {
     name: "can / can't",
-    lesson: "can / can't + the ACTION, with no \"to\" and no -s (I can cut the bread; Grandma can't reach the cups).",
+    lesson: "can / can't + the ACTION, with no \"to\" and no -s (I can ride the bike; Grandma can't find her glasses).",
     erros: 'to after can (can to cut), -s on the action after can (she can cuts), cans instead of can (he cans cut)',
-    dica: `can/can't + action + the thing, e.g. "can cut the bread", "can't reach the cups"`,
+    dica: `can/can't + action + the thing, e.g. "can ride the bike", "can't find the ball"`,
     usa: (s) => /\b(can|can't|cannot)\b/i.test(s),
   },
   u13: {
@@ -359,5 +359,24 @@ export function confere(r: Escrito, p: Pedido, l: Lugar, hist: Historico): strin
     else if (/^(do|does|are|is|can|could|would|will|did|have|shall)\b/i.test(r.ask.trim()) && !/^(yes|no|sure|of course|yeah|yep|not)\b/i.test(r.say[0]!.trim())) out.push('a pergunta é de sim ou não e a primeira frase não responde');
   } else if (r.ask) out.push('bilhete não tem pergunta');
   if (AULA.test(r.brief || '')) out.push('o brief dá instrução de aula; ele deve dizer o recado, como nos exemplos');
+  // quem joga pode ser menino ou menina: o português não marca o gênero de quem escreve
+  // (erra para o lado seguro: "sozinho" quase sempre é de quem fala, e "o gato fica sozinho" só custa outra tentativa;
+  //  os adjetivos, só depois de estou/fico/sou: "a vovó está cansada" e "o bolo estava pronto" passam;
+  //  para a mamãe ou a vovó, "juntos/juntas" já diz se é menino ou menina)
+  const pts = [r.voz || '', r.brief || '', ...r.ideas.map((x) => x.pt)].join(' ');
+  const praEla = /^(mom|grandma)$/i.test(p.para);
+  if (/\b(sozinh[oa]s?|obrigad[oa]|eu mesm[oa]|n[oó]s d(?:ois|uas))(?![a-zà-ÿ])/i.test(pts)
+    || /\b(?:estou|fico|sou|eu estava|fiquei)\s+(?:muito\s+|t[aã]o\s+|bem\s+|um pouco\s+)?(?:cansad|pequen|baix|ocupad|animad|pront|assustad|sentad)(?:inh)?[oa]s?(?![a-zà-ÿ])/i.test(pts)
+    || (praEla && /\bjunt[oa]s(?![a-zà-ÿ])/i.test(pts))) {
+    out.push('o português marca menino ou menina (sozinho, obrigado, estou cansado, sou pequeno, juntos/juntas com a mamãe); use "sem ajuda", "valeu", "estou com sono", "não alcanço", "você e eu"... sem gênero');
+  }
+  // "cut the cheese" é gíria de pum em inglês: a voz do selo e a pergunta falam alto
+  if (/\bcut(?:s|ting)?\s+(?:up\s+)?(?:\w+\s+){0,3}?cheese\b/i.test([r.ask || '', ...r.say].join(' '))) out.push('"cut" com "cheese" é gíria de pum em inglês; use outra ação com o queijo');
+  // a mesma conta duas vezes ("the three cups ... the three carrots") soa como lista de exercício; "3" e "three" são o mesmo.
+  // No plural (u3) o número é o assunto e as coisas da cozinha têm quase todas 3: lá não vale.
+  if (p.unit !== 'u3') {
+    const contas = [...r.say.join(' ').toLowerCase().matchAll(new RegExp(`\\b(${NUM_RE})\\s+(?!of\\b|o['’]?clock\\b|years?\\b)[a-z]`, 'g'))].map((m) => NUMS[m[1]!] ?? Number(m[1]));
+    if (contas.length !== new Set(contas).size) out.push('o mesmo número aparece duas vezes no recado; deixe só um');
+  }
   return out;
 }
