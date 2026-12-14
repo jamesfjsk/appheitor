@@ -123,6 +123,8 @@
 /* ---------- o conserto ---------- */
 .po-texto.is-nao-1 { animation: po-nao 0.3s steps(5); }
 .po-texto.is-nao-0 { animation: po-nao-b 0.3s steps(5); }
+/* teclado batido: o papel avisa na tinta vermelha, e o falcão não leva */
+.po-rabisco { flex: none; margin: 4px 0 0; font: 700 calc(var(--letra) * 0.72) / 1.2 var(--font-hero); color: #a83418; animation: po-nao 0.3s steps(5); }
 @keyframes po-nao { 25% { transform: translateX(-7px); } 75% { transform: translateX(7px); } }
 @keyframes po-nao-b { 25% { transform: translateX(7px); } 75% { transform: translateX(-7px); } }
 .po-buraco { position: relative; white-space: nowrap; color: #a83418; }

@@ -10,6 +10,7 @@ import { useSound } from '../../../../contexts/SoundContext';
 import { FirestoreService } from '../../../../services/firestoreService';
 import { completeContract } from '../../../../services/englishBaseService';
 import { judgeNote } from '../../../../services/englishJudge';
+import { recadoMash } from '../../../../services/english/notePrecheck';
 import { playText, prefetchAudio, stopAudio, TTS_SPEED_SLOW } from '../../../../services/englishTts';
 import { PT_TALK } from '../../../../services/quiz/provaSpeak';
 import { DESIGN } from '../../../../services/english/merchantPlay';
@@ -239,6 +240,8 @@ const RecadoBoard: React.FC<Props> = ({ uid, date, contract, level, base, sfx, o
   const submit = async () => {
     const t = written.replace(/___/g, ' ').replace(/\s+/g, ' ').trim();
     if (sending.current || inFlight || phase !== 'write' || words(t).length < 2) return;
+    // teclado batido não vai ao juiz nem gasta a tentativa (13/12: "DDJDKDLDLDKDJD KDKD" fechou o contrato)
+    if (recadoMash(t)) { setBalloon('Isso não é inglês. Escreva o recado de verdade.'); return; }
     sending.current = true;
     setInFlight(true);
     playClick();

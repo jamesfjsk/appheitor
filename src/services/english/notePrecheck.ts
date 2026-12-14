@@ -150,3 +150,42 @@ export function wordDistance(a: string, b: string): number {
   }
   return prev[y.length];
 }
+
+/** Palavras de verdade sem vogal (interjeição, sigla, abreviação): não são rabisco. */
+const SEM_VOGAL_OK = /^(h+m+|m+|m+h+m+|g+r+|b+r+|s+h+|p+s+t+|p+f+t+|t+s+k+|h+m+p+h+|z+|mr|mrs|ms|dr|st|tv|dvd|bmx|cd|dj|pc|ps|pls|plz|thx|thnx|nth|gm|np|bff|brb|bbq|gps|kfc|lol)$/;
+/** Palavras de verdade com cinco consoantes seguidas. */
+const CONSOANTES_OK = new Set(['strengths', 'lengths', 'twelfths', 'angstrom', 'nightstand', 'nightstands', 'lightships']);
+/** Corridas de tecla vizinha, nos dois sentidos, e colunas do teclado: qwer, rewq, asdf, qaz... */
+const CORRIDA = /qwer|rtyu|tyui|yuio|uiop|asdf|sdfg|dfgh|fghj|ghjk|hjkl|zxcv|xcvb|cvbn|vbnm|wasd|rewq|uytr|iuyt|oiuy|poiu|fdsa|gfds|hgfd|jhgf|kjhg|lkjh|vcxz|bvcx|nbvc|mnbv|qaz|wsx|rfv|tgb|yhn|ujm/;
+
+/** Uma palavra que é teclado batido, não inglês. */
+function rabiscoWord(x: string): boolean {
+  // letra solta: "a", "I", "u" e "o" são inglês; as outras, uma a uma, são rabisco ("s d f g")
+  if (x.length === 1) return !'aiuo'.includes(x);
+  if (/\d/.test(x) || SEM_VOGAL_OK.test(x)) return false;
+  // a mesma letra a palavra inteira ("kkkkk", "aaaa"); esticar a vogal ("Pleeeease", "Noooo") é inglês
+  if (/^([a-z])\1{3,}$/.test(x) || CORRIDA.test(x)) return true;
+  // três letras repetidas ("qweqwe", "asdasd"); apelido de duas ("Lulu", "Dudu", "Gaga") é nome de verdade
+  const rep = /^([a-z]{3})\1+$/.exec(x);
+  if (rep && !['bye', 'boo', 'yay'].includes(rep[1]!)) return true;
+  // dedo de celular: cinco consoantes seguidas ("fhdjsiekdh"); quatro aparecem em inglês (birthday, toothbrush)
+  if (/[^aeiouy]{5}/.test(x.replace(/(.)\1+/g, '$1')) && !CONSOANTES_OK.has(x)) return true; // "Yesssss" esticado não conta
+  // fileira do meio: o único "a" é a vogal dela; sem "a", ou com três consoantes diferentes dela seguidas, é rabisco
+  // ("falls" e "adds" têm letra dobrada e são inglês)
+  if (/^[asdfghjkl]+$/.test(x)) return !x.includes('a') || [...x].some((_, i) => /^[sdfghjkl]{3}$/.test(x.slice(i, i + 3)) && new Set(x.slice(i, i + 3)).size === 3);
+  return !/[aeiouy]/.test(x);
+}
+
+/**
+ * Teclado batido em vez de recado ("DDJDKDLDLDKDJD KDKD", 13/12/2026): pelo menos metade das letras está em
+ * palavras de rabisco, e são 4 letras ou mais (o meio de uma palavra sendo digitada não conta), ou não tem
+ * letra nenhuma ("!!! ???", "123 456"). Não vai ao juiz.
+ */
+export function recadoMash(text: string): boolean {
+  if (!/\S/.test(text)) return false;
+  const ws = stripAccents(text.toLowerCase()).replace(/[^a-z0-9 ]+/g, ' ').split(/\s+/).filter((w) => w && !/\d/.test(w));
+  const letras = ws.reduce((n, w) => n + w.length, 0);
+  if (!letras) return true;
+  const lixo = ws.filter(rabiscoWord).reduce((n, w) => n + w.length, 0);
+  return lixo >= 4 && lixo / letras >= 0.5;
+}

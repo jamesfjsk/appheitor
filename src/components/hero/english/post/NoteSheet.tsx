@@ -2,6 +2,7 @@
 import React, { forwardRef, useCallback, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { NoteScene } from '../../../../config/recados';
 import { fillTemplate, splitTemplate } from '../../../../services/english/notePlay';
+import { recadoMash } from '../../../../services/english/notePrecheck';
 import type { Repair } from '../../../../services/english/noteRepair';
 import { seedFromString, seededShuffle } from '../../../../services/english/shuffle';
 import { stillMotion } from '../base/ForgeStage';
@@ -65,7 +66,11 @@ export const WriteSheet = forwardRef<SheetHandle, WriteProps>(({ scene, rung, fo
     return seededShuffle(bank.filter((w) => line.includes(w.toLowerCase()) || scene.extra.includes(w)), seedFromString(`${seed}|banco${about}`));
   }, [bank, seed, scene, about]);
 
-  const write = (v: string): void => { setText(v); onText(v, v.trim().split(/\s+/).filter(Boolean).length >= 2); };
+  // teclado batido: o falcão não leva e o papel avisa (13/12: "DDJDKDLDLDKDJD KDKD" fechou o contrato)
+  const write = (v: string): void => { setText(v); onText(v, v.trim().split(/\s+/).filter(Boolean).length >= 2 && !recadoMash(v)); };
+  // recadoMash já não conta o meio de uma palavra ("thr" de "three": menos de 4 letras); o aviso vale também
+  // para quem toca no falcão sem ter apertado Enter
+  const rabisco = recadoMash(text);
   const put = (next: (string | null)[]): void => {
     setFills(next);
     onText(fillTemplate(mold, next.map((n) => n ?? '')), next.every((n) => n !== null));
@@ -115,6 +120,7 @@ export const WriteSheet = forwardRef<SheetHandle, WriteProps>(({ scene, rung, fo
         onChange={(e) => write(e.target.value.replace(/\n/g, ' '))}
         onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); onSend(); } }}
       />
+      {rabisco && <p className="po-rabisco" role="status" data-testid="post-mash">Isso não é inglês. Escreva o recado de verdade.</p>}
       {rung === 1 && <div className="po-mesa is-banco">{words.map((w) => <button key={w} type="button" className="po-peca" onClick={() => addWord(w)} data-testid={`bank-${w}`}>{w}</button>)}</div>}
     </>
   );

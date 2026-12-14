@@ -10,6 +10,7 @@ import type { NoteJudgement } from '../../../../types/english';
 import { MATERIAL_ICONS } from '../../../../config/englishBase';
 import { noteMaterial } from '../../../../config/englishRewards';
 import { judgeNote } from '../../../../services/englishJudge';
+import { recadoMash } from '../../../../services/english/notePrecheck';
 import { playText } from '../../../../services/englishTts';
 import { secondAttemptLine } from '../../../../services/english/notePlay';
 import { seedFromString } from '../../../../services/english/shuffle';
@@ -130,7 +131,7 @@ const NoteContract: React.FC<ContractScreenProps<'note'>> = ({ contract, level, 
 
   const submit = async () => {
     const t = text.trim();
-    if (stage !== 'write' || words(t).length < 2) return;
+    if (stage !== 'write' || words(t).length < 2 || recadoMash(t)) return;
     setAttempts((a) => a + 1);
     setStage('judging');
     const j = await judgeNote({ text: t, content, level, scaffoldStage: scaffold, templateUsed });
@@ -241,8 +242,9 @@ const NoteContract: React.FC<ContractScreenProps<'note'>> = ({ contract, level, 
             </div>
           ) : null}
 
+          {recadoMash(text) && <p className="mt-2 text-sm font-bold text-red-300" role="status" data-testid="note-mash">Isso não é inglês. Escreva o recado de verdade.</p>}
           <div className="flex justify-end mt-3">
-            <button onClick={() => void submit()} disabled={stage === 'judging' || words(text).length < 2} className="mc-btn mc-btn-green px-6 py-3 text-base font-bold uppercase" data-testid="note-submit">
+            <button onClick={() => void submit()} disabled={stage === 'judging' || words(text).length < 2 || recadoMash(text)} className="mc-btn mc-btn-green px-6 py-3 text-base font-bold uppercase" data-testid="note-submit">
               {stage === 'judging' ? 'O ferreiro está lendo...' : 'Enviar'}
             </button>
           </div>

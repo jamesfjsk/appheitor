@@ -1,5 +1,7 @@
 import { expect, run, test } from './harness';
-import { levenshtein, matchesInfo, missingInfos, normalize, singularize, tokenMatches, wordDistance } from '../notePrecheck';
+import { levenshtein, matchesInfo, missingInfos, normalize, recadoMash, singularize, tokenMatches, wordDistance } from '../notePrecheck';
+import { NOTE_SCENES } from '../../../config/recados';
+import { RECADOS_GERADOS } from '../../../data/recados/estoque';
 import { OFFLINE_NOTES } from '../../../data/englishOfflineContracts';
 
 test('normalize: minúsculas, sem acento/pontuação, número por extenso vira dígito, plural sai', () => {
@@ -107,6 +109,34 @@ test('R1 (22/09): o prego não acende para o contrário do pedido', () => {
   expect(missingInfos(n205.content.model, n205.content.mustInclude)).toEqual([]);
   expect(n205.content.brief).toContain('quer o quarto limpo');
   expect(n205.content.model).toContain('because');
+});
+
+
+test('recadoMash: teclado batido não vai ao juiz; nenhum recado de verdade é barrado', () => {
+  // os do incidente e os que a revisão de 14/12 achou passando
+  const rabiscos = ['DDJDKDLDLDKDJD KDKD', 'asdasd sdfsdf', 'kkkkkkk', 'jjj kkk lll', 'hdhd jsjs', 'aaaaaa', 'kd kd kd kd', 'dk dk dk', 'jd jd jd jd jd',
+    'Hi dad hdhdhd', 'dad had djdjdj', 'I like asdfasd', 'qwerty', 'qwertyuiop', 'qweqwe', 'wasd wasd', 'asdfasdf', 'dkdkdk ksks',
+    // segunda revisão: dedo de celular, teclado de trás para a frente e em coluna, sem letra, letras soltas
+    'fhdjsiekdh', 'jdjeieiekdkd ndjdiekdjdbd', 'poiuytrewq poiu', 'ytrewq ytrewq', 'qazwsx edcrfv', '!!! ???', '123 456', 's d f g'];
+  for (const s of rabiscos) if (!recadoMash(s)) throw new Error('deixou passar: ' + s);
+  const certos = [
+    'Dad, I had a glass of milk.', 'I want to ask Dad for a salad.', 'Can I have half of the cake?', 'Yes! Shall we go?',
+    // a revisão de 14/12 achou estas barradas
+    'I see eels', 'I see Eevee', 'Look at all llamas', 'Hmm, ok', 'Hmm yes', 'Grr, Dad', 'Brrr cold', 'Mrs Kim', 'Hi! DVD?', 'BMX bike', 'Mmm yummy',
+    'Hi Hal', 'Go Alaska', 'Salsa, Dad!', 'Lala land', 'Jaja', 'hahahaha dad', 'Mrs Kim, Mrs Lee and Mrs Park came', "I'm ok, I can't, don't, Dad's, I'll",
+    // no meio da palavra, enquanto ele digita
+    'thr', 'My str', 'We sch', 'Chr', 'gla', 'I thr', 'Mom, pls pls', 'I can swim. Can you?',
+    // segunda revisão: vogal esticada, apelido, letra dobrada, interjeição, "erty"
+    'Pleeeease Dad!', 'Sooooo cool', 'Noooo dad', 'Ahhhh help', 'Wooooow Dad', 'Yesssss Dad', 'Heeeelp me', 'Hi Lulu', 'Hi Jojo', 'Hi Dudu',
+    'Hi Kiki', 'Hi Gigi', 'Hi Mimi', 'Lady Gaga', 'Go Kaka', 'Booboo Dad', 'Snow falls', 'Rain falls', 'Dad adds', 'Pfft, Dad', 'Tsk tsk',
+    'Hmph, Dad', 'Hi Liberty', 'My property',
+    // palavras compostas com quatro consoantes seguidas
+    'Happy birthday, Dad!', 'I need my toothbrush.', 'Where is my lunchbox?', 'I want a milkshake.', 'The bathtub is full.', 'My nightstand lamp.',
+    ...NOTE_SCENES.flatMap((s) => s.say), ...RECADOS_GERADOS.flatMap((r) => r.say),
+    ...Object.values(OFFLINE_NOTES).flat().map((n) => String((n as { content?: { model?: string } }).content?.model ?? '')),
+  ].filter(Boolean);
+  for (const s of certos) if (recadoMash(s)) throw new Error('barrou inglês de verdade: ' + s);
+  expect(certos.length > 40).toBe(true);
 });
 
 void run();
