@@ -114,6 +114,15 @@ const comS = (acao: string): string[] => [`${acao}s`, `${acao}es`, ...(/[^aeiou]
 /** No papel dele, o can vem logo antes, ou duas antes: "can not to", e na pergunta "Can I eat", "Can Dad cut". */
 const depoisDoCan = (before: string, before2: string): boolean =>
   CAN.has(key(before)) || (CAN.has(key(before2)) && (key(before) === 'not' || ['i', 'you', 'we', 'they', 'he', 'she', 'it'].includes(key(before)) || /^[A-Z]/.test(before)));
+const NAO_PODE = /\b(?:can['’]t|cant|cannot|can not)\b/gi;
+/** can't, cannot e can not estão todos certos: o juiz trocar "can't" por "can not" não vira conserto (14/12). */
+function mesmaForma(answer: string, corrected: string): string {
+  const dele = answer.match(NAO_PODE) ?? [];
+  // só quando são os mesmos lugares: o juiz não pôs nem tirou nenhum
+  if (!dele.length || (corrected.match(NAO_PODE) ?? []).length !== dele.length) return corrected;
+  let i = 0;
+  return corrected.replace(NAO_PODE, () => dele[i++]!);
+}
 /** "cant" sem apóstrofo é o mesmo can't: o conserto ensina o "to" que sobra, não o apóstrofo. */
 const cmp = (w: string): string => (key(w) === 'cant' ? "can't" : key(w));
 const NAO_ACAO = new Set(['the', 'a', 'an', 'my', 'your', 'our', 'his', 'her', 'their', 'some']);
@@ -271,7 +280,7 @@ export function repairOf(answer: string, j: NoteJudgement, scene: NoteScene, see
 
   // pontuação solta e emoji colam na palavra de antes ou saem: nunca viram peça
   const tidy = (s: string): string[] => words(s.replace(/\s+([.,!?;:]+)/g, '$1')).filter((w) => key(w));
-  const left = tidy(answer), right = tidy(mend((j.corrected || answer).trim(), scene));
+  const left = tidy(answer), right = tidy(mend(mesmaForma(answer, (j.corrected || answer).trim()), scene));
   // "An" no começo da frase dele vira "A", não "a": a maiúscula que ele usou fica
   // só no começo da frase: "I need I lamp" vira "my lamp", nunca "My lamp"
   const ops = splitPairs(joinOrder(diff(left, right))).map((o, n, all) => {

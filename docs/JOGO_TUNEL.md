@@ -11,7 +11,7 @@ O pai aprovou a demo e pediu: descida sem fim enquanto tiver vida, níveis, chef
 - **Vida**: 3 corações, até 5. Erro custa um coração, zera o combo, e o Sábio ensina na própria cena (ver "Lição"); ele quebra a pedra de esmeralda para seguir. A regra errada volta 3 perguntas depois, com outra pergunta.
 - **Força**: 4 acertos seguidos soltam o golpe que vale por dois. Combo multiplica pontos (até x4). Depois do chefe ele escolhe 1 de 3: coração, escudo, golpe duplo, tocha (apaga uma errada), estrela (pontos em dobro).
 - **Prêmio**: só a primeira descida do dia paga (material e até 20 XP). **Cada chefe vencido paga 2 gold, até 10 por dia** (pedido do pai em 10/12, em teste; `BOSS_GOLD` e `BOSS_GOLD_DAY`), nas três descidas e fora do teto dos outros jogos. Até 3 descidas por dia; todas valem recorde. Primeira vez que vence o chefe do nível 5, 15…: esmeralda; 10, 20…: diamante.
-- **Abre** depois do Recado do dia. O pai liga e desliga em Módulos.
+- **Abre** a qualquer hora (pai, 14/12/2026: não espera mais o Recado; o Recado segue pedido pelo cadeado da Mina no Baú do Dia). O pai liga e desliga em Módulos.
 - **Perguntas**: 229 escritas à mão (`src/data/tunnel/`) e 29 moldes de matemática e lógica (`tunnelMath.ts`), com motivo para cada erro. Inglês e matemática saem em dobro. Dificuldade sobe com o nível. Não repetem até girar 140.
 - **Revisão de 10/12/2026 (pai testando)**:
   - Opções sem número na frente e sem atalho de teclado 1 a 4: numa conta, "1 31" confunde.

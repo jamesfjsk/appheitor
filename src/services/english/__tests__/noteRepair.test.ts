@@ -290,6 +290,10 @@ test('can / cant: o papel termina certo mesmo com "cant", "can not", "fries" e o
   expect(fim("I can not to check the clock. I can feed the cat. But I can't reach the cups.")).toContain('can not check the clock');
   expect(fim("So we can fries the cat food. I can feed the cat. But I can't reach the cups.", cena)).toContain('can fry the cat food');
   expect(fim("Can pets eat cheese? I can feed the cat. But I can't reach the cups.")).toContain('Can pets eat cheese?');
+  // o juiz trocou o "can't" certo dele por "can not" (14/12): não vira conserto
+  const forma = repairOf("I can check the clock. I can feed the cat. But I can't reach the cups.", judged('I can check the clock. I can feed the cat. But I can not reach the cups.', { score: 2 }), base, 3);
+  expect(forma.fixes.length).toBe(0);
+  expect(finalText(forma)).toContain("can't reach the cups");
   // a dica do -s depois do can, também quando o juiz já consertou
   const r = repairOf("I can checks the clock. I can feed the cat. But I can't reach the cups.", judged("I can check the clock. I can feed the cat. But I can't reach the cups.", { score: 2 }), base, 3);
   const semFinal = r.fixes.find((x) => x.tip === 'Depois do can, a ação fica sem final.');

@@ -123,7 +123,7 @@ function fallbackJudgement(input: JudgeInput, missing: NoteInfo[], reason: strin
     : `Os três pregos acenderam. A correção fina (${reason}) não veio desta vez.`;
   const lessons = parseLessons(null, input.content.mustInclude, input.content.brief, text, missingPt);
   const partial = { isEnglish, errors: [] as NoteError[], ideas, missing: missingPt, corrected: text, note, lessons };
-  return { ...partial, score: noteScore(partial, input.level) };
+  return { ...partial, score: noteScore(partial, input.level), offline: true };
 }
 
 /**
@@ -167,6 +167,8 @@ export async function judgeNote(input: JudgeInput): Promise<NoteJudgement> {
   const isEnglish = r.isEnglish !== false;
   const errors = parseErrors(r.errors);
   const ideas = parseIdeas(r.ideas, input.content.mustInclude);
+  // a IA respondeu sem dizer o que estava no papel: não dá para confiar na nota (nem para devolver o papel)
+  if (ideas.length === 0 && !Array.isArray(r.missing) && r.isEnglish !== false) return fallbackJudgement(input, preMissing, 'resposta incompleta');
   // A pré-checagem local não entra quando a IA responde. Sem ideias, vale só a lista que a IA mandou.
   const missing = ideas.length > 0 ? ideas.filter((idea) => !idea.ok).map((idea) => idea.pt) : strArray(r.missing);
   let corrected = str(r.corrected);

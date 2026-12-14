@@ -11,6 +11,7 @@ import { FirestoreService } from '../../../../services/firestoreService';
 import { completeContract } from '../../../../services/englishBaseService';
 import { judgeNote } from '../../../../services/englishJudge';
 import { recadoMash } from '../../../../services/english/notePrecheck';
+import { FALA_CANSOU_PAPEL, falaVolta, marcaVolta, recadoNaoVale, voltasHoje, VOLTAS_MAX } from '../../../../services/english/recadoVale';
 import { playText, prefetchAudio, stopAudio, TTS_SPEED_SLOW } from '../../../../services/englishTts';
 import { PT_TALK } from '../../../../services/quiz/provaSpeak';
 import { DESIGN } from '../../../../services/english/merchantPlay';
@@ -111,7 +112,11 @@ const RecadoBoard: React.FC<Props> = ({ uid, date, contract, level, base, sfx, o
   const [secondAnswer, setSecondAnswer] = useState('');
   const helped = false;
   const [answer, setAnswer] = useState('');
-  const [balloon, setBalloon] = useState(content.brief);
+  /** O papel já voltou uma vez: a dica pode abrir. */
+  const [voltou, setVoltou] = useState(false);
+  // o papel já voltou três vezes hoje: fica para amanhã
+  const [cansou, setCansou] = useState(() => voltasHoje(uid, date, contract.id) >= VOLTAS_MAX);
+  const [balloon, setBalloon] = useState(() => (voltasHoje(uid, date, contract.id) >= VOLTAS_MAX ? FALA_CANSOU_PAPEL : content.brief));
   const [beat, setBeat] = useState<Beat>(null);
   const [speaking, setSpeaking] = useState<'load' | 'play' | null>(null);
   const [listens, setListens] = useState(0);
@@ -199,6 +204,7 @@ const RecadoBoard: React.FC<Props> = ({ uid, date, contract, level, base, sfx, o
   };
 
   const putWord = (w: string, gap = focusGap) => {
+    if (cansou) return;
     if (!listened) {
       setBalloon('Ouve o inglês primeiro.');
       return;
@@ -239,13 +245,14 @@ const RecadoBoard: React.FC<Props> = ({ uid, date, contract, level, base, sfx, o
 
   const submit = async () => {
     const t = written.replace(/___/g, ' ').replace(/\s+/g, ' ').trim();
-    if (sending.current || inFlight || phase !== 'write' || words(t).length < 2) return;
+    if (cansou || sending.current || inFlight || phase !== 'write' || words(t).length < 2) return;
+    // outra aba já gastou as três voltas
+    if (voltasHoje(uid, date, contract.id) >= VOLTAS_MAX) { setCansou(true); setBalloon(FALA_CANSOU_PAPEL); return; }
     // teclado batido não vai ao juiz nem gasta a tentativa (13/12: "DDJDKDLDLDKDJD KDKD" fechou o contrato)
     if (recadoMash(t)) { setBalloon('Isso não é inglês. Escreva o recado de verdade.'); return; }
     sending.current = true;
     setInFlight(true);
     playClick();
-    setAttempts((a) => a + 1);
     try {
     setPhase('judging');
     setBalloon('O Olheiro está lendo...');
@@ -256,6 +263,28 @@ const RecadoBoard: React.FC<Props> = ({ uid, date, contract, level, base, sfx, o
       scaffoldStage: scaffold,
       templateUsed,
     });
+    // a IA leu e não era o recado (rabisco, português, fuga do assunto): não vale, ele escreve de novo
+    if (recadoNaoVale(j, t, content.mustInclude)) {
+      sfx.fail();
+      pulse('miss');
+      setVoltou(true);
+      // já tinha um recado que vale (este era o "de novo"): fica o primeiro, que ele ainda pode entregar
+      if (firstJudge) {
+        setJudgement(firstJudge);
+        setPhase('judged');
+        setBalloon(falaVolta(j));
+        void speakLine(falaVolta(j));
+        return;
+      }
+      const last = marcaVolta(uid, date, contract.id) >= VOLTAS_MAX;
+      setPhase('write');
+      setBalloon(last ? FALA_CANSOU_PAPEL : falaVolta(j));
+      if (last) setCansou(true);
+      void speakLine(last ? FALA_CANSOU_PAPEL : falaVolta(j));
+      return;
+    }
+    // só conta a tentativa que vale
+    setAttempts((a) => a + 1);
     setAnswer(t);
     setJudgement(j);
     if (!firstJudge) {
@@ -379,7 +408,7 @@ const RecadoBoard: React.FC<Props> = ({ uid, date, contract, level, base, sfx, o
   const showBank = phase === 'write' && bankOn;
   const boardText = (secondJudge ? secondAnswer : firstAnswer) || answer;
   const secondLine = secondJudge && phase === 'judged' ? secondAttemptLine(secondJudge.score) : '';
-  const hintReady = phase === 'write' && scaffold === 2 && !hintUsed && attempts > 0;
+  const hintReady = phase === 'write' && scaffold === 2 && !hintUsed && (attempts > 0 || voltou) && !cansou;
 
   return (
     <div className={`md-play${beat === 'miss' ? ' is-miss' : ''}`} data-testid="recado-board">
@@ -542,7 +571,7 @@ const RecadoBoard: React.FC<Props> = ({ uid, date, contract, level, base, sfx, o
                           if (w) putWord(w, bit.index);
                         }}
                         onDragOver={(e) => e.preventDefault()}
-                        disabled={phase !== 'write'}
+                        disabled={phase !== 'write' || cansou}
                         spellCheck={false}
                         autoComplete="off"
                         className={`nb-gap${focusGap === bit.index ? ' is-focus' : ''}`}
@@ -563,7 +592,7 @@ const RecadoBoard: React.FC<Props> = ({ uid, date, contract, level, base, sfx, o
                     }
                     setFreeText(e.target.value);
                   }}
-                  disabled={phase !== 'write'}
+                  disabled={phase !== 'write' || cansou}
                   rows={3}
                   maxLength={300}
                   placeholder={listened ? 'Escreva aqui, em inglês.' : 'Ouça e escreva aqui, em inglês.'}
@@ -617,7 +646,7 @@ const RecadoBoard: React.FC<Props> = ({ uid, date, contract, level, base, sfx, o
               type="button"
               className="mc-btn mc-btn-green md-deliver text-base font-bold"
               onClick={() => void submit()}
-              disabled={inFlight || words(written.replace(/___/g, ' ')).length < 2}
+              disabled={cansou || inFlight || words(written.replace(/___/g, ' ')).length < 2}
               data-testid="recado-submit"
             >
               Enviar

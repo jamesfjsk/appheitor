@@ -1,16 +1,16 @@
 // ========================================
 // Redstone da Mina: uma concessão por dia (claimed redstone:data).
-// Recado do dia precisa estar feito. Paga redstone + XP, nunca gold.
+// Não espera o Recado (pai, 14/12/2026). Paga redstone + XP, nunca gold.
 // ========================================
 
 import { collection, doc, runTransaction, serverTimestamp } from 'firebase/firestore';
 import { db } from '../config/firebase';
 import { initialBaseDoc } from '../config/englishBase';
 import { initialVillageDoc } from '../config/village';
-import { fromBaseDoc, fromPlanDoc, planId } from './englishBaseService';
+import { fromBaseDoc } from './englishBaseService';
 import { fromVillageDoc } from './villageService';
 import { claimKey, hasClaim } from './village/claims';
-import { noteDoneOf, sessionMarks } from './village/redstone';
+import { sessionMarks } from './village/redstone';
 import { getTodayBrazil } from '../utils/clock';
 import { getLevelFromXP } from '../utils/levelSystem';
 import { bumpFriend, bumpVillage } from './village/statsBump';
@@ -53,7 +53,6 @@ export async function completeRedstone(
   const marks = sessionMarks(stagesWon);
   const pay = { redstone: marks.redstone, xp: marks.xp };
   const key = claimKey('redstone', date);
-  const pRef = doc(db, 'englishPlans', planId(uid, date));
   const bRef = doc(db, 'englishBase', uid);
   const vRef = doc(db, 'village', uid);
   const progressRef = doc(db, 'progress', uid);
@@ -62,15 +61,12 @@ export async function completeRedstone(
   let out: CompleteRedstoneResult | null = null;
 
   await runTransaction(db, async (tx) => {
-    const [planSnap, baseSnap, vSnap, pSnap] = await Promise.all([
-      tx.get(pRef),
+    // a Vagoneta não pede o Recado (pai, 14/12/2026): o plano do dia não entra aqui
+    const [baseSnap, vSnap, pSnap] = await Promise.all([
       tx.get(bRef),
       tx.get(vRef),
       tx.get(progressRef),
     ]);
-    if (!planSnap.exists()) throw new Error('Primeiro o Recado do dia.');
-    const plan = fromPlanDoc(planSnap.id, (planSnap.data() || {}) as Record<string, unknown>);
-    if (!noteDoneOf(plan)) throw new Error('Primeiro o Recado do dia.');
     const village = vSnap.exists() ? fromVillageDoc(uid, (vSnap.data() || {}) as Record<string, unknown>) : initialVillageDoc(uid, finishedAt);
     if (hasClaim(village, key)) throw new Error('Este circuito já foi feito hoje.');
     const base = baseSnap.exists() ? fromBaseDoc(uid, (baseSnap.data() || {}) as Record<string, unknown>) : initialBaseDoc(uid, finishedAt);

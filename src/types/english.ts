@@ -276,6 +276,8 @@ export interface NoteJudgement {
   lessons?: NoteLesson[];
   /** Calculado em código (scoring.noteScore) */
   score: 0 | 1 | 2 | 3;
+  /** A IA não leu (fora do ar, sem chave, demorou): a nota veio da conferência local e não decide se o recado vale. */
+  offline?: true;
 }
 
 export interface ContractOutcome {

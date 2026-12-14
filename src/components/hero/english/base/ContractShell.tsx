@@ -33,6 +33,9 @@ export type ContractScreenProps<T extends ContractType> = {
   sfx: MineSfx;
   onFinish: (outcome: ContractOutcome) => void;
   onQuit: () => void;
+  /** Quem joga e o dia do plano (o Recado conta as voltas do papel por criança e por dia). */
+  uid?: string;
+  date?: string;
 };
 
 interface Props {
@@ -191,7 +194,7 @@ const ContractShell: React.FC<Props> = ({ uid, date, contract, level, base, sfx,
     }
   };
 
-  const screenProps = { level, base, sfx, onFinish: finish, onQuit };
+  const screenProps = { level, base, sfx, onFinish: finish, onQuit, uid, date };
   const canToggleInstr = phase === 'play';
 
   return (

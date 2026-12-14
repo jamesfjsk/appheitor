@@ -11,6 +11,7 @@ import { MATERIAL_ICONS } from '../../../../config/englishBase';
 import { noteMaterial } from '../../../../config/englishRewards';
 import { judgeNote } from '../../../../services/englishJudge';
 import { recadoMash } from '../../../../services/english/notePrecheck';
+import { FALA_CANSOU_PAPEL, falaVolta, marcaVolta, recadoNaoVale, voltasHoje, VOLTAS_MAX } from '../../../../services/english/recadoVale';
 import { playText } from '../../../../services/englishTts';
 import { secondAttemptLine } from '../../../../services/english/notePlay';
 import { seedFromString } from '../../../../services/english/shuffle';
@@ -89,9 +90,11 @@ const IronStars: React.FC<{ score: number }> = ({ score }) => (
   </div>
 );
 
-const NoteContract: React.FC<ContractScreenProps<'note'>> = ({ contract, level, base, sfx, onFinish }) => {
+const NoteContract: React.FC<ContractScreenProps<'note'>> = ({ contract, level, base, sfx, onFinish, uid = '', date = '' }) => {
   const { content } = contract;
   const [text, setText] = useState('');
+  /** O papel voltou: o que a tela diz (na terceira volta do dia, fica para amanhã). */
+  const [volta, setVolta] = useState<string | null>(() => (voltasHoje(uid, date, contract.id) >= VOLTAS_MAX ? FALA_CANSOU_PAPEL : null));
   const [stage, setStage] = useState<Stage>('write');
   const [hintUsed, setHintUsed] = useState(false);
   const [attempts, setAttempts] = useState(0);
@@ -108,11 +111,11 @@ const NoteContract: React.FC<ContractScreenProps<'note'>> = ({ contract, level, 
   // Molde de referência (estágio 0): escolhido por semente estável do contrato, nunca preenche sozinho
   const templateUsed = scaffold === 0 && content.templates.length > 0 ? content.templates[seedFromString(`${contract.id}|${contract.theme}`) % content.templates.length] : null;
   const bankVisible = scaffold < 2 || hintUsed;
-  const hintReady = stage === 'write' && scaffold === 2 && !hintUsed && attempts > 0;
+  const hintReady = stage === 'write' && scaffold === 2 && !hintUsed && (attempts > 0 || volta !== null) && volta !== FALA_CANSOU_PAPEL;
 
   /** Insere a ficha no cursor com os espaços necessários e devolve o foco */
   const insertWord = (w: string) => {
-    if (stage !== 'write') return;
+    if (stage !== 'write' || volta === FALA_CANSOU_PAPEL) return;
     const el = areaRef.current;
     const start = el?.selectionStart ?? text.length;
     const end = el?.selectionEnd ?? start;
@@ -131,10 +134,22 @@ const NoteContract: React.FC<ContractScreenProps<'note'>> = ({ contract, level, 
 
   const submit = async () => {
     const t = text.trim();
-    if (stage !== 'write' || words(t).length < 2 || recadoMash(t)) return;
-    setAttempts((a) => a + 1);
+    if (stage !== 'write' || volta === FALA_CANSOU_PAPEL || words(t).length < 2 || recadoMash(t)) return;
+    if (voltasHoje(uid, date, contract.id) >= VOLTAS_MAX) { setVolta(FALA_CANSOU_PAPEL); return; }
     setStage('judging');
     const j = await judgeNote({ text: t, content, level, scaffoldStage: scaffold, templateUsed });
+    // a IA leu e não era o recado: não vale, ele escreve de novo (na terceira volta do dia, fica para amanhã)
+    if (recadoNaoVale(j, t, content.mustInclude)) {
+      sfx.miss();
+      // já tinha um recado que vale (este era o "de novo"): fica o primeiro, que ele ainda pode entregar
+      if (firstJudge) { setText(firstAnswer); setJudgement(firstJudge); setStage('judged'); setVolta(falaVolta(j)); return; }
+      setVolta(marcaVolta(uid, date, contract.id) >= VOLTAS_MAX ? FALA_CANSOU_PAPEL : falaVolta(j));
+      setStage('write');
+      return;
+    }
+    setVolta(null);
+    // só conta a tentativa que vale
+    setAttempts((a) => a + 1);
     setJudgement(j);
     if (!firstJudge) {
       setFirstJudge(j);
@@ -210,7 +225,7 @@ const NoteContract: React.FC<ContractScreenProps<'note'>> = ({ contract, level, 
             ref={areaRef}
             value={text}
             onChange={(e) => setText(e.target.value)}
-            disabled={stage === 'judging'}
+            disabled={stage === 'judging' || volta === FALA_CANSOU_PAPEL}
             rows={3}
             maxLength={300}
             spellCheck={false}
@@ -228,7 +243,7 @@ const NoteContract: React.FC<ContractScreenProps<'note'>> = ({ contract, level, 
               <p className="mc-font text-[9px] mc-muted uppercase mb-1">Banco de palavras</p>
               <div className="flex flex-wrap gap-1.5">
                 {content.wordBank.map((w) => (
-                  <button key={w} onClick={() => insertWord(w)} disabled={stage === 'judging'} className="mc-slot px-2 py-1 text-sm text-white hover:mc-slot-selected" data-testid={`bank-${w}`}>
+                  <button key={w} onClick={() => insertWord(w)} disabled={stage === 'judging' || volta === FALA_CANSOU_PAPEL} className="mc-slot px-2 py-1 text-sm text-white hover:mc-slot-selected" data-testid={`bank-${w}`}>
                     {w}
                   </button>
                 ))}
@@ -243,8 +258,9 @@ const NoteContract: React.FC<ContractScreenProps<'note'>> = ({ contract, level, 
           ) : null}
 
           {recadoMash(text) && <p className="mt-2 text-sm font-bold text-red-300" role="status" data-testid="note-mash">Isso não é inglês. Escreva o recado de verdade.</p>}
+          {volta && <p className="mt-2 text-sm font-bold text-red-300" role="status" data-testid="note-back">{volta}</p>}
           <div className="flex justify-end mt-3">
-            <button onClick={() => void submit()} disabled={stage === 'judging' || words(text).length < 2 || recadoMash(text)} className="mc-btn mc-btn-green px-6 py-3 text-base font-bold uppercase" data-testid="note-submit">
+            <button onClick={() => void submit()} disabled={stage === 'judging' || volta === FALA_CANSOU_PAPEL || words(text).length < 2 || recadoMash(text)} className="mc-btn mc-btn-green px-6 py-3 text-base font-bold uppercase" data-testid="note-submit">
               {stage === 'judging' ? 'O ferreiro está lendo...' : 'Enviar'}
             </button>
           </div>
@@ -255,6 +271,7 @@ const NoteContract: React.FC<ContractScreenProps<'note'>> = ({ contract, level, 
         <div data-testid="note-judged">
           <IronStars score={judgement.score} />
           <p className="mc-font text-[10px] text-center text-white mt-2">{judgement.score} de 3 em ferro</p>
+          {volta && <p className="text-sm font-bold text-center text-red-300 mt-2" role="status" data-testid="note-back">{volta}</p>}
           {secondJudge ? <p className="text-sm text-center text-white mt-2" data-testid="note-second-score">{secondAttemptLine(secondJudge.score)}</p> : null}
 
           {!judgement.isEnglish && <p className="text-sm mc-bad text-center mt-2">O ferreiro não entendeu: parece que o recado não está em inglês.</p>}

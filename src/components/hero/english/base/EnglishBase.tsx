@@ -30,7 +30,6 @@ import RecadoBoard from './RecadoBoard';
 import { useData } from '../../../../contexts/DataContext';
 import { useVillage } from '../../../../contexts/VillageContext';
 import { claimKey, hasClaim } from '../../../../services/village/claims';
-import { noteDoneOf } from '../../../../services/village/redstone';
 import { pickaxeInfo } from '../../../../config/village';
 import { noteScene } from '../../../../config/recados';
 import { setAppBusy } from '../../../../services/appUpdate';
@@ -185,14 +184,16 @@ const EnglishBase: React.FC<Props> = ({ onClose, onOpenLot }) => {
     setView('board');
   };
 
-  /** Os jogos da Mina como cartões do quadro (pai, 11/12/2026): sem abas no alto. */
-  const mineGames = (p: DailyPlan): GameCard[] => {
-    const note = noteDoneOf(p);
-    const open = (id: 'tunnel' | 'redstone') => () => { playClick(); if (note) setView(id); else openRecado(id); };
+  /**
+   * Os jogos da Mina como cartões do quadro (pai, 11/12/2026): sem abas no alto.
+   * Túnel e Vagoneta abrem sem o Recado (pai, 14/12/2026): o Recado continua pedido pelo cadeado da Mina no Baú do Dia.
+   */
+  const mineGames = (_p: DailyPlan): GameCard[] => {
+    const open = (id: 'tunnel' | 'redstone') => () => { playClick(); setView(id); };
     const runs = runsToday(village.stats, today);
     return [
-      ...(tunnelOn ? [{ id: 'tunnel', label: 'Túnel', title: 'Desça e vença o chefe', art: '/assets/village/tunnel/mole-boss.png', loot: [MATERIAL_ICONS.pedra, GOLD, ESTRELA], done: runs > 0, canPlay: free || runs < RUNS_PER_DAY, locked: !note, onOpen: open('tunnel') }] : []),
-      ...(cartOn ? [{ id: 'redstone', label: 'Vagoneta', title: 'Monte o circuito', art: '/assets/english/ui/cart/wagon.png', loot: [MATERIAL_ICONS.redstone, ESTRELA], done: hasClaim(village, claimKey('redstone', today)), canPlay: true, locked: !note, onOpen: open('redstone') }] : []),
+      ...(tunnelOn ? [{ id: 'tunnel', label: 'Túnel', title: 'Desça e vença o chefe', art: '/assets/village/tunnel/mole-boss.png', loot: [MATERIAL_ICONS.pedra, GOLD, ESTRELA], done: runs > 0, canPlay: free || runs < RUNS_PER_DAY, locked: false, onOpen: open('tunnel') }] : []),
+      ...(cartOn ? [{ id: 'redstone', label: 'Vagoneta', title: 'Monte o circuito', art: '/assets/english/ui/cart/wagon.png', loot: [MATERIAL_ICONS.redstone, ESTRELA], done: hasClaim(village, claimKey('redstone', today)), canPlay: true, locked: false, onOpen: open('redstone') }] : []),
     ];
   };
 
@@ -290,7 +291,7 @@ const EnglishBase: React.FC<Props> = ({ onClose, onOpenLot }) => {
           minerLevel={userProgress.level || 1}
           redstoneDone={Number(village.stats.redstoneDone) || 0}
           redstonePerfect={Number(village.stats.redstonePerfect) || 0}
-          noteDone={noteDoneOf(plan)}
+          noteDone
           claimed={hasClaim(village, claimKey('redstone', today))}
           onQuit={() => {
             playClick();
@@ -310,7 +311,7 @@ const EnglishBase: React.FC<Props> = ({ onClose, onOpenLot }) => {
           uid={childUid}
           date={today}
           village={village}
-          noteDone={noteDoneOf(plan)}
+          noteDone
           onQuit={() => {
             playClick();
             setBackTo(null);

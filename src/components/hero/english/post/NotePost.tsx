@@ -12,6 +12,7 @@ import { FALCAO, hearOf, noteScene, POSTO, sceneArt, type NoteScene } from '../.
 import { useSound } from '../../../../contexts/SoundContext';
 import { useVillage } from '../../../../contexts/VillageContext';
 import { pegLit } from '../../../../services/english/notePlay';
+import { FALA_CANSOU, falaVolta, marcaVolta, recadoNaoVale, voltasHoje, VOLTAS_MAX } from '../../../../services/english/recadoVale';
 import { fairScore, finalText, paintingOf, repairOf, type PaintState, type Repair } from '../../../../services/english/noteRepair';
 import { seedFromString } from '../../../../services/english/shuffle';
 import { judgeNote } from '../../../../services/englishJudge';
@@ -42,7 +43,8 @@ interface Props {
 }
 
 /** chega: a luneta abre; envia: o rolo vai até o falcão; voa: o céu, enquanto o juiz lê; volta: o quadro chega; pinta: aparece coisa por coisa. */
-type Phase = 'chega' | 'escreve' | 'envia' | 'voa' | 'volta' | 'pinta' | 'conserta' | 'fim' | 'pago' | 'falhou';
+/** devolve: a IA leu e não era o recado, o papel volta para ele; cansou: o papel voltou três vezes hoje, o recado fica para amanhã. */
+type Phase = 'chega' | 'escreve' | 'envia' | 'voa' | 'volta' | 'devolve' | 'pinta' | 'conserta' | 'fim' | 'pago' | 'falhou' | 'cansou';
 interface Read { j: NoteJudgement; repair: Repair; answer: string }
 
 const FLY_MIN = 2300;
@@ -57,7 +59,8 @@ const Post: React.FC<Props & { scene: NoteScene }> = ({ uid, date, contract, lev
   const rung = base.scaffoldStage;
   const infos = contract.content.mustInclude;
 
-  const [phase, setPhase] = useState<Phase>('chega');
+  // o papel já voltou três vezes hoje: o falcão está descansando
+  const [phase, setPhase] = useState<Phase>(() => (voltasHoje(uid, date, contract.id) >= VOLTAS_MAX ? 'cansou' : 'chega'));
   // a pergunta fica no papel enquanto ele escreve; o papel que volta pintado é a resposta, do tamanho de sempre
   const asking = !!scene.ask && (phase === 'chega' || phase === 'escreve' || phase === 'envia');
   const l = usePost(rung < 2 || !!scene.ask, asking);
@@ -74,7 +77,8 @@ const Post: React.FC<Props & { scene: NoteScene }> = ({ uid, date, contract, lev
   const [scout, setScout] = useState<{ act: OlheiroAct; n: number }>({ act: 'olha', n: 0 });
   /** Null: pousado no poleiro. */
   // na conversa, o falcão ainda está lá fora, trazendo a pergunta
-  const [air, setAir] = useState<BirdState | null>(() => (scene.ask ? { act: 'volta', x: l.W * 0.5, y: -40 * l.bird, flip: true, gone: true } : null));
+  // (descansando, ele não está no poleiro)
+  const [air, setAir] = useState<BirdState | null>(() => (scene.ask || voltasHoje(uid, date, contract.id) >= VOLTAS_MAX ? { act: 'volta', x: l.W * 0.5, y: -40 * l.bird, flip: true, gone: true } : null));
   const [frame, setFrame] = useState(false);
   const [reward, setReward] = useState<CompleteReward | null>(null);
   const [leaving, setLeaving] = useState(false);
@@ -90,6 +94,8 @@ const Post: React.FC<Props & { scene: NoteScene }> = ({ uid, date, contract, lev
   const paying = useRef<Promise<PayResult> | null>(null);
   const [lost, setLost] = useState<'gone' | 'net'>('net');
   const [busy, setBusy] = useState(false);
+  /** O que o Olheiro diz quando o papel volta. */
+  const [backLine, setBackLine] = useState('');
   const place = useRef(l);
   place.current = l;
   const sound = useRef(snd);
@@ -117,6 +123,7 @@ const Post: React.FC<Props & { scene: NoteScene }> = ({ uid, date, contract, lev
   // a chegada: o Olheiro olha pelo binóculo, a luneta abre e a primeira coisa é apontada
   useEffect(() => {
     let off = false;
+    if (voltasHoje(uid, date, contract.id) >= VOLTAS_MAX) { if (sound.current) void playText(FALA_CANSOU, PT_TALK); return; }
     void (async () => {
       if (scene.ask) {
         // o falcão chega com a pergunta de quem vai receber o recado
@@ -137,6 +144,8 @@ const Post: React.FC<Props & { scene: NoteScene }> = ({ uid, date, contract, lev
       if (window.matchMedia('(pointer: fine)').matches) sheet.current?.focus();
     })();
     return () => { off = true; };
+    // (uid, date e o contrato não mudam com a cena aberta)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [scene, sfx, wait]);
 
   // o selo acende quando aquela parte já está no papel, e a próxima é apontada
@@ -247,14 +256,53 @@ const Post: React.FC<Props & { scene: NoteScene }> = ({ uid, date, contract, lev
     if (alive.current) await deliver();
   };
 
+  /** A IA leu e não era o recado: o falcão traz o papel de volta, o quadro fica em branco e ele escreve de novo. */
+  const giveBack = async (j: NoteJudgement): Promise<void> => {
+    setBackLine(falaVolta(j));
+    const n = voltasHoje(uid, date, contract.id);
+    setPhase('volta');
+    // o quadro chega em branco: ninguém entendeu nada para pintar
+    await land('volta', 'pousa', () => { sfx('quadro'); setFrame(true); });
+    if (!alive.current) return;
+    sfx('naoServe');
+    setScout((s) => ({ act: 'olha', n: s.n + 1 }));
+    const last = n >= VOLTAS_MAX;
+    if (last) {
+      // na terceira, o falcão sai pela janela para descansar
+      await hold(700);
+      if (!alive.current) return;
+      await leave();
+      if (!alive.current) return;
+      setAir({ act: 'volta', x: place.current.W * 0.5, y: -40 * place.current.bird, flip: true, gone: true });
+      setPhase('cansou');
+      if (sound.current) void playText(FALA_CANSOU, PT_TALK);
+      return;
+    }
+    setPhase('devolve');
+    if (sound.current) void playText(falaVolta(j), PT_TALK);
+    await hold(3200);
+    if (!alive.current) return;
+    // o papel volta em branco (a IA às vezes chama rabisco de inglês: guardar o texto guardaria o rabisco)
+    setFrame(false);
+    setText('');
+    setWhole(false);
+    lit.current = [false, false, false];
+    setPhase('escreve');
+    setFocus(0);
+    started.current = Date.now();
+    if (window.matchMedia('(pointer: fine)').matches) window.setTimeout(() => sheet.current?.focus(), 60);
+  };
+
   const send = async (): Promise<void> => {
     if (phase !== 'escreve' || !whole || leaving) return;
+    if (voltasHoje(uid, date, contract.id) >= VOLTAS_MAX) { setAir({ act: 'volta', x: l.W * 0.5, y: -40 * l.bird, flip: true, gone: true }); setPhase('cansou'); if (sound.current) void playText(FALA_CANSOU, PT_TALK); return; }
     const answer = text.replace(/\s+/g, ' ').trim();
     stopAudio();
     (document.activeElement as HTMLElement | null)?.blur();
     setFocus(null);
     setPhase('envia');
-    const reading = judgeNote({ text: answer, content: contract.content, level, scaffoldStage: rung, templateUsed: rung === 0 ? contract.content.templates[0] ?? null : null });
+    const reading = judgeNote({ text: answer, content: contract.content, level, scaffoldStage: rung, templateUsed: rung === 0 ? contract.content.templates[0] ?? null : null })
+      .then((t) => { if (recadoNaoVale(t, answer, infos)) marcaVolta(uid, date, contract.id); return t; });
 
     // o papel se enrola, ele joga, o falcão pega e sai pela janela
     sfx('enrola');
@@ -285,6 +333,8 @@ const Post: React.FC<Props & { scene: NoteScene }> = ({ uid, date, contract, lev
     sfx('grito');
     const [told] = await Promise.all([reading, wait(FLY_MIN)]);
     if (!alive.current) return;
+    // rabisco, português ou fuga do assunto: não vale, o papel volta (nota baixa por esforço de verdade segue e é paga)
+    if (recadoNaoVale(told, answer, infos)) { await giveBack(told); return; }
     const repair = repairOf(answer, told, scene, seedFromString(`${contract.id}|${date}|${answer}`));
     const now: Read = { j: { ...told, score: fairScore(told, repair) }, answer, repair };
     setRead(now);
@@ -332,7 +382,7 @@ const Post: React.FC<Props & { scene: NoteScene }> = ({ uid, date, contract, lev
     sfx('cai');
   };
 
-  const over = phase === 'pago' || phase === 'falhou';
+  const over = phase === 'pago' || phase === 'falhou' || phase === 'cansou';
   const canLeave = phase === 'chega' || phase === 'escreve' || phase === 'conserta';
   // a cena andou: a pergunta de sair não vale mais
   useEffect(() => { if (!canLeave) setLeaving(false); }, [canLeave]);
@@ -354,6 +404,8 @@ const Post: React.FC<Props & { scene: NoteScene }> = ({ uid, date, contract, lev
   const says = ((): string => {
     if (phase === 'escreve') return focus === null ? 'O falcão espera o recado.' : `“${scene.ideas[focus]!.pt}”`;
     if (phase === 'volta' || phase === 'pinta') return 'O que será que entenderam?';
+    if (phase === 'devolve') return backLine;
+    if (phase === 'cansou') return FALA_CANSOU;
     if (phase === 'conserta') return fix ? fix.tip : 'Agora sim!';
     if (phase === 'fim' || phase === 'pago') return read?.repair.fixes.length ? 'Agora a pintura está igualzinha!' : read && read.j.score >= 3 ? 'Entenderam tudo, de primeira!' : 'Entenderam o seu recado!';
     if (phase === 'falhou') return lost === 'gone' ? 'Este recado já tinha sido entregue.' : 'O falcão se perdeu no caminho. Vamos mandar de novo?';
@@ -401,7 +453,7 @@ const Post: React.FC<Props & { scene: NoteScene }> = ({ uid, date, contract, lev
       )}
 
       {over && (
-        <div className="po-papel is-pago" style={{ ...paper, top: l.paper.top }} data-testid={phase === 'pago' ? 'contract-result' : 'post-fail'}>
+        <div className="po-papel is-pago" style={{ ...paper, top: l.paper.top }} data-testid={phase === 'pago' ? 'contract-result' : phase === 'cansou' ? 'post-tired' : 'post-fail'}>
           {reward && (
             <div className="fg-pago">
               {reward.materialEarned > 0 && <b style={{ '--i': 0 } as React.CSSProperties}><img src={MATERIAL_ICONS[reward.material]} alt={MATERIAL_LABELS[reward.material]} draggable={false} />+{reward.materialEarned}</b>}
