@@ -8,7 +8,7 @@ import { revOf, type AchadoDay } from '../../services/achado/record';
 import { SKILLS } from '../../services/answers/skills';
 
 const FROM: Record<string, string> = { achado: '', volta: 'erro antigo', sonda: 'um degrau acima' };
-const PLACE: Record<string, string> = { sitio: 'Sítio', observatorio: 'Observatório' };
+const PLACE: Record<string, string> = { sitio: 'Sítio', observatorio: 'Observatório', ruinas: 'Ruínas', invencoes: 'Oficina', misturas: 'Laboratório', fogueira: 'Fogueira' };
 const secs = (ms: number): string => `${Math.round(ms / 1000)} s`;
 
 const AchadoDayCard: React.FC<{ label: string; date: string; day: AchadoDay; resumeLog?: { question: number }[] }> = ({ label, date, day, resumeLog }) => {

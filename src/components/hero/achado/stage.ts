@@ -12,7 +12,7 @@ import { ACT_BREATH, ACT_HIT_COL, ACT_RAISED, ACT_READY, ACT_STRIKE, loadDollAct
 import { drawDollDuo, loadDollDuo, type DollDuoModel } from '../village/dollDuo';
 import { drawDoll, idleDollCol, loadDoll, loadImage, walkDollCol, type DollModel } from '../village/paperDoll';
 
-export type StageCue = 'passo' | 'bate' | 'racha' | 'cai' | 'pincel' | 'foco' | 'trava' | 'pousa' | 'brilho' | 'corda' | 'tampa' | 'abre' | 'raio' | 'portao';
+export type StageCue = 'passo' | 'bate' | 'racha' | 'cai' | 'pincel' | 'foco' | 'trava' | 'pousa' | 'brilho' | 'desce' | 'sopro' | 'chama' | 'tinta' | 'pedra' | 'registro' | 'joga' | 'corda' | 'tampa' | 'abre' | 'raio' | 'portao';
 
 export interface Bit { x: number; y: number; vx: number; vy: number; life: number; size: number; color: string; grav: number }
 
@@ -91,7 +91,7 @@ export abstract class Stage {
     if (this.canvas.height !== ch) this.canvas.height = ch;
     this.L = this.layout(ch > cw * 1.05);
     this.k = Math.max(cw / this.L.w, ch / this.L.h);
-    this.cx = (this.L.w - cw / this.k) / 2;
+    this.cx = (this.L.w - cw / this.k) * (this.L.pan ?? 0.5);
     this.cy = (this.L.h - ch / this.k) * this.L.aim;
     // o boneco é sempre ampliado por um número inteiro de pixels do aparelho
     this.texel = Math.max(1, Math.round(this.L.doll * this.k));
@@ -305,9 +305,16 @@ export abstract class Stage {
     if (h.mode === 'act') {
       const N = act.sheet.height;
       const col = h.col === ACT_READY && !this.reduced && Math.floor(this.now / 500) % 2 ? ACT_BREATH : h.col;
+      // virado para a esquerda: o mesmo quadro espelhado no meio do boneco
+      if (h.left) {
+        c.save();
+        c.translate(x * 2, 0);
+        c.scale(-1, 1);
+      }
       c.drawImage(act.sheet, col * N, 0, N, N, ox, oy, N * t, N * t);
+      if (h.left) c.restore();
     } else if (h.mode === 'duo') {
-      drawDollDuo(c, duo, h.col, false, x, y, t, false);
+      drawDollDuo(c, duo, h.col, false, x, y, t, h.left);
       const im = this.imgs.get(`${ACHADO_ART}pincel.png`);
       const stroke = STROKE[h.brush];
       if (stroke && im) c.drawImage(im, stroke[3] * 64, 0, 64, 64, ox + (stroke[1] - 32) * t, oy + (stroke[2] - 32) * t, 64 * t, 64 * t);

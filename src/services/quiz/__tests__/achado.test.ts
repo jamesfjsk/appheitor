@@ -29,7 +29,11 @@ test('cada achado tem 8 passos, peça, troféu e um palpite certo', () => {
     f.mystery.options.forEach((o) => obj(o.art));
     expect(Boolean(f.mystery.options[f.mystery.right])).toBe(true);
     // a abertura zero é a dica e a última descobre tudo
-    if (f.place === 'sitio') expect(f.spots).toHaveLength(9);
+    if (['sitio', 'ruinas', 'misturas', 'fogueira'].includes(f.place)) expect(f.spots).toHaveLength(9);
+    // na oficina: a dica e as sete partes; o que sobra desce no fim
+    if (f.place === 'invencoes') expect(f.boxes ?? []).toHaveLength(9);
+    // a peça de cada lugar novo tem o fundo do lugar e o que ele usa (ladrilhos, registro, fogo)
+    if (f.place !== 'sitio' && f.place !== 'observatorio') for (const file of [`${f.place}-l.webp`, `${f.place}-p.webp`]) if (!existsSync(join(PUB, file))) throw new Error(`${f.place}: falta ${file}`);
   }
 });
 
@@ -108,6 +112,19 @@ test('cada visita é outro dia: outro mistério, outras perguntas, outra placa',
     // a arte é a mesma: só o que a visita escreve muda
     for (const v of all) { expect(v.id).toBe(f.id); expect(v.place).toBe(f.place); expect(v.name).toBe(f.name); }
     if (f.place === 'sitio') for (const v of all) expect(v.spots).toHaveLength(9);
+  }
+});
+
+// Os dias jogados guardam a visita pela posição (entry.visit). Visita nova só entra no FIM da lista de cada achado:
+// pôr uma no meio (ou tirar uma) faz os dias antigos apontarem para a visita errada. Ao acrescentar, acrescente aqui.
+const VISITAS: Record<string, string[]> = {"trex":["idade e crescimento","o fim dos dinossauros"],"saturno":["as luas","o planeta que boiaria"],"formigueiro":["o corpo da formiga","juntas elas mudam a terra"],"lua":["a luz e as marés","morar na Lua"],"marajo":["a vida na ilha das águas","como o vaso foi feito"],"etna":["vulcões do mundo e do Brasil","a pedra que boia"],"preguica":["a família da preguiça","por que ela sumiu"],"estacao":["a vida lá dentro","a Terra vista de lá"],"cerrado":["os bichos do Cerrado","as frutas do Cerrado"],"nebulosa":["as cores das estrelas","os olhos que veem o céu"],"escaravelho":["a escrita de desenhos","as pirâmides e os faraós"],"eclipse":["o eclipse da Lua","o eclipse de Sobral"],"mosaico":["o polvo do desenho","a cidade de Roma"],"marte":["o céu e a viagem","procurando vida"],"espada":["a forja do ferreiro","a mesa do cavaleiro"],"halley":["a poeira que ele deixa","as sondas que foram ver"],"amonite":["a espiral","os fósseis do Brasil"],"jupiter":["as quatro luas de Galileu","o dia em que um cometa bateu"],"astrolabio":["como se media o Sol","o navio do fundo do mar"],"cruzeiro":["achar o sul de verdade","o céu dos povos indígenas"],"farol":["pistas: como sabemos como ele era"],"14bis":["a hélice e o motor"],"geodo":["as cores das pedras"],"troia":["Ulisses e a volta para casa"]};
+
+test('visita nova só entra no fim: as que já existem não mudam de lugar (14/12/2026)', () => {
+  for (const [id, antes] of Object.entries(VISITAS)) {
+    const f = FINDS.find((x) => x.id === id);
+    if (!f) throw new Error(`${id}: o achado sumiu (os dias jogados apontam para ele)`);
+    const agora = (f.visits ?? []).map((v) => v.angle);
+    if (antes.some((a, i) => agora[i] !== a)) throw new Error(`${id}: as visitas mudaram de lugar: ${JSON.stringify(agora)}; a ordem guardada é ${JSON.stringify(antes)}`);
   }
 });
 

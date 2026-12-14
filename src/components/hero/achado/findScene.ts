@@ -1,19 +1,33 @@
 // ========================================
 // Achado do Dia: a cena (canvas). Só desenho e tempo. Quem decide a pergunta e o acerto é FindGame.tsx.
 // O herói é o boneco da criança, com os golpes e gestos desenhados que já existem (dollAct, dollDuo).
-// A peça abre de verdade: a terra racha, cai em pedaços com o próprio desenho dela e o pincel tira o pó;
-// a lente sai do borrão e ganha foco aos poucos.
+// A peça abre de verdade, cada lugar do seu jeito:
+// - sítio e ruínas: a terra (ou o ladrilho) racha, cai em pedaços com o próprio desenho e o pincel tira o pó;
+// - observatório: a lente sai do borrão e ganha foco aos poucos;
+// - oficina: cada parte desce na corda, encaixa e ele prega com a picareta;
+// - laboratório: ele gira o registro, a névoa sai pela chaminé e o tanque clareia onde ela saiu;
+// - fogueira: ele joga um punhado no fogo, a chama sobe e a sombra no pano ganha cor.
 // ========================================
 
 import { ACHADO_ART, SCENES, pieceSrc, trophySrc, type Layout, type SceneId } from '../../../config/achadoArt';
 import type { DollLook } from '../../../config/doll';
-import type { Find } from '../../../data/achados/types';
+import type { Find, FindPlace } from '../../../data/achados/types';
 import { Stage, STROKE, ease, type StageCue } from './stage';
 
 const CELL = 6;
 /** A lente, do borrão ao nítido. 0 = o desenho inteiro. */
 const FOCUS = [9, 13, 18, 25, 34, 48, 72, 120, 0];
 interface Chunk { art: HTMLCanvasElement; x: number; y: number; vy: number; vx: number; wait: number; land: number; down: boolean }
+
+type Kind = 'terra' | 'lente' | 'corda' | 'nevoa' | 'pano';
+const KIND: Record<FindPlace, Kind> = { sitio: 'terra', ruinas: 'terra', observatorio: 'lente', invencoes: 'corda', misturas: 'nevoa', fogueira: 'pano' };
+const FIRE = `${ACHADO_ART}fogo.png`;
+const FIRE_FRAMES = 6;
+/** Uma parte da invenção: o desenho dela e o retângulo que ocupa na peça. */
+interface Part { art: HTMLCanvasElement; x: number; y: number; w: number; h: number }
+/** Gesto de braço estendido (guiar a corda) e de arremesso, colunas da folha de gestos. */
+const REACH = [13, 14, 15, 16, 17, 16, 15, 14];
+const THROW = [8, 9, 10, 11, 12];
 
 const canvasOf = (w: number, h: number): [HTMLCanvasElement, CanvasRenderingContext2D] => {
   const c = document.createElement('canvas');
@@ -55,6 +69,27 @@ export class FindScene extends Stage {
   private lens: HTMLCanvasElement | null = null;
   private lensN = -1;
   private wheel = 0;
+  // oficina: as partes, as que já encaixaram e a que está descendo (y em px da peça, negativo = acima)
+  private parts: Part[] = [];
+  private placed = new Set<number>();
+  private drop: { i: number; y: number } | null = null;
+  // laboratório e fogueira: quando cada quadradinho abriu (em ms do relógio da cena; Infinity = fechado)
+  private opened: Float64Array = new Float64Array(0);
+  private mist: HTMLCanvasElement | null = null;
+  private mistData: ImageData | null = null;
+  /** Laboratório: onde começa a grade da névoa, em px da peça (cobre o tanque deitado e o em pé). */
+  private mistAt = { x: 0, y: 0 };
+  // fogueira: a sombra da peça, a cor que já apareceu, o fogo e a chama alta
+  private silhouette: HTMLCanvasElement | null = null;
+  private paint: HTMLCanvasElement | null = null;
+  private shade = 0;
+  private flare = 0;
+  private emberAt = 0;
+  /** Quadradinhos que vão ganhar cor (x, y, quando) e os que acabaram de ganhar, para o clarão. */
+  private pend: Array<[number, number, number]> = [];
+  private fresh: Array<[number, number, number]> = [];
+  /** Quais quadradinhos da peça têm desenho. */
+  private ink: Uint8Array = new Uint8Array(0);
   // museu: altura da peça na corda, de -1 (fora da tela) a 0 (no pedestal)
   private trophy: number | null = null;
   shelf: string[] = [];
@@ -81,23 +116,116 @@ export class FindScene extends Stage {
       this.start();
       return;
     }
+    const kind = this.kind;
+    const own2 = [place.land.cover, place.land.wheel?.src, kind === 'terra' ? `${ACHADO_ART}pincel.png` : undefined, kind === 'pano' ? FIRE : undefined];
     await this.loadStage(look, [
-      `${ACHADO_ART}terra.webp`, `${ACHADO_ART}pincel.png`, `${ACHADO_ART}volante.png`, pieceSrc(this.find.id), own,
+      ...own2.filter((s): s is string => !!s), pieceSrc(this.find.id), own,
       place.land.src, place.tall.src, SCENES.museu.land.src, SCENES.museu.tall.src,
     ], trophies);
     if (!this.alive) return;
-    if (this.find.place === 'sitio') {
-      const img = this.imgs.get(`${ACHADO_ART}terra.webp`)!;
+    const piece = this.imgs.get(pieceSrc(this.find.id))!;
+    if (kind === 'terra') {
+      const img = this.imgs.get(place.land.cover!)!;
       const [c, x] = canvasOf(img.width, img.height);
       x.drawImage(img, 0, 0);
       this.cover = c;
       this.dust = canvasOf(img.width, img.height)[0];
       this.edge = canvasOf(img.width, img.height)[0];
-      this.gw = Math.ceil(img.width / CELL);
-      this.gh = Math.ceil(img.height / CELL);
-      this.open = new Uint8Array(this.gw * this.gh);
+      this.grid(img.width, img.height);
+    } else if (kind === 'corda') this.cut(piece);
+    else if (kind === 'nevoa') {
+      // a grade da névoa é presa à peça (em px dela) e cobre os dois tanques: girar a tela não tira a névoa do lugar
+      const box = [place.land, place.tall].map((o) => {
+        const q = this.fitIn(o);
+        return [(o.hole.x - q.x) / q.s, (o.hole.y - q.y) / q.s, (o.hole.x + o.hole.w - q.x) / q.s, (o.hole.y + o.hole.h - q.y) / q.s];
+      });
+      const x0 = Math.floor(Math.min(box[0]![0]!, box[1]![0]!)) - CELL;
+      const y0 = Math.floor(Math.min(box[0]![1]!, box[1]![1]!)) - CELL;
+      this.mistAt = { x: x0, y: y0 };
+      this.grid(Math.max(box[0]![2]!, box[1]![2]!) + CELL - x0, Math.max(box[0]![3]!, box[1]![3]!) + CELL - y0);
+      this.opened = new Float64Array(this.gw * this.gh).fill(Infinity);
+      const [m, mx] = canvasOf(this.gw, this.gh);
+      this.mist = m;
+      this.mistData = mx.createImageData(this.gw, this.gh);
+    } else if (kind === 'pano') {
+      this.grid(piece.width, piece.height);
+      this.opened = new Float64Array(this.gw * this.gh).fill(Infinity);
+      const [sh, sx] = canvasOf(piece.width, piece.height);
+      sx.drawImage(piece, 0, 0);
+      sx.globalCompositeOperation = 'source-in';
+      sx.fillStyle = '#4a2a14';
+      sx.fillRect(0, 0, piece.width, piece.height);
+      this.silhouette = sh;
+      this.paint = canvasOf(piece.width, piece.height)[0];
+      const [, ix] = canvasOf(piece.width, piece.height);
+      ix.drawImage(piece, 0, 0);
+      const d = ix.getImageData(0, 0, piece.width, piece.height).data;
+      this.ink = new Uint8Array(this.gw * this.gh);
+      for (let y = 0; y < piece.height; y += 2) for (let x = 0; x < piece.width; x += 2) if (d[(y * piece.width + x) * 4 + 3]! > 0) this.ink[Math.floor(y / CELL) * this.gw + Math.floor(x / CELL)] = 1;
     }
     this.start();
+  }
+
+  private get kind(): Kind { return KIND[this.find.place]; }
+
+  private grid(w: number, h: number): void {
+    this.gw = Math.ceil(w / CELL);
+    this.gh = Math.ceil(h / CELL);
+    this.open = new Uint8Array(this.gw * this.gh);
+  }
+
+  /** Oficina: corta a peça em partes, uma por passo. Cada quadradinho vai para a abertura mais perto dele. */
+  private cut(piece: HTMLImageElement): void {
+    const [all, ax] = canvasOf(piece.width, piece.height);
+    ax.drawImage(piece, 0, 0);
+    const px = ax.getImageData(0, 0, piece.width, piece.height).data;
+    const boxes = this.find.boxes ?? [];
+    // um quadradinho fora de todas as caixas vai para a mais perto: lasca solta nunca desce sozinha
+    const owner = (x: number, y: number): number => {
+      let best = 0;
+      let area = Infinity;
+      let near = Infinity;
+      boxes.forEach(([bx, by, bw, bh], i) => {
+        if (x >= bx && x < bx + bw && y >= by && y < by + bh) {
+          if (bw * bh < area) { area = bw * bh; best = i; }
+          return;
+        }
+        if (area < Infinity) return;
+        const d = Math.hypot(Math.max(bx - x, 0, x - bx - bw), Math.max(by - y, 0, y - by - bh));
+        if (d < near) { near = d; best = i; }
+      });
+      return best;
+    };
+    const cells = Array.from({ length: Math.max(1, boxes.length) }, () => [] as Array<[number, number]>);
+    for (let y = 0; y < piece.height; y += CELL) for (let x = 0; x < piece.width; x += CELL) {
+      let ink = false;
+      for (let yy = y; yy < Math.min(piece.height, y + CELL) && !ink; yy++) for (let xx = x; xx < Math.min(piece.width, x + CELL); xx++) if (px[(yy * piece.width + xx) * 4 + 3]! > 0) { ink = true; break; }
+      if (ink) cells[owner(x + CELL / 2, y + CELL / 2)]!.push([x, y]);
+    }
+    this.parts = cells.map((list) => {
+      if (!list.length) return { art: canvasOf(1, 1)[0], x: 0, y: 0, w: 0, h: 0 };
+      const x0 = Math.min(...list.map((c) => c[0]));
+      const y0 = Math.min(...list.map((c) => c[1]));
+      const x1 = Math.max(...list.map((c) => c[0])) + CELL;
+      const y1 = Math.max(...list.map((c) => c[1])) + CELL;
+      const [art, a] = canvasOf(x1 - x0, y1 - y0);
+      for (const [x, y] of list) a.drawImage(all, x, y, CELL, CELL, x - x0, y - y0, CELL, CELL);
+      return { art, x: x0, y: y0, w: x1 - x0, h: y1 - y0 };
+    });
+  }
+
+  /** Onde a peça fica desenhada no buraco: inteira, apoiada embaixo (oficina, laboratório) ou no meio (pano). */
+  private fit(): { x: number; y: number; s: number } { return this.fitIn(this.L); }
+
+  private fitIn(L: Layout): { x: number; y: number; s: number } {
+    const piece = this.imgs.get(pieceSrc(this.find.id));
+    const { hole } = L;
+    if (!piece) return { x: hole.x, y: hole.y, s: 1 };
+    const pad = this.kind === 'nevoa' ? 0.9 : 0.96;
+    const s = Math.min((hole.w * pad) / piece.width, (hole.h * pad) / piece.height);
+    const x = hole.x + (hole.w - piece.width * s) / 2;
+    const y = this.kind === 'pano' ? hole.y + (hole.h - piece.height * s) / 2 : hole.y + hole.h - piece.height * s - (this.kind === 'nevoa' ? 6 : 0);
+    return { x, y, s };
   }
 
   /** Retângulo da peça na tela, em px de CSS: as placas se arrumam em volta dele. */
@@ -134,7 +262,7 @@ export class FindScene extends Stage {
         c.down = true;
         this.puff(c.x + c.art.width / 2, c.land, Math.min(16, 4 + c.art.width / 14), 0.6);
         this.shake = Math.max(this.shake, 3);
-        this.cue('cai');
+        this.cue(this.L.tiles ? 'pedra' : 'cai');
       }
     }
     this.chunks = this.chunks.filter((c) => !c.down);
@@ -142,6 +270,24 @@ export class FindScene extends Stage {
     if (this.lure && !this.reduced && this.now > this.lureAt) {
       this.lureAt = this.now + 420;
       this.twinkle();
+    }
+    this.flare = Math.max(0, this.flare - s * 0.9);
+    if (this.pend.length && this.paint) {
+      const piece = this.imgs.get(pieceSrc(this.find.id))!;
+      const x = this.paint.getContext('2d')!;
+      this.pend = this.pend.filter(([gx, gy, t]) => {
+        if (t > this.now) return true;
+        x.drawImage(piece, gx * CELL, gy * CELL, CELL, CELL, gx * CELL, gy * CELL, CELL, CELL);
+        if (this.ink[gy * this.gw + gx]) this.fresh.push([gx, gy, t]);
+        return false;
+      });
+    }
+    if (this.fresh.length) this.fresh = this.fresh.filter((q) => this.now - q[2] < 400);
+    // brasas sobem do fogo; com a chama alta, muitas
+    const { fire } = this.L;
+    if (fire && this.id === this.find.place && !this.reduced && this.now > this.emberAt) {
+      this.emberAt = this.now + (this.flare > 0.2 ? 40 : 260);
+      this.bits.push({ x: fire.x + (Math.random() - 0.5) * 60, y: fire.y - 60 - Math.random() * 50, vx: (Math.random() - 0.5) * 40, vy: -60 - Math.random() * 90 - this.flare * 160, life: 0.7 + Math.random() * 0.6, size: Math.random() < 0.3 ? 5 : 3, color: ['#ffd83d', '#ff9a3a', '#fff3c4'][Math.floor(Math.random() * 3)]!, grav: -20 });
     }
   }
 
@@ -152,8 +298,16 @@ export class FindScene extends Stage {
   /** Um brilho em cruz em cima do pedacinho que apareceu (ou dentro da lente). */
   private twinkle(): void {
     const { hole } = this.L;
-    const [sx, sy, r] = this.cover ? this.spot(0) : [0, 0, 0];
     const a = Math.random() * Math.PI * 2;
+    // oficina, laboratório e fogueira: em cima do pedaço da dica, em px da peça
+    if (this.kind === 'corda' || this.kind === 'nevoa' || this.kind === 'pano') {
+      const box = this.find.boxes?.[0];
+      const [px, py, pr] = box ? [box[0] + box[2] / 2, box[1] + box[3] / 2, Math.min(box[2], box[3]) / 2] : this.spot(0);
+      const f = this.fit();
+      this.spark(f.x + (px + Math.cos(a) * pr * 0.75) * f.s, f.y + (py + Math.sin(a) * pr * 0.75) * f.s);
+      return;
+    }
+    const [sx, sy, r] = this.cover ? this.spot(0) : [0, 0, 0];
     const x = this.cover ? hole.x + ((sx + Math.cos(a) * r * 0.75) / this.cover.width) * hole.w : hole.x + hole.w * (0.5 + Math.cos(a) * 0.3);
     const y = this.cover ? hole.y + ((sy + Math.sin(a) * r * 0.75) / this.cover.height) * hole.h : hole.y + hole.h * (0.5 + Math.sin(a) * 0.3);
     this.spark(x, y);
@@ -166,10 +320,25 @@ export class FindScene extends Stage {
 
   /** A dica do mistério: só um pedacinho aparece. */
   async hint(): Promise<void> {
-    if (this.find.place === 'sitio') {
+    const kind = this.kind;
+    if (kind === 'terra') {
       await this.breakAt(0, true);
       this.sweep(1);
       return;
+    }
+    if (kind === 'corda') return this.lower(0);
+    if (kind === 'nevoa') {
+      this.puffVent();
+      return this.clear(0);
+    }
+    if (kind === 'pano') {
+      // a chama sobe sozinha e a sombra aparece no pano
+      this.flare = 1;
+      this.cue('chama');
+      await this.tween(this.reduced ? 1 : 700, (k) => { this.shade = ease(k); });
+      this.shade = 1;
+      this.cue('tinta');
+      return this.clear(0);
     }
     this.cue('foco');
     await this.focusTo(0);
@@ -178,14 +347,40 @@ export class FindScene extends Stage {
   /** Acertou: ele trabalha e a peça abre mais um pedaço. `stage` começa em 1; o último abre tudo. */
   async reveal(stage: number): Promise<void> {
     const end = stage >= this.find.beats.length;
-    if (this.find.place === 'sitio') {
+    const kind = this.kind;
+    if (kind === 'terra') {
       const [x] = this.spot(stage);
       const { hole } = this.L;
       // a ponta da picareta cai debaixo do lugar que vai abrir
-      const goal = hole.x + (Math.min(x, 600) / this.cover!.width) * hole.w - 46 * (this.texel / this.k);
+      const goal = hole.x + (Math.min(x, this.cover!.width - 100) / this.cover!.width) * hole.w - 46 * (this.texel / this.k);
       await this.walk(Math.max(0.1, Math.min(0.62, this.frac(goal))), 1, 'east');
       await this.strike(stage);
       await this.brush();
+    } else if (kind === 'corda') {
+      // ele fica embaixo de onde a parte vai encaixar, guia a corda e prega
+      const part = this.parts[Math.min(stage, this.parts.length - 1)];
+      const f = this.fit();
+      const mid = part && part.w ? f.x + (part.x + part.w / 2) * f.s : this.L.hole.x + this.L.hole.w / 2;
+      // ele fica à esquerda da parte e olha para ela; perto da beirada (onde está o Sábio) fica à direita e vira
+      const want = this.frac(mid - 70 * (this.texel / this.k));
+      const back = want < 0.24;
+      await this.walk(back ? Math.min(0.7, this.frac(mid + 70 * (this.texel / this.k))) : Math.min(0.7, want), 1, 'east');
+      this.hero.left = back;
+      await this.lower(stage);
+      if (part && part.w) await this.swing(() => {
+        const sx = f.x + (part.x + part.w * 0.3) * f.s;
+        const sy = f.y + (part.y + part.h) * f.s;
+        this.spark(sx, sy - 6);
+        if (!this.reduced) for (let n = 0; n < 10; n++) this.bits.push({ x: sx, y: sy - 6, vx: (Math.random() - 0.5) * 300, vy: -60 - Math.random() * 200, life: 0.4, size: 4, color: ['#fff6c8', '#ffd83d', '#ff9a3a'][n % 3]!, grav: 900 });
+      });
+      this.hero.mode = 'stand';
+      this.hero.left = false;
+    } else if (kind === 'nevoa') {
+      await this.walk(() => this.frac(this.L.wheel!.x - this.L.wheel!.r - 14 * (this.texel / this.k)), 0.75, 'east');
+      await this.valve(stage);
+    } else if (kind === 'pano') {
+      await this.walk(() => this.frac(this.L.fire!.x + 95 * (this.texel / this.k)), 0.9, 'east');
+      await this.toss(stage);
     } else {
       await this.walk(this.L.work, 0.75, 'east');
       await this.turn(stage);
@@ -218,7 +413,24 @@ export class FindScene extends Stage {
 
   /** Os quadradinhos de terra que um passo abre, a partir do que já está aberto. */
   private cellsAt(stage: number): Array<[number, number]> {
-    const [sx, sy, r] = this.spot(stage);
+    let [sx, sy, r] = this.spot(stage);
+    const fresh = (keep: (x: number, y: number) => boolean): Array<[number, number]> => {
+      const out: Array<[number, number]> = [];
+      for (let gy = 0; gy < this.gh; gy++) for (let gx = 0; gx < this.gw; gx++) if (!this.open[gy * this.gw + gx] && keep((gx + 0.5) * CELL, (gy + 0.5) * CELL)) out.push([gx, gy]);
+      return out;
+    };
+    if (r > 400) return fresh(() => true);
+    // ruínas: cai o ladrilho inteiro em que a abertura está (e os que tiverem o meio dentro do raio)
+    const { tiles } = this.L;
+    if (tiles) {
+      const pick = tiles.filter(([x, y, w, h]) => (sx >= x && sx < x + w && sy >= y && sy < y + h) || Math.hypot(x + w / 2 - sx, y + h / 2 - sy) < r);
+      return fresh((x, y) => pick.some(([tx, ty, tw, th]) => x >= tx && x < tx + tw && y >= ty && y < ty + th));
+    }
+    // laboratório: a abertura vem em px da peça, e a grade começa um pouco antes dela
+    if (this.kind === 'nevoa') {
+      sx -= this.mistAt.x;
+      sy -= this.mistAt.y;
+    }
     let next: Uint8Array = Uint8Array.from(this.open);
     for (let gy = 0; gy < this.gh; gy++) for (let gx = 0; gx < this.gw; gx++) {
       const x = (gx + 0.5) * CELL;
@@ -234,7 +446,21 @@ export class FindScene extends Stage {
 
   /** Voltou de uma recarregada: a peça já aparece aberta até o passo `stage`, sem terra caindo nem pó. */
   restore(stage: number): void {
-    if (this.find.place !== 'sitio') {
+    const kind = this.kind;
+    if (kind === 'corda') {
+      for (let s = 0; s <= stage; s++) this.placed.add(s);
+      return;
+    }
+    if (kind === 'nevoa' || kind === 'pano') {
+      this.shade = 1;
+      for (let s = 0; s <= Math.min(stage, this.find.spots.length - 1); s++) for (const [gx, gy] of this.cellsAt(s)) {
+        this.open[gy * this.gw + gx] = 1;
+        this.opened[gy * this.gw + gx] = -1e9;
+      }
+      if (kind === 'pano') this.repaint();
+      return;
+    }
+    if (kind !== 'terra') {
       const max = FOCUS.length - 1;
       this.level = stage;
       this.lensN = stage >= max ? 0 : FOCUS[Math.min(max, stage)] || 320;
@@ -257,7 +483,7 @@ export class FindScene extends Stage {
     const all = r > 400;
     const cells = this.cellsAt(stage);
     if (crack) {
-      const lim = Math.min(r, 150);
+      const lim = this.L.tiles && !all ? 72 : Math.min(r, 150);
       const pts = Array.from({ length: 7 }, (_, i) => {
         const a = (i / 7) * Math.PI * 2 + hash(i, stage) * 0.8;
         const line: Array<[number, number]> = [[sx, sy]];
@@ -417,6 +643,143 @@ export class FindScene extends Stage {
     set(stage >= max ? 0 : to);
   }
 
+  // ---------- oficina ----------
+
+  /** Uma parte desce na corda, passa um pouco do ponto, volta e encaixa. Ele guia com o braço. */
+  private async lower(i: number): Promise<void> {
+    const part = this.parts[i];
+    if (!part || !part.w || this.placed.has(i)) {
+      this.placed.add(i);
+      return;
+    }
+    const f = this.fit();
+    // começa acima da tela que aparece
+    const start = -(f.y + (part.y + part.h) * f.s - this.cy + 40) / f.s;
+    const h = this.hero;
+    let on = true;
+    if (h.mode === 'stand') {
+      h.mode = 'duo';
+      void (async () => {
+        for (let n = 0; on && this.alive; n++) {
+          h.col = REACH[n % REACH.length]!;
+          await this.tween(this.reduced ? 20 : 120);
+        }
+      })();
+    }
+    this.cue('desce');
+    this.drop = { i, y: start };
+    await this.tween(this.reduced ? 60 : 1400, (k) => {
+      const y = k < 0.82 ? start * (1 - ease(k / 0.82)) : 7 * Math.sin((Math.PI * (k - 0.82)) / 0.18);
+      this.drop = { i, y };
+    });
+    on = false;
+    this.drop = null;
+    this.placed.add(i);
+    this.cue('pousa');
+    this.shake = this.reduced ? 0 : 4;
+    this.puff(f.x + (part.x + part.w / 2) * f.s, f.y + (part.y + part.h) * f.s, 8, 0.6);
+    if (h.mode === 'duo') h.mode = 'stand';
+  }
+
+  // ---------- laboratório e fogueira ----------
+
+  /** Abre os quadradinhos de um passo, do meio para fora. Quem desenha decide o que "aberto" mostra. */
+  private async clear(stage: number): Promise<void> {
+    const cells = this.cellsAt(stage);
+    if (!cells.length) return;
+    const mx = cells.reduce((a, c) => a + c[0], 0) / cells.length;
+    const my = cells.reduce((a, c) => a + c[1], 0) / cells.length;
+    const far = Math.max(1, ...cells.map(([x, y]) => Math.hypot(x - mx, y - my)));
+    const ms = this.reduced ? 0 : this.kind === 'pano' ? 750 : 950;
+    for (const [gx, gy] of cells) {
+      const i = gy * this.gw + gx;
+      const t = this.now + (Math.hypot(gx - mx, gy - my) / far) * ms + hash(gx, gy) * 120;
+      this.open[i] = 1;
+      this.opened[i] = t;
+      if (this.kind === 'pano') this.pend.push([gx, gy, t]);
+    }
+    await this.tween(ms + 450);
+  }
+
+  /** A névoa escapa pela chaminé. */
+  private puffVent(): void {
+    const v = this.L.vent;
+    if (!v || this.reduced) return;
+    this.cue('sopro');
+    // a chaminé pode ficar acima do que a tela mostra: o sopro nasce onde dá para ver
+    const vy = Math.max(v.y + 10, this.cy + 40);
+    for (let i = 0; i < 14; i++) this.bits.push({ x: v.x + (Math.random() - 0.5) * 18, y: vy, vx: (Math.random() - 0.5) * 70, vy: -30 - Math.random() * 80, life: 0.9 + Math.random() * 0.7, size: 6 + Math.floor(Math.random() * 2) * 4, color: ['#9fe8c4', '#c6f5dc', '#7fd6b0'][i % 3]!, grav: -30 });
+  }
+
+  /** Gira o registro: a névoa sai em sopros e o tanque clareia. */
+  private async valve(stage: number): Promise<void> {
+    const h = this.hero;
+    h.mode = 'duo';
+    let on = true;
+    this.puffVent();
+    void this.clear(stage).then(() => { on = false; });
+    for (let i = 0; on && this.alive; i++) {
+      h.col = [13, 14, 16, 17, 16, 14][i % 6]!;
+      this.wheel++;
+      if (i % 2) this.cue('registro');
+      if (i % 5 === 4) this.puffVent();
+      await this.tween(this.reduced ? 30 : 95);
+    }
+    this.cue('trava');
+    h.mode = 'stand';
+  }
+
+  /** Joga um punhado no fogo: a chama sobe e as faíscas voam até o pano, onde a cor aparece. */
+  private async toss(stage: number): Promise<void> {
+    const h = this.hero;
+    const fire = this.L.fire!;
+    const px = this.texel / this.k;
+    h.mode = 'duo';
+    h.left = true;
+    for (const c of THROW.slice(0, 3)) {
+      h.col = c;
+      await this.tween(this.reduced ? 20 : 120);
+    }
+    const hx = h.x - 30 * px;
+    const hy = this.footY(h.near) - 70 * px;
+    this.cue('joga');
+    if (!this.reduced) for (let n = 0; n < 9; n++) this.bits.push({ x: hx, y: hy, vx: (fire.x - hx) / 0.45 + (Math.random() - 0.5) * 50, vy: (fire.y - 50 - hy) / 0.45 - 0.5 * 900 * 0.45, life: 0.45, size: 4, color: ['#e8d9ff', '#fff3c4', '#b79bd8'][n % 3]!, grav: 900 });
+    for (const c of THROW.slice(3)) {
+      h.col = c;
+      await this.tween(this.reduced ? 20 : 100);
+    }
+    await this.tween(this.reduced ? 1 : 260);
+    this.flare = 1;
+    this.cue('chama');
+    this.shake = this.reduced ? 0 : 3;
+    // as faíscas saem da chama e caem no pedaço do pano que vai ganhar cor
+    const f = this.fit();
+    const [sx, sy, r] = this.spot(stage);
+    const tx = r > 400 ? this.L.hole.x + this.L.hole.w / 2 : f.x + sx * f.s;
+    const ty = r > 400 ? this.L.hole.y + this.L.hole.h / 2 : f.y + sy * f.s;
+    const T = 0.7;
+    if (!this.reduced) for (let n = 0; n < 26; n++) {
+      const x0 = fire.x + (Math.random() - 0.5) * 30;
+      const y0 = fire.y - 90;
+      const gx = tx + (Math.random() - 0.5) * 60;
+      const gy = ty + (Math.random() - 0.5) * 60;
+      this.bits.push({ x: x0, y: y0, vx: (gx - x0) / T, vy: (gy - y0) / T - 0.5 * 300 * T, life: T + 0.05, size: n % 4 ? 4 : 6, color: ['#ffd83d', '#fff6c8', '#ff9a3a'][n % 3]!, grav: 300 });
+    }
+    await this.tween(this.reduced ? 1 : T * 1000);
+    h.mode = 'stand';
+    h.left = false;
+    this.cue('tinta');
+    await this.clear(stage);
+  }
+
+  /** Volta de uma recarregada: a cor que já tinha aparecido. */
+  private repaint(): void {
+    const piece = this.imgs.get(pieceSrc(this.find.id));
+    if (!piece || !this.paint) return;
+    const x = this.paint.getContext('2d')!;
+    this.opened.forEach((t, i) => { if (t <= this.now) x.drawImage(piece, (i % this.gw) * CELL, Math.floor(i / this.gw) * CELL, CELL, CELL, (i % this.gw) * CELL, Math.floor(i / this.gw) * CELL, CELL, CELL); });
+  }
+
   // ---------- museu ----------
 
   /** Troca de lugar por baixo do pano (a tela fecha e abre por cima do canvas). */
@@ -463,7 +826,11 @@ export class FindScene extends Stage {
   // ---------- partículas ----------
 
   private puff(x: number, y: number, n: number, up: number): void {
-    this.puffOf(x, y, n, up, this.id === 'sitio' || this.id === 'observatorio' ? ['#e3a868', '#b87434', '#8a4f20'] : ['#e8d9ff', '#b79bd8', '#fff3c4']);
+    const DUST: Partial<Record<SceneId, string[]>> = {
+      sitio: ['#e3a868', '#b87434', '#8a4f20'], observatorio: ['#e3a868', '#b87434', '#8a4f20'], fogueira: ['#e3a868', '#b87434', '#8a4f20'],
+      ruinas: ['#d8cfb6', '#9c937c', '#6b6452'], invencoes: ['#f0d6a0', '#c79a5a', '#8a5a2a'], misturas: ['#c6f5dc', '#9fe8c4', '#b79bd8'],
+    };
+    this.puffOf(x, y, n, up, DUST[this.id] ?? ['#e8d9ff', '#b79bd8', '#fff3c4']);
   }
 
   shower(): void {
@@ -481,12 +848,17 @@ export class FindScene extends Stage {
     const c = this.ctx;
     const { L } = this;
     const { jx, jy, world } = this.begin();
-    if (this.id === 'observatorio') this.drawLens();
+    const here = this.id === this.find.place && !this.room;
+    const kind = this.kind;
+    if (here && kind === 'lente') this.drawLens();
     const bg = this.imgs.get(L.src);
     if (bg) c.drawImage(bg, 0, 0, L.w, L.h);
-    if (this.id === 'sitio') this.drawWall();
+    if (here && kind === 'terra') this.drawWall();
+    if (here && kind === 'corda') this.drawParts();
+    if (here && kind === 'nevoa') this.drawTank();
+    if (here && kind === 'pano') this.drawCloth();
     if (this.id === 'museu' || this.id === 'sala') this.drawMuseum();
-    const w = L.wheel ? this.imgs.get(`${ACHADO_ART}volante.png`) : undefined;
+    const w = L.wheel ? this.imgs.get(L.wheel.src) : undefined;
     if (L.wheel && w) c.drawImage(w, (this.wheel % 4) * w.height, 0, w.height, w.height, L.wheel.x - L.wheel.r, L.wheel.y - L.wheel.r, L.wheel.r * 2, L.wheel.r * 2);
     if (this.glow > 0) {
       const gx = L.hole.x + L.hole.w / 2;
@@ -507,6 +879,117 @@ export class FindScene extends Stage {
     this.drawHero(jx, jy);
     world();
     this.drawBits();
+  }
+
+  private drawParts(): void {
+    const c = this.ctx;
+    const f = this.fit();
+    this.parts.forEach((p, i) => { if (p.w && this.placed.has(i)) c.drawImage(p.art, f.x + p.x * f.s, f.y + p.y * f.s, p.w * f.s, p.h * f.s); });
+    const p = this.drop ? this.parts[this.drop.i] : undefined;
+    if (!p || !p.w || !this.drop) return;
+    const x = f.x + p.x * f.s;
+    const y = f.y + (p.y + this.drop.y) * f.s;
+    // a corda desce de um gancho na viga e prende no meio da parte
+    const rx = Math.round(x + (p.w * f.s) / 2);
+    const end = y + Math.min(24, p.h * f.s * 0.3);
+    // enquanto a parte ainda está acima da viga, a corda vem do alto da tela
+    const beam = this.L.beam && end > this.L.beam + 30 ? Math.max(this.L.beam, this.cy - 10) : undefined;
+    const top = beam ?? this.cy - 10;
+    const len = Math.max(0, end - top);
+    c.fillStyle = '#2a1608';
+    c.fillRect(rx - 5, top, 10, len);
+    c.fillStyle = '#b98a4e';
+    c.fillRect(rx - 2, top, 5, len);
+    if (beam !== undefined && top === this.L.beam) {
+      c.fillStyle = '#2a1608';
+      c.fillRect(rx - 13, top - 6, 26, 16);
+      c.fillStyle = '#d9a43c';
+      c.fillRect(rx - 10, top - 3, 20, 10);
+      c.fillStyle = '#7a4d14';
+      c.fillRect(rx - 3, top, 6, 4);
+    }
+    c.drawImage(p.art, x, y, p.w * f.s, p.h * f.s);
+  }
+
+  /** O tanque: a peça no fundo e a névoa por cima, em quadradinhos que se mexem devagar. */
+  private drawTank(): void {
+    const c = this.ctx;
+    const { hole } = this.L;
+    const piece = this.imgs.get(pieceSrc(this.find.id));
+    const f = this.fit();
+    if (piece) c.drawImage(piece, f.x, f.y, piece.width * f.s, piece.height * f.s);
+    const m = this.mist;
+    const d = this.mistData;
+    if (!m || !d) return;
+    const t = this.reduced ? 0 : this.now / 1000;
+    const a = d.data;
+    const TONES = [[112, 204, 168], [150, 228, 192], [196, 244, 218]] as const;
+    for (let gy = 0; gy < this.gh; gy++) for (let gx = 0; gx < this.gw; gx++) {
+      const i = gy * this.gw + gx;
+      const o = this.opened[i]!;
+      const al = o > this.now ? 1 : Math.max(0, 1 - (this.now - o) / 520);
+      const p = i * 4;
+      if (al <= 0) {
+        a[p + 3] = 0;
+        continue;
+      }
+      const n = noise(gx / 7 + t * 0.35, gy / 7 - t * 0.22) * 0.65 + noise(gx / 3 - t * 0.5, gy / 3 + 40) * 0.35;
+      const tone = TONES[n < 0.42 ? 0 : n < 0.6 ? 1 : 2];
+      a[p] = tone[0];
+      a[p + 1] = tone[1];
+      a[p + 2] = tone[2];
+      a[p + 3] = Math.round(238 * al);
+    }
+    m.getContext('2d')!.putImageData(d, 0, 0);
+    c.save();
+    c.beginPath();
+    c.rect(hole.x, hole.y, hole.w, hole.h);
+    c.clip();
+    c.imageSmoothingEnabled = false;
+    c.drawImage(m, f.x + this.mistAt.x * f.s, f.y + this.mistAt.y * f.s, this.gw * CELL * f.s, this.gh * CELL * f.s);
+    c.restore();
+  }
+
+  /** O pano: o fogo, a luz dele, a sombra da peça e a cor que já apareceu. */
+  private drawCloth(): void {
+    const c = this.ctx;
+    const { hole, fire } = this.L;
+    const piece = this.imgs.get(pieceSrc(this.find.id));
+    if (piece) {
+      const f = this.fit();
+      const w = piece.width * f.s;
+      const h = piece.height * f.s;
+      if (this.shade > 0 && this.silhouette) {
+        c.globalAlpha = 0.78 * this.shade;
+        const sh = Math.min(this.silhouette.height, this.find.shadowTo ?? this.silhouette.height);
+        c.drawImage(this.silhouette, 0, 0, this.silhouette.width, sh, f.x, f.y, w, sh * f.s);
+        c.globalAlpha = 1;
+      }
+      if (this.paint) c.drawImage(this.paint, f.x, f.y, w, h);
+      const cs = CELL * f.s;
+      for (const [gx, gy, t0] of this.fresh) {
+        const age = (this.now - t0) / 400;
+        if (age < 0 || age > 1) continue;
+        c.fillStyle = `rgba(255,236,170,${0.75 * (1 - age)})`;
+        c.fillRect(f.x + gx * cs, f.y + gy * cs, cs + 0.6, cs + 0.6);
+      }
+    }
+    if (this.flare > 0) {
+      c.fillStyle = `rgba(255,200,120,${0.16 * this.flare})`;
+      c.fillRect(hole.x, hole.y, hole.w, hole.h);
+    }
+    const im = this.imgs.get(FIRE);
+    if (!fire || !im) return;
+    const fw = im.width / FIRE_FRAMES;
+    const frame = this.reduced ? 0 : Math.floor(this.now / (this.flare > 0.2 ? 70 : 115)) % FIRE_FRAMES;
+    const g = c.createRadialGradient(fire.x, fire.y - 50, 10, fire.x, fire.y - 50, 170 + 90 * this.flare);
+    g.addColorStop(0, `rgba(255,190,90,${0.32 + 0.4 * this.flare})`);
+    g.addColorStop(1, 'rgba(255,150,60,0)');
+    c.fillStyle = g;
+    c.fillRect(fire.x - 300, fire.y - 360, 600, 460);
+    c.imageSmoothingEnabled = false;
+    c.drawImage(im, frame * fw, 0, fw, im.height, Math.round(fire.x - fw / 2), Math.round(fire.y - im.height), fw, im.height);
+    c.imageSmoothingEnabled = true;
   }
 
   private drawWall(): void {

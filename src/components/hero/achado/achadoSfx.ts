@@ -18,6 +18,20 @@ export function achadoSfx(getContext: () => AudioContext | null, enabled: () => 
     trava: (c, t) => { sfxWood(c, t, 0.2, 900, 0.06); sfxTone(c, N.D5, t + 0.02, 0.3, 0.07, { type: 'triangle' }); },
     pousa: (c, t) => { sfxThump(c, t, 0.4); sfxWood(c, t, 0.2, 300, 0.2); },
     brilho: (c, t) => tones(c, t, [N.G4, N.B4, N.D5, N.G5, N.B5], 0.07, 0.2, 0.1),
+    // a roldana range enquanto a peça desce
+    desce: (c, t) => { for (let i = 0; i < 5; i++) sfxTone(c, 760 + (i % 2) * 140, t + i * 0.16, 0.09, 0.025, { type: 'triangle', endFreq: 620, lp: 1800 }); },
+    // a névoa escapa pela chaminé
+    sopro: (c, t) => { for (let i = 0; i < 9; i++) sfxWood(c, t + i * 0.035, 0.045 - i * 0.003, 3200 - i * 120, 0.06); },
+    // o punhado cai no fogo e ele sobe
+    chama: (c, t) => { sfxTone(c, 110, t, 0.5, 0.08, { endFreq: 330, lp: 700 }); for (let i = 0; i < 5; i++) sfxWood(c, t + 0.05 + i * 0.05, 0.05, 900 + i * 200, 0.05); },
+    // o ladrilho de pedra cai inteiro: mais pesado que a terra, com cascalho
+    pedra: (c, t) => { sfxThump(c, t, 0.26); sfxWood(c, t, 0.12, 180 + Math.random() * 80, 0.16); for (let i = 0; i < 3; i++) sfxWood(c, t + 0.05 + i * 0.04, 0.05, 1300 + i * 300, 0.03); },
+    // o registro de metal gira e range
+    registro: (c, t) => { sfxTone(c, 520, t, 0.07, 0.04, { type: 'square', endFreq: 610, lp: 1600 }); sfxWood(c, t + 0.03, 0.06, 2400, 0.02); },
+    // o punhado sai da mão
+    joga: (c, t) => { for (let i = 0; i < 5; i++) sfxWood(c, t + i * 0.03, 0.03 + i * 0.006, 2600 - i * 300, 0.05); },
+    // a cor aparece no pano
+    tinta: (c, t) => tones(c, t, [N.E5, N.G5, N.B5], 0.09, 0.16, 0.05),
     palpite: (c, t) => { sfxWood(c, t, 0.18, 1200, 0.06); tones(c, t + 0.04, [N.B4, N.E5], 0.08, 0.14, 0.07); },
     toca: (c, t) => sfxWood(c, t, 0.14, 1100, 0.05),
     roda: (c, t) => { sfxWood(c, t, 0.12, 1500, 0.04); sfxWood(c, t + 0.05, 0.08, 900, 0.04); },

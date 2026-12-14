@@ -27,6 +27,18 @@ test('o lugar muda de um dia para o outro e nada repete antes de ver tudo', () =
   expect(idOf(past, '2026-12-05')).toBe('a');
 });
 
+test('os lugares se revezam: lugar novo entra logo, sem esperar acabar os outros (OK do pai, 14/12/2026)', () => {
+  const SIX = [f('s1', 'sitio'), f('o1', 'observatorio'), f('s2', 'sitio'), f('o2', 'observatorio'), f('r1', 'ruinas'), f('i1', 'invencoes'), f('m1', 'misturas'), f('g1', 'fogueira')];
+  const past: MuseumEntry[] = [];
+  for (let d = 1; d <= 8; d++) {
+    const date = `2026-12-0${d}`;
+    past.push(e(pickFind(SIX, past, date)?.id ?? '', date));
+  }
+  expect(past.map((x) => x.find).join(' ')).toBe('s1 o1 r1 i1 m1 g1 s2 o2');
+  // quem já jogou o sítio e o observatório recebe os lugares novos em seguida
+  expect(pickFind(SIX, [e('s1', '2026-12-01'), e('o1', '2026-12-02')], '2026-12-03')?.id).toBe('r1');
+});
+
 test('o mesmo dia dá sempre o mesmo achado, antes e depois de jogar', () => {
   const past = [e('a', '2026-12-01')];
   expect(idOf(past, '2026-12-02')).toBe('c');

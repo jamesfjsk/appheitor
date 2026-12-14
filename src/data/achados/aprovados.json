@@ -1,0 +1,407 @@
+{
+ "visitas": [
+  {
+   "id": "achado-001",
+   "find": "farol",
+   "visit": {
+    "angle": "pistas: como sabemos como ele era",
+    "mystery": {
+     "ask": "Ele voltou! A torre caiu há muito tempo. Hoje a pergunta é: como sabemos como ela era?",
+     "options": [
+      {
+       "text": "Por um filme da época",
+       "art": "claquete"
+      },
+      {
+       "text": "Juntando pistas: moedas, textos e pedras",
+       "art": "papiro"
+      },
+      {
+       "text": "Por um desenho de quem a construiu",
+       "art": "pincel-tinta"
+      }
+     ],
+     "right": 1,
+     "bet": "Seu palpite fica na parede. Vamos quebrar as pedras e ver."
+    },
+    "reveal": "Juntando pistas! Imagens em algumas moedas antigas, textos de quem viu a torre e pedras achadas no fundo do mar. Ninguém tem foto dela: a fotografia só foi inventada uns 500 anos depois que ela caiu.",
+    "beats": [
+     {
+      "ask": [
+       {
+        "k": "escolha",
+        "skill": "mun_historia",
+        "d": 2,
+        "art": "farol",
+        "ask": "Há uns 1.900 anos, algumas moedas feitas em Alexandria traziam a imagem da torre. Por que essas moedas ajudam a gente hoje?",
+        "right": {
+         "text": "Mostram como a torre era, num desenho daquele tempo",
+         "art": "farol"
+        },
+        "wrong": [
+         {
+          "text": "Mostram quanto a torre custou",
+          "trap": "A moeda não traz a conta da obra. O que importa ali é o que está gravado nela."
+         },
+         {
+          "text": "Provam que a torre era de ouro",
+          "art": "anel-ouro",
+          "trap": "A moeda é feita de metal porque é dinheiro. Isso não diz nada sobre o material da torre. Olhe a imagem gravada nela.",
+          "show": [
+           "anel-ouro"
+          ]
+         }
+        ],
+        "teach": {
+         "art": [
+          "farol",
+          "+",
+          "papiro",
+          "+",
+          "pedras-mar"
+         ],
+         "text": "A moeda mostra um desenho da torre feito naquele tempo. É uma imagem pequena e simples. Por isso, ela é comparada com os textos e as pedras.",
+         "hint": "Olhe o que está gravado na moeda. O que essa imagem guarda sobre a torre?"
+        }
+       }
+      ],
+      "fact": "Um escritor grego chamado Estrabão visitou Alexandria e escreveu sobre a torre."
+     },
+     {
+      "ask": [
+       {
+        "k": "rodas",
+        "skill": "mat_duas_contas",
+        "d": 1,
+        "art": "farol-caido",
+        "value": 45,
+        "ask": "Um viajante chamado Ibn Battuta viu a torre quando tinha 22 anos. Imagine que ele voltou lá exatamente 23 anos depois. Quantos anos ele tinha na volta?",
+        "traps": {
+         "1": "Você tirou. Ele ficou mais velho: é para somar.",
+         "25": "Você somou só o 3. Faltou o 20 do 23.",
+         "42": "Você somou só o 20. Faltou o 3 do 23."
+        },
+        "show": {
+         "k": "pulos",
+         "stops": [
+          "22",
+          "42",
+          "45"
+         ],
+         "jumps": [
+          "+20",
+          "+3"
+         ],
+         "lines": [
+          "Comece no 22. Pule 20, e depois mais 3."
+         ]
+        }
+       },
+       {
+        "k": "rodas",
+        "skill": "mat_falta",
+        "d": 3,
+        "art": "farol-caido",
+        "value": 23,
+        "ask": "Ibn Battuta viu a torre em 1326 e voltou em 1349. Quantos anos se passaram entre as duas visitas?",
+        "traps": {
+         "22": "Quase. Do 1326 até o 1330 são 4 anos, e não 3.",
+         "24": "Você contou o ano de 1326 também. Conte só os pulos de um ano até o outro.",
+         "33": "Quase. Do 1330 até o 1349 são 19 anos, e não 29."
+        },
+        "show": {
+         "k": "pulos",
+         "stops": [
+          "1326",
+          "1330",
+          "1349"
+         ],
+         "jumps": [
+          "+4",
+          "+19"
+         ],
+         "lines": [
+          "Ande do 1326 até o 1330. Depois, até o 1349. Junte os pulos."
+         ]
+        }
+       },
+       {
+        "k": "rodas",
+        "skill": "mat_prova",
+        "d": 4,
+        "art": "farol-caido",
+        "value": 45,
+        "ask": "Ibn Battuta viu a torre em 1326, quando tinha 22 anos. Imagine que ele voltou em 1349, no mesmo dia do ano. Quantos anos ele tinha na volta?",
+        "traps": {
+         "22": "22 era a idade dele na primeira visita. Até 1349, ele ficou mais velho.",
+         "23": "23 são os anos entre as visitas. Falta somar a idade que ele já tinha.",
+         "44": "Quase. Do 1326 até o 1349 são 23 anos, e não 22.",
+         "46": "Quase. Do 1326 até o 1349 são 23 anos, e não 24."
+        },
+        "show": {
+         "k": "pulos",
+         "stops": [
+          "22",
+          "42",
+          "45"
+         ],
+         "jumps": [
+          "+20",
+          "+3"
+         ],
+         "lines": [
+          "De 1326 até 1349, no mesmo dia do ano, passaram 23 anos. Comece no 22 e pule 20, e depois mais 3."
+         ]
+        }
+       }
+      ],
+      "fact": "Na segunda visita, a torre estava tão estragada que ele não conseguiu mais entrar."
+     },
+     {
+      "ask": "volta",
+      "fact": "A torre ficou pronta no reinado de Ptolomeu II, um rei do Egito."
+     },
+     {
+      "ask": [
+       {
+        "k": "escolha",
+        "skill": "por_ha",
+        "d": 2,
+        "ask": "Os mergulhadores acharam as pedras da torre ___ uns 30 anos.",
+        "right": {
+         "text": "há"
+        },
+        "wrong": [
+         {
+          "text": "a",
+          "trap": "\"A\" serve para o que ainda vai chegar, como \"daqui a 30 anos\". Aqui, isso já aconteceu."
+         },
+         {
+          "text": "à",
+          "trap": "\"À\" é a junção de dois \"a\", e não cabe antes de \"uns 30 anos\". Aqui a frase fala de um tempo que já passou."
+         }
+        ],
+        "teach": {
+         "art": [],
+         "text": "Tempo que já passou pede \"há\", com h. \"Há 30 anos\" quer dizer \"faz 30 anos\".",
+         "hint": "Isso aconteceu ou ainda vai acontecer? Troque por \"faz 30 anos\" e veja qual palavra combina."
+        },
+        "viz": {
+         "k": "pairs",
+         "steps": [],
+         "rows": [
+          [
+           "tempo que já passou",
+           "há"
+          ],
+          [
+           "tempo que ainda vai chegar",
+           "a"
+          ]
+         ],
+         "hit": 0
+        }
+       }
+      ],
+      "fact": "No fundo do porto havia blocos de pedra enormes e pedaços de estátuas."
+     },
+     {
+      "ask": [
+       {
+        "k": "lacuna",
+        "skill": "ing_be",
+        "d": 1,
+        "ask": "Complete a placa em inglês.",
+        "text": "The stones ___ in the sea.",
+        "pt": "As pedras estão no mar.",
+        "right": "are",
+        "wrong": [
+         {
+          "text": "is",
+          "trap": "\"Is\" é para uma coisa só. Aqui são várias pedras."
+         },
+         {
+          "text": "am",
+          "trap": "\"Am\" só vai com \"I\", que quer dizer eu."
+         }
+        ],
+        "rule": {
+         "rows": [
+          [
+           "ela está",
+           "it is"
+          ],
+          [
+           "elas estão",
+           "they are"
+          ]
+         ],
+         "hit": 1
+        },
+        "why": "Várias pedras são \"they\": are."
+       },
+       {
+        "k": "lacuna",
+        "skill": "ing_ontem",
+        "d": 2,
+        "ask": "Complete a placa em inglês.",
+        "text": "A traveler ___ the tower in 1326.",
+        "pt": "Um viajante visitou a torre em 1326.",
+        "right": "visited",
+        "wrong": [
+         {
+          "text": "visits",
+          "trap": "\"Visits\" é o que acontece sempre. O ano de 1326 já passou faz tempo."
+         },
+         {
+          "text": "visiting",
+          "trap": "\"Visiting\" pede \"is\" ou \"was\" antes. Aqui é só o passado, com -ed."
+         }
+        ],
+        "rule": {
+         "rows": [
+          [
+           "visita (sempre)",
+           "visits"
+          ],
+          [
+           "visitou (já passou)",
+           "visited"
+          ]
+         ],
+         "hit": 1
+        },
+        "why": "Já passou: visit + ed."
+       },
+       {
+        "k": "lacuna",
+        "skill": "ing_can",
+        "d": 3,
+        "ask": "Complete a placa em inglês.",
+        "text": "Today, people can ___ the stones under the sea.",
+        "pt": "Hoje, as pessoas podem ver as pedras no fundo do mar.",
+        "right": "see",
+        "wrong": [
+         {
+          "text": "sees",
+          "trap": "Depois de \"can\", o verbo fica puro, sem s."
+         },
+         {
+          "text": "to see",
+          "trap": "\"Can\" não pede \"to\". É \"can see\", direto."
+         }
+        ],
+        "rule": {
+         "rows": [
+          [
+           "pode ver",
+           "can see"
+          ],
+          [
+           "ela vê",
+           "she sees"
+          ]
+         ],
+         "hit": 0
+        },
+        "why": "Depois de \"can\", o verbo vem puro."
+       }
+      ],
+      "fact": "Quem dirigiu os mergulhos foi um arqueólogo francês, Jean-Yves Empereur."
+     },
+     {
+      "ask": [
+       {
+        "k": "escolha",
+        "skill": "lei_aplica",
+        "d": 3,
+        "art": "farol-caido",
+        "ask": "Em 1477, um sultão construiu um forte no lugar onde a torre caiu. Ele usou pedras dela. Por que usar as pedras velhas?",
+        "right": {
+         "text": "Elas já estavam ali, grandes e cortadas",
+         "art": "farol-caido"
+        },
+        "wrong": [
+         {
+          "text": "Pedra velha é mais forte que nova",
+          "art": "pedra",
+          "trap": "A pedra não fica mais forte com o tempo. Pense no trabalho que dava conseguir pedras novas.",
+          "show": [
+           "pedra"
+          ]
+         },
+         {
+          "text": "Para acender a luz de novo",
+          "art": "fogueira",
+          "trap": "Um forte não é farol. Ele foi feito para proteger a cidade, e não para guiar navios.",
+          "show": [
+           "fogueira"
+          ]
+         }
+        ],
+        "teach": {
+         "art": [
+          "farol-caido",
+          "→",
+          "castelo"
+         ],
+         "text": "Cortar e trazer pedra nova dava muito trabalho. As pedras da torre já estavam no lugar, prontas para usar.",
+         "hint": "Pense no que é mais fácil para quem constrói: buscar material novo ou usar o que sobrou no local?"
+        }
+       }
+      ],
+      "fact": "O forte de Qaitbay está de pé até hoje, no mesmo lugar onde ficava a torre."
+     },
+     {
+      "ask": "sonda",
+      "fact": "Estrabão conta que havia na torre uma inscrição com o nome de Sóstrato."
+     },
+     {
+      "ask": [
+       {
+        "k": "ordem",
+        "skill": "mun_historia",
+        "d": 2,
+        "ask": "Cada pista é de uma época. Ponha na ordem do tempo.",
+        "items": [
+         {
+          "text": "Algumas moedas de Alexandria mostram a torre",
+          "art": "farol",
+          "when": "há uns 1.900 anos"
+         },
+         {
+          "text": "Ibn Battuta acha a torre em ruínas",
+          "art": "farol-caido",
+          "when": "em 1349"
+         },
+         {
+          "text": "Um forte é feito com as pedras dela",
+          "art": "castelo",
+          "when": "em 1477"
+         }
+        ],
+        "spans": [
+         "uns 1.200 anos",
+         "uns 130 anos"
+        ],
+        "why": "Primeiro a torre estava de pé, e apareceu em algumas moedas. Depois ficou em ruínas. Por fim, as pedras dela viraram um forte."
+       }
+      ],
+      "fact": ""
+     }
+    ],
+    "plaque": {
+     "ask": "Daqui a mil anos, como alguém vai saber como era a sua cidade?",
+     "sides": [
+      "Vão saber pelas coisas que ficarem, como ",
+      "Vão saber pelo que a gente escrever, como "
+     ],
+     "title": "Pistas para o futuro",
+     "lesson": "Ninguém fotografou o Farol de Alexandria. Sabemos como ele era juntando pistas: imagens em algumas moedas, textos de quem o viu e pedras achadas no fundo do mar."
+    }
+   },
+   "aprovadoEm": "2026-12-14"
+  }
+ ],
+ "achados": []
+}

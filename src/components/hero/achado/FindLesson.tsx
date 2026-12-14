@@ -8,7 +8,7 @@ import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useSta
 import { objSrc } from '../../../config/achadoArt';
 import type { Dial, FindAsk, Order } from '../../../data/achados/types';
 import type { TunnelViz } from '../../../data/tunnel/types';
-import { dialTrap, trapOf, withoutAnswer, type Reply } from '../../../services/achado/session';
+import { BOXED, dialTrap, trapOf, withoutAnswer, type Reply } from '../../../services/achado/session';
 import { readMs } from '../../../services/village/tunnel';
 import LessonArt, { stepMs } from '../english/tunnel/LessonArt';
 import { Rich } from '../english/tunnel/Rich';
@@ -94,7 +94,7 @@ const Crates: React.FC<{ show: Extract<Dial['show'], { k: 'caixas' }>; boxes: nu
   }, [stage, inBox, sfx]);
   const Tooth = ({ i, delay }: { i: number; delay: number }): React.ReactElement => (
     <img
-      className="ac-dente" src={objSrc('dente')} alt="" draggable={false}
+      className="ac-dente" src={objSrc(show.thing ?? 'dente')} alt="" draggable={false}
       style={{ width: tooth, left: bw * (0.09 + (i % back) * gap + (i < back ? 0 : gap / 2)), bottom: bw * (i < back ? 0.27 : 0.11), animationDelay: `${delay}ms` }}
     />
   );
@@ -112,7 +112,7 @@ const Crates: React.FC<{ show: Extract<Dial['show'], { k: 'caixas' }>; boxes: nu
       </div>
       {left > 0 && stage !== 'mais' && (
         <div className="ac-chao" style={{ height: floor }}>
-          {Array.from({ length: Math.min(left, 16) }, (_, i) => <img key={i} src={objSrc('dente')} alt="" draggable={false} style={{ width: Math.max(16, tooth * 1.25), animationDelay: `${stage === 'enche' ? 300 + (inBox + i) * wait : 0}ms` }} />)}
+          {Array.from({ length: Math.min(left, 16) }, (_, i) => <img key={i} src={objSrc(show.thing ?? 'dente')} alt="" draggable={false} style={{ width: Math.max(16, tooth * 1.25), animationDelay: `${stage === 'enche' ? 300 + (inBox + i) * wait : 0}ms` }} />)}
         </div>
       )}
     </div>
@@ -248,8 +248,8 @@ function momentsOf(ask: FindAsk, reply: Reply, again: boolean, hero: React.React
   if (n > need) return [...opening, fill, { text: dialTrap(ask, n), ms: 1500, node: crates(n, 'sobra') }];
   return [
     ...opening, fill,
-    { text: left === 1 ? 'E este 1 que ficou no chão?' : `E estes ${left} que ficaram no chão?`, ms: 1500, node: crates(n, 'sobra') },
-    ...(left <= show.per || again ? [{ text: 'Eles também precisam de caixa.', ms: 1600, node: crates(left <= show.per ? n : need - 1, 'mais') }] : []),
+    { text: show.thing === 'pedra-fechada' ? (left === 1 ? 'E esta 1 que ficou no chão?' : `E estas ${left} que ficaram no chão?`) : left === 1 ? 'E este 1 que ficou no chão?' : `E estes ${left} que ficaram no chão?`, ms: 1500, node: crates(n, 'sobra') },
+    ...(left <= show.per || again ? [{ text: (BOXED[show.thing ?? 'dente'] ?? BOXED.dente!).they, ms: 1600, node: crates(left <= show.per ? n : need - 1, 'mais') }] : []),
   ];
 }
 

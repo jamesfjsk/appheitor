@@ -5,7 +5,7 @@ Plano aprovado pelo pai em 11/12/2026. **Estado: ensaio local.** A prova atual c
 Como jogar no computador (só em desenvolvimento, não grava e não paga nada):
 `http://localhost:5173/flash?achado=<id>`. `&semente=7` repete o mesmo dia.
 
-Os 20 achados, na ordem em que chegam (lote 1 e lote 2, ambos de 11/12/2026):
+Os 20 primeiros achados, na ordem em que chegam (lote 1 e lote 2, ambos de 11/12/2026). Os dos 4 lugares novos estão na seção própria, mais abaixo:
 
 | Sítio | Observatório |
 |---|---|
@@ -115,7 +115,46 @@ Combinado com o pai: 10 temas, ele joga duas semanas, e só então o resto.
 2. ~~Gravar e retomar de onde parou, pagamento e registro de respostas~~: prontos no ensaio em 12/12/2026 (seção Registro). Testados no banco, na conta de teste, com o OK do pai, em 12/12/2026.
 3. Dia em que o Sábio erra, Conselho da Vila no sábado e surpresas.
 4. Painel do pai: nível, regras que voltam, aviso de resposta com pressa e de texto curto.
-5. Os outros lugares: ruínas, oficina de invenções, laboratório de misturas e fogueira do Sábio. O mesmo tema volta com outro ângulo, e a peça do museu ganha mais uma parte.
+5. Os outros lugares: ruínas, oficina de invenções, laboratório de misturas e fogueira do Sábio. ~~Cenas e um achado de exemplo em cada~~: prontos no ensaio em 14/12/2026 (seção abaixo). Falta: mais achados por lugar e decidir quando entram no sorteio.
+
+## Os 4 lugares novos (conceitos aprovados pelo pai em 14/12/2026)
+
+Cada lugar abre a peça de um jeito próprio. O resto do dia (palpite, 8 perguntas, lição, placa, prêmio) é igual ao do sítio.
+
+| Lugar | `place` | Como a peça aparece | Achado de exemplo |
+|---|---|---|---|
+| Ruínas | `ruinas` | Um painel de 12 ladrilhos de pedra; a picareta quebra o ladrilho e o mosaico aparece | `farol` Farol de Alexandria |
+| Oficina de invenções | `invencoes` | As partes descem da viga numa corda; o herói guia com a mão e prega com a picareta | `14bis` 14-bis |
+| Laboratório de misturas | `misturas` | Um tanque cheio de névoa; o herói gira a válvula, a névoa sai pela chaminé e a peça aparece | `geodo` Geodo de ametista |
+| Fogueira do Sábio | `fogueira` | A sombra no pano; o herói joga um punhado no fogo, as faíscas voam e pintam o pano | `troia` Cavalo de Troia |
+
+- **Onde a peça abre:** nas ruínas, `spots` em pixels do painel de ladrilhos (ladrilho inteiro que contém o ponto, ou cujo meio está no raio); no laboratório e na fogueira, `spots` em pixels da peça, como no sítio. São 9 nos três.
+- **Oficina:** em vez de `spots`, `boxes` (retângulos na imagem da peça) na ordem em que as partes descem. São 9, como os pontos: a dica, sete partes e a última. Um quadradinho que cai em mais de uma caixa fica com a menor; o que não cai em nenhuma vai para a mais perto (nunca desce lasca solta).
+- **Lição de caixas** (`show.k === 'caixas'`): `thing` diz o objeto desenhado dentro das caixas (padrão `dente`). As frases da lição seguem o objeto (`BOXED` em `session.ts`); objeto novo nas caixas precisa de uma linha lá.
+- **Fogueira:** `shadowTo` corta a sombra da dica numa altura da peça, para ela não entregar a etiqueta certa (no Troia, as rodas ficam de fora).
+- **Revisão por agente em 14/12/2026:** consertados a volta da névoa e do pano depois de recarregar, a grade da névoa presa à peça (girar a tela não a tira do lugar), a chaminé fora da tela, a corda saindo da viga para cima, o brilho da dica, sons próprios de pedra, registro e arremesso, a planta de avião na prancheta (agora engrenagens, `gerar17.cjs`), o herói em cima do Sábio na hélice, as alturas do farol que se contradiziam e textos ("at the top", "Imagine…" no Troia).
+- **Ordem com 4 itens:** os três exemplos usam 4; a tela aguenta (conferido nas 5 telas).
+- **Medidas** em `achadoArt.ts`: `tiles` e `cover` (ruínas), `beam` (altura da viga de onde a corda desce), `wheel` e `vent` (válvula e chaminé do laboratório), `fire` (base das chamas) e `pan` (enquadramento na largura; a fogueira em pé usa 0,38 para o fogo não sair da tela).
+- **No laboratório**, a válvula do desenho ficava na altura da cabeça do herói; foi apagada do fundo (`gerar16.cjs`, e `junta-p.cjs` no em pé, com uma luva de latão na emenda do cano) e o jogo desenha a válvula mais baixa, onde a mão alcança. Os quadros da válvula saem do desenho antigo (`misturas-l-v2.png`).
+- **Arte:** conceitos em `design/prova-2026-12/gerar13.cjs`, cenas vazias em `gerar14.cjs`, peças, objetos, etiquetas e fogo em `gerar15.cjs`, cortes em `exporta6.cjs`.
+- **Ordem de chegada:** os lugares se revezam no sorteio (decisão do pai em 14/12/2026), então os 4 entram logo. Por enquanto há um achado por lugar; os próximos saem da fábrica (seção abaixo).
+- **Conferido no ensaio em 14/12/2026:** os 4 jogados inteiros errando tudo (lição de cada pergunta), a primeira pergunta nas 5 telas, "reduzir movimento", voltar de onde parou depois de recarregar, as 4 portas novas do saguão e as salas com o troféu. Roteiros: `joga.cjs <id> <tela> erra` (`PORTA=5181 CERTA=0`), `retoma4.cjs <id>` e `museu4.cjs <tela>`.
+
+## Fábrica de achados (pedido do pai em 14/12/2026)
+
+O pai pediu uns 10 achados por lugar, com a IA escrevendo para o conteúdo não ficar repetido e durar bastante. Mesmo esquema das fábricas do Túnel e do Recado: **um escreve, a regra confere, dois de outras empresas leem**, e só o que o pai aprova entra no jogo.
+
+- **Quem faz o quê:** o Opus 5.5 escreve (em fluxo, pensando o quanto precisar). A regra é `src/services/achado/confere.ts`: as mesmas conferências do teste, mais algumas só para o texto novo (dica do primeiro erro obrigatória, só desenhos que existem, pergunta que não se repete em achado nenhum). O GPT-5.6 Sol e o Sonnet 5.5 leem fatos, contas, respostas únicas, dicas, português, inglês e nível. O que falha volta ao escritor com a lista de problemas (e a lista das rodadas anteriores, para ele não desfazer conserto); até 6 rodadas.
+- **Três pedidos** (`scripts/achado/fabrica.mts`):
+  - `--pauta <lugar> --n 12`: temas para achados novos, em `src/data/achados/pauta.json`. O pai escolhe os temas.
+  - `--novo <pauta-NNN>`: o primeiro dia de um achado novo, com o pedido de arte (peça, troféu e até 8 desenhos novos). As aberturas (`spots`, `boxes`, `shadowTo`) são medidas na imagem depois.
+  - `--visita <achado> --n 1`: outro dia com um achado que já existe (outro ângulo). Usa a arte que já existe.
+- **Onde fica:** tudo o que passou vai para `src/data/achados/estoque.json` com `aprovado: false`, junto das fontes de cada fato e do custo. O jogo não importa o estoque. `scripts/achado/aprova.mts <id>...` passa para `aprovados.json`, que o `index.ts` junta aos escritos à mão. Um achado novo só passa com a arte e as aberturas prontas; `--volta <id>` tira do jogo. Depois de aprovar, os testes do Achado conferem tudo de novo.
+- **Custo** (14/12/2026): a pauta sai por uns US$ 0,15 por lugar; um dia inteiro sai por uns US$ 2 e leva uns 9 minutos, quase tudo em rodadas de conserto. O teto de US$ 50/mês é do jogo rodando; a fábrica roda no computador, com o OK do pai para cada lote.
+- **Escrito à mão também passa pelos leitores** (decisão do pai em 14/12/2026, o meio-termo): eu escrevo e `--confere <achado> --dia <n>` passa a regra e os dois leitores, uns US$ 0,20 por dia. Na releitura, cada leitor só confere o que ele apontou (`scripts/achado/leituras.json`). O que for implicância contra o jeito do jogo (a lição mostra o caminho de propósito) eu decido e não mudo.
+- **Visita nova só no fim da lista.** Os dias jogados guardam a visita pela posição: pôr uma no meio, ou tirar uma, faz os dias antigos apontarem para a errada. O teste "visita nova só entra no fim" guarda a ordem; `aprova.mts --volta` não tira visita.
+- **Publicado em 14/12/2026 (OK do pai):** os 4 lugares novos, o sorteio que reveza os lugares e a 2ª visita de farol (da fábrica), 14-bis, geodo e Troia (à mão). Antes, os primeiros dias dos 4 passaram pelos leitores e foram consertados (voo "primeiro" que não foi o primeiro, lenda contada como fato, dicas que davam a resposta).
+- **O que os leitores pegam:** fato discutido dito como certo (quem construiu o farol), regra de português errada (crase), conta com duas leituras, opção errada que também valia. Eles foram avisados de que o último passo não tem fato, que a dica pode apontar o caminho e que palavra simples e verdadeira vale mais que precisão de adulto.
 
 ## Museu na Vila (aprovado pelo pai em 11/12/2026, publicado em 12/12/2026)
 
@@ -124,7 +163,7 @@ O Museu ocupa o lugar do Armazém. Tudo depende de `ACHADO_ON` (`src/config/acha
 - **Na Vila:** a caixa do dia espera na porta, com a fachada colorida enquanto o resto está trancado. Tocar no prédio, na Mina trancada ou no Sábio abre o saguão.
 - **Saguão:** ele corta a corda com a picareta, a tampa abre e a luz voa até a porta do lugar do dia. Só abre porta de lugar que já tem peça; as outras tremem.
 - **Sala:** as peças do lugar nos nichos, 8 por página (hoje são 10 em cada lugar). A tocada desce no pedestal com a placa que ele escreveu.
-- **Sorteio:** primeiro os achados que ele nunca viu, sem repetir o lugar de ontem. Vistos todos, volta o mais antigo. O mesmo dia dá sempre o mesmo achado.
+- **Sorteio:** primeiro os achados que ele nunca viu, do lugar que faz mais tempo que não aparece (os lugares se revezam; decisão do pai em 14/12/2026, para os lugares novos entrarem logo). Vistos todos, volta o mais antigo. O mesmo dia dá sempre o mesmo achado.
 - O `id` continua `bau`: níveis, custos e o que ele libera (Torre, Biblioteca, Cofre, Baú do Dia) não mudam. O achado abre mesmo sem construir e em ruínas.
 - Fachadas em `public/assets/village/buildings/museu-*.png` e `natal/`; cortes em `design/prova-2026-12/exporta2.cjs`, `vaos.cjs` e `caixinha.cjs`.
 - **Teclado:** a cena é dona das teclas enquanto está aberta (`useSceneKeys.ts`); Esc sai.

@@ -1,0 +1,1380 @@
+[
+ {
+  "id": "achado-001",
+  "tipo": "visita",
+  "find": "farol",
+  "place": "ruinas",
+  "visit": {
+   "angle": "pistas: como sabemos como ele era",
+   "mystery": {
+    "ask": "Ele voltou! A torre caiu há muito tempo. Hoje a pergunta é: como sabemos como ela era?",
+    "options": [
+     {
+      "text": "Por um filme da época",
+      "art": "claquete"
+     },
+     {
+      "text": "Juntando pistas: moedas, textos e pedras",
+      "art": "papiro"
+     },
+     {
+      "text": "Por um desenho de quem a construiu",
+      "art": "pincel-tinta"
+     }
+    ],
+    "right": 1,
+    "bet": "Seu palpite fica na parede. Vamos quebrar as pedras e ver."
+   },
+   "reveal": "Juntando pistas! Imagens em algumas moedas antigas, textos de quem viu a torre e pedras achadas no fundo do mar. Ninguém tem foto dela: a fotografia só foi inventada uns 500 anos depois que ela caiu.",
+   "beats": [
+    {
+     "ask": [
+      {
+       "k": "escolha",
+       "skill": "mun_historia",
+       "d": 2,
+       "art": "farol",
+       "ask": "Há uns 1.900 anos, algumas moedas feitas em Alexandria traziam a imagem da torre. Por que essas moedas ajudam a gente hoje?",
+       "right": {
+        "text": "Mostram como a torre era, num desenho daquele tempo",
+        "art": "farol"
+       },
+       "wrong": [
+        {
+         "text": "Mostram quanto a torre custou",
+         "trap": "A moeda não traz a conta da obra. O que importa ali é o que está gravado nela."
+        },
+        {
+         "text": "Provam que a torre era de ouro",
+         "art": "anel-ouro",
+         "trap": "A moeda é feita de metal porque é dinheiro. Isso não diz nada sobre o material da torre. Olhe a imagem gravada nela.",
+         "show": [
+          "anel-ouro"
+         ]
+        }
+       ],
+       "teach": {
+        "art": [
+         "farol",
+         "+",
+         "papiro",
+         "+",
+         "pedras-mar"
+        ],
+        "text": "A moeda mostra um desenho da torre feito naquele tempo. É uma imagem pequena e simples. Por isso, ela é comparada com os textos e as pedras.",
+        "hint": "Olhe o que está gravado na moeda. O que essa imagem guarda sobre a torre?"
+       }
+      }
+     ],
+     "fact": "Um escritor grego chamado Estrabão visitou Alexandria e escreveu sobre a torre."
+    },
+    {
+     "ask": [
+      {
+       "k": "rodas",
+       "skill": "mat_duas_contas",
+       "d": 1,
+       "art": "farol-caido",
+       "value": 45,
+       "ask": "Um viajante chamado Ibn Battuta viu a torre quando tinha 22 anos. Imagine que ele voltou lá exatamente 23 anos depois. Quantos anos ele tinha na volta?",
+       "traps": {
+        "1": "Você tirou. Ele ficou mais velho: é para somar.",
+        "25": "Você somou só o 3. Faltou o 20 do 23.",
+        "42": "Você somou só o 20. Faltou o 3 do 23."
+       },
+       "show": {
+        "k": "pulos",
+        "stops": [
+         "22",
+         "42",
+         "45"
+        ],
+        "jumps": [
+         "+20",
+         "+3"
+        ],
+        "lines": [
+         "Comece no 22. Pule 20, e depois mais 3."
+        ]
+       }
+      },
+      {
+       "k": "rodas",
+       "skill": "mat_falta",
+       "d": 3,
+       "art": "farol-caido",
+       "value": 23,
+       "ask": "Ibn Battuta viu a torre em 1326 e voltou em 1349. Quantos anos se passaram entre as duas visitas?",
+       "traps": {
+        "22": "Quase. Do 1326 até o 1330 são 4 anos, e não 3.",
+        "24": "Você contou o ano de 1326 também. Conte só os pulos de um ano até o outro.",
+        "33": "Quase. Do 1330 até o 1349 são 19 anos, e não 29."
+       },
+       "show": {
+        "k": "pulos",
+        "stops": [
+         "1326",
+         "1330",
+         "1349"
+        ],
+        "jumps": [
+         "+4",
+         "+19"
+        ],
+        "lines": [
+         "Ande do 1326 até o 1330. Depois, até o 1349. Junte os pulos."
+        ]
+       }
+      },
+      {
+       "k": "rodas",
+       "skill": "mat_prova",
+       "d": 4,
+       "art": "farol-caido",
+       "value": 45,
+       "ask": "Ibn Battuta viu a torre em 1326, quando tinha 22 anos. Imagine que ele voltou em 1349, no mesmo dia do ano. Quantos anos ele tinha na volta?",
+       "traps": {
+        "22": "22 era a idade dele na primeira visita. Até 1349, ele ficou mais velho.",
+        "23": "23 são os anos entre as visitas. Falta somar a idade que ele já tinha.",
+        "44": "Quase. Do 1326 até o 1349 são 23 anos, e não 22.",
+        "46": "Quase. Do 1326 até o 1349 são 23 anos, e não 24."
+       },
+       "show": {
+        "k": "pulos",
+        "stops": [
+         "22",
+         "42",
+         "45"
+        ],
+        "jumps": [
+         "+20",
+         "+3"
+        ],
+        "lines": [
+         "De 1326 até 1349, no mesmo dia do ano, passaram 23 anos. Comece no 22 e pule 20, e depois mais 3."
+        ]
+       }
+      }
+     ],
+     "fact": "Na segunda visita, a torre estava tão estragada que ele não conseguiu mais entrar."
+    },
+    {
+     "ask": "volta",
+     "fact": "A torre ficou pronta no reinado de Ptolomeu II, um rei do Egito."
+    },
+    {
+     "ask": [
+      {
+       "k": "escolha",
+       "skill": "por_ha",
+       "d": 2,
+       "ask": "Os mergulhadores acharam as pedras da torre ___ uns 30 anos.",
+       "right": {
+        "text": "há"
+       },
+       "wrong": [
+        {
+         "text": "a",
+         "trap": "\"A\" serve para o que ainda vai chegar, como \"daqui a 30 anos\". Aqui, isso já aconteceu."
+        },
+        {
+         "text": "à",
+         "trap": "\"À\" é a junção de dois \"a\", e não cabe antes de \"uns 30 anos\". Aqui a frase fala de um tempo que já passou."
+        }
+       ],
+       "teach": {
+        "art": [],
+        "text": "Tempo que já passou pede \"há\", com h. \"Há 30 anos\" quer dizer \"faz 30 anos\".",
+        "hint": "Isso aconteceu ou ainda vai acontecer? Troque por \"faz 30 anos\" e veja qual palavra combina."
+       },
+       "viz": {
+        "k": "pairs",
+        "steps": [],
+        "rows": [
+         [
+          "tempo que já passou",
+          "há"
+         ],
+         [
+          "tempo que ainda vai chegar",
+          "a"
+         ]
+        ],
+        "hit": 0
+       }
+      }
+     ],
+     "fact": "No fundo do porto havia blocos de pedra enormes e pedaços de estátuas."
+    },
+    {
+     "ask": [
+      {
+       "k": "lacuna",
+       "skill": "ing_be",
+       "d": 1,
+       "ask": "Complete a placa em inglês.",
+       "text": "The stones ___ in the sea.",
+       "pt": "As pedras estão no mar.",
+       "right": "are",
+       "wrong": [
+        {
+         "text": "is",
+         "trap": "\"Is\" é para uma coisa só. Aqui são várias pedras."
+        },
+        {
+         "text": "am",
+         "trap": "\"Am\" só vai com \"I\", que quer dizer eu."
+        }
+       ],
+       "rule": {
+        "rows": [
+         [
+          "ela está",
+          "it is"
+         ],
+         [
+          "elas estão",
+          "they are"
+         ]
+        ],
+        "hit": 1
+       },
+       "why": "Várias pedras são \"they\": are."
+      },
+      {
+       "k": "lacuna",
+       "skill": "ing_ontem",
+       "d": 2,
+       "ask": "Complete a placa em inglês.",
+       "text": "A traveler ___ the tower in 1326.",
+       "pt": "Um viajante visitou a torre em 1326.",
+       "right": "visited",
+       "wrong": [
+        {
+         "text": "visits",
+         "trap": "\"Visits\" é o que acontece sempre. O ano de 1326 já passou faz tempo."
+        },
+        {
+         "text": "visiting",
+         "trap": "\"Visiting\" pede \"is\" ou \"was\" antes. Aqui é só o passado, com -ed."
+        }
+       ],
+       "rule": {
+        "rows": [
+         [
+          "visita (sempre)",
+          "visits"
+         ],
+         [
+          "visitou (já passou)",
+          "visited"
+         ]
+        ],
+        "hit": 1
+       },
+       "why": "Já passou: visit + ed."
+      },
+      {
+       "k": "lacuna",
+       "skill": "ing_can",
+       "d": 3,
+       "ask": "Complete a placa em inglês.",
+       "text": "Today, people can ___ the stones under the sea.",
+       "pt": "Hoje, as pessoas podem ver as pedras no fundo do mar.",
+       "right": "see",
+       "wrong": [
+        {
+         "text": "sees",
+         "trap": "Depois de \"can\", o verbo fica puro, sem s."
+        },
+        {
+         "text": "to see",
+         "trap": "\"Can\" não pede \"to\". É \"can see\", direto."
+        }
+       ],
+       "rule": {
+        "rows": [
+         [
+          "pode ver",
+          "can see"
+         ],
+         [
+          "ela vê",
+          "she sees"
+         ]
+        ],
+        "hit": 0
+       },
+       "why": "Depois de \"can\", o verbo vem puro."
+      }
+     ],
+     "fact": "Quem dirigiu os mergulhos foi um arqueólogo francês, Jean-Yves Empereur."
+    },
+    {
+     "ask": [
+      {
+       "k": "escolha",
+       "skill": "lei_aplica",
+       "d": 3,
+       "art": "farol-caido",
+       "ask": "Em 1477, um sultão construiu um forte no lugar onde a torre caiu. Ele usou pedras dela. Por que usar as pedras velhas?",
+       "right": {
+        "text": "Elas já estavam ali, grandes e cortadas",
+        "art": "farol-caido"
+       },
+       "wrong": [
+        {
+         "text": "Pedra velha é mais forte que nova",
+         "art": "pedra",
+         "trap": "A pedra não fica mais forte com o tempo. Pense no trabalho que dava conseguir pedras novas.",
+         "show": [
+          "pedra"
+         ]
+        },
+        {
+         "text": "Para acender a luz de novo",
+         "art": "fogueira",
+         "trap": "Um forte não é farol. Ele foi feito para proteger a cidade, e não para guiar navios.",
+         "show": [
+          "fogueira"
+         ]
+        }
+       ],
+       "teach": {
+        "art": [
+         "farol-caido",
+         "→",
+         "castelo"
+        ],
+        "text": "Cortar e trazer pedra nova dava muito trabalho. As pedras da torre já estavam no lugar, prontas para usar.",
+        "hint": "Pense no que é mais fácil para quem constrói: buscar material novo ou usar o que sobrou no local?"
+       }
+      }
+     ],
+     "fact": "O forte de Qaitbay está de pé até hoje, no mesmo lugar onde ficava a torre."
+    },
+    {
+     "ask": "sonda",
+     "fact": "Estrabão conta que havia na torre uma inscrição com o nome de Sóstrato."
+    },
+    {
+     "ask": [
+      {
+       "k": "ordem",
+       "skill": "mun_historia",
+       "d": 2,
+       "ask": "Cada pista é de uma época. Ponha na ordem do tempo.",
+       "items": [
+        {
+         "text": "Algumas moedas de Alexandria mostram a torre",
+         "art": "farol",
+         "when": "há uns 1.900 anos"
+        },
+        {
+         "text": "Ibn Battuta acha a torre em ruínas",
+         "art": "farol-caido",
+         "when": "em 1349"
+        },
+        {
+         "text": "Um forte é feito com as pedras dela",
+         "art": "castelo",
+         "when": "em 1477"
+        }
+       ],
+       "spans": [
+        "uns 1.200 anos",
+        "uns 130 anos"
+       ],
+       "why": "Primeiro a torre estava de pé, e apareceu em algumas moedas. Depois ficou em ruínas. Por fim, as pedras dela viraram um forte."
+      }
+     ],
+     "fact": ""
+    }
+   ],
+   "plaque": {
+    "ask": "Daqui a mil anos, como alguém vai saber como era a sua cidade?",
+    "sides": [
+     "Vão saber pelas coisas que ficarem, como ",
+     "Vão saber pelo que a gente escrever, como "
+    ],
+    "title": "Pistas para o futuro",
+    "lesson": "Ninguém fotografou o Farol de Alexandria. Sabemos como ele era juntando pistas: imagens em algumas moedas, textos de quem o viu e pedras achadas no fundo do mar."
+   }
+  },
+  "fontes": [
+   "Algumas moedas romanas feitas em Alexandria, de uns 1.900 anos atrás (século II), traziam a imagem do farol — Encyclopaedia Britannica, verbete Pharos of Alexandria; British Museum, coleção de moedas",
+   "O geógrafo grego Estrabão esteve em Alexandria e escreveu sobre o farol — Encyclopaedia Britannica, verbetes Strabo e Pharos of Alexandria",
+   "Ibn Battuta nasceu em 1304, passou por Alexandria em 1326 e voltou em 1349 — Encyclopaedia Britannica, verbete Ibn Battuta",
+   "Em 1349, Ibn Battuta achou o farol tão arruinado que não dava para entrar nele — relato de viagem de Ibn Battuta (Rihla), citado pela Encyclopaedia Britannica",
+   "O farol ficou pronto no reinado de Ptolomeu II, rei do Egito, por volta de 280 a.C. — Encyclopaedia Britannica, verbete Pharos of Alexandria",
+   "Desde 1994, mergulhadores acharam no porto de Alexandria grandes blocos de pedra e pedaços de estátuas — Centre d'Études Alexandrines; Encyclopaedia Britannica",
+   "As escavações debaixo d'água foram dirigidas pelo arqueólogo francês Jean-Yves Empereur — Centre d'Études Alexandrines",
+   "Hoje, mergulhadores visitam as ruínas no fundo do porto de Alexandria — Centre d'Études Alexandrines; UNESCO, patrimônio cultural subaquático",
+   "Em 1477, o sultão Qaitbay construiu um forte no lugar do farol, usando pedras dele — Encyclopaedia Britannica, verbete Pharos of Alexandria",
+   "O forte de Qaitbay está de pé até hoje, no lugar onde ficava o farol — Encyclopaedia Britannica",
+   "Segundo Estrabão, havia na torre uma inscrição com o nome de Sóstrato, de Cnido — Estrabão, Geografia, livro 17; Encyclopaedia Britannica",
+   "As primeiras fotografias foram feitas no século XIX, uns 500 anos depois da queda do farol no século XIV — Encyclopaedia Britannica, verbetes Photography e Pharos of Alexandria"
+  ],
+  "escritor": "claude-opus-5-5",
+  "leitores": [
+   "gpt-5.6-sol",
+   "claude-sonnet-5-5"
+  ],
+  "criado": "2026-12-14",
+  "usd": 2.13,
+  "aprovado": true
+ },
+ {
+  "id": "achado-002",
+  "tipo": "novo",
+  "find": "balao-gusmao",
+  "place": "invencoes",
+  "novo": {
+   "id": "balao-gusmao",
+   "place": "invencoes",
+   "name": "Balão de Bartolomeu de Gusmão",
+   "reveal": "É o balão de Bartolomeu de Gusmão, o padre voador nascido em Santos. Em 1709, em Lisboa, ele fez esse balão de papel subir com ar quente, na frente do rei de Portugal.",
+   "mystery": {
+    "ask": "Uma peça bem leve está descendo da corda. O que será?",
+    "options": [
+     {
+      "text": "Um pequeno balão de ar quente",
+      "art": "tag-balao"
+     },
+     {
+      "text": "A cúpula de um abajur",
+      "art": "tag-abajur"
+     },
+     {
+      "text": "Um guarda-chuva virado",
+      "art": "tag-guarda-chuva"
+     }
+    ],
+    "right": 0,
+    "bet": "Palpite guardado na viga. Vamos montar e ver."
+   },
+   "beats": [
+    {
+     "ask": [
+      {
+       "k": "escolha",
+       "skill": "mun_ciencias",
+       "d": 2,
+       "art": "fogueira",
+       "ask": "Embaixo dele fica pendurada uma tigelinha com fogo. Para que serve esse fogo?",
+       "right": {
+        "text": "Esquentar o ar lá dentro, que fica mais leve e sobe"
+       },
+       "wrong": [
+        {
+         "text": "A fumaça empurra ele para cima",
+         "trap": "A fumaça também sobe, mas não é ela que levanta o papel. Pense no ar que fica preso lá dentro: o que o fogo faz com ele?"
+        },
+        {
+         "text": "Iluminar a sala para todos verem",
+         "trap": "Uma vela já iluminaria. Este fogo fica bem embaixo da boca dele, mexendo com o ar que entra."
+        }
+       ],
+       "teach": {
+        "art": [
+         "fogueira",
+         "→",
+         "ceu-terra"
+        ],
+        "text": "O fogo esquenta o ar que entra nele. Ar quente é mais leve que o ar frio da sala. Por isso, ele sobe e leva o papel junto.",
+        "hint": "Sem chegar perto do fogo, pense no ar aquecido por uma vela ou um aquecedor. Ele tende a ir para cima ou para baixo?"
+       }
+      }
+     ],
+     "fact": "Ele era feito de papel fino. Quanto mais leve a casca, mais fácil é para o ar quente levantá-la."
+    },
+    {
+     "ask": [
+      {
+       "k": "rodas",
+       "skill": "mat_falta",
+       "d": 2,
+       "value": 24,
+       "ask": "Quem fez essa peça nasceu em 1685. A peça subiu na frente do rei em 1709. Quantos anos vão de 1685 até 1709?",
+       "traps": {
+        "14": "Faltou um pulo. De 1685 a 1705 são dois pulos de 10.",
+        "25": "Quase. De 1705 a 1709 são 4 anos, não 5.",
+        "34": "Você deu um pulo de 10 a mais. De 1685 a 1705 são só dois pulos de 10."
+       },
+       "show": {
+        "k": "pulos",
+        "stops": [
+         "1685",
+         "1695",
+         "1705",
+         "1709"
+        ],
+        "jumps": [
+         "+10",
+         "+10",
+         "+4"
+        ],
+        "lines": [
+         "Pule de 1685 a 1709. Depois some os pulos."
+        ]
+       }
+      },
+      {
+       "k": "rodas",
+       "skill": "mat_falta",
+       "d": 3,
+       "value": 74,
+       "ask": "A peça subiu em 1709. Dois irmãos franceses só mostraram ao povo uma máquina de ar quente em 1783. Quantos anos depois?",
+       "traps": {
+        "64": "Faltou uma dezena. 1709 mais 64 dá 1773, antes de 1783.",
+        "76": "Quase. Você contou 5 anos de 1780 a 1783. São só 3.",
+        "86": "Cuidado: você fez 9 menos 3. Em cima está o 3, e 3 menos 9 não dá direto. Pule em pedaços: até 1710, até 1780, até 1783."
+       },
+       "show": {
+        "k": "pulos",
+        "stops": [
+         "1709",
+         "1710",
+         "1780",
+         "1783"
+        ],
+        "jumps": [
+         "+1",
+         "+70",
+         "+3"
+        ],
+        "lines": [
+         "Pule de 1709 a 1783 em pedaços fáceis. Depois some os pulos."
+        ]
+       }
+      },
+      {
+       "k": "rodas",
+       "skill": "mat_prova",
+       "d": 4,
+       "value": 98,
+       "ask": "Quem fez essa peça nasceu em 1685. A peça subiu em 1709. A máquina dos irmãos franceses subiu em 1783. Passando por 1709, quantos anos vão de 1685 até 1783?",
+       "traps": {
+        "24": "Esses são só os anos de 1685 até 1709. Falta juntar os anos até 1783.",
+        "50": "Você tirou um do outro. Aqui os dois pedaços do caminho se juntam.",
+        "74": "Esses são só os anos de 1709 até 1783. Falta o pedaço do começo, desde 1685."
+       },
+       "show": {
+        "k": "desenho",
+        "steps": [
+         {
+          "viz": {
+           "k": "bar",
+           "steps": [],
+           "parts": [
+            {
+             "label": "24",
+             "size": 24,
+             "tone": "base"
+            },
+            {
+             "label": "74",
+             "size": 74,
+             "tone": "base"
+            }
+           ]
+          },
+          "line": "Primeiro, os anos de 1685 até 1709."
+         },
+         {
+          "viz": {
+           "k": "bar",
+           "steps": [],
+           "parts": [
+            {
+             "label": "24",
+             "size": 24,
+             "tone": "base"
+            },
+            {
+             "label": "74",
+             "size": 74,
+             "tone": "base"
+            }
+           ]
+          },
+          "step": 1,
+          "line": "Depois, junte os anos de 1709 até 1783."
+         }
+        ]
+       }
+      }
+     ],
+     "fact": "Quem fez essa peça nasceu em Santos, no litoral de São Paulo, quando o Brasil ainda era terra de Portugal."
+    },
+    {
+     "ask": [
+      {
+       "k": "escolha",
+       "skill": "mun_historia",
+       "d": 3,
+       "art": "mapa-americas",
+       "ask": "Quem fez essa peça era um jovem padre do Brasil. Por que ele foi mostrar a invenção ao rei, lá em Lisboa?",
+       "right": {
+        "text": "O Brasil era terra de Portugal, e o rei podia ajudar a ideia"
+       },
+       "wrong": [
+        {
+         "text": "Em Santos não havia fogo nem papel",
+         "trap": "Em Santos havia fogo e papel. Pense em quem governava o Brasil naquele tempo, e em que cidade essa pessoa vivia."
+        },
+        {
+         "text": "Em Lisboa o ar quente sobe mais fácil",
+         "trap": "O ar quente sobe do mesmo jeito em qualquer cidade. A razão está em quem mandava naquele tempo."
+        }
+       ],
+       "teach": {
+        "art": [
+         "mapa-americas",
+         "→",
+         "castelo"
+        ],
+        "text": "Em 1709, quem mandava no Brasil era o rei de Portugal, em Lisboa. Com o apoio dele, uma invenção podia ganhar dinheiro e ajuda.",
+        "hint": "Pense em quem mandava aqui naquele tempo, e onde essa pessoa morava."
+       }
+      }
+     ],
+     "fact": "Em agosto de 1709, a peça de papel subiu dentro de um salão, na frente do rei Dom João V e da corte."
+    },
+    {
+     "ask": "volta",
+     "fact": "Quem o fez ficou conhecido como o padre voador."
+    },
+    {
+     "ask": [
+      {
+       "k": "lacuna",
+       "skill": "ing_be",
+       "d": 1,
+       "ask": "Complete a placa em inglês.",
+       "text": "The air inside ___ hot.",
+       "pt": "O ar lá dentro está quente.",
+       "right": "is",
+       "wrong": [
+        {
+         "text": "are",
+         "trap": "\"Are\" é para you, we e they. O ar é uma coisa só: \"it\"."
+        },
+        {
+         "text": "am",
+         "trap": "\"Am\" é só com I. Aqui quem está quente é o ar."
+        }
+       ],
+       "rule": {
+        "rows": [
+         [
+          "I",
+          "am"
+         ],
+         [
+          "he, she, it",
+          "is"
+         ],
+         [
+          "you, we, they",
+          "are"
+         ]
+        ],
+        "hit": 1
+       },
+       "why": "Com uma coisa só, como o ar, usamos \"is\"."
+      },
+      {
+       "k": "lacuna",
+       "skill": "ing_comparar",
+       "d": 2,
+       "ask": "Complete a placa em inglês.",
+       "text": "Hot air is ___ than cold air.",
+       "pt": "O ar quente é mais leve que o ar frio.",
+       "right": "lighter",
+       "wrong": [
+        {
+         "text": "more light",
+         "trap": "Em português dizemos \"mais leve\". Em inglês, palavra curta ganha \"-er\" no fim."
+        },
+        {
+         "text": "light",
+         "trap": "\"Light\" é só leve. Com \"than\", estamos comparando dois ares."
+        }
+       ],
+       "rule": {
+        "rows": [
+         [
+          "leve",
+          "light"
+         ],
+         [
+          "mais leve que",
+          "lighter than"
+         ]
+        ],
+        "hit": 1
+       },
+       "why": "Palavra curta ganha -er para comparar: lighter than."
+      },
+      {
+       "k": "lacuna",
+       "skill": "ing_ontem",
+       "d": 3,
+       "ask": "Complete a placa em inglês.",
+       "text": "It ___ up in front of the king.",
+       "pt": "Ele subiu na frente do rei.",
+       "right": "went",
+       "wrong": [
+        {
+         "text": "goed",
+         "trap": "Muitos verbos ganham \"ed\" no passado. \"Go\" muda inteiro."
+        },
+        {
+         "text": "go",
+         "trap": "Isso aconteceu em 1709, já passou. Por isso a frase pede o passado de \"go\"."
+        }
+       ],
+       "rule": {
+        "rows": [
+         [
+          "presente",
+          "goes up"
+         ],
+         [
+          "já passou",
+          "went up"
+         ]
+        ],
+        "hit": 1
+       },
+       "why": "Foi em 1709, então usamos o passado: went up."
+      }
+     ],
+     "fact": "Quem o fez também desenhou uma máquina com forma de pássaro, a Passarola. Dizem que ela voou, mas isso é lenda: ninguém provou."
+    },
+    {
+     "ask": [
+      {
+       "k": "escolha",
+       "skill": "por_ram",
+       "d": 2,
+       "ask": "Em 1709, as pessoas da corte ___ a peça de papel subir no salão.",
+       "right": {
+        "text": "viram"
+       },
+       "wrong": [
+        {
+         "text": "verão",
+         "trap": "\"-rão\" é futuro, coisa que ainda vai acontecer. Olhe o ano da frase."
+        },
+        {
+         "text": "viu",
+         "trap": "Foram muitas pessoas, não uma só. O verbo precisa combinar com elas."
+        }
+       ],
+       "teach": {
+        "art": [],
+        "text": "1709 já passou e foram muitas pessoas. Aqui usamos \"viram\". \"Verão\" fala do futuro.",
+        "hint": "Olhe o ano da frase. Já passou ou ainda vai chegar?"
+       },
+       "viz": {
+        "k": "pairs",
+        "steps": [],
+        "rows": [
+         [
+          "já passou",
+          "viram"
+         ],
+         [
+          "ainda vai acontecer",
+          "verão"
+         ]
+        ],
+        "hit": 0
+       }
+      }
+     ],
+     "fact": "Quase 200 anos depois, outro brasileiro também ajudou o mundo a voar: Santos Dumont."
+    },
+    {
+     "ask": "sonda",
+     "fact": "O ar lá dentro esfriava logo. Com o ar mais frio, ele voltava a descer."
+    },
+    {
+     "ask": [
+      {
+       "k": "ordem",
+       "skill": "mun_historia",
+       "d": 2,
+       "ask": "Como a gente aprendeu a subir pelo ar? Ponha na ordem.",
+       "items": [
+        {
+         "text": "Um menino nasce em Santos, no Brasil",
+         "art": "mapa-americas",
+         "when": "em 1685"
+        },
+        {
+         "text": "A peça de papel sobe na frente do rei",
+         "art": "castelo",
+         "when": "em 1709"
+        },
+        {
+         "text": "Uma máquina de ar quente de dois irmãos franceses leva gente ao céu",
+         "art": "balao",
+         "when": "em 1783"
+        },
+        {
+         "text": "Santos Dumont voa com o 14-bis em Paris",
+         "art": "14bis",
+         "when": "em 1906"
+        }
+       ],
+       "spans": [
+        "24 anos",
+        "74 anos",
+        "123 anos"
+       ],
+       "why": "Primeiro, uma ideia pequena subiu num salão. Depois, o ar quente levou gente de verdade. Mais de cem anos depois, veio o avião."
+      }
+     ],
+     "fact": ""
+    }
+   ],
+   "plaque": {
+    "ask": "Se você estivesse no salão do rei em 1709, ia achar que aquilo era só uma brincadeira ou o começo de algo grande?",
+    "sides": [
+     "Era só uma brincadeira, porque...",
+     "Era o começo de algo grande, porque..."
+    ],
+    "title": "Subir com ar quente",
+    "lesson": "Em 1709, Bartolomeu de Gusmão, nascido em Santos, fez um balão de papel subir na frente do rei de Portugal. O fogo esquenta o ar, e o ar quente, mais leve, sobe."
+   },
+   "spots": []
+  },
+  "arte": {
+   "peca": "A small paper hot-air balloon made of colored panels, with a ring at the bottom, strings, a little bowl of fire hanging under it and a royal room curtain behind.",
+   "trofeu": "A tiny colored paper hot-air balloon with a glowing little fire bowl under it, standing on a small wooden base with a golden plate.",
+   "novos": [
+    {
+     "id": "tag-balao",
+     "desc": "Parchment tag with a brown hot-air balloon silhouette icon"
+    },
+    {
+     "id": "tag-abajur",
+     "desc": "Parchment tag with a brown table lamp with a wide lampshade icon"
+    },
+    {
+     "id": "tag-guarda-chuva",
+     "desc": "Parchment tag with a brown upside-down umbrella icon"
+    }
+   ]
+  },
+  "fontes": [
+   "Bartolomeu de Gusmão nasceu em Santos, em 1685, quando o Brasil era colônia de Portugal — Enciclopédia Britannica; livros didáticos de História do Brasil",
+   "Em agosto de 1709, em Lisboa, ele fez um pequeno balão de papel subir com ar quente diante do rei Dom João V e da corte — Enciclopédia Britannica; Museu Aeroespacial (Força Aérea Brasileira)",
+   "Ele ficou conhecido como o padre voador — Enciclopédia Britannica; Museu Aeroespacial",
+   "Ele desenhou uma máquina em forma de pássaro, a Passarola; não há prova de que ela tenha voado, e esse voo é tratado como lenda — Enciclopédia Britannica",
+   "O fogo aquece o ar; o ar quente fica menos denso, mais leve que o ar frio em volta, e sobe; quando esfria, desce — NASA Glenn Research Center (Beginner's Guide); livros de Ciências do 5º ano",
+   "Quanto mais leve a casca, menos peso o ar quente precisa levantar — NASA Glenn Research Center (Beginner's Guide)",
+   "Os irmãos Montgolfier mostraram ao público um balão de ar quente em junho de 1783, e em novembro de 1783 um balão deles levou pessoas pela primeira vez — Enciclopédia Britannica",
+   "Santos Dumont, brasileiro, voou com o 14-bis em Paris, em 1906 — Enciclopédia Britannica; Museu Aeroespacial"
+  ],
+  "escritor": "claude-opus-5-5",
+  "leitores": [
+   "gpt-5.6-sol",
+   "claude-sonnet-5-5"
+  ],
+  "criado": "2026-12-14",
+  "usd": 2.01,
+  "aprovado": false
+ },
+ {
+  "id": "achado-003",
+  "tipo": "visita",
+  "find": "14bis",
+  "place": "invencoes",
+  "visit": {
+   "angle": "como guiar no ar",
+   "mystery": {
+    "ask": "Ele voltou! Hoje a pergunta é: como o piloto mexia as abas das asas para inclinar o avião para um lado?",
+    "options": [
+     {
+      "text": "Inclinando o corpo, preso a cabos",
+      "art": "tag-corda"
+     },
+     {
+      "text": "Girando uma roda com as mãos",
+      "art": "tag-roda"
+     },
+     {
+      "text": "Com remos, como num barco",
+      "art": "tag-remo"
+     }
+    ],
+    "right": 0,
+    "bet": "Seu palpite fica pendurado na viga. Vamos montar e ver."
+   },
+   "reveal": "Com o corpo! No fim de 1906, ele vestia um colete preso por cabos às abas das asas. Inclinando o corpo, ele mexia as abas e inclinava o avião.",
+   "beats": [
+    {
+     "ask": [
+      {
+       "k": "escolha",
+       "skill": "mun_ciencias",
+       "d": 2,
+       "art": "asa-caixa",
+       "ask": "A caixa da frente podia se inclinar. Se ele levanta a frente dela, o que acontece com o avião?",
+       "right": {
+        "text": "O bico sobe, e ele sobe"
+       },
+       "wrong": [
+        {
+         "text": "Ele para no ar",
+         "art": "balao",
+         "trap": "O balão sobe sem precisar andar. Este avião precisa andar sempre. Pense para onde o ar empurra a caixa.",
+         "show": [
+          "balao"
+         ]
+        },
+        {
+         "text": "Ele vira para o lado",
+         "trap": "Para virar de lado, a caixa gira para a esquerda ou a direita. Aqui a frente dela foi levantada."
+        }
+       ],
+       "teach": {
+        "art": [
+         "asa-caixa",
+         "→",
+         "14bis"
+        ],
+        "text": "O ar empurra a caixa para cima e o bico sobe. Com o bico para cima, o avião sobe.",
+        "hint": "Ponha a mão na frente de um ventilador e levante a ponta dos dedos. Para onde o vento leva a sua mão?"
+       }
+      }
+     ],
+     "fact": "A caixa da frente servia de leme: mexia para subir, descer e virar para os lados."
+    },
+    {
+     "ask": [
+      {
+       "k": "rodas",
+       "skill": "mat_falta",
+       "d": 1,
+       "art": "14bis",
+       "value": 20,
+       "ask": "Um prêmio pedia um voo de 100 metros. Em 12 de novembro de 1906, ele voou uns 220. Quantos metros ele voou a mais que o dobro do que o prêmio pedia?",
+       "traps": {
+        "10": "Primeiro ache o dobro de 100. Depois veja quanto falta dele até o 220.",
+        "30": "Primeiro ache o dobro de 100. Depois veja quanto falta dele até o 220.",
+        "80": "Você tirou 220 de 300. O dobro de 100 é 200.",
+        "120": "Você tirou 100 de 220. O prêmio é 100, mas a pergunta usa o dobro."
+       },
+       "show": {
+        "k": "pulos",
+        "stops": [
+         "0",
+         "100",
+         "200",
+         "220"
+        ],
+        "jumps": [
+         "+100",
+         "+100",
+         "+20"
+        ],
+        "lines": [
+         "Dois pulos de 100 dão o dobro do prêmio. Quanto falta pular até o 220?"
+        ]
+       }
+      },
+      {
+       "k": "rodas",
+       "skill": "mat_cada",
+       "d": 2,
+       "art": "14bis",
+       "value": 2,
+       "ask": "Nesse voo, ele subiu uns 6 metros. Uma casa de um andar tem uns 3 metros de altura. Ele voou na altura de quantas casas, uma em cima da outra?",
+       "traps": {
+        "3": "3 metros é a altura de uma casa só. Ele subiu 6.",
+        "9": "Você somou. A pergunta é quantas casas de 3 cabem em 6.",
+        "18": "Você multiplicou. Aqui é quantas vezes o 3 cabe no 6."
+       },
+       "show": {
+        "k": "pulos",
+        "stops": [
+         "0",
+         "3",
+         "6"
+        ],
+        "jumps": [
+         "+3",
+         "+3"
+        ],
+        "lines": [
+         "Cada pulo é uma casa de 3 metros. Quantos pulos até o 6?"
+        ]
+       }
+      },
+      {
+       "k": "rodas",
+       "skill": "mat_prova",
+       "d": 4,
+       "art": "14bis",
+       "value": 40,
+       "ask": "Em outubro ele voou uns 60 metros. Em novembro, uns 220. O voo de novembro foi quantos metros mais longo que três voos de outubro juntos?",
+       "traps": {
+        "60": "60 é um voo de outubro só. A pergunta fala de três voos.",
+        "180": "180 são os três voos de outubro juntos. Falta ver quanto o de novembro passa deles."
+       },
+       "show": {
+        "k": "desenho",
+        "steps": [
+         {
+          "viz": {
+           "k": "bar",
+           "steps": [],
+           "parts": [
+            {
+             "label": "60",
+             "size": 60,
+             "tone": "base"
+            },
+            {
+             "label": "60",
+             "size": 60,
+             "tone": "base"
+            },
+            {
+             "label": "60",
+             "size": 60,
+             "tone": "base"
+            },
+            {
+             "label": "?",
+             "size": 40,
+             "tone": "base"
+            }
+           ]
+          },
+          "line": "A barra toda é o voo de novembro, 220 metros. Junte primeiro os três voos de outubro."
+         },
+         {
+          "viz": {
+           "k": "bar",
+           "steps": [],
+           "parts": [
+            {
+             "label": "3 voos: 180",
+             "size": 180,
+             "tone": "base"
+            },
+            {
+             "label": "?",
+             "size": 40,
+             "tone": "base"
+            }
+           ]
+          },
+          "step": 1,
+          "line": "Os três voos viraram um pedaço só. Agora veja quanto falta dele até o 220."
+         }
+        ]
+       }
+      }
+     ],
+     "fact": "Em 12 de novembro de 1906, ele voou uns 220 metros, a uns 6 metros do chão."
+    },
+    {
+     "ask": "volta",
+     "fact": "O piloto ia de pé, num cesto parecido com o de balão."
+    },
+    {
+     "ask": [
+      {
+       "k": "escolha",
+       "skill": "sis_preve",
+       "d": 3,
+       "art": "helice",
+       "ask": "A hélice gira e empurra o avião para a frente. Se ela parar lá no alto, o que vai acontecer?",
+       "right": {
+        "text": "Ele passa a planar e perde altura"
+       },
+       "wrong": [
+        {
+         "text": "Ele fica parado lá no alto",
+         "trap": "Um avião pesado não fica parado no ar. Para o ar segurar as asas, ele precisa continuar andando."
+        },
+        {
+         "text": "Ele continua igual, levado pelo vento",
+         "trap": "O vento sozinho não leva o avião para a frente. Quem empurrava era a hélice. Sem ela, nada fica igual.",
+         "show": [
+          "helice"
+         ]
+        }
+       ],
+       "teach": {
+        "art": [
+         "helice",
+         "→",
+         "asa-caixa",
+         "→",
+         "14bis"
+        ],
+        "text": "Sem a hélice, ele plana. Ele vai descendo aos poucos para continuar andando. Assim o ar segura as asas, e ele perde altura devagar.",
+        "hint": "Lembra da bicicleta? Se você para de pedalar, o que ajuda você a continuar andando? Uma descida?"
+       }
+      }
+     ],
+     "fact": "A hélice ficava atrás do piloto e empurrava o avião, em vez de puxar."
+    },
+    {
+     "ask": [
+      {
+       "k": "lacuna",
+       "skill": "ing_onde",
+       "d": 1,
+       "ask": "Complete a placa em inglês.",
+       "text": "The pilot is ___ the basket.",
+       "pt": "O piloto está dentro do cesto.",
+       "right": "in",
+       "wrong": [
+        {
+         "text": "on",
+         "trap": "\"On\" é em cima de alguma coisa. O piloto está dentro do cesto."
+        },
+        {
+         "text": "under",
+         "trap": "\"Under\" é embaixo. O piloto não está embaixo do cesto, está dentro."
+        }
+       ],
+       "rule": {
+        "rows": [
+         [
+          "dentro",
+          "in"
+         ],
+         [
+          "em cima",
+          "on"
+         ],
+         [
+          "embaixo",
+          "under"
+         ]
+        ],
+        "hit": 0
+       },
+       "why": "Dentro de alguma coisa é \"in\"."
+      },
+      {
+       "k": "lacuna",
+       "skill": "ing_agora",
+       "d": 2,
+       "ask": "Complete a placa em inglês.",
+       "text": "Look! The plane ___ flying!",
+       "pt": "Olha! O avião está voando!",
+       "right": "is",
+       "wrong": [
+        {
+         "text": "are",
+         "trap": "\"Are\" é para you, we e they. Um avião só é \"it\"."
+        },
+        {
+         "text": "am",
+         "trap": "\"Am\" só anda com \"I\", eu. Aqui quem voa é o avião."
+        }
+       ],
+       "rule": {
+        "rows": [
+         [
+          "eu estou voando",
+          "I am flying"
+         ],
+         [
+          "ele está voando",
+          "it is flying"
+         ],
+         [
+          "eles estão voando",
+          "they are flying"
+         ]
+        ],
+        "hit": 1
+       },
+       "why": "Uma coisa só, agora: \"is\" + \"-ing\"."
+      },
+      {
+       "k": "lacuna",
+       "skill": "ing_wh",
+       "d": 3,
+       "ask": "Complete a placa em inglês.",
+       "text": "___ did the pilot stand? In the basket.",
+       "pt": "Onde o piloto ficava de pé? No cesto.",
+       "right": "Where",
+       "wrong": [
+        {
+         "text": "When",
+         "trap": "\"When\" pergunta quando. A resposta \"in the basket\" diz um lugar."
+        },
+        {
+         "text": "How",
+         "trap": "\"How\" pergunta como. A resposta não é um jeito, é um lugar."
+        }
+       ],
+       "rule": {
+        "rows": [
+         [
+          "onde",
+          "where"
+         ],
+         [
+          "quando",
+          "when"
+         ],
+         [
+          "como",
+          "how"
+         ]
+        ],
+        "hit": 0
+       },
+       "why": "A resposta é um lugar: a pergunta é \"where\"."
+      }
+     ],
+     "fact": "O corpo dele era de bambu com juntas de alumínio. As asas eram cobertas de seda."
+    },
+    {
+     "ask": "sonda",
+     "fact": "Ele trocou o motor de 24 cavalos por outro de 50, um pouco mais que o dobro da potência."
+    },
+    {
+     "ask": [
+      {
+       "k": "escolha",
+       "skill": "por_porque",
+       "d": 2,
+       "art": "helice",
+       "ask": "O primeiro motor foi trocado ___ era fraco demais.",
+       "right": {
+        "text": "porque"
+       },
+       "wrong": [
+        {
+         "text": "por que",
+         "trap": "\"Por que\" separado é para perguntar. Esta frase não pergunta nada: ela dá o motivo."
+        },
+        {
+         "text": "porquê",
+         "trap": "\"Porquê\" com acento é um nome, como em \"o porquê\". Aqui a palavra liga a frase ao motivo."
+        }
+       ],
+       "teach": {
+        "art": [],
+        "text": "Quando a frase explica o motivo, a palavra vem junta e sem acento.",
+        "hint": "Esta frase faz uma pergunta ou explica um motivo?"
+       },
+       "viz": {
+        "k": "pairs",
+        "steps": [],
+        "rows": [
+         [
+          "pergunta: \"___ caiu?\"",
+          "por que"
+         ],
+         [
+          "motivo: \"caiu ___ choveu\"",
+          "porque"
+         ],
+         [
+          "fim da pergunta: \"Caiu ___?\"",
+          "por quê"
+         ]
+        ],
+        "hit": 1
+       }
+      }
+     ],
+     "fact": "De uma ponta à outra, as asas tinham mais de 10 metros."
+    },
+    {
+     "ask": [
+      {
+       "k": "escolha",
+       "skill": "lei_ideia",
+       "d": 3,
+       "art": "tag-corda",
+       "ask": "No fim de 1906, ele pôs abas nas asas, ligadas por cabos a um colete. Por que ligar as abas ao corpo, e não às mãos?",
+       "right": {
+        "text": "As mãos já estavam ocupadas com outros comandos"
+       },
+       "wrong": [
+        {
+         "text": "Para ele não cair do cesto",
+         "trap": "O colete não era cinto de segurança. Os cabos dele iam até as abas das asas.",
+         "show": [
+          "tag-corda"
+         ]
+        },
+        {
+         "text": "Porque o corpo é mais forte que a mão",
+         "trap": "Mesmo que o corpo seja mais forte, esse não foi o motivo. Pense no que as mãos dele já estavam fazendo."
+        }
+       ],
+       "teach": {
+        "art": [
+         "tag-corda",
+         "+",
+         "asa-caixa"
+        ],
+        "text": "As mãos cuidavam dos outros comandos. Inclinando o corpo, ele mexia as abas. Assim cuidava de tudo ao mesmo tempo.",
+        "hint": "Se as mãos cuidavam de outros comandos, que parte do corpo ainda podia mexer as abas?"
+       }
+      }
+     ],
+     "fact": ""
+    }
+   ],
+   "plaque": {
+    "ask": "Ele mudou o avião muitas vezes: trocou o motor, pôs abas nas asas. É melhor testar e mudar bastante antes, ou tentar logo de uma vez? Por quê?",
+    "sides": [
+     "É melhor testar e mudar antes, porque ",
+     "É melhor tentar logo, porque "
+    ],
+    "title": "Testar e mudar",
+    "lesson": "Para guiar o 14-bis, a caixa da frente subia, descia e virava. No fim de 1906, Santos Dumont pôs abas nas asas e as mexia com o corpo, preso a um colete, porque as mãos já estavam ocupadas."
+   }
+  },
+  "fontes": [
+   "A caixa da frente do 14-bis servia de leme: mexia para subir, descer e virar para os lados — Wikipedia, \"14-bis\"; Museu Aeroespacial (FAB)",
+   "Em 12 de novembro de 1906, em Bagatelle, Paris, o 14-bis voou cerca de 220 metros, a uns 6 metros do chão, e ganhou o prêmio do Aeroclube da França para um voo de 100 metros — Wikipedia, \"14-bis\"; Enciclopédia Britannica, \"Alberto Santos-Dumont\"",
+   "Em 23 de outubro de 1906, o 14-bis voou cerca de 60 metros — Wikipedia, \"14-bis\"; Enciclopédia Britannica",
+   "O piloto do 14-bis ia de pé, num cesto parecido com o de balão — Wikipedia, \"14-bis\"; Museu Aeroespacial (FAB)",
+   "A hélice do 14-bis ficava atrás e empurrava o avião — Wikipedia, \"14-bis\"",
+   "A estrutura era de bambu com juntas de alumínio, e as asas eram cobertas de seda — Wikipedia, \"14-bis\"",
+   "O primeiro motor, de 24 cavalos, era fraco demais e foi trocado por um de 50 cavalos — Wikipedia, \"14-bis\"",
+   "As asas do 14-bis mediam mais de 10 metros de ponta a ponta — Wikipedia, \"14-bis\"; Museu Aeroespacial (FAB)",
+   "No fim de 1906, Santos Dumont pôs abas nas asas para inclinar o avião para os lados. Elas eram ligadas por cabos a um colete e ele as mexia inclinando o corpo, porque as mãos estavam ocupadas com os outros comandos — Wikipedia, \"14-bis\"",
+   "Um avião sem a força do motor pode planar: ele desce aos poucos para continuar andando, e assim as asas continuam sustentadas pelo ar — NASA Glenn Research Center, \"Beginner's Guide to Aeronautics\"",
+   "Uma casa de um andar tem cerca de 3 metros de altura — livros didáticos brasileiros de Matemática (medidas)"
+  ],
+  "pendencias": [
+   "[gpt-5.6-sol] beats[7].ask[0].teach.hint: A nova dica entrega a resposta: “as mãos cuidavam de outros comandos” repete justamente o motivo correto. A criança pode acertar copiando essas palavras. A dica deve apenas orientar a observar qual parte do corpo estava livre, sem dizer o que as mãos faziam.",
+   "[claude-sonnet-5-5] beat 1, rodas d1 (value 20), traps 10 e 30: As armadilhas '10' e '30' continuam com o mesmo texto genérico ('ache o dobro de 100... veja quanto falta') e não explicam um erro real de conta. O texto também dá o caminho todo da solução.",
+   "[claude-sonnet-5-5] beat 1, rodas d4, trap '60': A armadilha '60' ainda diz o que fazer ('A pergunta fala de três voos') e o desenho continua com todas as partes no mesmo tom 'base'. O 180 não fica destacado do '?' como pedido.",
+   "[claude-sonnet-5-5] beat 3, hélice, hint: A dica foi trocada pela da bicicleta, mas termina com 'Uma descida?', que entrega a resposta (planar/descer). A criança pode responder copiando essa palavra.",
+   "[claude-sonnet-5-5] beat 3, hélice, trap 'Ele continua igual, levado pelo vento': A trap continua com a ideia mista pedida para simplificar. Diz que o vento sozinho não leva o avião, mas a hélice não é o que o mantém no ar sem as asas, e o texto não explica que ele vai ficando devagar.",
+   "[claude-sonnet-5-5] beat 5 (sonda), fact: O fato diz 'um pouco mais que o dobro da potência', mas a correção pedida era 'cerca do dobro'. Aqui está correto (50 > 48), mas a frase foi trocada sem problema. Nada a corrigir neste item.",
+   "[claude-sonnet-5-5] beat 6 (porque), viz: A tabela ainda traz 'por quê' como linha sem ser opção e sem exemplo curto novo. O exemplo 'Caiu ___?' foi mantido, então o pedido de exemplos mais claros não foi atendido.",
+   "[claude-sonnet-5-5] beat 7 (lei_ideia), hint: A dica foi reescrita, mas pergunta 'que parte do corpo ainda podia mexer as abas?'. Ela nomeia 'corpo', que é o centro da resposta do mistério. Isso entrega a resposta do reveal."
+  ],
+  "escritor": "claude-opus-5-5",
+  "leitores": [
+   "gpt-5.6-sol",
+   "claude-sonnet-5-5"
+  ],
+  "criado": "2026-12-14",
+  "usd": 0.8,
+  "aprovado": false
+ }
+]

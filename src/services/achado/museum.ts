@@ -15,20 +15,24 @@ export interface MuseumEntry {
 }
 
 /**
- * O achado de hoje. Primeiro os que ele nunca viu, sem repetir o lugar de ontem enquanto houver outro;
- * vistos todos, volta o que faz mais tempo. Mesmo dia e mesmo museu, sempre o mesmo achado.
+ * O achado de hoje. Primeiro os que ele nunca viu, do lugar que faz mais tempo que não aparece (os lugares se
+ * revezam, e o de ontem nunca repete enquanto houver outro); vistos todos, volta o que faz mais tempo.
+ * Mesmo dia e mesmo museu, sempre o mesmo achado.
  */
 export function pickFind(finds: readonly Find[], entries: readonly MuseumEntry[], today: string): Find | null {
   const done = entries.find((e) => e.date === today);
   if (done) return finds.find((f) => f.id === done.find) ?? null;
   const past = entries.filter((e) => e.date < today).sort((a, b) => a.date.localeCompare(b.date));
   const last = new Map(past.map((e) => [e.find, e.date]));
-  const before = finds.find((f) => f.id === past[past.length - 1]?.find);
-  const rank = (f: Find): [string, number, number] => [last.get(f.id) ?? '', before && f.place === before.place ? 1 : 0, finds.indexOf(f)];
+  // a última vez que cada lugar apareceu ('' = nunca)
+  const placeOf = new Map(finds.map((f) => [f.id, f.place]));
+  const seenPlace = new Map<string, string>();
+  for (const e of past) { const p = placeOf.get(e.find); if (p) seenPlace.set(p, e.date); }
+  const rank = (f: Find): [string, string, number] => [last.get(f.id) ?? '', seenPlace.get(f.place) ?? '', finds.indexOf(f)];
   return [...finds].sort((a, b) => {
     const [da, pa, ia] = rank(a);
     const [db, pb, ib] = rank(b);
-    return da.localeCompare(db) || pa - pb || ia - ib;
+    return da.localeCompare(db) || pa.localeCompare(pb) || ia - ib;
   })[0] ?? null;
 }
 

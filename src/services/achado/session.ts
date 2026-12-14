@@ -143,15 +143,22 @@ export function isRight(ask: FindAsk, reply: Reply): boolean {
 
 const many = (n: number, one: string, more: string): string => (n === 1 ? `1 ${one}` : `${n} ${more}`);
 
+/** As palavras da lição de caixas, pelo que vai dentro delas. */
+export const BOXED: Record<string, { none: string; one: string; many: string; left: string; empty: string; they: string }> = {
+  dente: { none: 'Sem nenhuma caixa, os dentes ficam todos no chão.', one: 'caixa guarda', many: 'caixas guardam', left: 'Ainda tem dente no chão.', empty: 'Tem caixa vazia. Dá para usar menos.', they: 'Eles também precisam de caixa.' },
+  'pedra-fechada': { none: 'Sem nenhuma caixa, as pedras ficam todas no chão.', one: 'caixa guarda', many: 'caixas guardam', left: 'Ainda tem pedra no chão.', empty: 'Tem caixa vazia. Dá para usar menos.', they: 'Elas também precisam de caixa.' },
+};
+
 /** Por que o número dele não serve. Conta de novo com o número DELE, sem dizer a resposta. */
 export function dialTrap(ask: Dial, n: number): string {
   const known = ask.traps?.[n];
   if (known) return known;
   if (ask.show.k === 'caixas') {
     const { total, per } = ask.show;
-    if (n === 0) return 'Sem nenhuma caixa, os dentes ficam todos no chão.';
-    if (n * per < total) return `${many(n, 'caixa guarda', 'caixas guardam')} ${n * per}. Ainda tem dente no chão.`;
-    return 'Tem caixa vazia. Dá para usar menos.';
+    const w = BOXED[ask.show.thing ?? 'dente'] ?? BOXED.dente!;
+    if (n === 0) return w.none;
+    if (n * per < total) return `${many(n, w.one, w.many)} ${n * per}. ${w.left}`;
+    return w.empty;
   }
   if (ask.show.k === 'desenho') return n < ask.value ? 'É mais que isso. Vamos contar juntos.' : 'É menos que isso. Vamos contar juntos.';
   return n < ask.value ? 'Falta. Vamos pular juntos.' : 'Passou. Vamos pular juntos.';

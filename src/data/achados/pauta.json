@@ -1,0 +1,1012 @@
+[
+ {
+  "id": "pauta-001",
+  "place": "ruinas",
+  "slug": "machupicchu",
+  "nome": "Machu Picchu",
+  "peca": "Stone Inca city on a green mountain ridge: terraces in steps, small grey stone houses without roofs, and the tall pointed peak of Huayna Picchu behind it, with clouds around",
+  "misterio": [
+   "Uma cidade inca no alto da montanha",
+   "Um castelo europeu em ruínas",
+   "Uma plantação de café em Minas"
+  ],
+  "materias": "História: o Império Inca e o imperador Pachacuti (por volta de 1450). Geografia: a Cordilheira dos Andes, o Peru e a altitude de cerca de 2.430 m. Ciências: o ar mais rarefeito no alto e os terraços que seguram a terra da chuva. Matemática: comparar 2.430 m com a altura de prédios e montanhas. Inglês: mountain, stone, city, cloud.",
+  "brasil": "Os Andes ficam pertinho do Brasil, e o rio Amazonas nasce nessas montanhas do Peru.",
+  "visitas": [
+   "Os terraços: como os incas plantavam batata e milho na encosta",
+   "Pedras que se encaixam sem cimento e aguentam terremotos"
+  ],
+  "porque": "É uma cidade inteira escondida no topo das nuvens, construída sem rodas e sem ferro.",
+  "criado": "2026-12-14",
+  "aprovado": false
+ },
+ {
+  "id": "pauta-002",
+  "place": "ruinas",
+  "slug": "cristoredentor",
+  "nome": "Cristo Redentor",
+  "peca": "Huge white statue with open arms on top of a steep green mountain, blue sky behind and a bit of Rio de Janeiro's sea and Sugarloaf Mountain far below",
+  "misterio": [
+   "A estátua de braços abertos no Rio",
+   "Um farol no alto do morro",
+   "Uma estátua de herói grego"
+  ],
+  "materias": "História: inaugurado em 12 de outubro de 1931. Geografia: o morro do Corcovado (cerca de 700 m) e a cidade do Rio de Janeiro. Ciências: concreto armado e o revestimento de pedra-sabão que protege do sol e da chuva. Matemática: 30 m de estátua mais 8 m de pedestal, braços com 28 m de ponta a ponta. Inglês: statue, arms, hill, open.",
+  "brasil": "É o monumento mais famoso do Brasil e foi eleito uma das Novas Sete Maravilhas do Mundo em 2007.",
+  "visitas": [
+   "Os raios: por que a estátua tem para-raios e leva tantas descargas",
+   "O mosaico de triângulos de pedra-sabão colados à mão"
+  ],
+  "porque": "É um gigante de braços abertos em cima de uma montanha, e dá para visitar de verdade.",
+  "criado": "2026-12-14",
+  "aprovado": false
+ },
+ {
+  "id": "pauta-003",
+  "place": "ruinas",
+  "slug": "moai",
+  "nome": "Moais da Ilha de Páscoa",
+  "peca": "Row of giant stone heads with long faces and heavy brows standing on a stone platform, grassy island and ocean behind them",
+  "misterio": [
+   "Estátuas gigantes de pedra numa ilha",
+   "Cabeças de robôs antigos",
+   "Pilares de uma ponte caída"
+  ],
+  "materias": "História: o povo Rapa Nui esculpiu os moais há centenas de anos para homenagear antepassados. Geografia: a ilha fica no meio do Oceano Pacífico e pertence ao Chile. Ciências: a pedra vulcânica (tufo) da cratera Rano Raraku. Matemática: são quase 900 moais na ilha; contar, agrupar e comparar alturas. Inglês: head, island, ocean, giant.",
+  "brasil": "A ilha pertence ao Chile, país vizinho da América do Sul.",
+  "visitas": [
+   "A pedreira do vulcão: onde os moais nasciam",
+   "Como levar uma estátua de várias toneladas sem caminhão"
+  ],
+  "porque": "São cabeças gigantes de pedra olhando para a ilha, num dos lugares mais isolados da Terra.",
+  "criado": "2026-12-14",
+  "aprovado": false
+ },
+ {
+  "id": "pauta-004",
+  "place": "ruinas",
+  "slug": "teatroamazonas",
+  "nome": "Teatro Amazonas",
+  "peca": "Pink and white grand theater building with columns and a round dome covered in green, yellow and blue tiles, in the middle of a city surrounded by rainforest",
+  "misterio": [
+   "Um teatro no meio da Amazônia",
+   "Um palácio de rei europeu",
+   "Uma igreja de cidade colonial"
+  ],
+  "materias": "História: o ciclo da borracha e a riqueza de Manaus, teatro inaugurado em 1896. Geografia: Manaus, o estado do Amazonas e o encontro dos rios Negro e Solimões. Ciências: a seringueira e o látex que vira borracha. Matemática: contar anos de 1896 até hoje. Inglês: theater, dome, music, rubber.",
+  "brasil": "Fica em Manaus e sua cúpula tem as cores da bandeira do Brasil.",
+  "visitas": [
+   "A seringueira: do leite da árvore ao pneu",
+   "Os materiais que vieram de navio da Europa pelo rio"
+  ],
+  "porque": "É um teatro de ópera de palácio plantado no coração da floresta.",
+  "criado": "2026-12-14",
+  "aprovado": false
+ },
+ {
+  "id": "pauta-005",
+  "place": "ruinas",
+  "slug": "stonehenge",
+  "nome": "Stonehenge",
+  "peca": "Circle of huge grey standing stones with flat stones lying across their tops, on a green field at sunrise",
+  "misterio": [
+   "Um círculo de pedras gigantes antigo",
+   "Os restos de um estádio",
+   "Uma pedreira abandonada"
+  ],
+  "materias": "História: a Pré-História, as pedras grandes foram erguidas por volta de 2500 a.C. Geografia: a Inglaterra e as pedras menores vindas do País de Gales, a cerca de 240 km. Ciências: o alinhamento com o nascer do Sol no solstício de verão. Matemática: o círculo, contar pedras e calcular distâncias. Inglês: stone, circle, sun, sunrise.",
+  "brasil": "",
+  "visitas": [
+   "Os solstícios: o dia mais longo e o mais curto do ano",
+   "Como mover pedras de mais de 20 toneladas sem máquinas"
+  ],
+  "porque": "Pedras gigantes erguidas há mais de 4 mil anos funcionam como um calendário do Sol.",
+  "criado": "2026-12-14",
+  "aprovado": false
+ },
+ {
+  "id": "pauta-006",
+  "place": "ruinas",
+  "slug": "grandemuralha",
+  "nome": "Grande Muralha da China",
+  "peca": "Long stone wall with watchtowers snaking over green mountain ridges into the distance",
+  "misterio": [
+   "Uma muralha enorme sobre as montanhas",
+   "Uma estrada de ferro antiga",
+   "Um grande aqueduto"
+  ],
+  "materias": "História: as dinastias da China e a muralha da dinastia Ming para proteger o império. Geografia: China, montanhas e desertos do norte. Ciências: o mito de que dá para ver a muralha da Lua (não dá a olho nu). Matemática: os trechos somam mais de 21 mil km; comparar com a largura do Brasil. Inglês: wall, tower, long, China.",
+  "brasil": "Se fosse esticada em linha reta, daria para atravessar o Brasil de ponta a ponta mais de cinco vezes.",
+  "visitas": [
+   "As torres de vigia e os sinais de fumaça",
+   "O que dá e o que não dá para ver do espaço"
+  ],
+  "porque": "É uma parede que sobe e desce montanhas por milhares de quilômetros.",
+  "criado": "2026-12-14",
+  "aprovado": false
+ },
+ {
+  "id": "pauta-007",
+  "place": "ruinas",
+  "slug": "tajmahal",
+  "nome": "Taj Mahal",
+  "peca": "White marble palace with a big onion-shaped dome, four tall thin towers at the corners and a long reflecting pool in front",
+  "misterio": [
+   "Um mausoléu de mármore branco na Índia",
+   "Um castelo de conto de fadas",
+   "Uma mesquita de areia"
+  ],
+  "materias": "História: o imperador Shah Jahan construiu o Taj Mahal (1632 a 1653) em memória da esposa Mumtaz Mahal. Geografia: Índia, cidade de Agra e o rio Yamuna. Ciências: o mármore e como ele muda de cor com a luz do dia. Matemática: a simetria perfeita, cada lado é espelho do outro. Inglês: white, dome, palace, mirror.",
+  "brasil": "",
+  "visitas": [
+   "Simetria: o lado esquerdo igual ao direito",
+   "As pedras coloridas encaixadas no mármore"
+  ],
+  "porque": "É um prédio branco tão simétrico que parece se repetir na água do lago.",
+  "criado": "2026-12-14",
+  "aprovado": false
+ },
+ {
+  "id": "pauta-008",
+  "place": "ruinas",
+  "slug": "torreeiffel",
+  "nome": "Torre Eiffel",
+  "peca": "Tall pointed iron tower with a crisscross lattice, wide arched base, standing over the city of Paris",
+  "misterio": [
+   "Uma torre de ferro em Paris",
+   "Uma torre de energia elétrica",
+   "Um foguete na base de lançamento"
+  ],
+  "materias": "História: construída para a Exposição Universal de 1889. Geografia: Paris, França, e o rio Sena. Ciências: o ferro dilata no calor e a torre fica até cerca de 15 cm mais alta no verão. Matemática: 300 m na época, hoje cerca de 330 m com antenas, e uns 2,5 milhões de rebites. Inglês: tower, iron, tall, hot.",
+  "brasil": "Em 1901, Santos Dumont contornou a Torre Eiffel com seu dirigível e ganhou um prêmio famoso.",
+  "visitas": [
+   "Dilatação: por que metal cresce no calor",
+   "O voo de Santos Dumont em volta da torre"
+  ],
+  "porque": "É uma torre de ferro que cresce no verão e foi rodeada por um brasileiro voando.",
+  "criado": "2026-12-14",
+  "aprovado": false
+ },
+ {
+  "id": "pauta-009",
+  "place": "ruinas",
+  "slug": "partenon",
+  "nome": "Partenon",
+  "peca": "Ancient Greek temple of white marble with rows of thick columns and a triangular roof front, partly broken, on top of a rocky hill",
+  "misterio": [
+   "Um templo grego antigo",
+   "Um banco moderno com colunas",
+   "Um tribunal de cidade pequena"
+  ],
+  "materias": "História: Atenas, a deusa Atena e a democracia grega; templo construído entre 447 e 432 a.C. Geografia: Grécia e a colina da Acrópole. Ciências: o mármore e a erosão causada pelo tempo e pela poluição. Matemática: colunas, retângulos e triângulos; contar as colunas da fachada (8). Inglês: column, temple, goddess, vote.",
+  "brasil": "Muitos prédios do Brasil, como teatros e museus, copiam as colunas gregas.",
+  "visitas": [
+   "A democracia: o povo votando em Atenas",
+   "As colunas e as formas geométricas"
+  ],
+  "porque": "Mostra onde nasceu a ideia de o povo votar, num templo para a deusa da sabedoria.",
+  "criado": "2026-12-14",
+  "aprovado": false
+ },
+ {
+  "id": "pauta-010",
+  "place": "ruinas",
+  "slug": "petra",
+  "nome": "Petra",
+  "peca": "Tall temple facade with columns carved directly into a pink rock cliff, seen at the end of a narrow canyon",
+  "misterio": [
+   "Um templo esculpido dentro de uma montanha",
+   "Uma caverna natural de pedra",
+   "Um castelo de areia gigante"
+  ],
+  "materias": "História: os nabateus esculpiram a cidade na rocha há uns 2 mil anos, num caminho de caravanas. Geografia: Jordânia, desertos do Oriente Médio. Ciências: o arenito rosado e os canais que guardavam água da chuva no deserto. Matemática: a fachada do Tesouro tem cerca de 40 m de altura; comparar com prédios. Inglês: rock, desert, pink, canyon.",
+  "brasil": "",
+  "visitas": [
+   "Como guardar água no deserto",
+   "As rotas das caravanas de camelos"
+  ],
+  "porque": "Uma cidade inteira foi esculpida na pedra, como se a montanha tivesse portas.",
+  "criado": "2026-12-14",
+  "aprovado": false
+ },
+ {
+  "id": "pauta-011",
+  "place": "ruinas",
+  "slug": "angkorwat",
+  "nome": "Angkor Wat",
+  "peca": "Huge temple with five tall stone towers shaped like lotus buds, reflected in a water pond, with palm trees around",
+  "misterio": [
+   "Um grande templo de pedra no Camboja",
+   "Uma montanha com cinco picos",
+   "Um palácio de gelo"
+  ],
+  "materias": "História: construído no século 12 pelo rei Suryavarman II, primeiro templo hindu e depois budista. Geografia: Camboja, Sudeste Asiático e as monções. Ciências: a floresta tropical e as raízes que crescem sobre as pedras. Matemática: o fosso tem cerca de 190 m de largura; formas de quadrado e retângulo. Inglês: temple, tower, lotus, rain.",
+  "brasil": "Fica numa região de clima tropical parecido com o do norte do Brasil.",
+  "visitas": [
+   "A bandeira do Camboja, que tem o templo desenhado",
+   "As árvores que engolem as ruínas"
+  ],
+  "porque": "É o maior monumento religioso do mundo e aparece até na bandeira do país.",
+  "criado": "2026-12-14",
+  "aprovado": false
+ },
+ {
+  "id": "pauta-012",
+  "place": "ruinas",
+  "slug": "djenne",
+  "nome": "Grande Mesquita de Djenné",
+  "peca": "Huge brown mud-brick building with three tall towers and many wooden sticks poking out of the walls, under a bright blue sky",
+  "misterio": [
+   "Um prédio gigante de barro na África",
+   "Um formigueiro enorme",
+   "Um castelo de chocolate"
+  ],
+  "materias": "História: cidade antiga de comércio e estudo no Mali; o prédio atual é de 1907. Geografia: Mali, África Ocidental e o rio Níger. Ciências: barro, palha e sol, e por que o barro protege do calor. Matemática: é o maior prédio de barro do mundo; medir e comparar alturas. Inglês: mud, brick, sun, festival.",
+  "brasil": "Casas de taipa e pau a pique, também feitas de barro, existem em várias partes do Brasil.",
+  "visitas": [
+   "A festa em que a cidade inteira reboca a mesquita com barro todo ano",
+   "Os paus de madeira que servem de andaime fixo"
+  ],
+  "porque": "É um prédio gigante feito de lama que a cidade inteira conserta junta em festa.",
+  "criado": "2026-12-14",
+  "aprovado": false
+ },
+ {
+  "id": "pauta-013",
+  "place": "invencoes",
+  "slug": "prensa-gutenberg",
+  "nome": "Prensa de Gutenberg",
+  "peca": "A wooden printing press with a tall frame, a big screw with a turning bar, a flat press plate, a tray of tiny metal letters, an ink ball and a freshly printed page",
+  "misterio": [
+   "Uma máquina de imprimir livros",
+   "Uma máquina de espremer uvas",
+   "Uma máquina de passar roupa"
+  ],
+  "materias": "História (Mainz, Alemanha, por volta de 1450; como os livros eram copiados à mão antes); Ciência (o parafuso como máquina simples que aumenta a força); Matemática (a Bíblia de Gutenberg teve cerca de 180 cópias: quanto tempo levaria copiar à mão?); Português (letras ao contrário no molde, como num espelho); Inglês (book, letter, page, print)",
+  "brasil": "A imprensa só foi permitida no Brasil em 1808, com a chegada da família real e a criação da Impressão Régia.",
+  "visitas": [
+   "As letras de metal: cada letra era uma pecinha que se montava ao contrário",
+   "Do livro copiado à mão ao jornal: como a notícia passou a correr mais rápido"
+  ],
+  "porque": "É a máquina que fez os livros deixarem de ser raros e chegarem a muito mais gente.",
+  "criado": "2026-12-14",
+  "aprovado": false
+ },
+ {
+  "id": "pauta-014",
+  "place": "invencoes",
+  "slug": "locomotiva-rocket",
+  "nome": "Locomotiva Rocket",
+  "peca": "A small yellow steam locomotive with a tall white chimney, a round boiler, two big front wheels, small back wheels, slanted pistons and a little water wagon behind",
+  "misterio": [
+   "Uma locomotiva a vapor",
+   "Um carro de bombeiros antigo",
+   "Uma chaleira gigante com rodas"
+  ],
+  "materias": "Ciência (água fervendo vira vapor e o vapor empurra o pistão); História (Inglaterra, 1829, George e Robert Stephenson, Revolução Industrial); Matemática (a Rocket chegou a cerca de 48 km/h: quanto tempo para andar 96 km?); Geografia (trens ligando cidades e portos); Inglês (train, steam, wheel, fast)",
+  "brasil": "Em 1854 o Barão de Mauá inaugurou a primeira ferrovia do Brasil, no Rio de Janeiro, com a locomotiva Baronesa.",
+  "visitas": [
+   "O vapor que move coisas: da chaleira ao navio",
+   "A primeira ferrovia do Brasil e a locomotiva Baronesa"
+  ],
+  "porque": "Uma chaleira gigante que solta fumaça e puxa vagões é pura mágica de ciência.",
+  "criado": "2026-12-14",
+  "aprovado": false
+ },
+ {
+  "id": "pauta-015",
+  "place": "invencoes",
+  "slug": "telefone-bell",
+  "nome": "Telefone de Bell",
+  "peca": "An early wooden telephone: a box stand, a cone-shaped mouthpiece, a round membrane, a magnet with coiled wire, a separate ear piece and a long wire connecting them",
+  "misterio": [
+   "Um dos primeiros telefones",
+   "Uma corneta de caça",
+   "Um microscópio antigo"
+  ],
+  "materias": "Ciência (o som é vibração; a vibração vira sinal elétrico no fio); História (Alexander Graham Bell, 1876, Estados Unidos); Matemática (de 1876 até hoje, quantos anos? quantos números tem um celular no Brasil com DDD?); Inglês (phone, call, hello, voice)",
+  "brasil": "Dom Pedro II visitou a Exposição de Filadélfia em 1876, viu o telefone de Bell, e o Brasil teve telefones pouco tempo depois.",
+  "visitas": [
+   "O som que viaja: vibração, ar e o telefone de latinha",
+   "Dom Pedro II, o imperador que adorava invenções"
+  ],
+  "porque": "É o avô do celular que está no bolso de todo mundo.",
+  "criado": "2026-12-14",
+  "aprovado": false
+ },
+ {
+  "id": "pauta-016",
+  "place": "invencoes",
+  "slug": "sismografo-zhang-heng",
+  "nome": "Sismógrafo de Zhang Heng",
+  "peca": "A big bronze jar with a domed lid, eight dragon heads around it each holding a ball in its mouth, and eight open-mouthed bronze toads sitting below to catch the balls",
+  "misterio": [
+   "Um detector de terremotos",
+   "Um pote de guardar arroz",
+   "Uma fonte de jardim"
+  ],
+  "materias": "Ciência (o chão treme e a vibração balança um peso dentro do vaso); História (China, ano 132, o sábio Zhang Heng); Geografia (os oito pontos cardeais e colaterais, um para cada dragão); Matemática (8 dragões em volta de um círculo: qual o ângulo entre eles?); Inglês (dragon, earthquake, north, south)",
+  "brasil": "O Brasil fica no meio de uma placa tectônica, por isso tem poucos tremores fortes, mas há sismógrafos medindo os pequenos.",
+  "visitas": [
+   "As placas da Terra e por que o chão treme",
+   "Os pontos cardeais e colaterais: para onde a bola caiu?"
+  ],
+  "porque": "Um vaso com dragões que cuspiam bolinhas para avisar de terremotos parece coisa de lenda, mas existiu.",
+  "criado": "2026-12-14",
+  "aprovado": false
+ },
+ {
+  "id": "pauta-017",
+  "place": "invencoes",
+  "slug": "relogio-elefante",
+  "nome": "Relógio do elefante de Al-Jazari",
+  "peca": "A tall water clock shaped like an elephant carrying a tower: elephant body, a rider, a carpet seat, a tower with a dome, a bird on top, two dragons on the sides and a little scribe figure",
+  "misterio": [
+   "Um relógio movido a água",
+   "Um brinquedo de circo",
+   "Uma casinha de passarinho"
+  ],
+  "materias": "História (Al-Jazari, livro de 1206, na região da atual Turquia e Iraque; mundo islâmico e ciência); Ciência (uma tigela com furo afunda devagar na água e marca o tempo); Matemática (a tigela afundava a cada meia hora: quantas vezes num dia?); Geografia (Índia, China, Egito e Grécia representados no relógio); Inglês (clock, water, elephant, hour)",
+  "brasil": "",
+  "visitas": [
+   "Medir o tempo antes do relógio de pulso: sol, areia e água",
+   "Os robôs antigos de Al-Jazari e seu livro de máquinas"
+  ],
+  "porque": "Um elefante robô que marca as horas com água e faz o passarinho girar é incrível.",
+  "criado": "2026-12-14",
+  "aprovado": false
+ },
+ {
+  "id": "pauta-018",
+  "place": "invencoes",
+  "slug": "parafuso-arquimedes",
+  "nome": "Parafuso de Arquimedes",
+  "peca": "A long tilted wooden tube with a spiral screw inside, a turning handle at the top, a support stand, water pouring out the top into a channel and a pond below",
+  "misterio": [
+   "Uma máquina de subir água",
+   "Um canhão antigo",
+   "Uma luneta deitada"
+  ],
+  "materias": "Ciência (máquinas simples: a espiral leva a água para cima a cada volta); História (Grécia Antiga, Arquimedes, por volta de 250 a.C.); Matemática (cada volta sobe um pouco: quantas voltas para subir 2 metros?); Geografia (irrigação de plantações); Inglês (water, screw, up, turn)",
+  "brasil": "Parafusos desse tipo ainda são usados em estações de tratamento de esgoto e em irrigação no Brasil.",
+  "visitas": [
+   "Arquimedes e o banho do eureka",
+   "Levar água até as plantações: a irrigação"
+  ],
+  "porque": "Uma espiral que faz a água subir sozinha parece truque de mágica.",
+  "criado": "2026-12-14",
+  "aprovado": false
+ },
+ {
+  "id": "pauta-019",
+  "place": "invencoes",
+  "slug": "balao-gusmao",
+  "nome": "Balão de Bartolomeu de Gusmão",
+  "peca": "A small paper hot-air balloon made of colored panels, with a ring at the bottom, strings, a little bowl of fire hanging under it and a royal room curtain behind",
+  "misterio": [
+   "Um pequeno balão de ar quente",
+   "Uma lanterna chinesa",
+   "Um guarda-chuva virado"
+  ],
+  "materias": "Ciência (ar quente é mais leve e sobe); História (Bartolomeu de Gusmão, nascido em Santos, mostrou um balão ao rei de Portugal em Lisboa, em 1709); Matemática (de 1709 até o voo dos irmãos Montgolfier em 1783, quantos anos?); Inglês (balloon, hot, air, fly)",
+  "brasil": "Bartolomeu de Gusmão nasceu em Santos, São Paulo, e é lembrado como o padre voador.",
+  "visitas": [
+   "Por que o ar quente sobe: balões, nuvens e chaminés",
+   "Os balões tripulados dos irmãos Montgolfier"
+  ],
+  "porque": "Um menino de Santos fez um balão subir na frente do rei mais de 70 anos antes do primeiro voo tripulado.",
+  "criado": "2026-12-14",
+  "aprovado": false,
+  "usado": "achado-002"
+ },
+ {
+  "id": "pauta-020",
+  "place": "invencoes",
+  "slug": "moenda-engenho",
+  "nome": "Moenda do engenho",
+  "peca": "A colonial sugar cane mill: a big wooden water wheel, a thick axle, three upright rollers squeezing cane stalks, a spout with juice, a copper pot and a pile of cane",
+  "misterio": [
+   "Uma moenda de cana-de-açúcar",
+   "Um moinho de farinha",
+   "Uma prensa de papel"
+  ],
+  "materias": "História (Brasil colônia, engenhos do Nordeste, trabalho escravizado); Ciência (a força da água gira a roda; o caldo vira açúcar ao ferver); Geografia (Zona da Mata, clima para a cana); Matemática (contas com toneladas de cana e de açúcar); Inglês (sugar, cane, wheel, juice)",
+  "brasil": "Os engenhos de açúcar foram a base da economia do Brasil colônia, em Pernambuco e na Bahia.",
+  "visitas": [
+   "Do caldo ao açúcar: ferver, engrossar e secar",
+   "A vida no engenho e a luta contra a escravidão"
+  ],
+  "porque": "Uma roda gigante de água que espreme cana e faz caldo doce mistura máquina e comida.",
+  "criado": "2026-12-14",
+  "aprovado": false
+ },
+ {
+  "id": "pauta-021",
+  "place": "invencoes",
+  "slug": "radio-antigo",
+  "nome": "Rádio antigo",
+  "peca": "A 1930s wooden radio with an arched top, a cloth speaker grille, a glowing dial, two round knobs, glass valves inside, an antenna wire and a little table",
+  "misterio": [
+   "Um rádio antigo",
+   "Uma caixa de música",
+   "Um forno pequeno"
+  ],
+  "materias": "Ciência (ondas de rádio viajam pelo ar sem fio); História (o padre gaúcho Landell de Moura fez transmissões de voz em São Paulo e recebeu patentes nos Estados Unidos em 1904; em 1923 Roquette-Pinto criou uma das primeiras rádios do Brasil); Matemática (frequências: 98,5 MHz, ondas por segundo); Inglês (radio, music, news, listen)",
+  "brasil": "Roberto Landell de Moura, de Porto Alegre, foi um pioneiro brasileiro das transmissões de voz sem fio.",
+  "visitas": [
+   "As ondas invisíveis: rádio, micro-ondas e luz",
+   "A era do rádio: novelas, futebol e música no Brasil"
+  ],
+  "porque": "Uma caixa de madeira que fala e toca música sem fio nenhum é surpreendente.",
+  "criado": "2026-12-14",
+  "aprovado": false
+ },
+ {
+  "id": "pauta-022",
+  "place": "invencoes",
+  "slug": "tv-em-cores",
+  "nome": "Televisão em cores",
+  "peca": "A 1960s wooden TV set on thin legs, with a curved screen showing colored stripes, rabbit-ear antennas, round knobs, a speaker grille and a colored disk inside",
+  "misterio": [
+   "Uma televisão antiga",
+   "Um aquário",
+   "Um forno de micro-ondas"
+  ],
+  "materias": "Ciência (vermelho, verde e azul formam todas as cores da tela); História (o mexicano Guillermo González Camarena patenteou um sistema de TV em cores em 1940); Geografia (México e América Latina); Matemática (pixels: quantos quadradinhos numa tela de 20 por 30?); Inglês (red, green, blue, screen)",
+  "brasil": "A televisão chegou ao Brasil em 1950 e as transmissões em cores começaram em 1972.",
+  "visitas": [
+   "Como a tela faz as cores: luz vermelha, verde e azul",
+   "Da TV em preto e branco à chegada da cor no Brasil"
+  ],
+  "porque": "Um jovem mexicano ajudou a colorir as telas que hoje mostram desenhos e jogos.",
+  "criado": "2026-12-14",
+  "aprovado": false
+ },
+ {
+  "id": "pauta-023",
+  "place": "invencoes",
+  "slug": "moinho-holandes",
+  "nome": "Moinho de vento holandês",
+  "peca": "A tall Dutch windmill with a brick-and-thatch tower, four big lattice sails, a cap on top, a tail pole, a balcony ring, a little door and a canal with water below",
+  "misterio": [
+   "Um moinho de vento",
+   "Um farol",
+   "Um ventilador gigante"
+  ],
+  "materias": "Ciência (energia do vento vira movimento); Geografia (cerca de um quarto da Holanda fica abaixo do nível do mar); História (moinhos de Kinderdijk, construídos por volta de 1740); Matemática (4 pás: ângulo de 90° entre elas; Kinderdijk tem 19 moinhos); Inglês (wind, mill, water, sea)",
+  "brasil": "O Brasil gera muita energia com o vento, principalmente em turbinas eólicas no Nordeste.",
+  "visitas": [
+   "Um país roubado do mar: diques e canais da Holanda",
+   "Do moinho antigo às turbinas eólicas do Nordeste"
+  ],
+  "porque": "Um país inteiro usou o vento para tirar a água do chão e não afundar.",
+  "criado": "2026-12-14",
+  "aprovado": false
+ },
+ {
+  "id": "pauta-024",
+  "place": "invencoes",
+  "slug": "bicicleta",
+  "nome": "Bicicleta",
+  "peca": "A classic red bicycle with a diamond frame, two spoked wheels, a chain, pedals with a gear, a saddle, curved handlebars and a little bell",
+  "misterio": [
+   "Uma bicicleta",
+   "Uma cadeira de rodas",
+   "Um carrinho de mão"
+  ],
+  "materias": "Ciência (equilíbrio, atrito, engrenagens e corrente); História (a draisiana sem pedal de 1817 e a bicicleta segura de 1885); Matemática (uma roda de 2 metros de volta: quantos metros em 50 pedaladas?); Educação física e saúde; Inglês (bike, wheel, ride, chain)",
+  "brasil": "Muitas cidades brasileiras têm ciclovias e milhões de pessoas usam a bicicleta para trabalhar.",
+  "visitas": [
+   "Engrenagens e marchas: pedalar fácil na subida",
+   "De bicicleta sem pedal até a bicicleta de hoje"
+  ],
+  "porque": "É a máquina que quase toda criança quer ter e aprender a andar sozinha.",
+  "criado": "2026-12-14",
+  "aprovado": false
+ },
+ {
+  "id": "pauta-025",
+  "place": "misturas",
+  "slug": "pepita-ouro",
+  "nome": "Pepita de ouro",
+  "peca": "A shiny, lumpy golden nugget with smooth rounded bumps, resting on a small pile of dark river sand inside a miner's wooden pan (bateia)",
+  "misterio": [
+   "Uma pepita de ouro",
+   "Uma batata frita dourada",
+   "Um pedaço de pão queimado"
+  ],
+  "materias": "Ciências: metal que não enferruja e é muito denso (19,3 g/cm³, quase 20 vezes mais pesado que a mesma quantidade de água); História: o ciclo do ouro em Minas Gerais no século XVIII; Matemática: quilates (ouro 24 quilates é ouro puro, 18 quilates tem 18 partes de ouro em 24); Inglês: gold, nugget, river",
+  "brasil": "No século XVIII, o ouro de Minas Gerais fez nascer cidades como Ouro Preto e mudou a capital do Brasil para o Rio de Janeiro.",
+  "visitas": [
+   "a bateia e o trabalho nos rios",
+   "por que o ouro brilha para sempre"
+  ],
+  "porque": "É um tesouro de verdade que nunca enferruja e que fez cidades inteiras nascerem.",
+  "criado": "2026-12-14",
+  "aprovado": false
+ },
+ {
+  "id": "pauta-026",
+  "place": "misturas",
+  "slug": "bola-borracha",
+  "nome": "Bola de látex da seringueira",
+  "peca": "A dark brown ball of natural rubber next to a rubber tree trunk with diagonal cuts and white latex dripping into a small cup",
+  "misterio": [
+   "Uma bola de borracha feita de látex",
+   "Uma bola de chocolate",
+   "Uma pedra de rio"
+  ],
+  "materias": "Ciências: o látex é uma mistura que vira um material elástico; a vulcanização com enxofre (Goodyear, 1839) deixou a borracha mais resistente; Geografia: Amazônia e a seringueira (Hevea brasiliensis); História: o ciclo da borracha e a riqueza de Manaus; Inglês: rubber, tree, bounce",
+  "brasil": "A seringueira é nativa da Amazônia, e a borracha fez de Manaus uma das cidades mais ricas do Brasil por volta de 1900.",
+  "visitas": [
+   "os seringueiros e a vida na floresta",
+   "as sementes que foram levadas para a Ásia"
+  ],
+  "porque": "Uma árvore que chora leite branco e vira bola que quica é quase mágica.",
+  "criado": "2026-12-14",
+  "aprovado": false
+ },
+ {
+  "id": "pauta-027",
+  "place": "misturas",
+  "slug": "meteorito-bendego",
+  "nome": "Meteorito de Bendegó",
+  "peca": "A huge dark metallic rock with smooth dimpled pits all over its surface, sitting on a museum display base",
+  "misterio": [
+   "Um meteorito de ferro",
+   "Uma rocha de vulcão",
+   "Uma bigorna de ferreiro"
+  ],
+  "materias": "Ciências: rocha que veio do espaço, feita de ferro e níquel; Astronomia: de onde vêm os meteoritos; História: foi achado na Bahia em 1784 e levado ao Rio em 1888; Matemática: pesa cerca de 5,36 toneladas (5.360 kg); Inglês: meteorite, iron, space",
+  "brasil": "É o maior meteorito já encontrado no Brasil e resistiu ao incêndio do Museu Nacional em 2018.",
+  "visitas": [
+   "a viagem difícil do sertão até o Rio",
+   "estrela cadente, meteoro e meteorito"
+  ],
+  "porque": "Dá para tocar numa pedra de ferro que caiu do espaço e sobreviveu até a um incêndio.",
+  "criado": "2026-12-14",
+  "aprovado": false,
+  "usado": "achado-003"
+ },
+ {
+  "id": "pauta-028",
+  "place": "misturas",
+  "slug": "ambar-inseto",
+  "nome": "Âmbar com inseto",
+  "peca": "A glowing honey-orange translucent drop of amber with a tiny ancient insect trapped inside, lit from behind",
+  "misterio": [
+   "Um pedaço de âmbar com um inseto preso",
+   "Uma bala de mel",
+   "Um pedaço de vidro colorido"
+  ],
+  "materias": "Ciências: resina de árvore que endureceu durante milhões de anos; fósseis preservados; Geografia: o âmbar da República Dominicana, no Caribe; Matemática: comparar idades em milhões de anos; Inglês: amber, insect, tree",
+  "brasil": "O âmbar dominicano veio da resina de uma árvore antiga parente do jatobá, árvore que também existe no Brasil e ainda solta resina.",
+  "visitas": [
+   "como a resina vira pedra",
+   "os bichinhos presos no tempo"
+  ],
+  "porque": "É uma janela dourada que mostra um inseto de milhões de anos atrás.",
+  "criado": "2026-12-14",
+  "aprovado": false
+ },
+ {
+  "id": "pauta-029",
+  "place": "misturas",
+  "slug": "prata-potosi",
+  "nome": "Moeda de prata de Potosí",
+  "peca": "A big, irregular hand-struck silver coin with two pillars and a cross stamped on it, lying beside a gray cone-shaped mountain",
+  "misterio": [
+   "Uma moeda de prata de Potosí",
+   "Uma tampa de garrafa",
+   "Uma medalha de futebol"
+  ],
+  "materias": "História: a prata do Cerro Rico, descoberta em 1545, e o trabalho forçado de indígenas; Geografia: Potosí, na Bolívia, a cerca de 4.000 metros de altitude; Ciências: a prata como metal que conduz bem eletricidade e escurece com o tempo; Inglês: silver, coin, mountain",
+  "brasil": "",
+  "visitas": [
+   "a montanha cheia de túneis",
+   "a moeda que circulou pelo mundo"
+  ],
+  "porque": "Uma montanha inteira de prata fez nascer uma das maiores cidades do mundo nos anos 1600.",
+  "criado": "2026-12-14",
+  "aprovado": false
+ },
+ {
+  "id": "pauta-030",
+  "place": "misturas",
+  "slug": "diamante",
+  "nome": "Diamante",
+  "peca": "A sparkling cut diamond with many facets, throwing small rainbow glints, next to a gray pencil lead to compare",
+  "misterio": [
+   "Um diamante",
+   "Um cubo de gelo",
+   "Uma gota de água"
+  ],
+  "materias": "Ciências: o diamante é feito só de carbono, igual ao grafite do lápis; é o mineral natural mais duro (10 na escala de Mohs); Geografia: Diamantina (MG); Matemática: as faces do diamante lapidado; Inglês: diamond, hard, shine",
+  "brasil": "No século XVIII, o Brasil se tornou o maior produtor de diamantes do mundo, com as minas da região de Diamantina.",
+  "visitas": [
+   "primos de carbono: diamante e grafite",
+   "como se lapida uma pedra"
+  ],
+  "porque": "A mesma coisa que está no lápis pode virar a pedra mais dura e brilhante da natureza.",
+  "criado": "2026-12-14",
+  "aprovado": false
+ },
+ {
+  "id": "pauta-031",
+  "place": "misturas",
+  "slug": "floco-de-neve",
+  "nome": "Floco de neve",
+  "peca": "A large, detailed six-armed white-blue snowflake crystal with feathery branches against a dark background",
+  "misterio": [
+   "Um floco de neve",
+   "Uma estrela do mar",
+   "Uma flor de papel"
+  ],
+  "materias": "Ciências: estados físicos da água, cristais de gelo com seis pontas; Matemática: simetria e hexágonos; História: Wilson Bentley fotografou um floco de neve pela primeira vez em 1885; Inglês: snow, ice, cold",
+  "brasil": "Às vezes neva na Serra Catarinense, em cidades como São Joaquim e Urupema.",
+  "visitas": [
+   "por que todos têm seis pontas",
+   "onde neva no Brasil"
+  ],
+  "porque": "Cada floco é um cristal com seis braços perfeitos que cabe na ponta do dedo.",
+  "criado": "2026-12-14",
+  "aprovado": false
+ },
+ {
+  "id": "pauta-032",
+  "place": "misturas",
+  "slug": "bolha-de-sabao",
+  "nome": "Bolha de sabão",
+  "peca": "A big round soap bubble with swirling rainbow colors on its surface, floating above a small bar of soap",
+  "misterio": [
+   "Uma bolha de sabão",
+   "Uma bola de cristal",
+   "Um balão de festa"
+  ],
+  "materias": "Ciências: sabão é feito de gordura com substância alcalina e mistura água com gordura; as cores vêm da luz refletida numa película finíssima; Matemática: por que a bolha fica redonda (esfera); História: os povos da Mesopotâmia já faziam sabão; Inglês: bubble, soap, round",
+  "brasil": "",
+  "visitas": [
+   "como o sabão tira a sujeira",
+   "as cores que dançam na bolha"
+  ],
+  "porque": "Uma coisa tão simples esconde um arco-íris e muita ciência.",
+  "criado": "2026-12-14",
+  "aprovado": false
+ },
+ {
+  "id": "pauta-033",
+  "place": "misturas",
+  "slug": "sino-bronze",
+  "nome": "Sino de bronze do marquês Yi",
+  "peca": "An ancient greenish-bronze Chinese bell, flat and oval-shaped with rows of raised knobs, hanging from a wooden beam",
+  "misterio": [
+   "Um sino chinês de bronze",
+   "Um vaso de planta",
+   "Um capacete de soldado"
+  ],
+  "materias": "Ciências: bronze é uma liga, uma mistura de cobre e estanho; som e vibração; História: conjunto de 65 sinos achado em 1978 no túmulo do marquês Yi, na China, de cerca de 433 a.C.; Matemática: contar e ordenar sinos por tamanho; Inglês: bell, bronze, music",
+  "brasil": "",
+  "visitas": [
+   "um sino que toca duas notas",
+   "a Idade do Bronze"
+  ],
+  "porque": "São sinos com quase 2.500 anos que ainda tocam música.",
+  "criado": "2026-12-14",
+  "aprovado": false
+ },
+ {
+  "id": "pauta-034",
+  "place": "misturas",
+  "slug": "vidro-romano",
+  "nome": "Frasco de vidro romano",
+  "peca": "A small blue-green blown glass bottle with a long thin neck and a rounded belly, with a slightly bubbly, rainbow-shimmering surface",
+  "misterio": [
+   "Um frasco de vidro romano",
+   "Uma garrafa de refrigerante",
+   "Um pote de mel"
+  ],
+  "materias": "Ciências: vidro é feito de areia derretida com outras substâncias a mais de 1.000 °C; sólido transparente; História: a técnica de soprar vidro surgiu por volta do século I a.C. e se espalhou pelo Império Romano; Inglês: glass, sand, bottle",
+  "brasil": "",
+  "visitas": [
+   "de areia a vidro",
+   "o sopro do vidreiro"
+  ],
+  "porque": "É incrível que areia quente vire uma garrafa transparente com o sopro de uma pessoa.",
+  "criado": "2026-12-14",
+  "aprovado": false
+ },
+ {
+  "id": "pauta-035",
+  "place": "misturas",
+  "slug": "magnetita",
+  "nome": "Magnetita (pedra-ímã)",
+  "peca": "A black shiny rock with spiky clumps of iron filings standing up on it, plus a small old compass needle pointing beside it",
+  "misterio": [
+   "Uma pedra-ímã de magnetita",
+   "Um ouriço-do-mar",
+   "Um pedaço de carvão"
+  ],
+  "materias": "Ciências: magnetismo e minerais de ferro; Geografia: norte e sul magnéticos; História: o sábio chinês Shen Kuo descreveu a bússola em 1088; Inglês: magnet, north, compass",
+  "brasil": "O Brasil é um dos maiores produtores de minério de ferro do mundo, com minas como as de Carajás, no Pará.",
+  "visitas": [
+   "a bússola dos navegadores",
+   "a Terra é um grande ímã"
+  ],
+  "porque": "É uma pedra que puxa ferro sozinha, como se tivesse poder invisível.",
+  "criado": "2026-12-14",
+  "aprovado": false
+ },
+ {
+  "id": "pauta-036",
+  "place": "misturas",
+  "slug": "cristal-sal",
+  "nome": "Cristal de sal",
+  "peca": "A cluster of clear white-pink cube-shaped salt crystals stacked like little boxes, beside a small heap of white table salt",
+  "misterio": [
+   "Um cristal de sal",
+   "Um cubo de açúcar",
+   "Um bloco de gelo"
+  ],
+  "materias": "Ciências: cloreto de sódio, cristais em forma de cubo, evaporação da água do mar; Geografia: salinas do Rio Grande do Norte; História: a Marcha do Sal de Gandhi, em 1930, com cerca de 390 km; Matemática: cubos e faces; Inglês: salt, sea, cube",
+  "brasil": "A maior parte do sal marinho do Brasil vem das salinas do Rio Grande do Norte, como as de Mossoró.",
+  "visitas": [
+   "o sal que vem do mar",
+   "a caminhada de Gandhi"
+  ],
+  "porque": "O sal de todo dia, visto de perto, é feito de cubinhos perfeitos.",
+  "criado": "2026-12-14",
+  "aprovado": false
+ },
+ {
+  "id": "pauta-037",
+  "place": "fogueira",
+  "slug": "boto",
+  "nome": "Boto-cor-de-rosa",
+  "peca": "A pink Amazon river dolphin leaping out of dark river water, with a long thin beak, a small hump instead of a tall fin, and a white straw hat floating on the water beside it",
+  "misterio": [
+   "Um boto-cor-de-rosa",
+   "Um peixe-boi",
+   "Um tubarão de rio"
+  ],
+  "materias": "Ciências: o boto é mamífero e não peixe, respira ar, usa ecolocalização (ecos de som) para achar comida na água barrenta e vira o pescoço porque as vértebras não são grudadas. Cultura: a lenda do boto que vira moço de chapéu branco nas festas juninas. Matemática: chega a uns 2,5 m e mais de 150 kg; comparar com a altura da criança. Inglês: dolphin, river, pink.",
+  "brasil": "Vive nos rios da Amazônia e é personagem de uma das lendas mais famosas do Norte do Brasil.",
+  "visitas": [
+   "Por que o boto fica rosa: cor que aumenta com a idade e com as brigas dos machos",
+   "Os perigos para o boto hoje: redes de pesca, barragens e como protegê-lo"
+  ],
+  "porque": "Um golfinho cor-de-rosa de verdade, que mora em rio e ainda tem lenda de virar gente, parece mágica que existe.",
+  "criado": "2026-12-14",
+  "aprovado": false
+ },
+ {
+  "id": "pauta-038",
+  "place": "fogueira",
+  "slug": "guarana",
+  "nome": "Guaraná",
+  "peca": "A cluster of red guaraná fruits split open, each showing a black seed with a white rim that looks exactly like a staring eye",
+  "misterio": [
+   "Frutos de guaraná",
+   "Um monte de olhos de bicho",
+   "Cerejas com caroço"
+  ],
+  "materias": "Cultura e história: a lenda do povo Sateré-Mawé, em que os olhos de um menino querido viram a planta. Ciências: a semente tem cafeína, que deixa o corpo acordado; partes de uma planta (fruto, semente, casca). Matemática: a semente de guaraná tem cerca de 2 a 4% de cafeína e o grão de café cerca de 1 a 2%; quantas vezes mais? Inglês: eye, seed, fruit.",
+  "brasil": "Nativo da Amazônia; Maués, no Amazonas, é conhecida como terra do guaraná e os Sateré-Mawé o cultivam há séculos.",
+  "visitas": [
+   "Do mato ao refrigerante: como a semente é torrada, moída e vira pó e bebida",
+   "Os Sateré-Mawé hoje: onde vivem, a língua deles e o ritual da tucandeira"
+  ],
+  "porque": "Uma fruta que parece estar olhando para você tem uma lenda que explica exatamente esse olhar.",
+  "criado": "2026-12-14",
+  "aprovado": false
+ },
+ {
+  "id": "pauta-039",
+  "place": "fogueira",
+  "slug": "balsa-muisca",
+  "nome": "Balsa Muisca (a lenda do El Dorado)",
+  "peca": "A small golden raft made of thin woven gold strips, with a larger golden chief figure in the center surrounded by tiny golden rowers and attendants",
+  "misterio": [
+   "A balsa de ouro dos Muíscas",
+   "Uma coroa de rei",
+   "Uma gaiola dourada"
+  ],
+  "materias": "História: a lenda do El Dorado nasceu de um ritual real dos Muíscas, em que o novo chefe, coberto de pó de ouro, navegava no lago Guatavita e jogava oferendas na água; os espanhóis procuraram a 'cidade de ouro' que nunca existiu. Ciências: a peça é de tumbaga, mistura de ouro e cobre, feita pela técnica da cera perdida. Geografia: Colômbia, Cordilheira dos Andes. Matemática: a balsa mede cerca de 19,5 cm; achada em 1969 em Pasca, quantos anos faz? Inglês: gold, raft, lake.",
+  "brasil": "A lenda do El Dorado também levou exploradores a procurar ouro pela Amazônia, inclusive em terras que hoje são do Brasil.",
+  "visitas": [
+   "Os espanhóis que tentaram esvaziar o lago Guatavita para achar o tesouro",
+   "O Museu do Ouro de Bogotá e como se faz uma peça pela técnica da cera perdida"
+  ],
+  "porque": "Uma jangada inteirinha de ouro que é a verdade escondida atrás da lenda da cidade dourada.",
+  "criado": "2026-12-14",
+  "aprovado": false
+ },
+ {
+  "id": "pauta-040",
+  "place": "fogueira",
+  "slug": "kukulcan",
+  "nome": "Serpente emplumada de Chichén Itzá",
+  "peca": "A huge carved stone serpent head with open jaws, fangs and a tongue, resting at the bottom of a staircase, with a zigzag band of sunlight and shadow running up the steps behind it",
+  "misterio": [
+   "A cabeça de serpente de Chichén Itzá",
+   "A cabeça de um dragão chinês",
+   "Um crocodilo de pedra"
+  ],
+  "materias": "História e cultura: Kukulcán, a serpente emplumada dos maias. Ciências: nos equinócios de março e setembro o Sol forma triângulos de luz na escada que parecem o corpo da cobra descendo até a cabeça. Matemática: a pirâmide tem 91 degraus em cada um dos 4 lados, mais o degrau do topo: 91 × 4 + 1 = 365, os dias do ano. Geografia: Península de Iucatã, México. Inglês: snake, stairs, sun.",
+  "brasil": "",
+  "visitas": [
+   "O calendário maia e como os maias acompanhavam o Sol e Vênus",
+   "Os números maias com ponto, barra e concha para o zero"
+  ],
+  "porque": "Uma cobra de luz que aparece descendo a pirâmide só dois dias por ano é um truque de astronomia de mil anos.",
+  "criado": "2026-12-14",
+  "aprovado": false
+ },
+ {
+  "id": "pauta-041",
+  "place": "fogueira",
+  "slug": "narval",
+  "nome": "Narval (o chifre do unicórnio)",
+  "peca": "A long straight ivory tusk with a spiral twist, pointing out of icy Arctic water from the head of a gray spotted whale",
+  "misterio": [
+   "O dente de um narval",
+   "Uma lança de gelo",
+   "O chifre de um unicórnio de verdade"
+  ],
+  "materias": "História: na Idade Média, vikings e mercadores vendiam dentes de narval como 'chifres de unicórnio' por fortunas, e o trono dos reis da Dinamarca foi feito com eles. Ciências: o 'chifre' é um dente que atravessa o lábio e cresce em espiral; o narval é uma baleia. Geografia: Ártico, Groenlândia, Canadá. Matemática: o dente pode passar de 2,5 m; comparar com uma porta. Inglês: tooth, whale, ice.",
+  "brasil": "",
+  "visitas": [
+   "O trono de unicórnio da Dinamarca e outros tesouros feitos de narval",
+   "A vida no gelo do Ártico: por que o narval mergulha tão fundo no escuro"
+  ],
+  "porque": "O unicórnio existe, só que mora no mar gelado e o chifre é, na verdade, um dente gigante.",
+  "criado": "2026-12-14",
+  "aprovado": false
+ },
+ {
+  "id": "pauta-042",
+  "place": "fogueira",
+  "slug": "lula-gigante",
+  "nome": "Lula-gigante (o Kraken)",
+  "peca": "A giant red squid in the deep dark sea, with a huge round eye, long arms and two extra-long tentacles with sucker pads wrapping around an old wooden rowboat",
+  "misterio": [
+   "Uma lula-gigante",
+   "Um polvo comum",
+   "Uma água-viva enorme"
+  ],
+  "materias": "Cultura: o Kraken, monstro das lendas dos marinheiros da Noruega. Ciências: a lula-gigante tem os maiores olhos do reino animal, de uns 27 cm, para enxergar no escuro do fundo do mar; três corações e sangue azul. História: só foi fotografada viva em 2004 e filmada em 2012, no Japão. Matemática: pode chegar a uns 12 m; quantas crianças de 1,4 m deitadas? Inglês: squid, eye, deep.",
+  "brasil": "",
+  "visitas": [
+   "Os cachalotes, as baleias que caçam lulas-gigantes no fundo do mar",
+   "Como os cientistas filmaram um bicho que ninguém tinha visto vivo"
+  ],
+  "porque": "O monstro que agarrava navios nas histórias é um animal real com olhos do tamanho de uma bola de futebol.",
+  "criado": "2026-12-14",
+  "aprovado": false
+ },
+ {
+  "id": "pauta-043",
+  "place": "fogueira",
+  "slug": "dragao-de-komodo",
+  "nome": "Dragão-de-komodo",
+  "peca": "A huge gray-brown lizard standing on a rocky island beach, with thick claws, a long heavy tail and a forked yellow tongue flicking out",
+  "misterio": [
+   "Um dragão-de-komodo",
+   "Um jacaré",
+   "Um dinossauro pequeno"
+  ],
+  "materias": "Cultura: dragões aparecem em lendas do mundo todo, e este 'dragão' de verdade só ficou conhecido pelos cientistas em 1912. Ciências: maior lagarto vivo, usa a língua bifurcada para farejar e tem glândulas de veneno; é réptil de sangue frio. Geografia: ilhas da Indonésia, como Komodo. Matemática: chega a 3 m e cerca de 70 kg. Inglês: lizard, island, tongue.",
+  "brasil": "O maior lagarto do Brasil é o teiú, bem menor que o dragão-de-komodo.",
+  "visitas": [
+   "Os dragões das lendas: o chinês que traz chuva e o europeu que cospe fogo",
+   "Ilhas e animais gigantes: por que bichos isolados em ilhas mudam de tamanho"
+  ],
+  "porque": "Um dragão de verdade, que caminha, caça e vive em ilhas, é melhor do que qualquer história.",
+  "criado": "2026-12-14",
+  "aprovado": false
+ },
+ {
+  "id": "pauta-044",
+  "place": "fogueira",
+  "slug": "glossopetra",
+  "nome": "Glossopetra (dente de tubarão fóssil)",
+  "peca": "One big triangular fossil tooth, gray-brown and shiny, with a serrated edge, lying on a velvet cloth like a treasure",
+  "misterio": [
+   "Um dente fóssil de tubarão",
+   "Uma ponta de flecha de pedra",
+   "A língua de pedra de um dragão"
+  ],
+  "materias": "História: por séculos, essas pedras eram chamadas de 'línguas de pedra' e achavam que eram línguas de dragão ou de cobra petrificadas; em 1667 o cientista Nicolau Steno abriu a cabeça de um tubarão e mostrou que eram dentes. Ciências: como um dente vira fóssil; tubarões trocam de dente a vida toda. Matemática: dentes de megalodonte passam de 15 cm; com a proporção, estimar o tamanho do bicho. Geografia: ilha de Malta. Inglês: tooth, shark, stone.",
+  "brasil": "",
+  "visitas": [
+   "O megalodonte, o maior tubarão que já existiu, e por que ele sumiu",
+   "Steno e a ideia de que as camadas de rocha contam uma história em ordem"
+  ],
+  "porque": "Uma pedra que todos achavam ser língua de dragão era dente de um tubarão gigante.",
+  "criado": "2026-12-14",
+  "aprovado": false
+ },
+ {
+  "id": "pauta-045",
+  "place": "fogueira",
+  "slug": "touro-de-cnossos",
+  "nome": "Cabeça de touro de Cnossos (o Minotauro)",
+  "peca": "A black stone bull's head with golden horns, a white shell muzzle and shiny red crystal eyes",
+  "misterio": [
+   "A cabeça de touro de Cnossos",
+   "A máscara de um guerreiro",
+   "Um troféu de caça viking"
+  ],
+  "materias": "Cultura: o mito do Minotauro, meio homem meio touro, preso no labirinto do rei Minos. História: o arqueólogo Arthur Evans escavou o palácio de Cnossos a partir de 1900 e achou um prédio cheio de corredores, pinturas de saltos sobre touros e o machado duplo, o 'labrys'. Geografia: ilha de Creta, Grécia, mar Mediterrâneo. Matemática: labirintos e caminhos; a peça tem cerca de 3.500 anos. Inglês: bull, maze, palace.",
+  "brasil": "",
+  "visitas": [
+   "A pintura dos saltadores de touro: o esporte perigoso dos minoicos",
+   "Como sair de um labirinto: o fio de Ariadne e a regra da mão na parede"
+  ],
+  "porque": "O labirinto do monstro tinha um palácio de verdade por trás, cheio de touros pintados nas paredes.",
+  "criado": "2026-12-14",
+  "aprovado": false
+ },
+ {
+  "id": "pauta-046",
+  "place": "fogueira",
+  "slug": "asas-de-icaro",
+  "nome": "Asas de Ícaro",
+  "peca": "A pair of large wings made of white and brown feathers stuck together with yellow wax, with drops of melting wax falling from the tips",
+  "misterio": [
+   "As asas de Ícaro",
+   "As asas de um anjo",
+   "Um leque de penas de rei"
+  ],
+  "materias": "Cultura: o mito grego de Dédalo e Ícaro, que voou perto demais do Sol. Ciências: no mito a cera derrete, mas na vida real quanto mais alto, mais frio fica; a cera de abelha derrete perto de 62 °C; por que braços humanos não batem asas com força suficiente. Matemática: a temperatura cai cerca de 6,5 °C a cada 1.000 m de altura; calcular no alto de uma montanha. Inglês: wings, feathers, wax.",
+  "brasil": "O sonho de voar de Ícaro também foi o do brasileiro Santos-Dumont, que conseguiu com máquinas, não com penas.",
+  "visitas": [
+   "Os homens-pássaro de verdade: pessoas que tentaram voar com asas presas aos braços",
+   "Como as aves voam: ossos ocos, penas e músculos do peito"
+  ],
+  "porque": "É a história mais antiga do sonho de voar, e a ciência mostra que o mito errou sobre o calor lá em cima.",
+  "criado": "2026-12-14",
+  "aprovado": false
+ },
+ {
+  "id": "pauta-047",
+  "place": "fogueira",
+  "slug": "peixe-boi",
+  "nome": "Peixe-boi (as sereias de Colombo)",
+  "peca": "A plump gray manatee floating in clear green water, with small front flippers, a round paddle-shaped tail and a whiskery face munching seagrass",
+  "misterio": [
+   "Um peixe-boi",
+   "Uma foca",
+   "Uma sereia"
+  ],
+  "materias": "História: em janeiro de 1493 Cristóvão Colombo escreveu que viu três 'sereias' que não eram tão bonitas quanto nas pinturas; eram peixes-boi. Ciências: o peixe-boi é mamífero, respira ar, mama e come só plantas. Matemática: pode pesar uns 500 kg e comer perto de 10% do próprio peso em plantas por dia; quanto é isso? Geografia: rios e mares quentes das Américas. Inglês: manatee, mermaid, sea.",
+  "brasil": "O Brasil tem o peixe-boi-marinho, um dos mamíferos aquáticos mais ameaçados do país, e o peixe-boi-da-amazônia, que vive nos rios.",
+  "visitas": [
+   "As sereias e a Iara: lendas de mulheres das águas no mundo e no Brasil",
+   "Salvando o peixe-boi: filhotes resgatados que voltam para o mar"
+  ],
+  "porque": "Os marinheiros confundiram esse bicho gordinho e calmo com sereias, e a história é engraçada e verdadeira.",
+  "criado": "2026-12-14",
+  "aprovado": false
+ },
+ {
+  "id": "pauta-048",
+  "place": "fogueira",
+  "slug": "anansi",
+  "nome": "Anansi, a aranha das histórias",
+  "peca": "A big spider in the middle of a shiny web, holding a small brown clay pot with a lid in its front legs, against a golden sky",
+  "misterio": [
+   "Anansi, a aranha dona das histórias",
+   "Uma aranha comum na teia",
+   "Um caranguejo com um pote"
+  ],
+  "materias": "Cultura e história: Anansi é a aranha esperta dos contos do povo Akan, de Gana, que conseguiu do deus do céu a caixa com todas as histórias do mundo; os contos atravessaram o Atlântico com africanos escravizados e chegaram ao Caribe. Ciências: aranhas não são insetos (8 patas), e o fio da teia é muito forte para o seu peso. Geografia: África Ocidental, Gana. Matemática: padrões e simetria da teia. Inglês: spider, web, story.",
+  "brasil": "Muitas histórias contadas no Brasil também vieram de povos africanos trazidos à força pelo Atlântico, como as de Anansi foram para o Caribe.",
+  "visitas": [
+   "Como a aranha constrói a teia, fio por fio, e por que não gruda nela",
+   "Os contadores de histórias da África, os griôs, que guardam o passado de memória"
+  ],
+  "porque": "Uma aranha pequena e esperta que engana bichos enormes e fica dona de todas as histórias do mundo.",
+  "criado": "2026-12-14",
+  "aprovado": false
+ }
+]

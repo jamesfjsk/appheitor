@@ -7,7 +7,7 @@
 import type { TunnelDifficulty, TunnelViz } from '../tunnel/types';
 
 /** Cada lugar tem o seu jeito de descobrir. */
-export type FindPlace = 'sitio' | 'observatorio';
+export type FindPlace = 'sitio' | 'observatorio' | 'ruinas' | 'invencoes' | 'misturas' | 'fogueira';
 
 /** Um quadro da explicação: objetos do mundo e uma frase curta. `=` `→` `≠` entram como sinal. */
 export interface Frame {
@@ -60,7 +60,7 @@ export interface Dial extends Ask {
 }
 export type DialShow =
   /** Guardar dentes em caixas: o desenho usa o número que ELE pôs. */
-  | { k: 'caixas'; total: number; per: number; before?: string }
+  | { k: 'caixas'; total: number; per: number; before?: string; /** O que vai nas caixas. Sem isto, dente. */ thing?: string }
   /** Pulos iguais numa trilha. */
   | { k: 'pulos'; stops: string[]; jumps: string[]; lines: string[] }
   /** Um desenho do Túnel por momento. `step` = momento daquele desenho. */
@@ -113,6 +113,13 @@ export interface Find {
   beats: Beat[];
   /** Onde a peça abre, na imagem dela. O primeiro é a dica do mistério. */
   spots: Array<[x: number, y: number, r: number]>;
+  /**
+   * Oficina: as partes, na ordem em que descem (a primeira é a dica). Retângulos na imagem da peça; um quadradinho
+   * que cai em mais de um vai para o menor, e o que não cabe em nenhum vai para o mais perto. São 9: a dica, 7 e a última.
+   */
+  boxes?: Array<[x: number, y: number, w: number, h: number]>;
+  /** Fogueira: a sombra no pano só vai até esta altura da peça, para não entregar o palpite. O resto aparece com a cor. */
+  shadowTo?: number;
   plaque: {
     ask: string;
     /** Dois lados para começar a frase. Vazio quando a pergunta é aberta. */
