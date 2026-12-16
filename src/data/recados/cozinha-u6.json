@@ -10,7 +10,7 @@
     "to": "Mom",
     "ask": "How can you help me in the kitchen today?",
     "voz": "A mamãe mandou uma pergunta. Responda para ela.",
-    "brief": "Responda à mamãe: eu posso olhar o relógio, assim nada queima. Depois, posso dar comida ao gato. Mas não consigo alcançar as xícaras na prateleira de cima.",
+    "brief": "Responda à mamãe: eu posso conferir o relógio, assim nada queima. Depois, posso dar comida ao gato. Mas não consigo alcançar as xícaras na prateleira de cima.",
     "say": [
       "I can check the clock, so nothing burns.",
       "After that, I can feed the cat.",
@@ -19,9 +19,10 @@
     "ideas": [
       {
         "obj": "relogio",
-        "pt": "eu posso olhar o relógio, assim nada queima",
+        "pt": "eu posso conferir o relógio, assim nada queima",
         "keys": [
           "check clock",
+          "look clock",
           "clock"
         ],
         "chunk": "can check the clock",
@@ -97,7 +98,8 @@
         "obj": "leite",
         "pt": "sim! Eu consigo servir o leite sem ajuda",
         "keys": [
-          "pour milk"
+          "pour milk",
+          "serve milk"
         ],
         "chunk": "can pour the milk",
         "decoys": [
@@ -510,7 +512,8 @@
         "obj": "relogio",
         "pt": "quando a gente cozinhar junto, eu posso olhar o relógio!",
         "keys": [
-          "watch clock"
+          "watch clock",
+          "look clock"
         ],
         "chunk": "can watch the clock",
         "decoys": [

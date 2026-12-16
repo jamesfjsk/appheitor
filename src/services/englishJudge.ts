@@ -1,6 +1,6 @@
 // ========================================
 // Arena de Inglês: juiz do Recado (seção 4.5)
-// (a) pré-checagem local das 3 informações; (b) IA (gpt-4.1-mini, temperatura 0,2)
+// (a) pré-checagem local das 3 informações; (b) IA (Claude Sonnet 5.5, temperatura 0,2)
 // devolve erros etiquetados, faltas, correção mínima e a regra em PT; (c) a nota é
 // calculada em código (scoring.noteScore). judgeNote nunca rejeita: sem IA, a nota
 // sai da pré-checagem e a note avisa que a correção não veio.
@@ -9,11 +9,12 @@
 import type { NoteContent, NoteError, NoteErrorTag, NoteIdea, NoteInfo, NoteJudgement, NoteLesson } from '../types/english';
 import { NOTE_ERROR_TAGS, buildExplainPrompt, buildJudgePrompt } from './english/prompts';
 import { ideasByPt, missingInfos, ptKey, wordDistance } from './english/notePrecheck';
-import { explainSayOk, isLazyNote, teachFromRecado } from './english/notePlay';
+import { explainSayOk, falaEmIngles, isLazyNote, teachFromRecado } from './english/notePlay';
 import { errorLosesMeaning, noteScore } from './english/scoring';
 import { callOpenAI, isAIConfigured } from './aiQuiz';
 
-const JUDGE_MODEL = 'gpt-4.1-mini';
+// gpt-4.1-mini corrigia sinônimo como erro e escrevia a fala em inglês (Recado de 15/12); o Sonnet acertou os mesmos casos em 3-8 s.
+const JUDGE_MODEL = 'claude-sonnet-5-5';
 const JUDGE_TEMPERATURE = 0.2;
 const JUDGE_TIMEOUT_MS = 30_000;
 const EXPLAIN_TIMEOUT_MS = 18_000;
@@ -154,6 +155,8 @@ export async function judgeNote(input: JudgeInput): Promise<NoteJudgement> {
       temperature: JUDGE_TEMPERATURE,
       withUsage: true,
       signal: controller.signal,
+      // o signal não corta a chamada do Firebase; sem isto o Claude esperaria até 310 s
+      timeoutMs: JUDGE_TIMEOUT_MS,
     });
     raw = json;
   } catch (error) {
@@ -179,6 +182,7 @@ export async function judgeNote(input: JudgeInput): Promise<NoteJudgement> {
     const firstMiss = input.content.mustInclude.find((info) => missing.some((m) => m.toLowerCase() === info.pt.toLowerCase()));
     if (firstMiss) note = teachFromRecado(firstMiss, input.content.brief, text).say;
     else if (errors.length) note = NOTE_BY_TAG[errors[0].tag];
+    else if (falaEmIngles(note)) note = '';
   }
   const lessons = parseLessons(r.lessons, input.content.mustInclude, input.content.brief, text, missing);
   const partial = { isEnglish, errors, ideas: ideas.length > 0 ? ideas : undefined, missing, corrected, note, lessons };
@@ -216,6 +220,7 @@ export async function explainNoteMiss(input: {
       temperature: 0.35,
       withUsage: true,
       signal: controller.signal,
+      timeoutMs: EXPLAIN_TIMEOUT_MS,
     });
     const r = isRecord(json) ? json : {};
     const say = str(r.say);

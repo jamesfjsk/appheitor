@@ -1,6 +1,6 @@
 import { expect, run, test } from './harness';
 import type { NoteInfo, NoteJudgement } from '../../../types/english';
-import { allPegsOn, chalkDiff, chalkLine, explainJudge, explainSayOk, fillTemplate, gapCount, gapWidthCh, isLazyNote, missingLine, moldBySentences, moldFromModel, moldFromTemplates, pegLesson, pegLit, pegReview, pegSay, pegsFromJudgement, recadoGrade, secondAttemptLine, splitTemplate, teachFromRecado, trayForStage, trayWords } from '../notePlay';
+import { allPegsOn, chalkDiff, chalkLine, explainJudge, explainSayOk, falaEmIngles, fillTemplate, gapCount, gapWidthCh, isLazyNote, missingLine, moldBySentences, moldFromModel, moldFromTemplates, pegLesson, pegLit, pegReview, pegSay, pegsFromJudgement, recadoGrade, secondAttemptLine, splitTemplate, teachFromRecado, trayForStage, trayWords } from '../notePlay';
 
 const infos: NoteInfo[] = [
   { pt: '2 tochas', en: ['two torches', '2 torches'] },
@@ -112,6 +112,23 @@ test('teachFromRecado usa este recado e o que ele escreveu', () => {
   expect(explainSayOk('I do my homework first. Then I play soccer. Copiei.', 'I do my homework first. Then I play soccer.')).toBeFalsy();
   expect(isLazyNote('Faltou dizer: jogo bola.')).toBeTruthy();
   expect(isLazyNote('Neste recado, jogo bola se diz play soccer. O pedido era a lição primeiro.')).toBeFalsy();
+});
+
+test('fala do Olheiro em inglês não serve (caso real de 15/12)', () => {
+  const real = "Você escreveu 'can i look at the clock'. 'Look at the clock' is not the same as 'check the clock'. 'Check the clock' means to see the time to avoid problems. Use 'check' to mean 'olhar para ver algo importante'.";
+  expect(falaEmIngles(real)).toBeTruthy();
+  expect(isLazyNote(real)).toBeTruthy();
+  expect(falaEmIngles('Neste recado, jogo bola se diz play soccer. O pedido era a lição primeiro.')).toBeFalsy();
+  expect(falaEmIngles('Você escreveu "I want to the cake". Depois de want vem to e a ação: want to eat the cake.')).toBeFalsy();
+  expect(falaEmIngles("Você escreveu 'can to swim'. Depois de can a ação vem sem to: can swim.")).toBeFalsy();
+  expect(falaEmIngles('Neste recado, depois, posso dar comida ao gato se diz feed cat. Você escreveu "can i look at the clock" — isso não traz depois, posso dar comida ao gato.')).toBeFalsy();
+  expect(explainSayOk('You need to write the sentence about the cat and the cups.', 'I can feed the cat.')).toBeFalsy();
+  // aspas com apóstrofo dentro e inglês solto numa fala em português
+  expect(falaEmIngles('Você escreveu ‘I can’t reach the cups on the top shelf and the shelf’. Falta o não.')).toBeFalsy();
+  expect(falaEmIngles("Você escreveu 'I can't reach the cups on the top shelf and the shelf'. Falta o não.")).toBeFalsy();
+  expect(falaEmIngles('Use can antes da ação: can feed the cat, can wash the carrots.')).toBeFalsy();
+  expect(falaEmIngles('Depois de can vem a ação sem to: I can swim, it is easy.')).toBeFalsy();
+  expect(falaEmIngles('Perfeito, você disse that you can feed the cat.')).toBeFalsy();
 });
 
 test('explainJudge usa a nota gerada, não um glossário', () => {

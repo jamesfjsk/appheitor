@@ -208,6 +208,8 @@ const ideaFix = (scene: NoteScene, idea: number, seed: number): Fix => {
 
 /** Que coisas da cena o texto dele diz, pelo juiz. */
 function saidIdeas(j: NoteJudgement, scene: NoteScene): boolean[] {
+  // pela posição: plano antigo pode guardar o pt de antes de uma revisão do texto
+  if (j.ideas && j.ideas.length === scene.ideas.length) return j.ideas.map((i) => j.isEnglish && i.ok);
   const miss = new Set(j.missing.map((m) => m.toLowerCase()));
   return scene.ideas.map((i) => j.isEnglish && !miss.has(i.pt.toLowerCase()));
 }

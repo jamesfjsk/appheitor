@@ -292,9 +292,30 @@ export function explainSayOk(say: string, model: string): boolean {
   return true;
 }
 
+// palavras que só aparecem numa das línguas (as, do, no, a ficaram de fora: existem nas duas)
+const PALAVRAS_PT = new Set(['você', 'voce', 'não', 'nao', 'é', 'isso', 'isto', 'que', 'para', 'pra', 'de', 'da', 'dos', 'das', 'na', 'um', 'uma', 'se', 'diz', 'quer', 'escreveu', 'neste', 'recado', 'com', 'mas', 'porque', 'os', 'em', 'por', 'precisa', 'pode', 'ouve', 'põe', 'aqui', 'assim', 'quando', 'depois', 'ainda', 'também', 'palavra', 'frase']);
+const PALAVRAS_EN = new Set(['the', 'is', 'not', 'same', 'means', 'mean', 'to', 'of', 'and', 'you', 'it', 'this', 'that', 'with', 'for', 'are', 'should', 'write', 'instead', 'your', 'was', 'be', 'when', 'need', 'word', 'sentence']);
+
+/** Fala que devia ser em português mas veio em inglês (o que está entre aspas não conta). */
+export function falaEmIngles(text: string): boolean {
+  const fora = text
+    .replace(/([a-z])['’]([a-z])/gi, '$1$2') // can't e it’s não fecham a aspa
+    .replace(/["“][^"”]*["”]/g, ' ')
+    .replace(/(^|[\s(])['‘][^'’]*['’](?=[\s.,;:!?)]|$)/g, '$1 ');
+  let pt = 0;
+  let en = 0;
+  for (const w of fora.toLowerCase().match(/[a-zà-ÿ]+/g) ?? []) {
+    if (PALAVRAS_PT.has(w)) pt += 1;
+    else if (PALAVRAS_EN.has(w)) en += 1;
+  }
+  // folga de 3: fala em português pode trazer inglês solto ("Depois de can vem a ação: I can swim")
+  return en >= pt + 3;
+}
+
 export function isLazyNote(note: string): boolean {
   const n = note.replace(/\s+/g, ' ').trim();
   if (n.length < 36) return true;
+  if (falaEmIngles(n)) return true;
   if (/^faltou dizer/i.test(n)) return true;
   if (/correção automática/i.test(n)) return true;
   if (/informações obrigatórias|requisitos não/i.test(n)) return true;

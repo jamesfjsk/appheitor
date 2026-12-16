@@ -294,6 +294,10 @@ test('can / cant: o papel termina certo mesmo com "cant", "can not", "fries" e o
   const forma = repairOf("I can check the clock. I can feed the cat. But I can't reach the cups.", judged('I can check the clock. I can feed the cat. But I can not reach the cups.', { score: 2 }), base, 3);
   expect(forma.fixes.length).toBe(0);
   expect(finalText(forma)).toContain("can't reach the cups");
+  // plano antigo guardou o pt de antes da revisão (olhar → conferir, 15/12): a falta vale pela posição
+  const antigo = repairOf("I can feed the cat. But I can't reach the cups.", judged("I can feed the cat. But I can't reach the cups.", { score: 1, missing: ['texto antigo do relógio'], ideas: [{ pt: 'texto antigo do relógio', ok: false }, { pt: base.ideas[1]!.pt, ok: true }, { pt: base.ideas[2]!.pt, ok: true }] }), base, 3);
+  expect(antigo.fixes.some((x) => x.kind === 'ideia' && x.idea === 0)).toBeTruthy();
+  expect(finalText(antigo)).toContain('can check the clock');
   // a dica do -s depois do can, também quando o juiz já consertou
   const r = repairOf("I can checks the clock. I can feed the cat. But I can't reach the cups.", judged("I can check the clock. I can feed the cat. But I can't reach the cups.", { score: 2 }), base, 3);
   const semFinal = r.fixes.find((x) => x.tip === 'Depois do can, a ação fica sem final.');
