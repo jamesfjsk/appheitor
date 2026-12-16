@@ -8,7 +8,7 @@ import type { Find, FindAsk } from '../../data/achados/types';
 import { SKILLS } from '../answers/skills';
 import { emptyLevels, START, type Levels } from '../answers/answers';
 import { TUNNEL_MOLDS } from '../village/tunnelMath';
-import { BOXED, buildDay, dialTrap, isRight, trapOf, type Reply } from './session';
+import { BOXED, buildDay, datesShown, dialTrap, isRight, trapOf, type Reply } from './session';
 
 const SIGNS = new Set(['=', '→', '≠', '+', 'heroi']);
 /** Igual para comparar: sem acento, sem pontuação, sem maiúscula. */
@@ -82,6 +82,13 @@ export function confereDia(f: Find, c: Contexto): string[] {
       a.items.forEach((x) => obj(x.art, onde));
       if (a.items.length < 3 || a.items.length > 5) p.push(`${onde}: ordem com 3 a 5 itens`);
       if (a.spans.length !== a.items.length - 1) p.push(`${onde}: spans tem um a menos que items`);
+      // sem a data na placa, a ordem não pode pedir um número que o dia não contou antes (16/12/2026)
+      if (!datesShown(a)) {
+        const i = f.beats.findIndex((b) => Array.isArray(b.ask) && b.ask.includes(a));
+        const antes = JSON.stringify([f.mystery, f.beats.slice(0, Math.max(0, i))]).replace(/(\d)\.(\d)/g, '$1$2');
+        for (const x of a.items) if (!/º/.test(x.when)) for (const n of x.when.replace(/(\d)\.(\d)/g, '$1$2').match(/\d+/g) ?? [])
+          if (!antes.includes(n)) p.push(`${onde}: "${x.text}" pede ${x.when}, que o dia não contou antes (ou use datas em todas as placas)`);
+      }
     }
     if (a.k === 'rodas') {
       if (!Number.isInteger(a.value) || a.value < 1 || a.value > 99) p.push(`${onde}: ${a.value} não cabe nas rodas (1 a 99)`);

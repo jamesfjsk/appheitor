@@ -38,7 +38,7 @@ function dia(g: Gerado): string {
 <div class="mys"><b>Mistério:</b> ${h(d.mystery.ask)}<ul>${d.mystery.options.map((o, i) => `<li class="${i === d.mystery.right ? 'ok' : ''}">${img(o.art)} ${h(o.text)}</li>`).join('')}</ul><i>${h(d.mystery.bet)}</i></div>
 ${passos}
 <div class="mys"><b>No fim:</b> ${h(d.reveal)}<br><b>Placa:</b> ${h(d.plaque.ask)} ${d.plaque.sides ? `<i>(${h(d.plaque.sides.join(' / '))})</i>` : ''}<br><b>${h(d.plaque.title)}:</b> ${h(d.plaque.lesson)}</div>
-${g.pendencias?.length ? `<div class="pend"><b>Um leitor ainda aponta (você decide):</b><ul>${g.pendencias.map((p) => `<li>${h(p)}</li>`).join('')}</ul></div>` : ''}
+${g.pendencias?.length ? `<div class="pend"><b>Os leitores apontaram (já consertado, confira):</b><ul>${g.pendencias.map((p) => `<li>${h(p)}</li>`).join('')}</ul></div>` : ''}
 ${arte}<details><summary>Fontes de cada fato (${g.fontes.length})</summary><ul>${g.fontes.map((f) => `<li>${h(f)}</li>`).join('')}</ul></details></section>`;
 }
 

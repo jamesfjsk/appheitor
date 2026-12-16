@@ -173,6 +173,16 @@ export function trapOf(ask: FindAsk, reply: Reply): string {
   }
 }
 
+/**
+ * A de ordem é uma linha do tempo de datas ("em 1500", "há uns 2 mil anos", "hoje")? Então a data vai na placa:
+ * o desafio é LER o tempo e pôr na ordem, não lembrar uma data que o dia nunca contou (16/12: o Heitor errou 3 de 4
+ * assim, chutando). Quando a ordem é uma história ("depois", "no começo") ou um lugar na fila ("o 3º planeta"),
+ * a marca entregaria a resposta, e ela fica escondida até a lição.
+ */
+export function datesShown(ask: FindAsk): boolean {
+  return ask.k === 'ordem' && ask.items.every((x) => /^(em |há |por volta de |uns |até |hoje|\d)/i.test(x.when) && !/depois|antes/i.test(x.when));
+}
+
 /** O que cada descoberta paga. */
 export interface FindPay { gold: number; xp: number }
 

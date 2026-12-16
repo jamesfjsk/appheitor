@@ -51,7 +51,7 @@
 .ac-placa.is-ouro.is-latao::before { border-image-source: url('/assets/village/achado/placa-latao-ouro.png'); }
 .ac-placa.is-certa::before { border-image-source: url('/assets/village/achado/placa-certa.png'); }
 .ac-placa.is-errada::before { border-image-source: url('/assets/village/achado/placa-errada.png'); }
-.ac-placa > img, .ac-placa > canvas { flex: none; width: 52px; height: 52px; object-fit: contain; filter: drop-shadow(0 3px 0 rgba(10, 5, 2, 0.6)); }
+.ac-placa > img, .ac-placa > canvas, .ac-com-data > img, .ac-com-data > canvas { flex: none; width: 52px; height: 52px; object-fit: contain; filter: drop-shadow(0 3px 0 rgba(10, 5, 2, 0.6)); }
 .ac-placa.has-art { justify-content: flex-start; }
 .ac-placa.has-art > span { flex: 1; }
 .ac .ac-placa.is-longa { font-size: 22px; }
@@ -69,6 +69,13 @@
 .ac .ac-placa:not(:disabled):active { transform: translateY(3px); }
 .ac button:focus-visible { outline: 3px solid #ffd83d; outline-offset: 3px; }
 .ac-vez { flex: none; min-width: 46px; height: 46px; display: grid; place-items: center; font-style: normal; font-size: 24px; color: #ffd83d; background: rgba(20, 9, 3, 0.45); box-shadow: inset 0 0 0 3px rgba(20, 9, 3, 0.55); }
+/* a de ordem tem frases longas (até 4 placas): painel mais largo e letra menor; as telas baixas mudam de novo abaixo */
+.ac-lado.is-ordem { width: 34%; gap: 10px; }
+.ac .ac-lado.is-ordem .ac-placa { font-size: 23px; }
+/* a data de cada placa, embaixo do desenho, na linha do tempo de datas */
+.ac-placa.has-art > .ac-com-data { flex: none; display: flex; flex-direction: column; align-items: center; gap: 1px; max-width: 86px; }
+.ac-quando { font-size: 15px; line-height: 1.05; text-align: center; color: #ffd83d; }
+.ac-placa.is-certa .ac-quando { color: #b9ff9c; }
 .ac-vez.is-on { animation: ac-encaixa 0.3s cubic-bezier(0.3, 1.6, 0.6, 1); }
 
 /* etiquetas do mistério */
@@ -211,11 +218,13 @@
   .ac-lado { left: 4%; right: 4%; width: auto; top: auto; bottom: 1.6%; height: 31%; justify-content: flex-end; gap: 9px; }
   .ac .ac-placa { min-height: 56px; padding: 6px 22px 8px; font-size: clamp(19px, 5.4vw, 32px); }
   .ac .ac-placa.is-longa { font-size: clamp(17px, 4.4vw, 26px); }
-  .ac-placa > img, .ac-placa > canvas { width: 44px; height: 44px; }
+  .ac-placa > img, .ac-placa > canvas, .ac-com-data > img, .ac-com-data > canvas { width: 44px; height: 44px; }
   .ac-lado.is-tags { top: auto; align-items: flex-end; }
   .ac .ac-tag { font-size: clamp(18px, 5vw, 28px); }
   .ac-tag img { width: auto; height: 20vh; max-width: 100%; object-fit: contain; }
   .ac-lado.is-rodas { height: 36%; gap: 4px; }
+  .ac-lado.is-ordem { width: auto; height: 36%; gap: 6px; }
+  .ac .ac-lado.is-ordem .ac-placa { font-size: clamp(16px, 4.6vw, 26px); }
   .ac-contador { width: min(56%, 21.5vh); }
   .ac-roda em { font-size: clamp(26px, 8vw, 54px); }
   .ac-licao { padding: 66px 10px 46vh; }
@@ -233,8 +242,12 @@
   .ac-lado { gap: 5px; bottom: 1%; }
   .ac .ac-placa { min-height: 47px; padding: 3px 20px 5px; }
   .ac .ac-placa.is-longa { font-size: 16px; }
-  .ac-placa > img, .ac-placa > canvas { width: 36px; height: 36px; }
+  .ac-placa > img, .ac-placa > canvas, .ac-com-data > img, .ac-com-data > canvas { width: 36px; height: 36px; }
   .ac-vez { min-width: 34px; height: 34px; font-size: 18px; }
+  .ac-quando { font-size: 12px; }
+  /* a de ordem tem frases longas: o painel sobe um pouco, e a letra encolhe, para nenhuma vazar da placa */
+  .ac-lado.is-ordem { height: 41%; }
+  .ac .ac-lado.is-ordem .ac-placa { font-size: 16px; padding: 3px 16px 5px; }
   .ac-bronze { padding: 10px 28px 8px; --placa-f: 16px; }
   .ac-bronze strong { font-size: 13px; }
   .ac .ac-bronze textarea, .ac-bronze p { min-height: 60px; margin: 2px 0; font-size: 16px; }
@@ -264,10 +277,13 @@
   .ac-lado { top: 18%; bottom: 8%; gap: 9px; width: 29%; }
   .ac .ac-placa { min-height: 52px; padding: 4px 18px 6px; font-size: 21px; }
   .ac .ac-placa.is-longa { font-size: 17px; }
-  .ac-placa > img, .ac-placa > canvas { width: 38px; height: 38px; }
+  .ac-placa > img, .ac-placa > canvas, .ac-com-data > img, .ac-com-data > canvas { width: 38px; height: 38px; }
   .ac-vez { min-width: 36px; height: 36px; font-size: 18px; }
   .ac-placa::before { border-image-width: 22px 27px; }
   .ac-lado.is-tags { top: 20%; }
+  .ac-lado.is-ordem { width: 41%; gap: 6px; }
+  .ac .ac-lado.is-ordem .ac-placa { font-size: 17px; min-height: 48px; }
+  .ac-quando { font-size: 12px; }
   .ac .ac-tag { font-size: 19px; }
   .ac-contador { width: min(100%, calc((100vh - 170px) * 0.866)); }
   /* Pergunta de conta com 3 linhas não pode encostar no contador: ele desce e encolhe um pouco. */

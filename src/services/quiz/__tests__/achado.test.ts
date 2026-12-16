@@ -3,7 +3,7 @@ import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { FINDS } from '../../../data/achados';
 import type { FindAsk } from '../../../data/achados/types';
-import { answerItem, buildDay, dialTrap, isRight, payOf, trapOf, withoutAnswer, type Reply } from '../../achado/session';
+import { answerItem, buildDay, datesShown, dialTrap, isRight, payOf, trapOf, withoutAnswer, type Reply } from '../../achado/session';
 import { nextVisit, pickFind, visitOf, visitsOf } from '../../achado/museum';
 import { revOf } from '../../achado/record';
 import { findNames, joinPlaque } from '../../../components/hero/achado/plaqueFit';
@@ -185,6 +185,26 @@ test('a placa junta o lado e o texto sem maiúscula no meio, mas guarda nome pr�
   expect(joinPlaque(side, 'NASA mandou', '')).toBe(side + 'NASA mandou');
   expect(joinPlaque('', '  Aprendi muito ', '')).toBe('Aprendi muito');
   expect(joinPlaque(side, '', '')).toBe('Eu traria, porque');
+});
+
+
+test('ordem: data na placa só na linha do tempo de datas; o que não é data foi ensinado ou é história (16/12/2026)', () => {
+  const ordem = (items: string[]): FindAsk => ({ k: 'ordem', skill: 'mun_historia', d: 2, ask: 'x', items: items.map((when, i) => ({ text: String(i), art: 'a', when })), spans: [], why: '' });
+  expect(datesShown(ordem(['há uns 2 mil anos', 'em 1500', 'hoje']))).toBe(true);
+  expect(datesShown(ordem(['por volta de 1305', 'em 1705', 'em 1986']))).toBe(true);
+  expect(datesShown(ordem(['há 150 milhões de anos', 'milhões de anos depois', 'até hoje']))).toBe(false);
+  expect(datesShown(ordem(['o 3º planeta', 'o 4º planeta', 'o 5º planeta']))).toBe(false);
+  expect(datesShown(ordem(['no começo', 'depois', 'no fim']))).toBe(false);
+  // quando a data fica escondida, a ordem não pode depender de lembrar um número que o dia não contou
+  for (const f of FINDS) for (let n = 0; n < visitsOf(f); n++) {
+    const d = visitOf(f, n);
+    d.beats.forEach((b, i) => {
+      if (!Array.isArray(b.ask)) return;
+      const dia = JSON.stringify([d.mystery, d.beats.slice(0, i)]).replace(/(\d)\.(\d)/g, '$1$2');
+      for (const a of b.ask) if (a.k === 'ordem' && !datesShown(a)) for (const it of a.items)
+        for (const x of it.when.replace(/(\d)\.(\d)/g, '$1$2').match(/\d+/g) ?? []) if (!/º/.test(it.when)) expect(`${f.id}#${n} ${it.text}: ${dia.includes(x)}`).toBe(`${f.id}#${n} ${it.text}: true`);
+    });
+  }
 });
 
 run();

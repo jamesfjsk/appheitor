@@ -13,7 +13,7 @@ import { useAuth } from '../../../contexts/AuthContext';
 import { useSound } from '../../../contexts/SoundContext';
 import { useVillage } from '../../../contexts/VillageContext';
 import type { Find, FindAsk } from '../../../data/achados/types';
-import { answerItem, buildDay, isRight, payOf, type FindPay, type Reply, type Step } from '../../../services/achado/session';
+import { answerItem, buildDay, datesShown, isRight, payOf, type FindPay, type Reply, type Step } from '../../../services/achado/session';
 import { replyOf, replyText, type AchadoDay, type Resume } from '../../../services/achado/record';
 import { judgeReflection } from '../../../services/aiDailyQuiz';
 import type { AnswerItem, Levels } from '../../../services/answers/answers';
@@ -576,6 +576,7 @@ const Question: React.FC<QProps> = ({ step, tried, won, night, face, sfx, onAnsw
       sfx('toca');
       setOrder((o) => (o.includes(t) ? o.filter((x) => x !== t) : [...o, t]));
     };
+    const dated = datesShown(ask);
     body = (
       <div className="ac-lado is-ordem">
         {options.map((t, i) => {
@@ -583,7 +584,12 @@ const Question: React.FC<QProps> = ({ step, tried, won, night, face, sfx, onAnsw
           const art = artOf(ask, t)!;
           return (
             <button key={t} type="button" className={`ac-placa has-art${won ? ' is-certa' : n >= 0 ? ' is-ouro' : ''}${skin}`} style={{ '--i': i } as React.CSSProperties} disabled={won} onClick={() => pick(t)} data-testid={`achado-op-${i}`}>
-              {art === 'heroi' ? face : <img src={objSrc(art)} alt="" draggable={false} />}
+              {dated ? (
+                <span className="ac-com-data">
+                  {art === 'heroi' ? face : <img src={objSrc(art)} alt="" draggable={false} />}
+                  <small className="ac-quando">{ask.items.find((x) => x.text === t)?.when}</small>
+                </span>
+              ) : art === 'heroi' ? face : <img src={objSrc(art)} alt="" draggable={false} />}
               <span>{t}</span>
               <i className={`ac-vez${n >= 0 ? ' is-on' : ''}`}>{n >= 0 ? `${n + 1}º` : ''}</i>
             </button>

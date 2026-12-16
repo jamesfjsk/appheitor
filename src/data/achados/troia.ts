@@ -81,7 +81,7 @@ export const TROIA: Find = {
         ],
         teach: { art: ['presente', '→', 'tag-cavalo-roda'], text: 'O "presente" dos gregos parecia bom e trouxe a derrota. Por isso chamamos assim o presente que traz prejuízo.', hint: 'Lembre o que estava dentro do cavalo. Ele ajudou ou atrapalhou a cidade?' },
       }],
-      fact: 'Até um tipo de programa perigoso de computador ganhou o nome desse cavalo: ele entra fingindo ser outra coisa.',
+      fact: 'Até um tipo de vírus de computador ganhou o nome desse cavalo: ele entra fingindo ser outra coisa.',
     },
     { ask: 'volta', fact: 'Os moradores acharam que tinham ganhado a guerra. Festejaram e foram dormir.' },
     {

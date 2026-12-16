@@ -141,7 +141,7 @@ const REGRAS = `How a day works (the child is 10, in 5th grade in Brazil, and pl
 - Then 8 steps (beats). Each step asks one question; when the child answers, part of the piece opens and the step's "fact" appears (one short, surprising sentence about the piece). The last step has fact "".
 - Exactly one beat is "volta" and one is "sonda" (the game fills those two from another question bank; they only carry a fact). The other 6 are written questions.
 - A beat with several versions of the same question (an array of 2-3 asks, d going up) lets the game pick by the child's level. Use that for the math beat (3 versions: d 1-2, d 2-3, d 4) and the English beat (3 versions: d 1, 2, 3), like the example.
-- Kinds: "escolha" (tap one of 3 plates: right + 2 wrong), "rodas" (turn number wheels, 1 to 99, no options to guess), "lacuna" (fit an English word into an English sentence, with the Portuguese meaning), "ordem" (put 3-4 events in time order; items already in the right order, each with "when").
+- Kinds: "escolha" (tap one of 3 plates: right + 2 wrong), "rodas" (turn number wheels, 1 to 99, no options to guess), "lacuna" (fit an English word into an English sentence, with the Portuguese meaning), "ordem" (put 3-4 events in time order; items already in the right order, each with "when"). When EVERY "when" is a date ("em 1500", "há uns 2 mil anos", "hoje"), the dates are shown on the plates and the child orders by reading them; otherwise ("depois", "no começo") the order must follow from the story or from what the day already told.
 - At the end: "reveal" (what it was) and a "plaque": an open question with two sides to start the child's sentence ("sides"), a short "title" and a 1-2 sentence "lesson" that sums up the day.
 
 The teacher's law (follow it strictly):
@@ -162,7 +162,7 @@ The TypeScript types the JSON must follow:
 ${TIPOS}`;
 
 // ---------- quem confere ----------
-/** Escrever + até 2 consertos. O que os leitores ainda apontarem depois disso vai para o pai decidir na prancha. */
+/** Tentativas de passar na regra (escrever + até 2 consertos). */
 const RODADAS = 3;
 const LEITURA = {
   type: 'object',
@@ -173,24 +173,15 @@ const LEITURA = {
   required: ['ok', 'problems'],
 };
 const COMO_LER = `The child sees the mystery, then 8 steps: each question (one version picked by level), then the fact; "volta"/"sonda" steps are filled by another bank. After a mistake the child sees the trap of the option chosen, then teach.hint, then teach.text. By design: the last step's fact is always "" (the reveal comes right after), "volta"/"sonda" steps have no question here, and the plaque question is open (any side is fine). The hint is SUPPOSED to point to the clue and to the way of thinking; it only fails if the child can answer by copying words from it or if it names the answer. The lesson after the mistakes (teach.text, and the "show" drawing of number questions) is SUPPOSED to show the way step by step: the game stops it before saying the final number. A trap of a number wheel may say what went wrong and point to the missing step. A simple true sentence for a child ("pedra dissolvida na água") is fine; do not ask for the adult term.`;
-const SO_O_REAL = `Only what a careful teacher would refuse to give a child: no style preferences, nothing that is fine, no wording you would merely do differently. Keep a 10-year-old's words: never ask for academic precision or hard words ("representada", "dinastia", "comprovado"); a simpler sentence that is still true is better.`;
-/**
- * Um leitor. Na 1ª leitura ele lê tudo; depois, só confere o que ELE apontou e os trechos que mudaram (sem isso,
- * cada releitura achava uma implicância nova e o conserto não acabava).
- */
-async function leitura(model: string, sobre: string, dia: unknown, fontes: string[], antes?: { apontou: string[]; mudou: string[] }): Promise<string[]> {
-  const system = 'You are a strict Brazilian 5th-grade teacher and fact-checker reviewing one day of an educational game for a 10-year-old. You do not know who wrote it. Output JSON only.';
-  const tarefa = antes
-    ? `You reviewed this day before and reported these problems:
-- ${antes.apontou.join('\n- ')}
-It was fixed. The changed parts are: ${antes.mudou.join(', ')}. Check ONLY: (1) is each problem you reported now really fixed? (2) did the changed parts get a NEW real problem? Do not review the rest again.`
-    : `Check, strictly, and list EVERY real problem (where = the question or field, problem = what is wrong and how to fix it, in Portuguese):
-- facts: every fact, number and date is true and agreed by encyclopedias/museums/school books; nothing outdated, disputed or a legend told as fact.
-- answers: each question has exactly one right answer; no wrong option is also acceptable; the mystery's right guess matches the reveal.
-- math: each "value" is right; each number in "traps" really comes from the mistake its text describes; the "show" drawing matches the problem.
-- traps and hints: each trap is true and explains why that option fails; no hint or trap gives the answer away.
-- language: natural, correct Brazilian Portuguese; English sentences correct and natural with the right word; the "pt" matches the English.
-- level: fits a 10-year-old at the given d (1 easy, 5 hard); short sentences; warm; nothing scary.`;
+/** Um leitor: uma leitura só, e só os 4 tipos de erro que importam (o resto era implicância; pedido do pai, 16/12). */
+async function leitura(model: string, sobre: string, dia: unknown, fontes: string[]): Promise<string[]> {
+  const system = 'You are a careful Brazilian 5th-grade teacher and fact-checker reviewing one day of an educational game for a 10-year-old. You do not know who wrote it. Output JSON only.';
+  const tarefa = `Report ONLY these 4 kinds of error (where = the question or field, problem = what is wrong and how to fix it, in Portuguese):
+1. wrong fact: a fact, number or date that is false, or a legend told as history.
+2. wrong answer: the right answer is not right, or a wrong option is also acceptable, or the mystery's right guess does not match the reveal.
+3. math that does not add up: a "value" is wrong, or a number in "traps" does not come from the mistake its text describes.
+4. unsafe or scary for a child: something a child could try and get hurt, or something frightening.
+Do NOT report anything else: no style, no wording, no "a more precise word", no hints that help too much, no level, no English naturalness, no missing detail. If you are not sure it is one of the 4, leave it out. An empty list is the normal result.`;
   const user = `${sobre}
 The day (JSON). ${COMO_LER}
 ${compacto(dia)}
@@ -198,9 +189,9 @@ ${compacto(dia)}
 Sources the writer gave: ${compacto(fontes)}
 
 ${tarefa}
-${SO_O_REAL} "ok" is true only when "problems" is empty.
+"ok" is true only when "problems" is empty.
 JSON shape: {"ok": true, "problems": [{"where": "...", "problem": "..."}]}`;
-  const r = await chat(KEYS, { model, system, user, maxTokens: 6000, schema: LEITURA, effort: antes ? 'low' : 'medium' });
+  const r = await chat(KEYS, { model, system, user, maxTokens: 6000, schema: LEITURA, effort: 'medium' });
   anota(r.usage);
   const j = r.json as { ok: boolean; problems: Array<{ where: string; problem: string }> };
   const ps = (j.problems ?? []).map((p) => `[${model}] ${p.where}: ${p.problem}`);
@@ -221,8 +212,9 @@ function remenda(j: Record<string, unknown>, fix: Array<{ path: string; value: u
 }
 
 /**
- * Escreve, confere e conserta. A regra tem de passar sempre; o que só os leitores apontam depois do último conserto
- * fica em `pendencias`, para o pai ver na prancha (o dia não é jogado fora por uma frase).
+ * Escreve, passa na regra (que é de graça e pode mandar consertar até ${RODADAS - 1} vezes), e os dois leitores leem UMA vez.
+ * O que eles apontam o escritor conserta uma vez, sem releitura (reler só achava implicância nova). O que foi apontado
+ * fica em `pendencias`, para o pai conferir o conserto na prancha.
  */
 async function ciclo<T>(o: {
   system: string; pedido: string; sobre: string; raiz: 'visit' | 'find';
@@ -232,34 +224,35 @@ async function ciclo<T>(o: {
   const contexto = `${o.system}\n\n${o.pedido}`;
   let j: Record<string, unknown>;
   try { j = await escreve(contexto, 'Write it now. Output the JSON only.'); } catch (e) { console.log(`  escritor: ${(e as Error).message}`); return null; }
-  let apontado = new Map<string, string[]>(); // leitor -> o que ele apontou na última leitura
-  let mudou: string[] = [];
-  for (let rodada = 1; rodada <= RODADAS; rodada++) {
-    let regra: string[];
-    let m: ReturnType<typeof o.monta> | null = null;
-    try { m = o.monta(j); regra = confereDia(m.dia, { objs: new Set([...OBJS, ...extras(j)]), usadas: usadas(), novo: o.novo }); }
-    catch (e) { regra = [(e as Error).message]; }
-    let leitores: string[] = [];
-    if (!regra.length && m) {
-      // 1ª leitura: os dois; depois, só quem apontou algo, conferindo o que apontou
-      const quem = rodada === 1 || !apontado.size ? LEITORES : [...apontado.keys()];
-      console.log(`  r${rodada}: a regra passou; lendo (${quem.join(', ')})`);
-      const lidas = await Promise.all(quem.map(async (l) => [l, await leitura(l, o.sobre, m!.dia, m!.fontes, rodada > 1 && apontado.has(l) ? { apontou: apontado.get(l)!, mudou } : undefined).catch((e) => [`[${l}] erro ${(e as Error).message}`])] as const));
-      apontado = new Map(lidas.filter(([, ps]) => ps.length && !ps.every((p) => / erro /.test(p))).map(([l, ps]) => [l, ps]));
-      leitores = [...apontado.values()].flat();
-      if (!leitores.length && lidas.every(([, ps]) => !ps.length)) return { guarda: m.guarda, fontes: m.fontes, pendencias: [] };
-      if (!leitores.length) { console.log(`  leitor fora: ${lidas.flatMap(([, ps]) => ps).join(' | ')}`); continue; }
-    }
-    const ps = [...regra, ...leitores];
-    console.log(`  r${rodada}: ${ps.length} problema(s)\n    - ${ps.slice(0, 12).join('\n    - ')}`);
-    if (rodada === RODADAS) return !regra.length && m ? { guarda: m.guarda, fontes: m.fontes, pendencias: leitores } : null;
+  const conserta = async (ps: string[]): Promise<boolean> => {
     try {
       const r = await escreve(contexto, `You wrote this:\n${compacto(j)}\n\nIt was checked and these problems were found:\n- ${ps.join('\n- ')}\n\nFix ALL of them, touching only what is needed. Return ONLY the changed parts, each as the whole new value of a path: "${o.raiz}.beats.N" (a whole beat, N from 0), "${o.raiz}.mystery", "${o.raiz}.reveal", "${o.raiz}.plaque", "${o.raiz}.angle", "fontes", "arte". JSON shape: {"fix": [{"path": "${o.raiz}.beats.3", "value": {...}}]}`, 'low');
-      mudou = remenda(j, (r as { fix: Array<{ path: string; value: unknown }> }).fix);
-      console.log(`  conserto: ${mudou.join(', ')}`);
-    } catch (e) { console.log(`  escritor: ${(e as Error).message}`); return null; }
+      console.log(`  conserto: ${remenda(j, (r as { fix: Array<{ path: string; value: unknown }> }).fix).join(', ')}`);
+      return true;
+    } catch (e) { console.log(`  escritor: ${(e as Error).message}`); return false; }
+  };
+  const regra = (): { m: ReturnType<typeof o.monta> | null; ps: string[] } => {
+    try { const m = o.monta(j); return { m, ps: confereDia(m.dia, { objs: new Set([...OBJS, ...extras(j)]), usadas: usadas(), novo: o.novo }) }; }
+    catch (e) { return { m: null, ps: [(e as Error).message] }; }
+  };
+  let r = regra();
+  for (let k = 1; r.ps.length; k++) {
+    console.log(`  regra ${k}: ${r.ps.length} problema(s)\n    - ${r.ps.slice(0, 12).join('\n    - ')}`);
+    if (k >= RODADAS || !(await conserta(r.ps))) return null;
+    r = regra();
   }
-  return null;
+  console.log(`  a regra passou; lendo (${LEITORES.join(', ')})`);
+  const fora: string[] = [];
+  const lidas = await Promise.all(LEITORES.map((l) => leitura(l, o.sobre, r.m!.dia, r.m!.fontes).catch((e) => { fora.push(`${l}: ${(e as Error).message}`); return [] as string[]; })));
+  // dia que ninguém leu não passa como limpo
+  if (fora.length) { console.log(`  leitor fora: ${fora.join(' | ')}`); return null; }
+  const apontado = lidas.flat();
+  if (!apontado.length) return { guarda: r.m!.guarda, fontes: r.m!.fontes, pendencias: [] };
+  console.log(`  leitores: ${apontado.length} problema(s)\n    - ${apontado.join('\n    - ')}`);
+  if (!(await conserta(apontado))) return null;
+  r = regra();
+  if (r.ps.length || !r.m) { console.log(`  o conserto quebrou a regra: ${r.ps.join(' | ')}`); return null; }
+  return { guarda: r.m.guarda, fontes: r.m.fontes, pendencias: apontado };
 }
 /** Desenhos que o escritor pediu para um achado novo (contam como existentes, para a regra; viram pedido de arte). */
 const extras = (j: Record<string, unknown>): string[] => ((j.arte as { novos?: Array<{ id: string }> } | undefined)?.novos ?? []).map((x) => x.id);
@@ -378,9 +371,9 @@ JSON shape: {"fontes": ["fact — source", ...], "arte": {"peca": "what the piec
 
 // ---------- conferir um dia escrito à mão ----------
 /**
- * O dia escrito à mão (em src/data/achados/<id>.ts) passa pela regra e pelos dois leitores. O que eles apontam fica em
- * scripts/achado/leituras.json; quando o dia é rodado de novo depois do conserto, cada leitor só confere o que
- * apontou (e o que mudou), como no ciclo da fábrica. Nada vai para o estoque: o dia já está no arquivo do achado.
+ * O dia escrito à mão (em src/data/achados/<id>.ts) passa pela regra e pelos dois leitores, UMA vez. Conserto o que for
+ * de verdade e pronto: não se roda de novo para reler (fica guardado em scripts/achado/leituras.json, e o mesmo texto
+ * não é lido duas vezes). Nada vai para o estoque: o dia já está no arquivo do achado.
  */
 async function fazConfere(id: string, n: number): Promise<void> {
   const f = FINDS.find((x) => x.id === id);
@@ -393,16 +386,11 @@ async function fazConfere(id: string, n: number): Promise<void> {
   const outros = new Set(FINDS.flatMap((x) => Array.from({ length: visitsOf(x) }, (_, k) => [x, k] as const)).filter(([x, k]) => !(x.id === id && k === n)).flatMap(([x, k]) => asksOf(visitOf(x, k)).map(askKey)));
   const regra = confereDia(dia, { objs: OBJS, usadas: outros, novo: n === 0 });
   if (regra.length) { console.log(`regra: ${regra.length} problema(s)\n  - ${regra.join('\n  - ')}`); return; }
-  const antes = leituras[chave];
-  if (antes?.texto === texto) { console.log('igual à última leitura: nada a ler de novo', JSON.stringify(antes.apontou)); return; }
-  const quem = antes && Object.keys(antes.apontou).length ? Object.keys(antes.apontou) : LEITORES;
-  if (!quem.length) { console.log('os dois leitores já aprovaram este dia'); return; }
-  const mudou = antes ? dia.beats.map((b, i) => [b, i] as const).filter(([b]) => !antes.texto.includes(compacto(b))).map(([, i]) => `beats.${i}`) : [];
+  if (leituras[chave]?.texto === texto) { console.log('este texto já foi lido', JSON.stringify(leituras[chave]!.apontou)); return; }
   const sobre = `The piece: ${f.name} (${f.reveal}). ${n ? 'This is a later visit: the child already knows what it is.' : 'This is the first day: the child does not know what it is until the reveal.'}`;
-  console.log(`${chave}: lendo (${quem.join(', ')})${mudou.length ? `, mudou ${mudou.join(', ')}` : ''}`);
-  const lidas = await Promise.all(quem.map(async (l) => [l, await leitura(l, sobre, dia, [], antes?.apontou[l] ? { apontou: antes.apontou[l]!, mudou: mudou.length ? mudou : ['mystery, reveal or plaque'] } : undefined)] as const));
-  const apontou = Object.fromEntries(lidas.filter(([, ps]) => ps.length));
-  leituras[chave] = { texto, apontou };
+  console.log(`${chave}: lendo (${LEITORES.join(', ')})`);
+  const lidas = await Promise.all(LEITORES.map(async (l) => [l, await leitura(l, sobre, dia, [])] as const));
+  leituras[chave] = { texto, apontou: Object.fromEntries(lidas.filter(([, ps]) => ps.length)) };
   grava(ARQ_L, leituras);
   const ps = lidas.flatMap(([, x]) => x);
   console.log(ps.length ? `${ps.length} problema(s):\n  - ${ps.join('\n  - ')}` : 'os dois leitores aprovaram');

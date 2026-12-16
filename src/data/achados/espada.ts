@@ -317,7 +317,7 @@ export const ESPADA: Find = {
             ],
             teach: { art: ['milho', '→', 'caravela'], text: 'Os navios que cruzaram o mar levaram plantas daqui para lá, e de lá para cá.', hint: 'Antes de 1492, quase nenhum europeu sabia que a América existia.' },
           }],
-          fact: 'Na mesa do castelo, comia-se muito pão, carne e sopa.',
+          fact: 'Há uns 800 anos, na mesa do castelo, comia-se muito pão, carne e sopa.',
         },
         {
           ask: [
