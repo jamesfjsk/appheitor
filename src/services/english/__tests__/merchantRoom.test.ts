@@ -225,4 +225,69 @@ test('contrato gravado sem frases (27/10/2026) ganha frase, lacuna e tradução 
   expect(repairMerchantContent(full)).toBe(full);
 });
 
+const possivel = (steps: MerchantStep[], spots: { id: string; relations: string[] }[]): string | null => {
+  for (const s of steps) {
+    const sp = spots.find((x) => x.id === s.spot);
+    if (!sp) return `${s.spot} fora da sala`;
+    if (!sp.relations.includes(s.relation)) return `${s.item} ${s.relation} ${s.spot}`;
+    if (s.spot === 'oven' && s.relation === 'in' && !KITCHEN_ITEMS.has(s.item)) return `${s.item} no forno`;
+  }
+  return null;
+};
+
+test('pedido nunca é impossível, mesmo com todos os pedidos já usados (16/12: torch in window)', () => {
+  const todos = MERCHANT_ITEMS.flatMap((it) => MERCHANT_SPOTS.flatMap((sp) => (['in', 'on', 'under', 'next_to'] as const).map((r) => merchantStepKey({ item: it.id, relation: r, spot: sp.id }))));
+  for (const level of [1, 2, 3]) {
+    for (let seed = 1; seed <= 400; seed++) {
+      for (const avoid of [todos, todos.filter((_, i) => (i + seed) % 3 !== 0), todos.filter((k) => !k.includes(' in '))]) {
+        const room = buildMerchantRoom(seed, level, MERCHANT_SPOTS, MERCHANT_ITEMS, { done: 40, avoidSteps: avoid });
+        const erro = possivel(room.steps, room.spots);
+        if (erro) throw new Error(`semente ${seed} nível ${level}: ${erro}`);
+        if (!room.steps.every((s) => lessonRelations(level).includes(s.relation))) throw new Error(`semente ${seed} nível ${level}: relação fora da lição`);
+        if (new Set(room.steps.map((s) => s.item)).size !== room.steps.length) throw new Error(`semente ${seed}: item repetido`);
+        if (!room.steps.every((s) => room.items.some((it) => it.id === s.item && it.stock >= s.qty))) throw new Error(`semente ${seed}: item fora da bandeja`);
+      }
+    }
+  }
+});
+
+test('plano já gravado com pedido impossível se conserta ao abrir (plano real de 16/12)', () => {
+  const rel = (...r: string[]) => r as MerchantStep['relation'][];
+  const sp = (id: string, relations: MerchantStep['relation'][]) => ({ id, label: id, image: '', relations });
+  const content = {
+    spots: [sp('chest', rel('in', 'on', 'next_to')), sp('shelf', rel('on', 'under', 'next_to')), sp('rug', rel('on', 'under', 'next_to')), sp('oven', rel('in', 'on', 'next_to')), sp('table', rel('on', 'under', 'next_to')), sp('window', rel('next_to'))],
+    items: [{ id: 'potion', stock: 2 }, { id: 'lamp', stock: 2 }, { id: 'apple', stock: 3 }, { id: 'torch', stock: 2 }, { id: 'key', stock: 3 }],
+    steps: [{ spot: 'shelf', item: 'potion', qty: 2, relation: 'on' }, { item: 'lamp', relation: 'on', qty: 2, spot: 'rug' }, { spot: 'oven', qty: 3, relation: 'on', item: 'apple' }, { qty: 2, relation: 'in', item: 'torch', spot: 'window' }] as MerchantStep[],
+    sentences: ['Two potions on the shelf, please.', 'Put two lamps on the rug.', 'Three apples on the oven.', 'Two torches in the window.'],
+    translation: ['a', 'b', 'c', 'd'],
+    gapped: ['Two ___ on the ___, please.', 'Put two ___ on the ___.', 'Three ___ on the ___.', 'Two ___ in the ___.'],
+  };
+  const fixed = repairMerchantContent(content);
+  expect(possivel(fixed.steps, fixed.spots)).toBe(null);
+  expect(fixed.steps[3]).toEqual({ qty: 2, relation: 'in', item: 'torch', spot: 'chest' });
+  expect(fixed.sentences[3]).toContain('chest');
+  expect(fixed.sentences.slice(0, 3)).toEqual(content.sentences.slice(0, 3));
+  expect(fixed.translation[3]).not.toBe('d');
+  expect(fixed.gapped[3]).toContain('___');
+  // só o forno aceita "in" e tocha não vai no forno: troca a relação pela da lição do dia
+  const semIn = repairMerchantContent({ ...content, spots: content.spots.filter((s) => s.id !== 'chest') });
+  expect(possivel(semIn.steps, semIn.spots)).toBe(null);
+  expect(semIn.steps[3].relation).toBe('on');
+  // bandeja com menos do que o pedido (item repetido por revisão): o pedido cabe no estoque
+  const pouco = repairMerchantContent({ ...content, items: content.items.map((it) => (it.id === 'apple' ? { ...it, stock: 1 } : it)) });
+  expect(pouco.steps[2].qty).toBe(1);
+  expect(pouco.sentences[2]).not.toContain('three');
+  // revisão de erro antigo não repete item de outro pedido
+  for (let seed = 1; seed <= 300; seed++) {
+    const base = buildMerchantRoom(seed, 3, MERCHANT_SPOTS, MERCHANT_ITEMS);
+    const outro = base.steps[base.steps.length - 1]!;
+    const volta = merchantStepKey({ item: outro.item, relation: base.steps[0]!.relation, spot: base.steps[0]!.spot });
+    const room = buildMerchantRoom(seed, 3, MERCHANT_SPOTS, MERCHANT_ITEMS, { preferSteps: [volta] });
+    if (new Set(room.steps.map((s) => s.item)).size !== room.steps.length) throw new Error(`semente ${seed}: item repetido pela revisão`);
+  }
+  // forno "in" só com comida
+  const forno = repairMerchantContent({ ...content, steps: [content.steps[0], { qty: 1, relation: 'in', item: 'torch', spot: 'oven' }] });
+  expect(possivel(forno.steps, forno.spots)).toBe(null);
+});
+
 void run();

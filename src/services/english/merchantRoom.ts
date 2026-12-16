@@ -105,6 +105,8 @@ function forceDueStep(
   const spotOk = spots.some((s) => s.id === parsed.spot && s.relations.includes(parsed.relation));
   const def = catalog.find((it) => it.id === parsed.item);
   if (!spotOk || !def) return;
+  if (parsed.spot === 'oven' && parsed.relation === 'in' && !KITCHEN_ITEMS.has(parsed.item)) return;
+  if (steps.slice(1).some((s) => s.item === parsed.item)) return;
   if (steps.slice(1).some((s) => s.spot === parsed.spot)) return;
   steps[0] = { ...steps[0], item: parsed.item, relation: parsed.relation, spot: parsed.spot };
   const at = chosen.findIndex((it) => it.id === parsed.item);
@@ -260,7 +262,31 @@ export function buildMerchantRoom(
         fallback = free(spots.filter((s) => s.relations.includes(want)));
       }
     }
-    const pool = open.length ? open : fallback.length ? fallback : spots.filter(fitsOven);
+    let pool = open.length ? open : fallback;
+    // A lista de pedidos já feitos esgotou as combinações: repetir um pedido antigo é melhor que
+    // pedir o impossível (16/12: "two torches in the window", que a sala não deixa fazer).
+    if (!pool.length) pool = spots.filter((s) => s.relations.includes(want) && fitsOven(s));
+    if (!pool.length && want === 'in' && !KITCHEN_ITEMS.has(itemId) && spots.some((s) => s.relations.includes('in'))) {
+      const food = itemsCatalog.find((it) => KITCHEN_ITEMS.has(it.id) && !chosen.some((c) => c.id === it.id));
+      if (food) {
+        chosen[i] = food;
+        itemId = food.id;
+        pool = spots.filter((s) => s.relations.includes(want));
+      }
+    }
+    let relation: Relation = want;
+    if (!pool.length) {
+      const lesson = lessonRelations(lv);
+      const fits = (s: MerchantSpotDef, r: Relation) => lesson.includes(r) && s.relations.includes(r) && (s.id !== 'oven' || r !== 'in' || KITCHEN_ITEMS.has(itemId));
+      const able = spots.filter((s) => s.relations.some((r) => fits(s, r)));
+      const fresh = able.filter((s) => !usedSpots.has(s.id) && s.id !== reservedId);
+      pool = fresh.length ? fresh : able;
+      const pick = pool.length ? pickOne(rng, pool) : null;
+      if (pick) {
+        relation = fits(pick, focus) ? focus : pick.relations.find((r) => fits(pick, r))!;
+        pool = [pick];
+      }
+    }
     const spot = pickOne(rng, pool.length ? pool : spots);
     const qtyMax = lv === 1 ? 2 : 3;
     const pluralOnly = itemsCatalog.find((it) => it.id === itemId)?.pluralOnly === true;
@@ -268,7 +294,7 @@ export function buildMerchantRoom(
       i === 0 && done < 2 ? 1 : i === 0 ? ((done % 2 === 0 ? 2 : 1) as 1 | 2) : randInt(rng, 1, qtyMax)
     ) as 1 | 2 | 3;
     const qty = pluralOnly ? 1 : rawQty;
-    steps.push({ item: itemId, qty, relation: want, spot: spot.id });
+    steps.push({ item: itemId, qty, relation, spot: spot.id });
     usedSpots.add(spot.id);
   }
   forceDueStep(steps, chosen, spots, itemsCatalog, lv, opts.preferSteps);
@@ -385,10 +411,75 @@ export function evaluateRoom(steps: MerchantStep[], placements: MerchantPlacemen
 }
 
 /**
+ * Pedido que a sala não deixa fazer: relação que o lugar não tem ("in" na janela) ou "in" no forno
+ * sem comida. A tela só abre zonas das relações do lugar, então a entrega travava para sempre
+ * (6 planos entre 10/10 e 17/12, nenhum terminado). Troca o lugar; se não der, a relação.
+ */
+export function possibleSteps(steps: MerchantStep[], spots: MerchantSpot[]): { steps: MerchantStep[]; changed: number[] } {
+  const out = steps.map((s) => ({ ...s }));
+  const changed: number[] = [];
+  const fits = (item: string, spotId: string, rel: Relation): boolean => {
+    const sp = spots.find((x) => x.id === spotId);
+    return Boolean(sp && sp.relations.includes(rel) && (spotId !== 'oven' || rel !== 'in' || KITCHEN_ITEMS.has(item)));
+  };
+  out.forEach((s, i) => {
+    if (fits(s.item, s.spot, s.relation)) return;
+    const others = out.filter((_, j) => j !== i);
+    const taken = (spotId: string, rel: Relation) => others.some((o) => o.spot === spotId && o.relation === rel);
+    const busy = (spotId: string) => others.some((o) => o.spot === spotId);
+    const sameRel = spots.filter((sp) => fits(s.item, sp.id, s.relation) && !taken(sp.id, s.relation));
+    const spot = sameRel.find((sp) => !busy(sp.id)) ?? sameRel[0];
+    if (spot) {
+      out[i] = { ...s, spot: spot.id };
+      changed.push(i);
+      return;
+    }
+    // relações que a lição do dia já usa vêm primeiro (não puxa under/next to para o nível 1)
+    const lesson = [...new Set(others.map((o) => o.relation))];
+    const near = [...spots].sort((a, b) => Number(b.id === s.spot) - Number(a.id === s.spot));
+    for (const onlyLesson of [true, false]) {
+      for (const sp of near) {
+        const rel = sp.relations.find((r) => (!onlyLesson || lesson.includes(r)) && fits(s.item, sp.id, r) && !taken(sp.id, r));
+        if (rel) {
+          out[i] = { ...s, spot: sp.id, relation: rel };
+          changed.push(i);
+          return;
+        }
+      }
+    }
+  });
+  return { steps: out, changed };
+}
+
+/**
  * Contrato gravado sem frase para algum passo (12/10 e 27/10/2026: o "Ouvir" quebrava 34 vezes seguidas).
  * Completa frase, lacuna e tradução por código; o que já veio certo fica igual.
  */
-export function repairMerchantContent(content: MerchantContent, catalogs: MerchantCatalogs = MERCHANT_CATALOGS): MerchantContent {
+export function repairMerchantContent(contentIn: MerchantContent, catalogs: MerchantCatalogs = MERCHANT_CATALOGS): MerchantContent {
+  let content = contentIn;
+  const rawSteps = Array.isArray(content.steps) ? content.steps : [];
+  const possible = possibleSteps(rawSteps, Array.isArray(content.spots) ? content.spots : []);
+  const items = Array.isArray(content.items) ? content.items : [];
+  possible.steps.forEach((s, i) => {
+    const stock = items.find((it) => it.id === s.item)?.stock ?? 0;
+    if (stock >= 1 && s.qty > stock) {
+      possible.steps[i] = { ...s, qty: stock as MerchantStep['qty'] };
+      if (!possible.changed.includes(i)) possible.changed.push(i);
+    }
+  });
+  if (possible.changed.length) {
+    const offline = offlineSentences(possible.steps, catalogs, content.items);
+    const swap = (list: unknown, fresh: string[]) =>
+      possible.steps.map((_, i) => (possible.changed.includes(i) || !Array.isArray(list) ? fresh[i] : (list[i] as string) || fresh[i]));
+    const sentences = swap(content.sentences, offline.sentences);
+    content = {
+      ...content,
+      steps: possible.steps,
+      sentences,
+      translation: swap(content.translation, offline.translations),
+      gapped: gapped(sentences, possible.steps, catalogs),
+    };
+  }
   const steps = Array.isArray(content.steps) ? content.steps : [];
   const sentences = Array.isArray(content.sentences) ? content.sentences : [];
   const translation = Array.isArray(content.translation) ? content.translation : [];
