@@ -10,13 +10,14 @@ import { sourceLabel } from '../../../services/village/balance';
 import { sinceLaunch } from '../../../services/village/income';
 import { VILLAGE_LINES } from '../../../data/villageLines';
 import type { GoldTransaction } from '../../../types';
-import { ESTRELA, GOLD, PICARETA, TOCHA, TROFEU } from '../../../config/arte';
+import { ESTRELA, GOLD, PICARETA, TOCHA, TROFEU, COBRE } from '../../../config/arte';
 
 const TX_ICON: Record<string, string> = {
   task_completion: '/assets/english/ui/map.webp',
   quiz: '/assets/english/ui/book.webp',
   english_game: PICARETA,
   tunnel: PICARETA,
+  farm: COBRE,
   chest: '/assets/english/ui/chest.webp',
   streak_chest: TOCHA,
   challenge: ESTRELA,

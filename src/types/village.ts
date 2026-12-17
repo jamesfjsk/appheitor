@@ -185,6 +185,8 @@ export interface ModuleSettings {
   music: boolean;
   /** Entrega do Comerciante em tela cheia (`MINA_CONTRATOS.md` §3.1). Padrão off até passar no teste. */
   contractsV2: boolean;
+  /** Fazenda da Vila (16/12/2026): o pedido do Comerciante passa a ser na fazenda. Desligado: a Entrega no armazém. */
+  farm: boolean;
 }
 
 export interface PauseDaysSettings {

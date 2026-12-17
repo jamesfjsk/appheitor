@@ -1,0 +1,202 @@
+/* A Fazenda: a clareira cercada (src/components/hero/fazenda). Mundo de 1280 x 640 escalado pela câmera;
+   o que se toca e o HUD ficam em pixel de tela. Fontes: Press Start 2P nos números, Fredoka nas palavras. */
+
+.fz {
+  position: fixed; inset: 0; z-index: 90; overflow: hidden; user-select: none; -webkit-user-select: none; touch-action: manipulation;
+  /* sobra do celular em pé: céu em cima, grama embaixo */
+  background: linear-gradient(#3cb2fc 0%, #8fd0fb 38%, #3d6e1a 62%, #2a5214 100%);
+  color: #fff; font-family: var(--mc-body, 'Fredoka', system-ui, sans-serif);
+  animation: fz-abre 0.45s ease-out;
+  --contorno: 2px 0 #2a1a10, -2px 0 #2a1a10, 0 2px #2a1a10, 0 -2px #2a1a10, 2px 2px #2a1a10, -2px 2px #2a1a10, 2px -2px #2a1a10, -2px -2px #2a1a10;
+}
+@keyframes fz-abre { from { opacity: 0; } }
+.fz img { -webkit-user-drag: none; }
+.fz button { font: inherit; color: inherit; -webkit-tap-highlight-color: transparent; }
+
+/* ---------- o mundo ---------- */
+.fz-mundo { position: absolute; left: 0; top: 0; width: 1280px; height: 640px; transform-origin: 0 0; image-rendering: pixelated; transition: transform 0.6s cubic-bezier(.3,.1,.2,1); }
+/* em pé a clareira anda com o dedo */
+.fz.is-alta { touch-action: none; }
+.fz.is-arrasta .fz-mundo { transition: none; }
+.fz-fundo { position: absolute; left: 0; top: 0; width: 1280px; height: 640px; display: block; }
+.fz-peca, .fz-planta { position: absolute; transform: translate(-50%, -100%); filter: drop-shadow(0 2px 0 #0005); pointer-events: none; }
+.fz-peca.is-frente { clip-path: inset(46% 0 0 0); filter: none; }
+.fz-toque { position: absolute; z-index: 1000; padding: 0; border: 0; background: transparent; cursor: pointer; border-radius: 4px; }
+.fz-toque:focus-visible { outline: 3px solid #ffe27a; }
+/* o caixote chama quando o pedido é de vender: brilho no próprio desenho */
+.fz-peca.is-chama { animation: fz-chama 1.2s ease-in-out infinite; }
+@keyframes fz-chama { 0%, 100% { filter: drop-shadow(0 0 2px #ffe27a) drop-shadow(0 2px 0 #0005); } 50% { filter: drop-shadow(0 0 7px #ffe27a) drop-shadow(0 0 2px #fff6c8) drop-shadow(0 2px 0 #0005); } }
+
+/* terra: seca (sede), molhada (acabou de regar), alvo (escolhendo a semente) */
+.fz-solo { position: absolute; border-radius: 3px; pointer-events: none; z-index: 1; }
+.fz-solo.is-seca { background: #e8c48a; mix-blend-mode: soft-light; opacity: 0.95; }
+.fz-solo.is-molhada { background: #1a0c04; mix-blend-mode: multiply; opacity: 0.45; animation: fz-molha 0.9s ease-out both; }
+@keyframes fz-molha { from { opacity: 0; } }
+.fz-solo.is-alvo { outline: 3px solid #ffe27a; box-shadow: 0 0 14px 4px #ffe27a88; animation: fz-pisca 1s steps(2) infinite; z-index: 950; }
+@keyframes fz-pisca { 50% { outline-color: #fff6c8; } }
+
+/* canteiro ainda fechado: mato alto e uma placa com o custo */
+.fz-placa-custo { position: absolute; width: 84px; transform: translate(-50%, -100%); pointer-events: none; filter: drop-shadow(0 2px 0 #0006); }
+.fz-placa-custo > img { display: block; width: 84px; }
+.fz-placa-custo span { position: absolute; left: 0; right: 0; top: 13px; display: flex; flex-direction: column; align-items: center; gap: 1px; }
+.fz-placa-custo em { display: flex; align-items: center; gap: 3px; font: 400 13px/1 'Press Start 2P', monospace; font-style: normal; color: #3a2414; }
+.fz-placa-custo em img { width: 22px; height: 22px; image-rendering: pixelated; }
+.fz-placa-custo em.is-falta { color: #a3261a; }
+.fz-placa-custo.is-treme em.is-falta { animation: fz-falta 0.5s steps(2) 3; }
+@keyframes fz-falta { 50% { color: #ff4a32; transform: scale(1.15); } }
+
+/* plantas */
+.fz-planta { animation: fz-brota 0.5s cubic-bezier(.3,1.6,.5,1) both; }
+@keyframes fz-brota { from { transform: translate(-50%, -100%) scale(0.6); } }
+.fz-planta.is-pronta { animation: fz-pula 1.6s ease-in-out infinite; filter: drop-shadow(0 0 5px #ffe27a) drop-shadow(0 2px 0 #0005); }
+@keyframes fz-pula { 0%, 100% { transform: translate(-50%, -100%); } 50% { transform: translate(-50%, -106%); } }
+.fz-planta.is-cutuca { animation: fz-cutuca 0.4s ease-in-out; }
+@keyframes fz-cutuca { 30% { transform: translate(-50%, -100%) rotate(-4deg); } 70% { transform: translate(-50%, -100%) rotate(4deg); } }
+.is-treme { animation: fz-treme 0.42s ease-in-out !important; }
+@keyframes fz-treme { 20% { translate: -4px 0; } 40% { translate: 4px 0; } 60% { translate: -3px 0; } 80% { translate: 3px 0; } }
+
+.fz-tempo { position: absolute; width: 44px; height: 6px; background: #2a1a10; border: 1px solid #2a1a10; border-radius: 3px; overflow: hidden; pointer-events: none; }
+.fz-tempo i { display: block; height: 100%; background: linear-gradient(#ffe27a, #e0a12a); transition: width 1s linear; }
+.fz-gota { position: absolute; width: 24px; pointer-events: none; animation: fz-sobe 1.2s ease-in-out infinite; }
+@keyframes fz-sobe { 50% { transform: translateY(-4px); } }
+.fz-peca.is-corvo { animation: fz-corvo 2.4s steps(1) infinite; }
+@keyframes fz-corvo { 0%, 70% { transform: translate(-50%, -100%); } 75%, 85% { transform: translate(-50%, -104%); } }
+.fz-peca.is-respingo { animation: fz-respinga 0.3s steps(2) infinite; }
+@keyframes fz-respinga { 50% { opacity: 0.45; } }
+/* a erva daninha e a lagarta balançam devagar: estão vivas e chamam a mão */
+/* o pé da peça fica no canto do quadro (por causa do translate), então o giro é em 0 0 */
+.fz-peca.is-bicho { transform-origin: 0 0; animation: fz-praga 1.8s ease-in-out infinite; }
+@keyframes fz-praga { 0%, 100% { rotate: -4deg; } 50% { rotate: 4deg; } }
+.fz-peca.is-sai { animation: fz-arranca 0.8s cubic-bezier(.3,0,.7,1) forwards; }
+@keyframes fz-arranca { 0% { transform: translate(-50%, -100%); } 40% { transform: translate(-30%, -260%) rotate(-30deg); opacity: 1; } 100% { transform: translate(40%, -180%) rotate(-80deg); opacity: 0; } }
+.fz-relogio { position: absolute; transform: translate(-50%, -100%); display: flex; align-items: center; gap: 3px; padding: 3px 6px; border-radius: 8px; background: #2a1a10d8; border: 2px solid #e0b25a; font: 400 10px/1 'Press Start 2P', monospace; color: #fff3d6; pointer-events: none; white-space: nowrap; animation: fz-surge 1.8s ease-out forwards; }
+.fz-relogio img { width: 16px; height: 16px; image-rendering: pixelated; }
+@keyframes fz-surge { 0% { opacity: 0; translate: 0 6px; } 12%, 80% { opacity: 1; translate: 0 0; } 100% { opacity: 0; } }
+
+/* gente */
+.fz-heroi { position: absolute; left: 0; top: 0; width: 0; height: 0; pointer-events: none; }
+.fz-heroi canvas { position: absolute; image-rendering: pixelated; }
+.fz-regador-mao { position: absolute; width: 54px; image-rendering: pixelated; }
+.fz-comerciante { position: absolute; left: 0; top: 0; width: 0; height: 0; padding: 0; border: 0; background: none; cursor: pointer; }
+.fz-comerciante i { position: absolute; display: block; background-repeat: no-repeat; image-rendering: pixelated; }
+/* área de toque do Comerciante (o desenho é pequeno) */
+.fz-comerciante::before { content: ''; position: absolute; left: -34px; top: -96px; width: 68px; height: 104px; }
+
+/* ---------- em pixel de tela ---------- */
+.fz-veu { position: absolute; inset: 0; z-index: 4; background: #0b0704; opacity: 0.42; animation: fz-abre 0.25s; }
+.fz-tarde { position: absolute; inset: 0; z-index: 2; pointer-events: none; background: linear-gradient(rgba(255, 150, 60, 0.28), rgba(160, 60, 40, 0.42)); animation: fz-abre 0.8s; }
+.fz-fecha { position: absolute; inset: 0; z-index: 20; background: #120a06; animation: fz-escurece 0.6s 0.9s both; pointer-events: none; }
+@keyframes fz-escurece { from { opacity: 0; } }
+
+/* o pedido: palavras soltas sobre a cabeça do Comerciante, com contorno; as figuras só como ajuda */
+.fz-fala { position: absolute; z-index: 5; max-width: min(92vw, 440px); text-align: center; pointer-events: none; animation: fz-fala 0.35s ease-out both; }
+@keyframes fz-fala { from { opacity: 0; translate: 0 8px; } }
+.fz-fala.is-lado .fz-dica { justify-content: flex-end; }
+.fz-fala-txt { display: block; font: 700 22px/1.15 var(--mc-body, 'Fredoka'), system-ui; color: #fff; text-shadow: var(--contorno), 0 4px 3px #0009; }
+.fz.is-baixa .fz-fala-txt, .fz.is-alta .fz-fala-txt { font-size: 19px; }
+.fz-dica { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; margin-top: 6px; animation: fz-fala 0.3s ease-out both; }
+.fz-dica b { display: flex; align-items: flex-end; gap: 1px; padding: 3px 6px; border-radius: 10px; background: #2a1a10b0; }
+.fz-dica img { height: 30px; image-rendering: pixelated; filter: drop-shadow(0 2px 0 #0006); }
+.fz-dica i { font: 700 26px/1 'Fredoka', system-ui; font-style: normal; color: #ffe27a; text-shadow: var(--contorno); margin-left: 3px; }
+
+.fz-moeda-chama { position: absolute; z-index: 5; width: 52px; height: 52px; padding: 0; border: 0; background: none; transform: translate(-50%, -100%); cursor: pointer; animation: fz-sobe 1s ease-in-out infinite; }
+.fz-moeda-chama img { width: 40px; image-rendering: pixelated; filter: drop-shadow(0 0 8px #ffe27a) drop-shadow(0 2px 0 #2a1a10); }
+
+/* leque: pacotes de semente e frutos do cesto */
+.fz-pacote { position: absolute; z-index: 6; width: 72px; height: 92px; margin-left: -36px; transform: translateY(-100%); padding: 0; border: 0; background: none; cursor: pointer; animation: fz-leque 0.32s cubic-bezier(.3,1.5,.5,1) both; }
+@keyframes fz-leque { from { opacity: 0; translate: 0 26px; scale: 0.6; } }
+.fz-pacote > img { position: absolute; left: 50%; bottom: 14px; width: 56px; transform: translateX(-50%); image-rendering: pixelated; filter: drop-shadow(0 3px 0 #0007); animation: fz-flutua 1.6s ease-in-out infinite; }
+.fz-pacote.is-fruto > img { width: 50px; }
+@keyframes fz-flutua { 50% { translate: 0 -5px; } }
+.fz-pacote:active > img { scale: 0.92; }
+.fz-pacote.is-sem { cursor: default; }
+.fz-pacote.is-sem > img { filter: grayscale(0.85) brightness(0.7) drop-shadow(0 3px 0 #0007); animation: none; }
+.fz-qtd { position: absolute; right: 2px; top: 0; min-width: 24px; padding: 4px 5px; border-radius: 10px; background: #3a2414; border: 2px solid #e0b25a; font: 400 11px/1 'Press Start 2P', monospace; color: #fff; }
+.fz-preco { position: absolute; right: -2px; top: 0; display: flex; align-items: center; gap: 2px; padding: 3px 5px 3px 3px; border-radius: 10px; background: #3a2414; border: 2px solid #c8743a; font: 400 10px/1 'Press Start 2P', monospace; color: #ffb07a; }
+.fz-pacote.is-fruto .fz-preco { top: auto; bottom: 34px; right: -10px; }
+.fz-preco img { width: 16px; height: 16px; image-rendering: pixelated; }
+.fz-rotulo { position: absolute; left: 50%; bottom: -4px; transform: translateX(-50%); font: 700 16px/1 'Fredoka', system-ui; color: #fff; text-shadow: var(--contorno); white-space: nowrap; }
+
+/* a conta de perto: pilhas de cobre e placas fincadas na grama */
+.fz-conta { position: absolute; inset: 0; z-index: 6; pointer-events: none; background: radial-gradient(ellipse 70% 60% at 50% 55%, #0000 0 40%, #0007 100%); animation: fz-entra-conta 0.5s ease-out both; }
+@keyframes fz-entra-conta { from { opacity: 0; } }
+.fz-pilhas { position: absolute; left: 0; right: 0; bottom: 47%; display: flex; align-items: flex-end; justify-content: center; gap: calc(var(--u) * 0.12); }
+.fz-conta.is-alta .fz-pilhas { bottom: 40%; }
+.fz.is-baixa .fz-pilhas { bottom: 42%; }
+.fz-pilha { position: relative; display: flex; flex-direction: column-reverse; align-items: center; width: var(--u); animation: fz-pilha 1.4s ease-in-out infinite; }
+@keyframes fz-pilha { 50% { translate: 0 -4px; } }
+.fz-pilha .f { width: calc(var(--u) * 0.86); image-rendering: pixelated; filter: drop-shadow(0 2px 0 #0007); }
+.fz-pilha .m { width: calc(var(--u) * 0.6); margin-bottom: calc(var(--u) * -0.27); image-rendering: pixelated; filter: drop-shadow(0 1px 0 #2a1a10); }
+.fz-pilha.is-contada { filter: drop-shadow(0 0 6px #ffe27a); }
+.fz-pilha.is-vazia .m { opacity: 0; transition: opacity 0.3s; }
+.fz-soma { position: absolute; left: 50%; top: -30px; transform: translateX(-50%); font: 400 clamp(13px, calc(var(--u) * 0.34), 20px)/1 'Press Start 2P', monospace; color: #ffe27a; text-shadow: var(--contorno); animation: fz-soma 0.3s ease-out both; white-space: nowrap; }
+@keyframes fz-soma { from { opacity: 0; translate: 0 8px; } }
+.fz-igual { align-self: center; margin-left: 8px; font: 400 clamp(18px, 3vw, 30px)/1 'Press Start 2P', monospace; color: #ffe27a; text-shadow: var(--contorno); white-space: nowrap; }
+.fz-igual span { font: 700 1.3em/1 'Fredoka', system-ui; }
+.fz-placas { position: absolute; right: 4%; bottom: 6%; display: flex; gap: 10px; pointer-events: auto; }
+.fz-conta .fz-placas { right: 0; left: 0; bottom: 15%; justify-content: center; gap: 18px; }
+.fz-conta.is-alta .fz-placas { bottom: 18%; }
+.fz.is-baixa .fz-conta .fz-placas { bottom: 4%; }
+.fz-placas.is-contar, .fz-placas.is-troca { z-index: 6; right: auto; bottom: auto; transform: translate(-50%, 0); }
+.fz-placa { position: relative; width: 84px; height: 94px; padding: 0; border: 0; background: none; cursor: pointer; transform-origin: 50% 100%; animation: fz-balanca 2s ease-in-out infinite; }
+.fz-placa:nth-child(2) { animation-delay: -0.6s; }
+.fz-placa:nth-child(3) { animation-delay: -1.2s; }
+@keyframes fz-balanca { 0%, 100% { rotate: -2deg; } 50% { rotate: 2deg; } }
+.fz-placa img { display: block; width: 84px; image-rendering: pixelated; filter: drop-shadow(0 3px 0 #0007); }
+.fz-placa b { position: absolute; left: 0; right: 0; top: 22px; text-align: center; font: 400 20px/1 'Press Start 2P', monospace; color: #3a2414; }
+.fz-placa:active { scale: 0.95; }
+.fz-placa.is-caida { animation: none; rotate: 28deg; opacity: 0.55; filter: grayscale(0.6); cursor: default; transition: rotate 0.35s cubic-bezier(.5,0,.8,.6); }
+
+/* a troca: o cobre em montes de 10 na grama; cada monte vira 1 gold */
+.fz-troca { position: absolute; inset: 0; z-index: 5; pointer-events: none; }
+.fz-monte { position: absolute; width: 0; height: 0; }
+.fz-monte > img { position: absolute; width: 24px; image-rendering: pixelated; filter: drop-shadow(0 2px 0 #2a1a10); animation: fz-cai 0.4s ease-in both; }
+@keyframes fz-cai { from { translate: 0 -40px; opacity: 0; } }
+.fz-monte.is-gold > img { display: none; }
+.fz-monte .fz-cadeado { left: -14px; top: -44px; width: 28px; animation: none; }
+.fz-monte .fz-soma { top: -58px; }
+.fz-troca-conta { position: absolute; z-index: 6; transform: translateX(-50%); display: flex; align-items: center; gap: 8px; font: 400 clamp(18px, 4vw, 28px)/1 'Press Start 2P', monospace; color: #ffe27a; text-shadow: var(--contorno); white-space: nowrap; }
+.fz-troca-conta img { height: 1.3em; image-rendering: pixelated; }
+.fz-troca-conta span { font: 700 1.3em/1 'Fredoka', system-ui; }
+
+/* o material que o pedido pagou */
+.fz-pago { position: absolute; z-index: 7; display: flex; gap: 6px; transform: translate(-50%, -100%); pointer-events: none; }
+.fz-pago img { width: 44px; image-rendering: pixelated; filter: drop-shadow(0 0 8px #ffe27a); animation: fz-pago 2.4s ease-out both; }
+@keyframes fz-pago { 0% { opacity: 0; translate: 0 20px; scale: 0.5; } 18% { opacity: 1; translate: 0 -14px; scale: 1.1; } 70% { opacity: 1; translate: 0 -24px; scale: 1; } 100% { opacity: 0; translate: 0 -70px; } }
+
+/* HUD: cobre (a moeda daqui) em destaque, gold ao lado, os frutos do cesto */
+.fz-hud { position: absolute; left: 10px; top: 10px; z-index: 8; display: flex; flex-wrap: wrap; gap: 6px; max-width: calc(100% - 80px); pointer-events: none; }
+.fz-hud > span { display: flex; align-items: center; gap: 6px; padding: 5px 10px 5px 6px; border-radius: 9px; background: #2a1a10d8; border: 2px solid #e0b25a; font: 400 13px/1 'Press Start 2P', monospace; color: #fff3d6; }
+.fz-hud > span img { height: 26px; image-rendering: pixelated; }
+.fz-hud-cobre { color: #ffb07a !important; border-color: #c8743a !important; }
+.fz-hud-gold { color: #ffd34a !important; }
+.fz-hud > .fz-hud-oco { padding: 0; border: 0; background: none; width: 1px; }
+.fz.is-baixa .fz-hud > span { font-size: 11px; padding: 3px 8px 3px 4px; }
+.fz.is-baixa .fz-hud > span img { height: 22px; }
+
+/* o que voa: arco feito de dois movimentos (o de fora anda reto, o de dentro sobe e desce) */
+/* a regra geral img { max-width: 100% } zera a imagem dentro de caixas de largura 0 (voo, montes, moedas) */
+.fz img { max-width: none; }
+.fz-voo { position: absolute; z-index: 9; width: 0; height: 0; pointer-events: none; animation: fz-voo-x linear both; }
+.fz-voo img { position: absolute; transform: translate(-50%, -50%); image-rendering: pixelated; filter: drop-shadow(0 2px 0 #2a1a10); animation: fz-voo-y both; }
+@keyframes fz-voo-x { to { translate: var(--dx) 0; } }
+@keyframes fz-voo-y {
+  0% { translate: 0 0; animation-timing-function: cubic-bezier(.2,.7,.5,1); }
+  45% { translate: 0 calc(var(--dy) * 0.45 - var(--lift)); animation-timing-function: cubic-bezier(.5,0,.8,.4); }
+  100% { translate: 0 var(--dy); }
+}
+.fz-voo.is-volta, .fz-voo.is-volta img { animation-direction: alternate; animation-iteration-count: 2; }
+
+.fz-pop { position: absolute; z-index: 9; transform: translate(-50%, -100%); pointer-events: none; white-space: nowrap; font: 700 22px/1 'Fredoka', system-ui; color: #fff; text-shadow: var(--contorno); animation: fz-pop ease-out both; }
+@keyframes fz-pop { 0% { opacity: 0; translate: 0 10px; } 15% { opacity: 1; translate: 0 0; } 75% { opacity: 1; } 100% { opacity: 0; translate: 0 -24px; } }
+.fz-pop.is-conta { color: #ffe27a; }
+.fz-pop.is-ganho { font: 400 18px/1 'Press Start 2P', monospace; color: #9cff7a; }
+.fz-pop.is-numero { font: 400 22px/1 'Press Start 2P', monospace; color: #ffe27a; }
+
+.fz .sl-sair { z-index: 10; }
+
+@media (prefers-reduced-motion: reduce) {
+  .fz *, .fz { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition: none !important; }
+  /* o que informa fica parado na tela enquanto dura (a contagem que ensina, o +3, o relógio, o material pago) */
+  .fz-pop, .fz-relogio, .fz-pago img { animation: none !important; opacity: 1 !important; }
+}

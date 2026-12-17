@@ -595,6 +595,8 @@ function lemmasOf(contract: Contract, outcome: ContractOutcome): string[] {
       return list.map((w) => w.trim().toLowerCase()).filter(Boolean);
     }
     case 'merchant':
+      // pedido da Fazenda: as palavras que o Comerciante falou lá; o conteúdo antigo do contrato fica de lado
+      if (outcome.details?.farm === true) return strArray(outcome.details.words).map((w) => w.trim().toLowerCase()).filter(Boolean);
       return contract.content.steps.map((s) => s.item);
     case 'note': {
       const used = new Set(normalizedTokens(outcome.answer ?? ''));

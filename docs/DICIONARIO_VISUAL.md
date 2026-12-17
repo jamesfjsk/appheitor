@@ -14,6 +14,7 @@ Regra do pai, 10/12/2026: **a mesma coisa tem sempre o mesmo desenho, em qualque
 |---|---|---|
 | Gold | `GOLD` | A moeda do Túnel. Vale também no painel do pai e no lugar do emoji de moeda. |
 | Gold voando | `GOLD_GIRO` | A mesma moeda girando, 6 quadros desenhados de 40x40. |
+| Cobre | `COBRE` | A moeda da Fazenda (pai, 16/12/2026). É o gold redesenhado em cobre, com uma semente gravada no meio, para não se confundir com ele. Só vale dentro da fazenda; 10 cobre viram 1 gold na troca. |
 | XP, nota, meta | `ESTRELA` | |
 | Diamante | `DIAMANTE` | O material raro. A esmeralda é outra coisa e fica com o desenho dela. |
 | Ainda não abriu | `CADEADO` | |

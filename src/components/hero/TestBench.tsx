@@ -9,7 +9,7 @@ import { getLevelFromXP } from '../../utils/levelSystem';
 import { LEVEL_CAP } from '../../config/rules';
 import { isTestAccount, setBenchFree, setTestBauLocks, setTestHour, TEST_QUIZ_EVENT, testBauLocks, testHour } from '../../services/testBench';
 import { clearSeenLocks } from '../../services/village/bauSeen';
-import { grantTestGold, grantTestMaterial, setTestForge, setTestLevel, setTestNote, skipTestQuiz } from '../../services/testBenchActions';
+import { grantTestGold, grantTestMaterial, setTestFarm, setTestForge, setTestLevel, setTestNote, skipTestQuiz } from '../../services/testBenchActions';
 import { useBenchFree, useTestHour } from '../../hooks/useTestBench';
 import type { Material } from '../../types/english';
 import type { Task } from '../../types';
@@ -200,6 +200,13 @@ const TestBench: React.FC = () => {
           Cena do selo
         </button>
         {seal && <React.Suspense fallback={null}><SealScene unit="u5" before={RACK(4)} after={RACK(5)} onDone={() => setSeal(false)} /></React.Suspense>}
+      </div>
+
+      <div className="space-y-1">
+        <p className="mc-lbl">Fazenda</p>
+        <button type="button" data-testid="test-farm" className="mc-btn mc-btn-stone min-h-[36px] w-full px-2 text-sm" disabled={busy} onClick={() => { playClick(); void run(async () => { await setTestFarm(email, uid, getTodayBrazil()); toast.success('Fazenda montada e pedido do Comerciante aberto.'); }); }}>
+          Fazenda de teste
+        </button>
       </div>
 
       <div className="space-y-1">

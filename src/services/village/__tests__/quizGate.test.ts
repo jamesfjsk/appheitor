@@ -7,6 +7,7 @@ test('com prova obrigatória e Mesa caída, a Mina continua trancada e a prova a
   void mesaDown;
   expect(quizGateActive(quizLocked)).toBe(true);
   expect(quizBlocksDest('mine')).toBe(true);
+  expect(quizBlocksDest('farm')).toBe(true); // a Fazenda tem o pedido do Comerciante, que é da Mina
   expect(quizBlocksDest('npc:ferreiro')).toBe(true);
   expect(quizBlocksDest('npc:comerciante')).toBe(true);
   expect(quizBlocksDest('market')).toBe(true);

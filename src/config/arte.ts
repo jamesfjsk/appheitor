@@ -7,6 +7,8 @@ const OFICIAL = '/assets/ui/oficial/';
 export const GOLD = `${OFICIAL}gold.png`;
 /** A mesma moeda girando, para quando ela voa: 6 quadros de 40x40. */
 export const GOLD_GIRO = `${OFICIAL}gold-giro.png`;
+/** Cobre: a moeda da Fazenda (10 cobre = 1 gold na troca). Sai do gold: mesmo desenho, cor de cobre e uma semente gravada. */
+export const COBRE = `${OFICIAL}cobre.png`;
 /** XP, nota e meta. */
 export const ESTRELA = `${OFICIAL}estrela.png`;
 export const DIAMANTE = `${OFICIAL}diamante.png`;

@@ -143,6 +143,7 @@ const GoldHistory: React.FC = () => {
       assignment: <Star className="w-5 h-5" />,
       salary: <Star className="w-5 h-5" />,
       tunnel: <Gamepad2 className="w-5 h-5" />,
+      farm: <Store className="w-5 h-5" />,
     };
 
     return iconMap[transaction.source] || <DollarSign className="w-5 h-5" />;
@@ -198,6 +199,7 @@ const GoldHistory: React.FC = () => {
       assignment: 'Encomendas',
       salary: 'Salário de Inspetor',
       tunnel: 'Chefe do Túnel',
+      farm: 'Fazenda (troca de cobre)',
     };
 
     return labels[source] || source;

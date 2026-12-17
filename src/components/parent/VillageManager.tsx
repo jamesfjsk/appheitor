@@ -51,6 +51,7 @@ const MODULE_HELP: Record<keyof ModuleSettings, string> = {
   aiGeneration: 'Desligado: a prova e o plano do dia não usam IA.',
   music: 'Trilha da Vila. Desligado: a Vila fica em silêncio (os cliques continuam).',
   contractsV2: 'Entrega do Comerciante no armazém (tela cheia). Desligado: o contrato antigo no quadro.',
+  farm: 'Fazenda: placa na Vila, e o pedido do Comerciante passa a ser na fazenda (plantar, vender, contar em cobre; troca de até 3 gold por dia). Desligado: a Entrega no armazém.',
 };
 
 const VillageManager: React.FC = () => {

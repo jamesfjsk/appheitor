@@ -132,6 +132,7 @@ export const DEFAULT_MODULES: ModuleSettings = {
   aiGeneration: true,
   music: true,
   contractsV2: true,
+  farm: false,
 };
 
 export const EMPTY_GEAR: VillageGear = {

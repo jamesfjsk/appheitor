@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { farmEnabled } from '../../../config/fazenda';
 import { X } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { useVillage } from '../../../contexts/VillageContext';
@@ -52,6 +53,7 @@ import Conversa from './Conversa';
 import { GOLD, RELOGIO, TOCHA } from '../../../config/arte';
 // A Arena (xadrez) só carrega quando ele abre
 const ArenaScene = React.lazy(() => import('./arena/ArenaScene'));
+const FarmScene = React.lazy(() => import('../fazenda/FarmScene'));
 import { subscribeChat, subscribeChatMeta, type ChatMeta } from '../../../services/familyChatService';
 import { unreadFor, type ChatMessage } from '../../../services/village/familyChat';
 import { subscribeMatch } from '../../../services/arena/matchStore';
@@ -124,7 +126,7 @@ function shopBlocksDest(id: string): boolean {
   return id === 'market' || id === 'chest' || id === 'pack' || id === 'chest_streak';
 }
 
-type District = 'mine' | 'library' | 'workshop' | 'market' | 'tower' | 'chest' | 'bank' | 'pack' | 'agenda' | 'house' | 'extrato' | 'books' | 'lab' | 'chat' | 'arena' | null;
+type District = 'mine' | 'library' | 'workshop' | 'market' | 'tower' | 'chest' | 'bank' | 'pack' | 'agenda' | 'house' | 'extrato' | 'books' | 'lab' | 'chat' | 'arena' | 'farm' | null;
 
 interface Props {
   selectedPeriod: Period;
@@ -142,7 +144,7 @@ const VillageHome: React.FC<Props> = ({
   selectedPeriod, onPeriodChange, guidedMode, onToggleGuidedMode,
   onOpenQuiz, quizLocked, findWaiting = false, punished = false,
 }) => {
-  const { village, materials, buildings, economy, pauseDays, notices, ackNotice } = useVillage();
+  const { village, materials, buildings, economy, pauseDays, notices, ackNotice, modules } = useVillage();
   const { tasks, progress, flashReminders, loading: dataLoading } = useData();
   const { playClick, playHammer, playNotification, setMusicDuck } = useSound();
   const { hour, today, now, driftMs } = useClock();
@@ -242,8 +244,12 @@ const VillageHome: React.FC<Props> = ({
     ), { duration: 8000 });
   }, [chat, district, playNotification]);
 
+  // só no desenvolvimento: ?farm=abre abre a fazenda direto (o portão do Achado continua valendo no jogo)
   useEffect(() => {
-    setMusicDuck('mine', district === 'mine');
+    if (import.meta.env.DEV && new URLSearchParams(window.location.search).get('farm') === 'abre') setDistrict('farm');
+  }, []);
+  useEffect(() => {
+    setMusicDuck('mine', district === 'mine' || district === 'farm');
     return () => setMusicDuck('mine', false);
   }, [district, setMusicDuck]);
   const dismissSpeech = useCallback(() => {
@@ -500,6 +506,7 @@ const VillageHome: React.FC<Props> = ({
     if (id === 'character') { setPackTab('ficha'); setPackSlot('top'); setDistrict('pack'); return; }
     if (id === 'house') { setCasaTab('missoes'); setDistrict('house'); return; }
     if (id === 'mine') { setDistrict('mine'); return; }
+    if (id === 'farm') { setLot(null); setDistrict('farm'); return; }
     if (id === 'pack') { setPackTab('ficha'); setPackSlot('top'); setDistrict('pack'); return; }
     if (id === 'market') {
       if (broken('mercado') || lv('mercado') < 1) setLot('mercado');
@@ -632,8 +639,10 @@ const VillageHome: React.FC<Props> = ({
       .finally(() => { repairing.current = false; });
   }, [childUid, village.cracks, done, due.length, today]);
 
+  // na fazenda as teclas são dela (Esc fecha o leque e sai pelo portão, com a cena de saída)
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      if (districtRef.current === 'farm') return;
       if (e.key === 'Escape') { setPlacaOpen(false); setDistrict(null); setLot(null); return; }
       if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
       const k = e.key.toLowerCase();
@@ -772,6 +781,7 @@ const VillageHome: React.FC<Props> = ({
           reducedMotion={reduced}
           speech={speech}
           onClickSpot={openDistrict}
+          farmSpot={farmEnabled(modules.farm)}
           onDismissSpeech={dismissSpeech}
           frozen={Boolean(district || lot)}
           houseSmoke={due.length > 0 && done >= due.length}
@@ -976,6 +986,11 @@ const VillageHome: React.FC<Props> = ({
       )}
       {district === 'chat' && childUid && (
         <Conversa childUid={childUid} messages={chat ?? []} meta={chatMeta} onClose={() => setDistrict(null)} />
+      )}
+      {district === 'farm' && childUid && (
+        <React.Suspense fallback={<div className="fz" />}>
+          <FarmScene uid={childUid} date={today} onExit={() => setDistrict(null)} />
+        </React.Suspense>
       )}
       {district === 'books' && <EstanteDoSabio onClose={() => setDistrict(null)} quizLocked={quizLocked} />}
     </div>

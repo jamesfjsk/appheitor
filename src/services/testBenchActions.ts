@@ -17,6 +17,51 @@ function assertTest(email: string | null | undefined): void {
   if (!isTestAccount(email)) throw new Error('Só a conta de teste.');
 }
 
+/**
+ * Fazenda de teste, em três montagens, e o pedido do Comerciante de hoje aberto de novo
+ * (ou dado como feito, para testar a troca de cobre por gold):
+ * - colheita: cinco canteiros, cada um num momento (pronta, com sede, com mato, vazia, pronta com corvo), cesto e cobre;
+ * - plantar: nada para vender e um canteiro vazio, com sementes (o pedido é de plantar);
+ * - apontar: tudo crescendo e nada para vender (o pedido é de apontar ou, do nível 3 em diante, de contar).
+ * level muda o nível do contrato (1 a 3) só quando vem.
+ */
+export async function setTestFarm(
+  email: string | null | undefined, uid: string, date: string,
+  opts: { order?: 'open' | 'done'; mode?: 'colheita' | 'plantar' | 'apontar'; level?: number } = {},
+): Promise<void> {
+  assertTest(email);
+  const H = 3_600_000, now = Date.now();
+  const mode = opts.mode ?? 'colheita';
+  const growing = (crop: string, h: number) => ({ crop, plantedAt: now - h * H, events: [{ kind: 'thirst', at: 0.4, doneAt: now - h * H + 60_000 }] });
+  const plots = mode === 'colheita'
+    ? [
+      { crop: 'carrot', plantedAt: now - 3 * H, events: [{ kind: 'thirst', at: 0.4, doneAt: now - 3 * H + 0.4 * 2 * H }] },
+      { crop: 'tomato', plantedAt: now - 2 * H, events: [{ kind: 'thirst', at: 0.4 }] },
+      { crop: 'pumpkin', plantedAt: now - 5 * H, events: [{ kind: 'thirst', at: 0.4, doneAt: now - 5 * H + 0.4 * 6 * H }, { kind: 'weed', at: 0.7 }] },
+      null,
+      { crop: 'pumpkin', plantedAt: now - 7 * H, events: [{ kind: 'thirst', at: 0.4, doneAt: now - 7 * H + 0.4 * 6 * H }], crow: true },
+    ]
+    : mode === 'plantar'
+      ? [growing('tomato', 0.5), null, growing('pumpkin', 1), null]
+      : [growing('carrot', 0.5), growing('tomato', 1), growing('carrot', 1), growing('pumpkin', 2), growing('carrot', 0.2)];
+  const farm = {
+    plots,
+    copper: 15,
+    seeds: mode === 'plantar' ? { carrot: 1, tomato: 1 } : { carrot: 2, tomato: 1 },
+    basket: mode === 'colheita' ? { pumpkin: 3, carrot: 2 } : {},
+    giftOn: date,
+  };
+  await updateDoc(doc(db, 'village', uid), { farm, updatedAt: new Date().toISOString() });
+  const plan = doc(db, 'englishPlans', `${uid}_${date}`);
+  const contracts = ((await getDoc(plan)).data()?.contracts ?? {}) as Record<string, { type?: string }>;
+  const id = Object.keys(contracts).find((k) => contracts[k]?.type === 'merchant');
+  if (!id) throw new Error('Abra a Mina uma vez e volte aqui.');
+  await updateDoc(plan, {
+    [`contracts.${id}.status`]: opts.order ?? 'open', [`contracts.${id}.result`]: null, [`contracts.${id}.retryUsed`]: false,
+    ...(opts.level ? { [`contracts.${id}.level`]: Math.max(1, Math.min(3, Math.round(opts.level))) } : {}),
+  });
+}
+
 export async function grantTestGold(email: string | null | undefined, uid: string, amount: number): Promise<void> {
   assertTest(email);
   const qty = Math.trunc(amount);

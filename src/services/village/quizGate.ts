@@ -14,6 +14,7 @@ export function quizBlocksDest(id: string): boolean {
   return id === 'market'
     || id === 'workshop'
     || id === 'mine'
+    || id === 'farm'
     || id === 'npc:ferreiro'
     || id === 'npc:comerciante'
     || id.startsWith('build:');

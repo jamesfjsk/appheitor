@@ -161,6 +161,11 @@ const FALLBACK: SceneAnchors = {
   walk: DEFAULT_WALK_GRAPH,
 };
 
+/** A entrada da Fazenda: trilha, placa e carrinho de abóboras, abaixo do lago (prévia aprovada, momento 1). */
+const FARM_SPOT: NonNullable<SceneAnchors['hotspots']> = {
+  farm: { x: 1040, y: 468, w: 240, h: 121, type: 'farm', label: 'Fazenda', sprite: '/assets/village/fazenda/entrada.png', door: { x: 1126, y: 496 } },
+};
+
 type Hotspot = {
   id: string;
   x: number;
@@ -820,12 +825,16 @@ interface Props {
   missoes?: { done: number; due: number } | null;
   /** O achado de hoje ainda espera: a caixa dele fica na porta do Museu. */
   findWaiting?: boolean;
+  /** Fazenda ligada: a trilha com placa e carrinho no canto de baixo, à direita (16/12/2026). */
+  farmSpot?: boolean;
 }
 
 const VillageScene: React.FC<Props> = ({
-  village, buildings, hour, gated, reducedMotion, speech, onClickSpot, onDismissSpeech, frozen = false, houseSmoke = false, buildFx = null, repairFx = null, className = '', date, event = null, chestLook = 'wait', chestLocks = [], labLevel = 0, labCall = null, chestPing = null, missoes = null, findWaiting = false,
+  village, buildings, hour, gated, reducedMotion, speech, onClickSpot, onDismissSpeech, frozen = false, houseSmoke = false, buildFx = null, repairFx = null, className = '', date, event = null, chestLook = 'wait', chestLocks = [], labLevel = 0, labCall = null, chestPing = null, missoes = null, findWaiting = false, farmSpot = false,
 }) => {
   const natal = isNatal(date);
+  const farmSpotRef = useRef(farmSpot);
+  farmSpotRef.current = farmSpot;
   // os cadeados mudam sem refazer a cena: o quadro lê o valor mais novo
   const chestLocksRef = useRef(chestLocks);
   chestLocksRef.current = chestLocks;
@@ -1206,7 +1215,7 @@ const VillageScene: React.FC<Props> = ({
 
       // o balão do baú já aberto vai por cima de tudo (luzes, neve, nome do lugar), como a fala dos moradores
       const chestPingDraw: Array<(c: CanvasRenderingContext2D) => void> = [];
-      Object.entries(anchors.hotspots || {}).forEach(([id, box]) => {
+      Object.entries({ ...(anchors.hotspots || {}), ...(farmSpotRef.current ? FARM_SPOT : {}) }).forEach(([id, box]) => {
         const kind = box.type || id;
         if (kind === 'chest_streak' && ((village.fullDays || 0) < (box.minFullDays ?? 7) || chestLook === 'ruin')) return;
         const daily = kind === 'chest' || id === 'chest';

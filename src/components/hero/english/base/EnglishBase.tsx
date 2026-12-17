@@ -5,6 +5,7 @@
 // ========================================
 
 import React, { Suspense, lazy, useEffect, useRef, useState } from 'react';
+import { farmEnabled } from '../../../../config/fazenda';
 import { motion } from 'framer-motion';
 import { X } from 'lucide-react';
 import toast from 'react-hot-toast';
@@ -38,6 +39,7 @@ const NotePost = lazy(() => import('../post/NotePost'));
 const DilemaScene = lazy(() => import('../dilema/DilemaScene'));
 const CartBench = lazy(() => import('./CartBench'));
 const TunnelGame = lazy(() => import('../tunnel/TunnelGame'));
+const FarmScene = lazy(() => import('../../fazenda/FarmScene'));
 
 interface Props {
   onClose: () => void;
@@ -45,7 +47,7 @@ interface Props {
   onOpenLot?: (id: BuildingId) => void;
 }
 
-type View = 'loading' | 'board' | 'contract' | 'redstone' | 'tunnel' | 'merchant-v2' | 'note-v2' | 'post' | 'dilema';
+type View = 'loading' | 'board' | 'contract' | 'redstone' | 'tunnel' | 'merchant-v2' | 'note-v2' | 'post' | 'dilema' | 'farm';
 
 const BANNER = '/assets/english/ui/banner.webp';
 const TOTAL_CONTRACTS = PLAN_SIZE;
@@ -62,6 +64,8 @@ const EnglishBase: React.FC<Props> = ({ onClose, onOpenLot }) => {
   const { village, modules } = useVillage();
   const cartOn = modules.logic === true; // Vagoneta só com o módulo ligado no painel (18/09)
   const tunnelOn = modules.tunnel === true;
+  /** Fazenda ligada no painel: o pedido do Comerciante é na fazenda (16/12/2026). */
+  const farmOn = farmEnabled(modules.farm);
   const free = useBenchFree(); // conta de teste: Túnel sem limite de descidas, como no jogo
   const merchantV2 =
     modules.contractsV2 === true ||
@@ -143,7 +147,7 @@ const EnglishBase: React.FC<Props> = ({ onClose, onOpenLot }) => {
   }, [view, base, ready]);
 
   useEffect(() => {
-    const open = view === 'contract' || view === 'merchant-v2' || view === 'note-v2' || view === 'post' || view === 'dilema' || view === 'redstone' || view === 'tunnel';
+    const open = view === 'contract' || view === 'merchant-v2' || view === 'note-v2' || view === 'post' || view === 'dilema' || view === 'redstone' || view === 'tunnel' || view === 'farm';
     setAppBusy('mine', open);
     return () => setAppBusy('mine', false);
   }, [view]);
@@ -152,6 +156,7 @@ const EnglishBase: React.FC<Props> = ({ onClose, onOpenLot }) => {
   const viewOf = (c: Contract): View => {
     if (c.type === 'note' && noteScene(c.content.scene)) return 'post';
     if (c.type === 'dilema') return 'dilema';
+    if (c.type === 'merchant' && farmOn) return 'farm';
     return merchantV2 && c.type === 'merchant' ? 'merchant-v2' : merchantV2 && c.type === 'note' ? 'note-v2' : 'contract';
   };
 
@@ -242,6 +247,16 @@ const EnglishBase: React.FC<Props> = ({ onClose, onOpenLot }) => {
           onQuit={backToBoard}
           onBuildNow={spendOnLot}
         />
+      </div>
+    );
+  }
+
+  if (childUid && view === 'farm' && farmOn) {
+    return (
+      <div onPointerDownCapture={unlockAudio}>
+        <Suspense fallback={<div className="fz" />}>
+          <FarmScene uid={childUid} date={today} onExit={backToBoard} />
+        </Suspense>
       </div>
     );
   }

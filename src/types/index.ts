@@ -418,6 +418,7 @@ export interface GoldTransaction {
     | 'late_task'
     | 'assignment'
     | 'tunnel'
+    | 'farm'
     | 'salary';
   description: string; // Human-readable description
   relatedId?: string; // Task ID, Reward ID, Achievement ID, etc.
