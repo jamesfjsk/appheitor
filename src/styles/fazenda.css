@@ -148,13 +148,13 @@
 .fz-placa.is-caida { animation: none; rotate: 28deg; opacity: 0.55; filter: grayscale(0.6); cursor: default; transition: rotate 0.35s cubic-bezier(.5,0,.8,.6); }
 
 /* a troca: o cobre em montes de 10 na grama; cada monte vira 1 gold */
-.fz-troca { position: absolute; inset: 0; z-index: 5; pointer-events: none; }
+.fz-troca { position: absolute; inset: 0; z-index: 5; pointer-events: none; background: radial-gradient(ellipse 65% 55% at 50% 48%, #0005 0 35%, #000a 100%); animation: fz-entra-conta 0.5s ease-out both; }
 .fz-monte { position: absolute; width: 0; height: 0; }
 .fz-monte > img { position: absolute; width: 24px; image-rendering: pixelated; filter: drop-shadow(0 2px 0 #2a1a10); animation: fz-cai 0.4s ease-in both; }
 @keyframes fz-cai { from { translate: 0 -40px; opacity: 0; } }
 .fz-monte.is-gold > img { display: none; }
 .fz-monte .fz-cadeado { left: -14px; top: -44px; width: 28px; animation: none; }
-.fz-monte .fz-soma { top: -58px; }
+.fz-monte .fz-soma { top: -58px; font: 400 14px/1 'Press Start 2P', monospace; }
 .fz-troca-conta { position: absolute; z-index: 6; transform: translateX(-50%); display: flex; align-items: center; gap: 8px; font: 400 clamp(18px, 4vw, 28px)/1 'Press Start 2P', monospace; color: #ffe27a; text-shadow: var(--contorno); white-space: nowrap; }
 .fz-troca-conta img { height: 1.3em; image-rendering: pixelated; }
 .fz-troca-conta span { font: 700 1.3em/1 'Fredoka', system-ui; }

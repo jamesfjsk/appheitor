@@ -703,7 +703,19 @@ const FarmScene: React.FC<Props> = ({ uid, date, onExit }) => {
     tradeRef.current = v;
     setTrade(v);
   }, []);
-  const tradeSpot = useCallback((k: number): Pt => scr({ x: GATE.x - 150 + k * 70, y: GATE.y + 30 }), [scr]);
+  /** A troca acontece no meio da tela, como a conta: montes em fila, a pergunta em cima e as placas embaixo. */
+  // cada monte tem 64 px de largura antes da escala; a escala diminui quando a fila não cabe (celular em pé)
+  const tradeFit = useCallback((): { n: number; gap: number; sc: number } => {
+    const t = tradeRef.current;
+    const n = Math.max(1, t ? Math.min(Math.floor(t.copper / COPPER_PER_GOLD), 6) + (t.copper % COPPER_PER_GOLD > 0 ? 1 : 0) : 1);
+    const room = (size.W - 24) / n;
+    const sc = Math.max(0.55, Math.min(size.H < 500 ? 1.25 : 1.6, (room - 10) / 64));
+    return { n, gap: Math.min(130, Math.max(64 * sc + 10, room * 0.9)), sc };
+  }, [size.W, size.H]);
+  const tradeSpot = useCallback((k: number): Pt => {
+    const { n, gap } = tradeFit();
+    return { x: size.W / 2 + (k - (n - 1) / 2) * gap, y: Math.round(size.H * 0.52) };
+  }, [tradeFit, size.W, size.H]);
 
   const runTrade = useCallback(async (): Promise<void> => {
     const t0 = tradeRef.current;
@@ -937,6 +949,7 @@ const FarmScene: React.FC<Props> = ({ uid, date, onExit }) => {
     const piles = Math.floor(trade.copper / COPPER_PER_GOLD);
     const loose = trade.copper % COPPER_PER_GOLD;
     const shownPiles = Math.min(piles, 6);
+    const { sc } = tradeFit();
     // três placas diferentes: a certa, uma a mais e o erro de quem conta as moedas soltas (ou outra vizinha)
     const opts = seededShuffle([...new Set([trade.gold, trade.gold + 1, loose, trade.gold + 2, trade.gold - 1].filter((n) => n > 0))].slice(0, 3), createRng(seedFromString(`${date}:${trade.copper}`)));
     return (
@@ -946,24 +959,24 @@ const FarmScene: React.FC<Props> = ({ uid, date, onExit }) => {
           const gold = k < trade.done;
           const locked = k >= trade.gold;
           return (
-            <div key={k} className={`fz-monte${gold ? ' is-gold' : ''}`} style={{ left: at.x, top: at.y }}>
+            <div key={k} className={`fz-monte${gold ? ' is-gold' : ''}`} style={{ left: at.x, top: at.y, scale: String(sc) }}>
               {trade.counted >= k && <b className="fz-soma">{(k + 1) * COPPER_PER_GOLD}</b>}
-              {!gold && Array.from({ length: COPPER_PER_GOLD }, (_, m) => <img key={m} src={COBRE} alt="" draggable={false} style={{ left: (m % 5) * 10 - 22, top: -Math.floor(m / 5) * 9 - (m % 2) * 2 }} />)}
+              {!gold && Array.from({ length: COPPER_PER_GOLD }, (_, m) => <img key={m} src={COBRE} alt="" draggable={false} style={{ left: (m % 5) * 10 - 32, top: -Math.floor(m / 5) * 9 - (m % 2) * 2 - 6 }} />)}
               {locked && <img className="fz-cadeado" src={CADEADO} alt="" draggable={false} />}
             </div>
           );
         })}
         {loose > 0 && (
-          <div className="fz-monte is-solto" style={{ left: tradeSpot(shownPiles).x + 10, top: tradeSpot(0).y }}>
-            {Array.from({ length: loose }, (_, m) => <img key={m} src={COBRE} alt="" draggable={false} style={{ left: (m % 4) * 12 - 22, top: -Math.floor(m / 4) * 9 }} />)}
+          <div className="fz-monte is-solto" style={{ left: tradeSpot(shownPiles).x, top: tradeSpot(0).y, scale: String(sc) }}>
+            {Array.from({ length: loose }, (_, m) => <img key={m} src={COBRE} alt="" draggable={false} style={{ left: (m % 4) * 12 - 30, top: -Math.floor(m / 4) * 9 - 6 }} />)}
           </div>
         )}
         {trade.asked && (
           <>
-            <b className="fz-troca-conta" style={{ left: W / 2, top: Math.max(70, tradeSpot(0).y - 130) }}>
+            <b className="fz-troca-conta" style={{ left: W / 2, top: Math.max(64, tradeSpot(0).y - 160) }}>
               {trade.copper} <img src={COBRE} alt="" draggable={false} /> = <span>?</span> <img src={GOLD} alt="" draggable={false} />
             </b>
-            <div className="fz-placas is-troca" style={{ left: W / 2, top: Math.min(H - 24, tradeSpot(0).y + 110) }}>
+            <div className="fz-placas is-troca" style={{ left: W / 2, top: Math.min(H - 104, tradeSpot(0).y + 60) }}>
               {opts.map((n) => (
                 <button key={n} type="button" className={`fz-placa${trade.fallen.includes(n) ? ' is-caida' : ''}`} disabled={trade.fallen.includes(n)} onClick={() => tradeAnswer(n)} data-testid={`fz-troca-${n}`} aria-label={String(n)}>
                   <img src={`${ASSET}placa.png`} alt="" draggable={false} /><b>{n}</b>

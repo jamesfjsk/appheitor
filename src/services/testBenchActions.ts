@@ -27,7 +27,7 @@ function assertTest(email: string | null | undefined): void {
  */
 export async function setTestFarm(
   email: string | null | undefined, uid: string, date: string,
-  opts: { order?: 'open' | 'done'; mode?: 'colheita' | 'plantar' | 'apontar'; level?: number } = {},
+  opts: { order?: 'open' | 'done'; mode?: 'colheita' | 'plantar' | 'apontar'; level?: number; copper?: number } = {},
 ): Promise<void> {
   assertTest(email);
   const H = 3_600_000, now = Date.now();
@@ -46,7 +46,7 @@ export async function setTestFarm(
       : [growing('carrot', 0.5), growing('tomato', 1), growing('carrot', 1), growing('pumpkin', 2), growing('carrot', 0.2)];
   const farm = {
     plots,
-    copper: 15,
+    copper: opts.copper ?? 15,
     seeds: mode === 'plantar' ? { carrot: 1, tomato: 1 } : { carrot: 2, tomato: 1 },
     basket: mode === 'colheita' ? { pumpkin: 3, carrot: 2 } : {},
     giftOn: date,
