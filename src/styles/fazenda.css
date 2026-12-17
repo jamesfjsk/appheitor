@@ -1,4 +1,4 @@
-/* A Fazenda: a clareira cercada (src/components/hero/fazenda). Mundo de 1280 x 640 escalado pela câmera;
+/* A Fazenda: a clareira cercada (src/components/hero/fazenda). Mundo de 1280 x 800 (arte campos.webp de 2560 x 1600) escalado pela câmera;
    o que se toca e o HUD ficam em pixel de tela. Fontes: Press Start 2P nos números, Fredoka nas palavras. */
 
 .fz {
@@ -14,11 +14,11 @@
 .fz button { font: inherit; color: inherit; -webkit-tap-highlight-color: transparent; }
 
 /* ---------- o mundo ---------- */
-.fz-mundo { position: absolute; left: 0; top: 0; width: 1280px; height: 640px; transform-origin: 0 0; image-rendering: pixelated; transition: transform 0.6s cubic-bezier(.3,.1,.2,1); }
+.fz-mundo { position: absolute; left: 0; top: 0; width: 1280px; height: 800px; transform-origin: 0 0; image-rendering: pixelated; transition: transform 0.6s cubic-bezier(.3,.1,.2,1); }
 /* em pé a clareira anda com o dedo */
 .fz.is-alta { touch-action: none; }
 .fz.is-arrasta .fz-mundo { transition: none; }
-.fz-fundo { position: absolute; left: 0; top: 0; width: 1280px; height: 640px; display: block; }
+.fz-fundo { position: absolute; left: 0; top: 0; width: 1280px; height: 800px; display: block; }
 .fz-peca, .fz-planta { position: absolute; transform: translate(-50%, -100%); filter: drop-shadow(0 2px 0 #0005); pointer-events: none; }
 .fz-peca.is-frente { clip-path: inset(46% 0 0 0); filter: none; }
 .fz-toque { position: absolute; z-index: 1000; padding: 0; border: 0; background: transparent; cursor: pointer; border-radius: 4px; }
@@ -36,11 +36,11 @@
 @keyframes fz-pisca { 50% { outline-color: #fff6c8; } }
 
 /* canteiro ainda fechado: mato alto e uma placa com o custo */
-.fz-placa-custo { position: absolute; width: 84px; transform: translate(-50%, -100%); pointer-events: none; filter: drop-shadow(0 2px 0 #0006); }
-.fz-placa-custo > img { display: block; width: 84px; }
-.fz-placa-custo span { position: absolute; left: 0; right: 0; top: 13px; display: flex; flex-direction: column; align-items: center; gap: 1px; }
-.fz-placa-custo em { display: flex; align-items: center; gap: 3px; font: 400 13px/1 'Press Start 2P', monospace; font-style: normal; color: #3a2414; }
-.fz-placa-custo em img { width: 22px; height: 22px; image-rendering: pixelated; }
+.fz-placa-custo { position: absolute; width: 64px; transform: translate(-50%, -100%); pointer-events: none; filter: drop-shadow(0 2px 0 #0006); }
+.fz-placa-custo > img { display: block; width: 64px; }
+.fz-placa-custo span { position: absolute; left: 0; right: 0; top: 9px; display: flex; flex-direction: column; align-items: center; gap: 1px; }
+.fz-placa-custo em { display: flex; align-items: center; gap: 2px; font: 400 11px/1 'Press Start 2P', monospace; font-style: normal; color: #3a2414; }
+.fz-placa-custo em img { width: 17px; height: 17px; image-rendering: pixelated; }
 .fz-placa-custo em.is-falta { color: #a3261a; }
 .fz-placa-custo.is-treme em.is-falta { animation: fz-falta 0.5s steps(2) 3; }
 @keyframes fz-falta { 50% { color: #ff4a32; transform: scale(1.15); } }
@@ -55,7 +55,7 @@
 .is-treme { animation: fz-treme 0.42s ease-in-out !important; }
 @keyframes fz-treme { 20% { translate: -4px 0; } 40% { translate: 4px 0; } 60% { translate: -3px 0; } 80% { translate: 3px 0; } }
 
-.fz-tempo { position: absolute; width: 44px; height: 6px; background: #2a1a10; border: 1px solid #2a1a10; border-radius: 3px; overflow: hidden; pointer-events: none; }
+.fz-tempo { position: absolute; width: 34px; height: 5px; background: #2a1a10; border: 1px solid #2a1a10; border-radius: 3px; overflow: hidden; pointer-events: none; }
 .fz-tempo i { display: block; height: 100%; background: linear-gradient(#ffe27a, #e0a12a); transition: width 1s linear; }
 .fz-gota { position: absolute; width: 24px; pointer-events: none; animation: fz-sobe 1.2s ease-in-out infinite; }
 @keyframes fz-sobe { 50% { transform: translateY(-4px); } }
@@ -74,6 +74,9 @@
 @keyframes fz-surge { 0% { opacity: 0; translate: 0 6px; } 12%, 80% { opacity: 1; translate: 0 0; } 100% { opacity: 0; } }
 
 /* gente */
+/* andar livre: onde a criança tocou no chão */
+.fz-marca { position: absolute; width: 22px; height: 11px; margin: -5px 0 0 -11px; border: 2px solid #fff6c8; border-radius: 50%; pointer-events: none; z-index: 1; animation: fz-marca 0.6s ease-out forwards; }
+@keyframes fz-marca { from { scale: 0.4; opacity: 1; } to { scale: 1.4; opacity: 0; } }
 .fz-heroi { position: absolute; left: 0; top: 0; width: 0; height: 0; pointer-events: none; }
 .fz-heroi canvas { position: absolute; image-rendering: pixelated; }
 .fz-regador-mao { position: absolute; width: 54px; image-rendering: pixelated; }

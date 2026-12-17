@@ -29,7 +29,8 @@ import type { Contract, DailyPlan } from '../../../types/english';
 import { stillMotion } from '../english/base/ForgeStage';
 import FarmHero, { KNEEL_MS, WALK_SPEED, WATER_POUR_AT, type HeroApi } from './FarmHero';
 import FarmMerchant, { type MerchantAct } from './FarmMerchant';
-import { ASSET, BASKET, CRATE, CRATE_W, GATE, GATE_OUT, HOME, PLOTS, WORLD_H, WORLD_W, cameraFor, panClamp, plotFoot, plotStand, route, toScreen, type Camera, type Pt } from './farmLayout';
+import { ASSET, BASKET, CRATE, CRATE_W, GATE, GATE_OUT, HOME, PLOTS, PLOT_K, WALK, WORLD_H, WORLD_W, cameraFor, panClamp, plotFoot, plotStand, route, toScreen, type Camera, type Pt } from './farmLayout';
+import { slide } from './farmWalk';
 import { farmSfx, type FarmSfx } from './farmSfx';
 import '../../../styles/selos.css';
 import '../../../styles/fazenda.css';
@@ -74,6 +75,10 @@ const plantSrc = (c: CropId, stage: number): string => `${ASSET}${c}-${stage}.pn
 /** Largura da planta no mundo (metade da arte, que foi salva a 0,72 do tamanho da prévia). */
 const PLANT_W: Record<string, number> = { 'carrot-0': 30, 'carrot-1': 30, 'carrot-2': 54, 'carrot-3': 70, 'tomato-0': 30, 'tomato-1': 40, 'tomato-2': 56, 'tomato-3': 73, 'pumpkin-0': 31, 'pumpkin-1': 49, 'pumpkin-2': 75, 'pumpkin-3': 88 };
 const IDLE_HINT_MS = 9000;
+/** Pragas, corvo e respingo: um pouco maiores que a planta (o canteiro ficou pequeno e o bicho precisa ser visto). */
+const PEST_K = 0.72;
+/** Onde o herói entra e sai: na trilha, ao lado do Comerciante. */
+const DOOR: Pt = { x: GATE.x + 22, y: 700 };
 /** Mato do canteiro fechado e erva daninha: três desenhos de cada, alternados (canteiros vizinhos nunca iguais). */
 const matoSrc = (i: number): string => `${ASSET}mato-${i % 3}.png`;
 const ervaSrc = (i: number): string => `${ASSET}erva-${i % 3}.png`;
@@ -293,7 +298,7 @@ const FarmScene: React.FC<Props> = ({ uid, date, onExit }) => {
     task(async () => {
       setMerchant({ at: GATE, act: 'north', n: 1, ms: stillMotion() ? 0 : 1300 });
       window.setTimeout(() => setMerchant((m) => ({ ...m, act: 'idle', ms: 0 })), stillMotion() ? 0 : 1300);
-      await hero.current?.walk([{ x: GATE.x + 40, y: GATE.y }, { x: GATE.x + 40, y: 492 }, { x: HOME.x, y: 492 }, HOME]);
+      await hero.current?.walk([DOOR, ...route(DOOR, HOME)]);
       // quem não tem nada ganha sementes do Comerciante (uma vez por dia)
       const cur = farmRef.current;
       if (cur && needsGift(cur, date)) {
@@ -783,15 +788,83 @@ const FarmScene: React.FC<Props> = ({ uid, date, onExit }) => {
     busy.current = true;
     panTo(GATE.x);
     const h = hero.current;
-    if (h) await h.walk(route(h.at(), { x: GATE.x + 40, y: 492 }).concat([{ x: GATE.x + 40, y: GATE.y }, { x: GATE.x + 40, y: GATE_OUT.y }]));
+    if (h) await h.walk([...route(h.at(), DOOR), { x: DOOR.x, y: GATE_OUT.y }]);
     onExit();
   }, [onExit, setPhaseNow, panTo]);
   useEffect(() => {
-    const f = (e: KeyboardEvent): void => { if (e.key === 'Escape') { if (fan) setFan(null); else void leave(); } };
-    window.addEventListener('keydown', f);
-    return () => window.removeEventListener('keydown', f);
+    // em captura: a Vila e a Mina por trás da fazenda não recebem a tecla (Esc não fecha a Mina sem a cena de saída)
+    const f = (e: KeyboardEvent): void => {
+      if (e.key !== 'Escape') return;
+      e.stopPropagation();
+      if (fan) setFan(null); else void leave();
+    };
+    window.addEventListener('keydown', f, true);
+    return () => window.removeEventListener('keydown', f, true);
   }, [fan, leave]);
   useEffect(() => () => stopAudio(), []);
+
+  // ---------- andar livre: tocar no chão, ou setas / WASD no computador ----------
+  const [mark, setMark] = useState<{ at: Pt; n: number } | null>(null);
+  const fanOpen = useRef(false);
+  fanOpen.current = fan !== null;
+  const tapGround = (e: React.MouseEvent): void => {
+    if (phaseRef.current !== 'jogo' || fanOpen.current || busy.current) return;
+    const t = e.target as HTMLElement;
+    if (t !== e.currentTarget && !t.classList.contains('fz-fundo')) return;
+    // a posição de verdade do mundo na tela (em pé a câmera ainda pode estar deslizando)
+    const r = e.currentTarget.getBoundingClientRect(), k = r.width / WORLD_W;
+    const p = { x: (e.clientX - r.left) / k, y: (e.clientY - r.top) / k };
+    if (p.y < 250) return; // céu e mata do fundo: nada a fazer lá
+    setMark({ at: p, n: performance.now() });
+    void walkTo(p);
+  };
+  useEffect(() => {
+    // pela tecla física (e.code): Shift ou Caps Lock no meio não deixam tecla presa
+    const DIR: Record<string, [number, number]> = {
+      ArrowLeft: [-1, 0], KeyA: [-1, 0], ArrowRight: [1, 0], KeyD: [1, 0],
+      ArrowUp: [0, -1], KeyW: [0, -1], ArrowDown: [0, 1], KeyS: [0, 1],
+    };
+    const held = new Set<string>();
+    // em captura: com a fazenda aberta (pela Vila ou pela Mina) as teclas de andar são só dela
+    const down = (e: KeyboardEvent): void => {
+      if (!DIR[e.code] || e.ctrlKey || e.metaKey || e.altKey) return;
+      e.preventDefault();
+      e.stopPropagation();
+      held.add(e.code);
+    };
+    const up = (e: KeyboardEvent): void => { held.delete(e.code); };
+    const clear = (): void => held.clear();
+    let raf = 0, last = performance.now(), moving = false, panAt = 0;
+    const tick = (now: number): void => {
+      raf = requestAnimationFrame(tick);
+      const dt = Math.min(0.05, (now - last) / 1000);
+      last = now;
+      const h = hero.current;
+      let vx = 0, vy = 0;
+      held.forEach((k) => { const d = DIR[k]; if (d) { vx += d[0]; vy += d[1]; } });
+      if (!h || (!vx && !vy)) {
+        if (moving) { h?.stop(); moving = false; }
+        return;
+      }
+      // uma ação da fila (ou o leque) tomou o boneco: o teclado espera sem mexer no quadro dele
+      if (phaseRef.current !== 'jogo' || busy.current || fanOpen.current) { moving = false; return; }
+      const len = Math.hypot(vx, vy), step = WALK_SPEED * dt;
+      const p = slide(WALK, h.at(), (vx / len) * step, (vy / len) * step);
+      h.stepTo(p);
+      moving = true;
+      if (now - panAt > 150) { panAt = now; panTo(p.x, 150); }
+    };
+    raf = requestAnimationFrame(tick);
+    window.addEventListener('keydown', down, true);
+    window.addEventListener('keyup', up, true);
+    window.addEventListener('blur', clear);
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener('keydown', down, true);
+      window.removeEventListener('keyup', up, true);
+      window.removeEventListener('blur', clear);
+    };
+  }, [panTo]);
   // aberta pela Vila ou pela Mina: atualização do app não recarrega no meio da conta ou da troca
   useEffect(() => {
     setAppBusy('farm', true);
@@ -1002,7 +1075,7 @@ const FarmScene: React.FC<Props> = ({ uid, date, onExit }) => {
           {/* terra ainda não aberta: um pedaço de mato que cobre o canteiro inteiro */}
           <img className="fz-peca is-mato" src={matoSrc(i)} alt="" draggable={false} style={{ left: p.x + p.w / 2, top: p.y + p.h + 3, width: p.w + 8, zIndex: Math.round(p.y + p.h * 0.5) }} />
           {next && (
-            <div key={isShake ? shake?.n : 'p'} className={`fz-placa-custo${isShake ? ' is-treme' : ''}`} style={{ left: foot.x - 18, top: p.y + p.h * 0.62, zIndex: Math.round(foot.y) + 1 }}>
+            <div key={isShake ? shake?.n : 'p'} className={`fz-placa-custo${isShake ? ' is-treme' : ''}`} style={{ left: foot.x, top: p.y + p.h * 0.7, zIndex: Math.round(foot.y) + 1 }}>
               <img src={`${ASSET}placa.png`} alt="" draggable={false} />
               <span>
                 {cost.madeira > 0 && <em className={(materials.madeira ?? 0) < cost.madeira ? 'is-falta' : ''}><img src={MATERIAL_ICONS.madeira} alt="" draggable={false} />{cost.madeira}</em>}
@@ -1010,7 +1083,7 @@ const FarmScene: React.FC<Props> = ({ uid, date, onExit }) => {
               </span>
             </div>
           )}
-          {next && <button type="button" className="fz-toque" style={{ left: p.x, top: p.y, width: p.w, height: p.h }} onClick={() => tapPlot(i)} aria-label="Abrir este canteiro" data-testid={`fz-canteiro-${i}`} />}
+          {next && <button type="button" className="fz-toque" style={{ left: p.x - 8, top: p.y - 8, width: p.w + 16, height: p.h + 16 }} onClick={() => tapPlot(i)} aria-label="Abrir este canteiro" data-testid={`fz-canteiro-${i}`} />}
         </React.Fragment>
       );
     }
@@ -1018,7 +1091,7 @@ const FarmScene: React.FC<Props> = ({ uid, date, onExit }) => {
     const v = plot ? plotView(plot, now) : null;
     const isTell = tell?.plot === i;
     const target = fan?.kind === 'seed' && fan.plot === i;
-    const w = plot && v ? PLANT_W[`${plot.crop}-${v.stage}`] ?? 50 : 0;
+    const w = plot && v ? (PLANT_W[`${plot.crop}-${v.stage}`] ?? 50) * PLOT_K : 0;
     const gone2 = gone?.plot === i ? gone : null;
     return (
       <React.Fragment key={i}>
@@ -1030,26 +1103,26 @@ const FarmScene: React.FC<Props> = ({ uid, date, onExit }) => {
             src={plantSrc(plot.crop, v.stage)} alt="" draggable={false} style={{ left: foot.x, top: foot.y, width: w, zIndex: Math.round(foot.y) }} />
         )}
         {plot && v && !v.ripe && !v.blocked && v.stage > 0 && (
-          <i className="fz-tempo" style={{ left: foot.x - 22, top: p.y + p.h - 9, zIndex: Math.round(foot.y) + 1 }}><i style={{ width: `${Math.round(v.progress * 100)}%` }} /></i>
+          <i className="fz-tempo" style={{ left: foot.x - 17, top: p.y + p.h - 7, zIndex: Math.round(foot.y) + 1 }}><i style={{ width: `${Math.round(v.progress * 100)}%` }} /></i>
         )}
         {plot && v && !v.ripe && !v.blocked && v.stage === 0 && (
-          <i className="fz-tempo" style={{ left: foot.x - 22, top: p.y + p.h - 9, zIndex: Math.round(foot.y) + 1 }}><i style={{ width: `${Math.max(4, Math.round(v.progress * 100))}%` }} /></i>
+          <i className="fz-tempo" style={{ left: foot.x - 17, top: p.y + p.h - 7, zIndex: Math.round(foot.y) + 1 }}><i style={{ width: `${Math.max(4, Math.round(v.progress * 100))}%` }} /></i>
         )}
-        {v?.blocked === 'thirst' && <img className="fz-gota" src={`${ASSET}gota.svg`} alt="" draggable={false} style={{ left: foot.x - 12, top: p.y + 8, zIndex: Math.round(foot.y) + 2 }} />}
+        {v?.blocked === 'thirst' && <img className="fz-gota" src={`${ASSET}gota.svg`} alt="" draggable={false} style={{ left: foot.x - 9, top: p.y + 2, zIndex: Math.round(foot.y) + 2 }} />}
         {/* erva daninha: tufo pequeno ao pé da planta, sem cobrir a planta */}
-        {v?.blocked === 'weed' && <img className="fz-peca is-bicho" src={ervaSrc(i)} alt="" draggable={false} style={{ left: foot.x - 26, top: foot.y + 10, width: 64, zIndex: Math.round(foot.y) + 2 }} />}
-        {v?.blocked === 'bug' && <img className="fz-peca is-bicho" src={LAGARTA} alt="" draggable={false} style={{ left: foot.x + 22, top: foot.y - 8, width: 38, zIndex: Math.round(foot.y) + 2 }} />}
-        {v?.crow && <img className="fz-peca is-corvo" src={`${ASSET}corvo.png`} alt="" draggable={false} style={{ left: foot.x + 4, top: foot.y - 16, width: 56, zIndex: Math.round(foot.y) + 2 }} />}
-        {splash === i && <img className="fz-peca is-respingo" src={`${ASSET}respingo.png`} alt="" draggable={false} style={{ left: foot.x + 4, top: foot.y + 2, width: 40, zIndex: Math.round(foot.y) + 2 }} />}
+        {v?.blocked === 'weed' && <img className="fz-peca is-bicho" src={ervaSrc(i)} alt="" draggable={false} style={{ left: foot.x - 26 * PEST_K, top: foot.y + 10 * PEST_K, width: 64 * PEST_K, zIndex: Math.round(foot.y) + 2 }} />}
+        {v?.blocked === 'bug' && <img className="fz-peca is-bicho" src={LAGARTA} alt="" draggable={false} style={{ left: foot.x + 22 * PEST_K, top: foot.y - 8 * PEST_K, width: 38 * PEST_K, zIndex: Math.round(foot.y) + 2 }} />}
+        {v?.crow && <img className="fz-peca is-corvo" src={`${ASSET}corvo.png`} alt="" draggable={false} style={{ left: foot.x + 4 * PEST_K, top: foot.y - 16 * PEST_K, width: 56 * PEST_K, zIndex: Math.round(foot.y) + 2 }} />}
+        {splash === i && <img className="fz-peca is-respingo" src={`${ASSET}respingo.png`} alt="" draggable={false} style={{ left: foot.x + 4 * PEST_K, top: foot.y + 2, width: 40 * PEST_K, zIndex: Math.round(foot.y) + 2 }} />}
         {gone2 && <img key={gone2.n} className="fz-peca is-sai" src={gone2.src} alt="" draggable={false} style={gone2.big ? { left: p.x + p.w / 2, top: p.y + p.h + 3, width: p.w + 8, zIndex: Math.round(foot.y) + 3 } // a lagarta sai de onde estava, do tamanho que tinha
-          : gone2.src === LAGARTA ? { left: foot.x + 22, top: foot.y - 8, width: 38, zIndex: Math.round(foot.y) + 3 }
-          : { left: foot.x - 26, top: foot.y + 10, width: 64, zIndex: Math.round(foot.y) + 3 }} />}
+          : gone2.src === LAGARTA ? { left: foot.x + 22 * PEST_K, top: foot.y - 8 * PEST_K, width: 38 * PEST_K, zIndex: Math.round(foot.y) + 3 }
+          : { left: foot.x - 26 * PEST_K, top: foot.y + 10 * PEST_K, width: 64 * PEST_K, zIndex: Math.round(foot.y) + 3 }} />}
         {isTell && plot && v && !v.ripe && !v.blocked && (
           <span key={tell?.n} className="fz-relogio" style={{ left: foot.x, top: p.y - 2, zIndex: 900 }}>
             <img src={RELOGIO} alt="" draggable={false} />{v.readyAt ? leftText(v.readyAt - now) : ''}
           </span>
         )}
-        <button type="button" className="fz-toque" style={{ left: p.x, top: p.y, width: p.w, height: p.h }} onClick={() => tapPlot(i)}
+        <button type="button" className="fz-toque" style={{ left: p.x - 8, top: p.y - 8, width: p.w + 16, height: p.h + 16 }} onClick={() => tapPlot(i)}
           aria-label={!plot ? 'Plantar aqui' : v?.ripe ? 'Colher' : v?.blocked === 'thirst' ? 'Regar' : v?.blocked ? 'Tirar o bicho' : 'Ver quanto falta'} data-testid={`fz-canteiro-${i}`} />
       </React.Fragment>
     );
@@ -1088,12 +1161,13 @@ const FarmScene: React.FC<Props> = ({ uid, date, onExit }) => {
   return createPortal(
     <div className={`fz is-${cam.kind} is-${phase}${dragging ? ' is-arrasta' : ''}`} data-testid="fazenda" data-phase={phase}
       onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp} onClickCapture={onClickCapture}>
-      <div className="fz-mundo" style={{ transform: `translate(${view.tx}px, ${view.ty}px) scale(${view.s})`, transitionDuration: phase === 'jogo' && cam.kind === 'alta' ? `${Math.round(panMs)}ms` : undefined, transitionTimingFunction: phase === 'jogo' && cam.kind === 'alta' && panMs > 600 ? 'ease-in-out' : undefined }}>
-        <img className="fz-fundo" src={`${ASSET}clareira.webp`} alt="" draggable={false} />
+      <div className="fz-mundo" onClick={tapGround} style={{ transform: `translate(${view.tx}px, ${view.ty}px) scale(${view.s})`, transitionDuration: phase === 'jogo' && cam.kind === 'alta' ? `${Math.round(panMs)}ms` : undefined, transitionTimingFunction: phase === 'jogo' && cam.kind === 'alta' && panMs > 600 ? 'ease-in-out' : undefined }}>
+        <img className="fz-fundo" src={`${ASSET}campos.webp`} alt="" draggable={false} />
+        {mark && <i key={mark.n} className="fz-marca" style={{ left: mark.at.x, top: mark.at.y }} />}
         {plotsEl}
         {crateEl}
         <FarmMerchant at={merchant.at} act={merchant.act} n={merchant.n} ms={merchant.ms} onClick={tapMerchant} label={run ? 'Ouvir o pedido de novo' : canTrade ? 'Trocar cobre por gold' : 'Comerciante'} />
-        <FarmHero ref={hero} character={village.character} gear={village.gear} start={{ x: GATE.x + 40, y: GATE_OUT.y }} />
+        <FarmHero ref={hero} character={village.character} gear={village.gear} start={{ x: DOOR.x, y: GATE_OUT.y }} />
       </div>
       {trading && <i className="fz-tarde" />}
       {fan && <i className="fz-veu" onClick={() => setFan(null)} />}

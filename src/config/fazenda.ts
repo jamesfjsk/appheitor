@@ -38,14 +38,17 @@ export const COPPER_PER_GOLD = 10;
 /** Teto de gold por dia que sai da fazenda (nível da Ferraria e do Recado). */
 export const FARM_GOLD_DAY = 3;
 
-/** Canteiros: começa com 4 e abre até 12, pagando material da Vila. */
+/** Canteiros: começa com 4 e abre até 24 (dois campos, 17/12/2026), pagando material da Vila. */
 export const PLOTS_START = 4;
-export const PLOTS_MAX = 12;
+export const PLOTS_MAX = 24;
 /** Custo para abrir o canteiro de índice i (0-based), em material da Vila. */
 export function plotCost(index: number): { madeira: number; pedra: number } {
   if (index < PLOTS_START) return { madeira: 0, pedra: 0 };
   if (index < 8) return { madeira: 10, pedra: 0 };
-  return { madeira: 10, pedra: 5 };
+  if (index < 12) return { madeira: 10, pedra: 5 };
+  // os 12 de fora (dois campos, 17/12/2026): um pouco mais caros, para a fazenda crescer aos poucos
+  if (index < 18) return { madeira: 15, pedra: 5 };
+  return { madeira: 20, pedra: 10 };
 }
 
 /** Sementes de boas-vindas do Comerciante (e de novo se ele ficar sem semente e sem cobre). */

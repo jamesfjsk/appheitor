@@ -37,6 +37,9 @@ export interface HeroApi {
   act(kind: HeroAct): Promise<void>;
   /** Olha para a esquerda (oeste) ou para a direita. */
   face(west: boolean): void;
+  /** Teclado: um passo até p (já conferido pelo mapa de andar), com o quadro de andar; stop volta a ficar parado. */
+  stepTo(p: Pt): void;
+  stop(): void;
   at(): Pt;
 }
 
@@ -101,6 +104,21 @@ const FarmHero = forwardRef<HeroApi, Props>(({ character, gear, start, startWest
   useImperativeHandle(ref, () => ({
     at: () => ({ x: st.current.x, y: st.current.y }),
     face: (west) => { st.current.west = west; st.current.dir = 'east'; },
+    stepTo: (p) => {
+      const s = st.current;
+      // passo do teclado encerra a caminhada ou o gesto que estava no meio
+      walkId.current += 1;
+      actId.current += 1;
+      s.can = false;
+      const dx = p.x - s.x, dy = p.y - s.y, d = Math.hypot(dx, dy);
+      if (d < 0.01) return;
+      if (Math.abs(dx) >= Math.abs(dy)) { s.dir = 'east'; s.west = dx < 0; } else s.dir = dy < 0 ? 'north' : 'south';
+      s.x = p.x; s.y = p.y; s.step += d / STEP_PX; s.mode = 'walk';
+    },
+    stop: () => {
+      const s = st.current;
+      if (s.mode === 'walk') s.mode = 'idle';
+    },
     walk: (path) => new Promise<void>((done) => {
       const s = st.current;
       const id = ++walkId.current;
