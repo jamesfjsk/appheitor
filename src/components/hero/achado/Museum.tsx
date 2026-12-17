@@ -147,8 +147,8 @@ const Museum: React.FC<Props> = ({ openRequested, onComplete, onPending }) => {
         find={find} levels={levels} seed={view.seed} shelf={view.shelf} steps={view.steps} resume={view.resume}
         onSave={(patch) => { void store.save(childUid, day.date, patch).catch((e) => console.warn('Museu: passo não gravou', e)); }}
         onFinish={async (r) => {
-          const patch = finishPatch(day, { items: r.answers, guess: r.guess, text: r.text, seconds: r.seconds, pays: r.pays }, find.plaque.ask);
-          await store.finish(day, patch, logItems(day, r.answers));
+          const patch = finishPatch(day, { items: r.answers, guess: r.guess, text: r.text, seconds: r.seconds, pays: r.pays, spell: r.spell }, find.plaque.ask);
+          await store.finish(day, patch, logItems(day, r.answers, r.spell?.tries));
           setDays((all) => (all ?? []).map((d) => (d.date === day.date ? { ...d, ...patch } : d)));
         }}
         onClose={() => setView({ k: 'fora' })}

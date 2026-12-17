@@ -13,6 +13,7 @@ import { useAuth } from '../../../contexts/AuthContext';
 import { useSound } from '../../../contexts/SoundContext';
 import { useVillage } from '../../../contexts/VillageContext';
 import type { Find, FindAsk } from '../../../data/achados/types';
+import { applyFixes, gapsOf, parseFixes, type SpellGap, type SpellTry } from '../../../services/achado/spelling';
 import { answerItem, buildDay, datesShown, isRight, payOf, type FindPay, type Reply, type Step } from '../../../services/achado/session';
 import { replyOf, replyText, type AchadoDay, type Resume } from '../../../services/achado/record';
 import { judgeReflection } from '../../../services/aiDailyQuiz';
@@ -35,6 +36,7 @@ import { useAchadoSfx } from './useAchadoSfx';
 import { findNames, joinPlaque, plaqueFit } from './plaqueFit';
 import { useSceneKeys } from './useSceneKeys';
 import { aloud, useSageVoice } from './useSageVoice';
+import PlaqueSpell from './PlaqueSpell';
 
 type Phase = 'loading' | 'cena' | 'misterio' | 'pergunta' | 'licao' | 'fato' | 'nome' | 'placa' | 'fim' | 'premio';
 
@@ -49,6 +51,8 @@ export interface FindResult {
   gold: number;
   xp: number;
   pays: FindPay[];
+  /** As palavras da placa que ele consertou (`text` já vem consertado) e o texto como ele escreveu. */
+  spell?: { tries: SpellTry[]; orig: string };
 }
 
 interface Props {
@@ -68,6 +72,12 @@ interface Props {
   /** Guarda e paga. Se falhar, a placa volta para ele pregar de novo. */
   onFinish?: (r: FindResult) => Promise<void> | void;
   onClose: () => void;
+}
+
+/** O texto da placa com as palavras pedidas pintadas (a que pede retoque, ou a já consertada). */
+function marked(text: string, words: readonly string[], cls: string): React.ReactNode {
+  const want = new Set(words.map((w) => w.toLowerCase()));
+  return text.split(/([^a-zà-ÿ]+)/i).map((t, i) => (want.has(t.toLowerCase()) ? <span key={i} className={cls}>{t}</span> : t));
 }
 
 const MIN_WORDS = 5;
@@ -126,6 +136,11 @@ const FindGame: React.FC<Props> = ({ find, levels, weak, seen, shelf = [], seed,
   const [side, setSide] = useState('');
   const [sage, setSage] = useState('');
   const [reading, setReading] = useState(false);
+  /** Palavras da placa que pedem retoque: primeiro brilham na placa, depois a cena abre (`open`). */
+  const [fixing, setFixing] = useState<{ gaps: SpellGap[]; open: boolean } | null>(null);
+  /** As que ele já consertou: ficam verdes na placa. */
+  const [fixed, setFixed] = useState<string[]>([]);
+  const spelled = useRef<{ tries: SpellTry[]; orig: string } | null>(null);
   const [pays, setPays] = useState<FindPay[]>([]);
   const [paid, setPaid] = useState(false);
   const [box, setBox] = useState({ x: 0, y: 0, w: 0, h: 0 });
@@ -361,7 +376,7 @@ const FindGame: React.FC<Props> = ({ find, levels, weak, seen, shelf = [], seed,
     if (!line) {
       setReading(true);
       setSage('');
-      let j = await judgeReflection({ text: whole, offtopicAsked: sentBack.current > 0, prompt: find.plaque.ask, title: find.plaque.title, lesson: find.plaque.lesson, model: SAGE_MODEL });
+      let j = await judgeReflection({ text: whole, offtopicAsked: sentBack.current > 0, prompt: find.plaque.ask, title: find.plaque.title, lesson: find.plaque.lesson, model: SAGE_MODEL, spelling: true });
       if (!alive.current) return;
       setReading(false);
       if (!j.ok && sentBack.current++ >= 2) j = { ok: true, say: SAGE_LOCAL_OK, source: 'local' };
@@ -374,6 +389,17 @@ const FindGame: React.FC<Props> = ({ find, levels, weak, seen, shelf = [], seed,
         return;
       }
       approved.current = line;
+      // até 2 palavras pedem retoque antes de pregar: brilham na placa enquanto o Sábio fala, e a cena abre
+      const gaps = j.ok ? gapsOf(parseFixes(j.fix, text, names.split(/[^\p{L}]+/u)), text, seed) : [];
+      if (gaps.length) {
+        sfx('marca');
+        setFixing({ gaps, open: false });
+        const t0 = Date.now();
+        await speak(line);
+        await new Promise((ok) => window.setTimeout(ok, Math.max(400, 2400 - (Date.now() - t0))));
+        if (alive.current) setFixing({ gaps, open: true });
+        return;
+      }
     }
     busy.current = true;
     sfx('prego');
@@ -389,6 +415,7 @@ const FindGame: React.FC<Props> = ({ find, levels, weak, seen, shelf = [], seed,
           answers: answers.current, right: answers.current.filter((a) => a.ok).length, total: steps.length,
           guess: betOf.current, text: whole, seconds: played(),
           gold: won8.reduce((a, p) => a + p.gold, 0), xp: won8.reduce((a, p) => a + p.xp, 0), pays: won8,
+          ...(spelled.current ? { spell: spelled.current } : {}),
         }),
       ]);
     } catch (e) {
@@ -406,6 +433,17 @@ const FindGame: React.FC<Props> = ({ find, levels, weak, seen, shelf = [], seed,
     }
     if (!alive.current) return;
     setPhase('premio');
+  };
+
+  const spellDone = (tries: SpellTry[]): void => {
+    const gaps = fixing?.gaps ?? [];
+    spelled.current = { tries, orig: whole };
+    setText((t) => applyFixes(t, gaps));
+    setFixed(gaps.map((g) => g.para));
+    setFixing(null);
+    const l = 'Agora sim: a placa está pronta para o museu.';
+    setSage(l);
+    void speak(l);
   };
 
   const counted = useCallback((): void => {
@@ -474,10 +512,12 @@ const FindGame: React.FC<Props> = ({ find, levels, weak, seen, shelf = [], seed,
             <div className={`ac-bronze${reading ? ' is-lendo' : ''}`}>
               <i /><i /><i /><i />
               <strong>{find.name}</strong>
-              {phase === 'placa' && sides && side && (
+              {phase === 'placa' && sides && side && !fixing && !fixed.length && (
                 <button type="button" className="ac-comeco" aria-label={`${side.trim()} Tocar troca de lado`} onClick={() => { sfx('toca'); setSide(sides[side === sides[0] ? 1 : 0]); pad.current?.focus(); }} data-testid="achado-troca-lado">{side.trim()}</button>
               )}
-              {phase === 'placa' ? (
+              {phase === 'placa' && (fixing || fixed.length) ? (
+                <p className="ac-marcado" style={plaqueFit(text)}>{marked(text, fixing ? fixing.gaps.map((g) => g.de) : fixed, fixing ? 'ac-marca' : 'ac-feita')}</p>
+              ) : phase === 'placa' ? (
                 <textarea
                   ref={pad}
                   value={text} maxLength={room} autoFocus spellCheck={false} aria-label={find.plaque.ask} placeholder="Escreva com as suas palavras"
@@ -488,9 +528,9 @@ const FindGame: React.FC<Props> = ({ find, levels, weak, seen, shelf = [], seed,
               <small>achado por {user?.displayName?.split(' ')[0] || 'você'}</small>
             </div>
           )}
-          {phase === 'placa' && (side || text) && (
+          {phase === 'placa' && (side || text) && !fixing && (
             <div className="ac-acoes">
-              {dict.can && (
+              {dict.can && !fixed.length && (
                 <button type="button" className={`ac-mic${dict.on ? ' is-on' : ''}`} aria-label={dict.on ? 'Parar de ouvir' : 'Falar em vez de escrever'} aria-pressed={dict.on} onClick={() => { hush(); dict.toggle(); }}>
                   <img src="/assets/ui/hud/btn-conversa.png" alt="" draggable={false} />
                 </button>
@@ -501,6 +541,7 @@ const FindGame: React.FC<Props> = ({ find, levels, weak, seen, shelf = [], seed,
           {phase !== 'placa' && <button type="button" className="ac-placa is-ouro" style={paid ? undefined : { visibility: 'hidden' }} onClick={leave} data-testid="achado-fim">Voltar à Vila</button>}
         </div>
       )}
+      {phase === 'placa' && fixing?.open && <PlaqueSpell gaps={fixing.gaps} speak={speakPt} sfx={sfx} onDone={spellDone} />}
       <div className={`ac-pano${curtain || phase === 'loading' ? ' is-fechado' : ''}`} aria-hidden />
     </div>
   );

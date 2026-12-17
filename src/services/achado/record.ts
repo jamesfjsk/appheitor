@@ -6,6 +6,7 @@
 // ========================================
 
 import type { Find, FindAsk } from '../../data/achados/types';
+import { spellItems, type SpellTry } from './spelling';
 import type { AnswerItem } from '../answers/answers';
 import type { MuseumEntry } from './museum';
 import type { FindPay, Reply, Step } from './session';
@@ -56,6 +57,10 @@ export interface AchadoDay {
   reflection?: string;
   reflectionWords?: number;
   plaqueAsk?: string;
+  /** A placa como ele escreveu, quando o Sábio pediu retoque em alguma palavra (`reflection` fica consertada). */
+  reflectionOrig?: string;
+  /** As palavras da placa: a que ele escreveu, a certa e se acertou a letra de primeira. */
+  spelling?: Array<{ de: string; para: string; ok: boolean; second?: boolean }>;
   seconds?: number;
   /** O que o dia feito solta na Vila (afterDayDone) já rodou: um fim interrompido termina na próxima vez. */
   afterDone?: boolean;
@@ -68,6 +73,7 @@ export interface DayResult {
   text: string;
   seconds: number;
   pays: FindPay[];
+  spell?: { tries: SpellTry[]; orig: string };
 }
 
 /** FNV-1a do conteúdo inteiro do achado, em 7 letras. */
@@ -222,11 +228,22 @@ export function finishPatch(day: AchadoDay, r: DayResult, plaqueAsk: string): Pa
     totalQuestions: day.plan.length || r.items.length,
     xpEarned: xp, goldEarned: gold,
     reflection: r.text, reflectionWords: wordCount(r.text), plaqueAsk,
+    ...(r.spell?.tries.length ? {
+      reflectionOrig: r.spell.orig,
+      spelling: r.spell.tries.map((t) => ({ de: t.gap.de, para: t.gap.para, ok: t.ok, ...(t.second ? { second: true } : {}) })),
+    } : {}),
     seconds: r.seconds,
   };
 }
 
-/** As respostas para o registro único, cada uma dizendo de onde veio: achado[+visita]#passo:origem@versão. */
-export function logItems(day: Pick<AchadoDay, 'find' | 'rev' | 'plan' | 'visit'>, items: AnswerItem[]): AnswerItem[] {
-  return items.map((x, i) => ({ ...x, ref: `${day.find}${day.visit ? `+${day.visit}` : ''}#${i}:${day.plan[i]?.from ?? 'achado'}@${day.rev}` }));
+/**
+ * As respostas para o registro único, cada uma dizendo de onde veio: achado[+visita]#passo:origem@versão. As
+ * palavras da placa vão junto (achado#placa:escrita), para o nível de "como se escreve"; não entram no placar.
+ */
+export function logItems(day: Pick<AchadoDay, 'find' | 'rev' | 'plan' | 'visit'>, items: AnswerItem[], spell: readonly SpellTry[] = []): AnswerItem[] {
+  const at = `${day.find}${day.visit ? `+${day.visit}` : ''}`;
+  return [
+    ...items.map((x, i) => ({ ...x, ref: `${at}#${i}:${day.plan[i]?.from ?? 'achado'}@${day.rev}` })),
+    ...spellItems(spell).map((x) => ({ ...x, ref: `${at}#placa:escrita@${day.rev}` })),
+  ];
 }

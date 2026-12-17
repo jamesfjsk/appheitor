@@ -534,9 +534,17 @@ export interface ReflectionJudge {
   ok: boolean;
   say: string;
   source: 'local' | 'ai';
+  /** Achado: palavras que ele escreveu errado, como vieram da IA (quem usa confere com parseFixes). */
+  fix?: unknown;
 }
 
 const JUDGE_TIMEOUT_MS = 18_000;
+
+/** O pedido das palavras da placa (Achado, 16/12/2026). A cena confere tudo de novo: isto só escolhe. */
+const SPELL_ASK = `Se aceitou, escolha também em "fix" ATÉ 2 palavras que ele escreveu errado e que mais ensinam a escrever: troca de letra (x/ch, s/ss/ç/c/z, o/u, e/i, l/r/u, g/j, m/n), letra que falta ou que sobra. Em "de", a palavra exatamente como ele escreveu; em "para", a forma certa; em "familia", 2 palavras comuns da mesma família que se escrevem com a mesma letra (ex.: vuador → voador, familia ["voar", "voo"]; deicharia → deixaria, familia ["deixa", "deixar"]).
+Não escolha: erro só de acento, maiúscula ou pontuação; jeito de falar aceito (pra, tá, tô); nome próprio; palavra que é junta ou separada ("agente"/"a gente"). Se não tiver, "fix": []. Se recusou, "fix": [].
+
+Responda SOMENTE JSON: {"ok": true ou false, "say": "frase curta", "fix": [{"de": "", "para": "", "familia": ["", ""]}]}`;
 const REFLECT_WAIT = 'O Sábio não leu desta vez. Entrega de novo daqui a um instante.';
 
 
@@ -554,6 +562,8 @@ export async function judgeReflection(input: {
   offtopicAsked?: boolean;
   /** Outro modelo (o Achado usa um melhor). Sem ele, segue o padrão de antes, como na prova antiga. */
   model?: string;
+  /** Achado: quando aceitar, devolve também até 2 palavras para ele consertar na placa. */
+  spelling?: boolean;
 }): Promise<ReflectionJudge> {
   const about = { prompt: input.prompt, title: input.title, lesson: input.lesson };
   const localSay = reflectionLocalSay(input.text, about);
@@ -579,13 +589,13 @@ Voz: no máximo 150 caracteres, uma frase de jogo, sem ouro, sem pontos, sem o n
 - Proibido: "boa ideia", "muito bem", "incrível", "importante", elogio à pessoa ou nota.
 Exemplo: ele escreveu que ia pensar duas vezes e economizar mais. Fala: "Esperar para juntar mais: foi isso mesmo. Que brinquedo você esperaria uma semana?"
 
-Responda SOMENTE JSON: {"ok": true ou false, "say": "frase curta"}`;
+${input.spelling ? SPELL_ASK : 'Responda SOMENTE JSON: {"ok": true ou false, "say": "frase curta"}'}`;
   const user = `Ideia: ${input.title}\n${lesson}\n\nPergunta: ${input.prompt}\n\nEle escreveu: ${input.text.trim()}`;
 
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), JUDGE_TIMEOUT_MS);
   try {
-    const raw = await callOpenAI(system, user, 180, {
+    const raw = await callOpenAI(system, user, input.spelling ? 420 : 180, {
       signal: controller.signal,
       temperature: 0.2,
       // Modelo que pensa: pouco, e com o mesmo teto de espera do Sábio (senão o app esperaria até 5 minutos).
@@ -595,7 +605,7 @@ Responda SOMENTE JSON: {"ok": true ou false, "say": "frase curta"}`;
     const parsed = parseSageSay(rec);
     if (!parsed) return localOk();
     const say = clipSage(parsed.say || (parsed.ok ? SAGE_LOCAL_OK : REFLECT_WAIT));
-    return { ok: parsed.ok, say, source: 'ai' };
+    return { ok: parsed.ok, say, source: 'ai', ...(input.spelling && parsed.ok && rec && 'fix' in rec ? { fix: rec.fix } : {}) };
   } catch (e) {
     console.warn('judgeReflection: IA falhou, filtro local vale', e);
     return localOk();

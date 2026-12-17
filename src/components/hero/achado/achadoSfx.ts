@@ -2,7 +2,7 @@ import { N, sfxThump, sfxTone, sfxWood, withSfx } from '../../../services/villag
 import type { StageCue } from './stage';
 
 /** Sons do Achado do Dia, no tom da Vila. Cada gesto tem o peso dele. */
-export type AchadoSound = StageCue | 'palpite' | 'toca' | 'roda' | 'certo' | 'errado' | 'momento' | 'nome' | 'prego' | 'grava' | 'porta' | 'solta' | 'moeda' | 'estrela' | 'tranca';
+export type AchadoSound = StageCue | 'palpite' | 'toca' | 'roda' | 'certo' | 'errado' | 'momento' | 'nome' | 'prego' | 'grava' | 'porta' | 'solta' | 'moeda' | 'estrela' | 'tranca' | 'marca' | 'letras' | 'encaixa';
 
 export function achadoSfx(getContext: () => AudioContext | null, enabled: () => boolean): (s: AchadoSound, i?: number) => void {
   const tones = (ctx: AudioContext, t: number, list: number[], step: number, dur: number, peak: number): void =>
@@ -53,6 +53,12 @@ export function achadoSfx(getContext: () => AudioContext | null, enabled: () => 
     moeda: (c, t, i) => { const f = [N.G5, N.B5, N.D5 * 2, N.E5 * 2][i % 4]!; sfxTone(c, f, t, 0.07, 0.1, { type: 'square', lp: 4200 }); sfxTone(c, f * 1.335, t + 0.06, 0.24, 0.09, { type: 'square', lp: 4200 }); },
     estrela: (c, t, i) => tones(c, t, [[N.B4, N.D5, N.E5, N.G5][i % 4]!, [N.D5, N.G5, N.G5, N.B5][i % 4]!], 0.05, 0.12, 0.08),
     solta: (c, t, i) => sfxWood(c, t, 0.09, 700 + (i % 5) * 60, 0.05),
+    // a palavra da placa pede retoque: um brilho baixinho, que não soa como erro
+    marca: (c, t) => tones(c, t, [N.E5, N.A5], 0.12, 0.16, 0.06),
+    // as letras erradas soltam e caem no chão, uma depois da outra
+    letras: (c, t) => { sfxWood(c, t, 0.08, 1800, 0.04); sfxTone(c, N.B5, t + 0.02, 0.22, 0.04, { type: 'triangle', endFreq: N.E5, lp: 2600 }); sfxWood(c, t + 0.34, 0.12, 520, 0.08); sfxWood(c, t + 0.44, 0.08, 640, 0.07); },
+    // a letra certa entra na lacuna e trava
+    encaixa: (c, t) => { sfxWood(c, t, 0.22, 1300, 0.04); sfxThump(c, t + 0.01, 0.1); tones(c, t + 0.05, [N.G5, N.D5 * 2], 0.06, 0.14, 0.08); },
   };
   return (s, i = 0) => withSfx(getContext(), enabled(), (c, t) => play[s](c, t, i));
 }
